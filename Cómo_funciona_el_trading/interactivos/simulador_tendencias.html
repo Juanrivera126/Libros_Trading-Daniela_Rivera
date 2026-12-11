@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Laboratorio de tendencias</title>
+<style>
+:root{--bg:#0f1520;--card:#18212f;--card2:#1e293b;--line:#2c3a4f;--tx:#e6edf5;--mut:#8ea0b8;--up:#26a69a;--dn:#ef5350;--acc:#4da3ff;--warn:#f5b942}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.4 system-ui,"Segoe UI",Roboto,sans-serif}
+.app{max-width:1240px;margin:0 auto;padding:12px}
+h1{font-size:20px;margin:0}
+h3{margin:0 0 8px;font-size:13px;text-transform:uppercase;letter-spacing:.05em;color:var(--mut)}
+.sub{color:var(--mut);font-size:12px;margin:2px 0 10px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px;margin-bottom:12px}
+.tabs{display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap}
+.tabs button{padding:8px 14px}
+.tabs button.on{background:var(--acc);color:#04111f;border-color:var(--acc);font-weight:600}
+.pane{display:none}.pane.on{display:block}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:12px}
+@media(max-width:980px){.grid{grid-template-columns:1fr}}
+button,select,input{font:inherit;color:var(--tx);background:var(--card2);border:1px solid var(--line);border-radius:6px;padding:6px 9px}
+input[type=range]{padding:0;width:100%}
+input[type=number]{width:100%}
+button{cursor:pointer}
+button:hover{border-color:var(--acc)}
+button:disabled{opacity:.45;cursor:default}
+button.primary{background:var(--acc);color:#04111f;border-color:var(--acc);font-weight:600}
+canvas{display:block;width:100%;touch-action:none}
+#c1{height:440px}#c2{height:490px}#c3{height:380px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}
+.f{margin-bottom:8px}
+.f label{display:flex;justify-content:space-between;font-size:12px;color:var(--mut);margin-bottom:2px}
+.f label b{color:var(--tx)}
+.chk{display:block;font-size:12px;color:var(--mut);margin:4px 0}
+.chk input{width:auto}
+.kv{display:flex;justify-content:space-between;padding:2px 0;gap:10px}
+.kv span:first-child{color:var(--mut)}
+.pos{color:var(--up)}.neg{color:var(--dn)}.warn{color:var(--warn)}.mut{color:var(--mut)}
+.badge{display:inline-block;padding:3px 10px;border-radius:12px;font-weight:700;font-size:13px;margin-bottom:6px}
+.hint{font-size:11px;color:var(--mut)}
+.fx div{font-family:Consolas,"Ubuntu Mono",monospace;font-size:12px;padding:3px 0;border-bottom:1px dashed #243249}
+.fx i{color:var(--mut);font-style:normal;font-family:system-ui}
+.chkl{list-style:none;padding:0;margin:0}
+.chkl li{padding:6px 0;border-bottom:1px solid var(--line);font-size:13px}
+.chkl li b{display:block}
+.verdict{margin-top:10px;padding:10px;border-radius:8px;font-size:13px;background:var(--card2);border-left:4px solid var(--mut)}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
+.opts.three{grid-template-columns:1fr 1fr 1fr}
+.ctx{padding:8px;background:var(--card2);border-radius:6px;font-size:12px;margin-top:8px;color:var(--warn)}
+details{margin-bottom:12px}summary{cursor:pointer;color:var(--acc)}
+</style>
+</head>
+<body>
+<div class="app">
+  <h1>Laboratorio de tendencias</h1>
+  <div class="sub">Capítulo 9 de «¿Cómo funciona el trading?» · P(t) = mt + b · SMA = (1/n)ΣPᵢ · ROC = (Pₜ − Pₜ₋ₙ)/Pₜ₋ₙ · 100</div>
+
+  <div class="tabs">
+    <button class="on" data-t="p1">1 · Línea de tendencia y estructura</button>
+    <button data-t="p2">2 · Medias móviles, momentum y confluencia</button>
+    <button data-t="p3">3 · Reto</button>
+  </div>
+
+  <!-- ========= 1 ========= -->
+  <div class="pane on" id="p1">
+    <div class="grid">
+      <div class="card">
+        <canvas id="c1"></canvas>
+        <div class="hint" style="margin-top:6px">Arrastra los dos puntos amarillos para trazar tu línea de tendencia sobre un tramo. La línea cian discontinua es la mejor recta (regresión) de ese mismo tramo. Las etiquetas HH, HL, LH y LL marcan la estructura del precio.</div>
+      </div>
+      <aside>
+        <div class="card">
+          <h3>Serie de precios</h3>
+          <div class="row">
+            <select id="r1"><option value="mixed">Mixto (alza, rango, baja…)</option><option value="up">Alcista</option><option value="down">Bajista</option><option value="flat">Lateral</option><option value="rev">Giro: alza y luego baja</option></select>
+            <input type="number" id="s1" value="11" min="1">
+          </div>
+          <div class="f"><label>Volatilidad σ <b id="v1s"></b> % por vela</label><input type="range" id="sg1" min="0.3" max="1.5" step="0.1" value="0.7"></div>
+          <button id="n1" class="primary" style="width:100%">Nueva serie</button>
+        </div>
+        <div class="card">
+          <h3>Estructura del precio</h3>
+          <div class="f"><label>Sensibilidad de pivotes (±<b id="vk"></b> velas)</label><input type="range" id="pk" min="2" max="10" step="1" value="4"></div>
+          <label class="chk"><input type="checkbox" id="showPiv" checked> Mostrar HH / HL / LH / LL</label>
+          <div id="st1" class="verdict"></div>
+        </div>
+        <div class="card">
+          <h3>Tu línea de tendencia</h3>
+          <label class="chk"><input type="checkbox" id="showReg" checked> Mostrar regresión (mejor recta)</label>
+          <div class="f"><label>Se considera lateral si |m| &lt; <b id="vth"></b> % por vela</label><input type="range" id="th" min="0.02" max="0.3" step="0.01" value="0.08"></div>
+          <div id="m1b"></div>
+          <div class="kv"><span>Pendiente m</span><b id="m1m"></b></div>
+          <div class="kv"><span>Intercepto b (precio inicial)</span><b id="m1i"></b></div>
+          <div class="kv"><span>m relativa</span><b id="m1p"></b></div>
+          <div class="kv"><span>Pendiente de la regresión</span><b id="rgm"></b></div>
+          <div class="kv"><span>R² de la regresión</span><b id="rgr"></b></div>
+          <div class="kv"><span>Calidad de tu ajuste</span><b id="q1"></b></div>
+          <button id="bFit" style="width:100%;margin-top:6px">Ajustar mi línea a la regresión</button>
+        </div>
+        <div class="card"><h3>Fórmulas con tus valores</h3><div class="fx" id="fx1"></div></div>
+      </aside>
+    </div>
+  </div>
+
+  <!-- ========= 2 ========= -->
+  <div class="pane" id="p2">
+    <div class="grid">
+      <div class="card">
+        <canvas id="c2"></canvas>
+        <div class="hint" style="margin-top:6px">Arriba: precio y medias móviles (▲ ▼ = cruces). Abajo: ROC, la velocidad del movimiento. Una tendencia sana tiene el precio del lado correcto de la media <b>y</b> momentum a favor.</div>
+      </div>
+      <aside>
+        <div class="card">
+          <h3>Mercado en vivo</h3>
+          <div class="row"><button id="b2play" class="primary">⏸ Pausar</button><button id="b2new">Nueva serie</button></div>
+          <div class="row"><select id="r2"><option value="mixed">Mixto</option><option value="up">Alcista</option><option value="down">Bajista</option><option value="flat">Lateral</option><option value="rev">Giro alza→baja</option></select><input type="number" id="s2" value="7" min="1"></div>
+          <div class="f"><label>Volatilidad σ <b id="v2s"></b> %</label><input type="range" id="sg2" min="0.3" max="1.5" step="0.1" value="0.7"></div>
+          <div class="f"><label>Velocidad <b id="v2v"></b> velas/s</label><input type="range" id="sp2" min="1" max="15" step="1" value="4"></div>
+          <div class="f"><label>SMA rápida n = <b id="vn1"></b></label><input type="range" id="n1s" min="5" max="50" step="1" value="20"></div>
+          <div class="f"><label>SMA lenta n = <b id="vn2"></b></label><input type="range" id="n2s" min="20" max="200" step="5" value="50"></div>
+          <div class="f"><label>ROC período n = <b id="vnr"></b></label><input type="range" id="nr" min="3" max="40" step="1" value="10"></div>
+        </div>
+        <div class="card">
+          <h3>Confluencia de señales</h3>
+          <ul class="chkl" id="conf"></ul>
+          <div class="verdict" id="verd"></div>
+        </div>
+        <div class="card"><h3>Fórmulas con tus valores</h3><div class="fx" id="fx2"></div></div>
+      </aside>
+    </div>
+  </div>
+
+  <!-- ========= 3 ========= -->
+  <div class="pane" id="p3">
+    <div class="grid">
+      <div class="card">
+        <canvas id="c3"></canvas>
+        <div class="hint" style="margin-top:6px" id="q3hint"></div>
+      </div>
+      <aside>
+        <div class="card">
+          <h3 id="q3t">Reto</h3>
+          <div class="opts" id="q3o"></div>
+          <div class="row"><button id="q3h">💡 Pista</button><button id="q3n" class="primary">Siguiente</button></div>
+          <div id="q3v" class="verdict" style="display:none"></div>
+          <div class="hint" id="q3s" style="margin-top:6px"></div>
+        </div>
+        <div class="card"><h3>Claves del libro</h3>
+          <div class="fx">
+            <div>Alcista: máximos y mínimos más altos <i>(demanda &gt; oferta)</i></div>
+            <div>Bajista: máximos y mínimos más bajos <i>(vendedores al mando)</i></div>
+            <div>m &gt; 0 alcista · m &lt; 0 bajista · m ≈ 0 lateral</div>
+            <div>ROC creciente en positivo: gana fuerza · ROC bajando hacia 0: pierde impulso</div>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </div>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+const fmt=(x,d=2)=>isFinite(x)?x.toLocaleString('es-ES',{minimumFractionDigits:d,maximumFractionDigits:d}):'—';
+const UP='#26a69a',DN='#ef5350';
+function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+
+/* ---------- generador de mercado ---------- */
+class Gen{
+  constructor(seed,regime,sg,custom){this.rng=mulberry32(seed);this.p=100;this.ci=0;this.regime=regime;this.sg=sg;this.seg=null;this.base=100;this.custom=custom}
+  g(){let u=0;while(!u)u=this.rng();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*this.rng())}
+  sched(){
+    if(this.custom)return this.custom(this.ci);
+    const s=this.sg,ci=this.ci,r=this.regime;
+    const up={mu:.22,sg:s,id:'u'},dn={mu:-.22,sg:s,id:'d'},fl={mu:0,sg:s,mr:1,id:'f'};
+    if(r==='up')return up;if(r==='down')return dn;if(r==='flat')return fl;
+    if(r==='mixed'){const a=[up,fl,dn,up],k=Math.floor(ci/60);return{...a[k%4],id:a[k%4].id+k}}
+    return ci%200<100?up:dn;
+  }
+  next(){
+    const s=this.sched();if(s.id!==this.seg){this.seg=s.id;this.base=this.p}
+    const o=this.p,mu=s.mu/100,sg=s.sg/100;let h=o,l=o,c=o;
+    for(let t=0;t<10;t++){
+      let r=(mu-sg*sg/2)/10+sg/Math.sqrt(10)*this.g();
+      if(s.mr)r-=0.08/10*Math.log(c/this.base);
+      c*=Math.exp(r);if(c>h)h=c;if(c<l)l=c;
+    }
+    this.p=c;this.ci++;return{o,h,l,c};
+  }
+}
+const mkSeries=(g,n)=>{const a=[];for(let i=0;i<n;i++)a.push(g.next());return a};
+
+/* ---------- matemáticas ---------- */
+function linreg(ys){
+  const n=ys.length;let sx=0,sy=0,sxx=0,sxy=0;
+  for(let i=0;i<n;i++){sx+=i;sy+=ys[i];sxx+=i*i;sxy+=i*ys[i]}
+  const den=n*sxx-sx*sx,m=den?(n*sxy-sx*sy)/den:0,b=(sy-m*sx)/n,mean=sy/n;
+  let ssr=0,sst=0;for(let i=0;i<n;i++){ssr+=(ys[i]-b-m*i)**2;sst+=(ys[i]-mean)**2}
+  return{m,b,r2:sst>0?1-ssr/sst:0,rmse:Math.sqrt(ssr/n),mean};
+}
+function smaArr(c,n){const o=new Array(c.length).fill(null);let s=0;for(let i=0;i<c.length;i++){s+=c[i].c;if(i>=n)s-=c[i-n].c;if(i>=n-1)o[i]=s/n}return o}
+function rocArr(c,n){return c.map((x,i)=>i>=n?(x.c-c[i-n].c)/c[i-n].c*100:null)}
+function pivots(c,k){
+  const out=[];
+  for(let i=k;i<c.length-k;i++){
+    let H=true,L=true;
+    for(let j=i-k;j<=i+k;j++){if(j===i)continue;
+      if(c[j].h>c[i].h||(j<i&&c[j].h===c[i].h))H=false;
+      if(c[j].l<c[i].l||(j<i&&c[j].l===c[i].l))L=false}
+    if(H)out.push({i,p:c[i].h,t:'H'});if(L)out.push({i,p:c[i].l,t:'L'});
+  }
+  let ph=null,pl=null;
+  out.forEach(q=>{if(q.t==='H'){q.lab=ph==null?null:(q.p>ph?'HH':'LH');ph=q.p}else{q.lab=pl==null?null:(q.p>pl?'HL':'LL');pl=q.p}});
+  return out;
+}
+function structure(piv){
+  const hs=piv.filter(q=>q.t==='H'&&q.lab),ls=piv.filter(q=>q.t==='L'&&q.lab),h=hs[hs.length-1],l=ls[ls.length-1];
+  if(!h||!l)return{v:0,txt:'Aún hay pocos pivotes para decidir.'};
+  if(h.lab==='HH'&&l.lab==='HL')return{v:1,txt:'Máximos y mínimos más altos (HH + HL): estructura alcista.'};
+  if(h.lab==='LH'&&l.lab==='LL')return{v:-1,txt:'Máximos y mínimos más bajos (LH + LL): estructura bajista.'};
+  return{v:0,txt:'Estructura mixta ('+h.lab+' + '+l.lab+'): sin dirección clara; el mercado está en rango o en transición.'};
+}
+
+/* ---------- dibujo ---------- */
+function prep(cv){
+  const dpr=window.devicePixelRatio||1,W=cv.clientWidth,H=cv.clientHeight;
+  if(!W)return null;
+  if(cv.width!==Math.round(W*dpr)||cv.height!==Math.round(H*dpr)){cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr)}
+  const ctx=cv.getContext('2d');ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,W,H);return{ctx,W,H};
+}
+function niceStep(r){const p=Math.pow(10,Math.floor(Math.log10(r))),m=r/p;return(m<1.5?1:m<3.5?2:m<7.5?5:10)*p}
+function grid(ctx,x0,x1,lo,hi,Y,n,d){
+  const st=niceStep((hi-lo)/(n||5));ctx.font='11px system-ui';ctx.fillStyle='#8ea0b8';ctx.strokeStyle='#223047';ctx.lineWidth=1;ctx.textAlign='right';ctx.textBaseline='middle';
+  for(let v=Math.ceil(lo/st)*st;v<=hi;v+=st){ctx.beginPath();ctx.moveTo(x0,Y(v));ctx.lineTo(x1,Y(v));ctx.stroke();ctx.fillText(fmt(v,d==null?(st<1?1:0):d),x0-6,Y(v))}
+}
+function area(x0,y0,w,h,lo,hi,i0,i1){
+  const n=i1-i0+1,step=w/n;
+  return{x0,y0,w,h,step,lo,hi,i0,i1,X:i=>x0+(i-i0+0.5)*step,Y:p=>y0+(hi-p)/(hi-lo)*h,inv:y=>hi-(y-y0)/h*(hi-lo),idx:x=>(x-x0)/step-0.5+i0};
+}
+function drawCands(ctx,A,c){
+  const bw=Math.max(1.5,A.step*0.68);
+  for(let i=A.i0;i<=A.i1;i++){
+    const k=c[i];if(!k)continue;const x=A.X(i),col=k.c>=k.o?UP:DN;
+    ctx.strokeStyle=col;ctx.fillStyle=col;ctx.lineWidth=1;
+    ctx.beginPath();ctx.moveTo(x,A.Y(k.h));ctx.lineTo(x,A.Y(k.l));ctx.stroke();
+    ctx.fillRect(x-bw/2,A.Y(Math.max(k.o,k.c)),bw,Math.max(1,Math.abs(A.Y(k.o)-A.Y(k.c))));
+  }
+}
+function drawLine(ctx,A,arr,col,w){
+  ctx.strokeStyle=col;ctx.lineWidth=w||1.6;ctx.beginPath();let s=false;
+  for(let i=A.i0;i<=A.i1;i++){if(arr[i]==null)continue;const x=A.X(i),y=A.Y(arr[i]);if(!s){ctx.moveTo(x,y);s=true}else ctx.lineTo(x,y)}
+  ctx.stroke();
+}
+function drawPivots(ctx,A,piv){
+  ctx.font='bold 10px system-ui';ctx.textAlign='center';
+  piv.forEach(q=>{
+    if(!q.lab||q.i<A.i0||q.i>A.i1)return;const up=q.lab==='HH'||q.lab==='HL';
+    ctx.fillStyle=up?UP:DN;ctx.textBaseline=q.t==='H'?'bottom':'top';
+    ctx.fillText(q.lab,A.X(q.i),A.Y(q.p)+(q.t==='H'?-4:4));
+    ctx.beginPath();ctx.arc(A.X(q.i),A.Y(q.p),2.5,0,7);ctx.fill();
+  });
+}
+function drawROC(ctx,A,roc,col){
+  const vals=[];for(let i=A.i0;i<=A.i1;i++)if(roc[i]!=null)vals.push(Math.abs(roc[i]));
+  const mx=Math.max(2,...vals)*1.15,Y=p=>A.y0+(mx-p)/(2*mx)*A.h;
+  grid(ctx,A.x0,A.x0+A.w,-mx,mx,Y,4,1);
+  ctx.strokeStyle='#8ea0b8';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(A.x0,Y(0));ctx.lineTo(A.x0+A.w,Y(0));ctx.stroke();
+  const bw=Math.max(1.5,A.step*0.7);
+  for(let i=A.i0;i<=A.i1;i++){if(roc[i]==null)continue;ctx.fillStyle=roc[i]>=0?'#26a69a99':'#ef535099';
+    const y=Y(roc[i]);ctx.fillRect(A.X(i)-bw/2,Math.min(y,Y(0)),bw,Math.abs(y-Y(0)));}
+  ctx.strokeStyle='#4da3ff';ctx.lineWidth=1.6;ctx.beginPath();let s=false;
+  for(let i=A.i0;i<=A.i1;i++){if(roc[i]==null)continue;const x=A.X(i),y=Y(roc[i]);if(!s){ctx.moveTo(x,y);s=true}else ctx.lineTo(x,y)}
+  ctx.stroke();ctx.fillStyle='#4da3ff';ctx.font='11px system-ui';ctx.textAlign='left';ctx.textBaseline='top';ctx.fillText('ROC (%)',A.x0+4,A.y0+2);
+}
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x===b));
+  document.querySelectorAll('.pane').forEach(p=>p.classList.toggle('on',p.id===b.dataset.t));
+  if(b.dataset.t==='p3'&&!Q)newQ();
+});
+
+/* ======================= 1. LÍNEA DE TENDENCIA ======================= */
+let T1={c:[],h1:{t:30,p:100},h2:{t:130,p:100},drag:null,A:null};
+function newT1(){
+  const g=new Gen(parseInt($('s1').value)||1,$('r1').value,parseFloat($('sg1').value));
+  T1.c=mkSeries(g,160);
+  T1.h1={t:25,p:T1.c[25].c};T1.h2={t:135,p:T1.c[135].c};
+}
+function t1Window(){
+  const lo=Math.max(0,Math.min(T1.h1.t,T1.h2.t)),hi=Math.min(T1.c.length-1,Math.max(T1.h1.t,T1.h2.t));
+  return{lo,hi,n:hi-lo+1};
+}
+function t1Calc(){
+  const w=t1Window(),ys=T1.c.slice(w.lo,w.hi+1).map(k=>k.c);
+  const a=T1.h1.t<=T1.h2.t?T1.h1:T1.h2,b=T1.h1.t<=T1.h2.t?T1.h2:T1.h1;
+  const m=b.t===a.t?0:(b.p-a.p)/(b.t-a.t),bi=a.p;
+  let ss=0;ys.forEach((y,i)=>{ss+=(y-bi-m*i)**2});
+  const reg=ys.length>=3?linreg(ys):null,mean=ys.reduce((s,v)=>s+v,0)/ys.length;
+  return{w,ys,m,b:bi,mp:m/mean*100,rmse:Math.sqrt(ss/ys.length),reg,mean};
+}
+function drawT1(){
+  const s=prep($('c1'));if(!s)return;const{ctx,W,H}=s;
+  const c=T1.c,n=c.length;let lo=Infinity,hi=-Infinity;c.forEach(k=>{lo=Math.min(lo,k.l);hi=Math.max(hi,k.h)});
+  const pad=(hi-lo)*0.08;lo-=pad;hi+=pad;
+  const A=area(46,10,W-46-10,H-20,lo,hi,0,n-1);T1.A=A;
+  grid(ctx,A.x0,A.x0+A.w,lo,hi,A.Y,6);
+  const K=t1Calc();
+  ctx.fillStyle='#ffffff08';ctx.fillRect(A.X(K.w.lo)-A.step/2,A.y0,(K.w.n)*A.step,A.h);
+  drawCands(ctx,A,c);
+  if($('showPiv').checked)drawPivots(ctx,A,pivots(c,parseInt($('pk').value)));
+  ctx.save();ctx.beginPath();ctx.rect(A.x0,A.y0,A.w,A.h);ctx.clip();
+  if($('showReg').checked&&K.reg){
+    ctx.strokeStyle='#4dd0e1';ctx.lineWidth=2;ctx.setLineDash([7,5]);ctx.beginPath();
+    ctx.moveTo(A.X(K.w.lo),A.Y(K.reg.b));ctx.lineTo(A.X(K.w.hi),A.Y(K.reg.b+K.reg.m*(K.w.n-1)));ctx.stroke();ctx.setLineDash([]);
+  }
+  const a=T1.h1.t<=T1.h2.t?T1.h1:T1.h2,b=T1.h1.t<=T1.h2.t?T1.h2:T1.h1;
+  if(b.t!==a.t){
+    const y=t=>a.p+K.m*(t-a.t);
+    ctx.strokeStyle='#f5b942';ctx.lineWidth=2.2;ctx.beginPath();ctx.moveTo(A.X(0),A.Y(y(0)));ctx.lineTo(A.X(n-1),A.Y(y(n-1)));ctx.stroke();
+  }
+  ctx.restore();
+  [T1.h1,T1.h2].forEach(h=>{ctx.fillStyle='#f5b942';ctx.beginPath();ctx.arc(A.X(h.t),A.Y(h.p),8,0,7);ctx.fill();ctx.strokeStyle='#04111f';ctx.lineWidth=2;ctx.stroke()});
+}
+function updateT1(){
+  $('v1s').textContent=fmt(parseFloat($('sg1').value),1);$('vk').textContent=$('pk').value;$('vth').textContent=fmt(parseFloat($('th').value));
+  const K=t1Calc(),th=parseFloat($('th').value),mp=K.mp;
+  const kind=mp>th?'up':mp<-th?'down':'flat';
+  const B={up:['Tendencia alcista (m > 0)',UP],down:['Tendencia bajista (m < 0)',DN],flat:['Lateral (m ≈ 0)','#9aa7b8']}[kind];
+  $('m1b').innerHTML=`<span class="badge" style="background:${B[1]};color:#04111f">${B[0]}</span>`;
+  $('m1m').textContent=fmt(K.m,3)+' USD/vela';$('m1i').textContent=fmt(K.b);$('m1p').textContent=(mp>=0?'+':'')+fmt(mp,3)+' % por vela';
+  if(K.reg){
+    const rp=K.reg.m/K.mean*100;$('rgm').textContent=fmt(K.reg.m,3)+' ('+(rp>=0?'+':'')+fmt(rp,3)+'%)';$('rgr').textContent=fmt(K.reg.r2,2);
+    const q=K.rmse>0?Math.min(100,K.reg.rmse/K.rmse*100):100;$('q1').textContent=fmt(q,0)+' %';$('q1').className=q>85?'pos':q>60?'warn':'neg';
+    const mine=K.rmse;
+    $('fx1').innerHTML=
+     `<div>P(t) = m·t + b = ${fmt(K.m,3)}·t + ${fmt(K.b)} <i>(t en velas desde el inicio del tramo)</i></div>`+
+     `<div>m = (P₂ − P₁)/(t₂ − t₁) = <b>${fmt(K.m,3)}</b> → ${kind==='up'?'m > 0: alcista':kind==='down'?'m < 0: bajista':'m ≈ 0: lateral'}</div>`+
+     `<div>Error medio de tu recta = ${fmt(mine)} · de la regresión = ${fmt(K.reg.rmse)}</div>`;
+  }
+  const st=structure(pivots(T1.c,parseInt($('pk').value)));
+  const sc=st.v>0?UP:st.v<0?DN:'#8ea0b8';
+  $('st1').style.borderLeftColor=sc;$('st1').textContent=st.txt+(kind==='up'&&st.v<=0||kind==='down'&&st.v>=0?' ⚠ La estructura no coincide con la pendiente de tu línea: busca más confirmaciones.':'');
+}
+const c1=$('c1');
+const pt1=e=>{const r=c1.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top}};
+function pick1(p){
+  const A=T1.A;if(!A)return null;let best=null,bd=18;
+  [['h1',T1.h1],['h2',T1.h2]].forEach(([k,h])=>{const d=Math.hypot(A.X(h.t)-p.x,A.Y(h.p)-p.y);if(d<bd){bd=d;best=k}});
+  return best;
+}
+function move1(k,p){
+  const A=T1.A;T1[k]={t:Math.max(0,Math.min(T1.c.length-1,Math.round(A.idx(p.x)))),p:Math.max(A.lo,Math.min(A.hi,A.inv(p.y)))};
+}
+c1.addEventListener('pointerdown',e=>{const p=pt1(e),k=pick1(p);if(k){T1.drag=k;try{c1.setPointerCapture(e.pointerId)}catch(_){}move1(k,p)}});
+c1.addEventListener('pointermove',e=>{const p=pt1(e);if(T1.drag)move1(T1.drag,p);else c1.style.cursor=pick1(p)?'grab':'default'});
+['pointerup','pointercancel'].forEach(t=>c1.addEventListener(t,()=>T1.drag=null));
+$('n1').onclick=newT1;$('r1').onchange=newT1;$('s1').onchange=newT1;$('sg1').onchange=newT1;
+$('bFit').onclick=()=>{const K=t1Calc();if(!K.reg)return;const a=K.w.lo,b=K.w.hi;T1.h1={t:a,p:K.reg.b};T1.h2={t:b,p:K.reg.b+K.reg.m*(K.w.n-1)}};
+
+/* ======================= 2. MEDIAS MÓVILES Y CONFLUENCIA ======================= */
+let T2={g:null,c:[],run:true,acc:0};
+function newT2(){
+  T2.g=new Gen(parseInt($('s2').value)||1,$('r2').value,parseFloat($('sg2').value));
+  T2.c=mkSeries(T2.g,330);
+}
+function stepT2(){T2.g.sg=parseFloat($('sg2').value);T2.c.push(T2.g.next());if(T2.c.length>900)T2.c.shift()}
+const V2=110;
+function drawT2(){
+  const s=prep($('c2'));if(!s)return;const{ctx,W,H}=s;
+  const c=T2.c,n=c.length,i1=n-1,i0=i1-V2+1;
+  const n1=parseInt($('n1s').value),n2=parseInt($('n2s').value),nr=parseInt($('nr').value);
+  const f=smaArr(c,n1),sl=smaArr(c,n2),roc=rocArr(c,nr);
+  let lo=Infinity,hi=-Infinity;
+  for(let i=i0;i<=i1;i++){lo=Math.min(lo,c[i].l);hi=Math.max(hi,c[i].h);[f[i],sl[i]].forEach(v=>{if(v!=null){lo=Math.min(lo,v);hi=Math.max(hi,v)}})}
+  const pad=(hi-lo)*0.06;lo-=pad;hi+=pad;
+  const ph=H*0.68,A=area(46,8,W-56,ph-8,lo,hi,i0,i1),B=area(46,ph+14,W-56,H-ph-22,0,1,i0,i1);
+  grid(ctx,A.x0,A.x0+A.w,lo,hi,A.Y,6);
+  drawCands(ctx,A,c);drawLine(ctx,A,f,'#f5b942',1.8);drawLine(ctx,A,sl,'#4da3ff',1.8);
+  ctx.font='bold 12px system-ui';ctx.textAlign='center';
+  for(let i=Math.max(i0,1);i<=i1;i++){
+    if(f[i]==null||sl[i]==null||f[i-1]==null||sl[i-1]==null)continue;
+    if(f[i-1]<=sl[i-1]&&f[i]>sl[i]){ctx.fillStyle=UP;ctx.textBaseline='top';ctx.fillText('▲',A.X(i),A.Y(c[i].l)+4)}
+    if(f[i-1]>=sl[i-1]&&f[i]<sl[i]){ctx.fillStyle=DN;ctx.textBaseline='bottom';ctx.fillText('▼',A.X(i),A.Y(c[i].h)-4)}
+  }
+  ctx.font='11px system-ui';ctx.textAlign='left';ctx.textBaseline='top';
+  ctx.fillStyle='#f5b942';ctx.fillText('SMA('+n1+')',A.x0+6,A.y0+4);ctx.fillStyle='#4da3ff';ctx.fillText('SMA('+n2+')',A.x0+76,A.y0+4);
+  drawROC(ctx,B,roc);
+  T2.ind={f,sl,roc,n1,n2,nr};
+}
+function updateT2(){
+  $('v2s').textContent=fmt(parseFloat($('sg2').value),1);$('v2v').textContent=$('sp2').value;
+  const n1=parseInt($('n1s').value),n2=parseInt($('n2s').value),nr=parseInt($('nr').value);
+  $('vn1').textContent=n1;$('vn2').textContent=n2;$('vnr').textContent=nr;
+  const c=T2.c,n=c.length,i=n-1,ind=T2.ind;if(!ind)return;
+  const view=c.slice(n-V2),piv=pivots(view,4),st=structure(piv);
+  const sl=ind.sl,f=ind.f,roc=ind.roc,price=c[i].c;
+  const slope=sl[i]!=null&&sl[i-10]!=null?(sl[i]-sl[i-10])/sl[i-10]*100:null;
+  // medias
+  let vm=0,mtxt;
+  if(sl[i]==null)mtxt='La SMA lenta aún no tiene datos suficientes.';
+  else if(price>sl[i]&&slope>0){vm=1;mtxt='Precio por encima de la SMA('+n2+') y esta sube ('+fmt(slope,2)+'% en 10 velas).'}
+  else if(price<sl[i]&&slope<0){vm=-1;mtxt='Precio por debajo de la SMA('+n2+') y esta baja ('+fmt(slope,2)+'% en 10 velas).'}
+  else mtxt='Señales de las medias contradictorias: precio '+(price>sl[i]?'encima':'debajo')+' de la SMA('+n2+') pero esta '+(slope>0?'sube':'baja')+'.';
+  // momentum
+  let vo=0,otxt;const r=roc[i],rp=roc[i-5];
+  if(r==null||rp==null)otxt='ROC sin datos suficientes.';
+  else if(r>0&&r>=rp){vo=1;otxt='ROC = '+fmt(r)+'% y creciente: el movimiento alcista gana fuerza.'}
+  else if(r<0&&r<=rp){vo=-1;otxt='ROC = '+fmt(r)+'% y decreciente: el movimiento bajista gana fuerza.'}
+  else otxt='ROC = '+fmt(r)+'% '+(r>0?'positivo pero bajando hacia 0: la tendencia alcista pierde impulso.':'negativo pero subiendo hacia 0: la tendencia bajista pierde impulso.');
+  const li=(ok,t,x)=>`<li><b class="${ok>0?'pos':ok<0?'neg':'warn'}">${ok>0?'▲ Alcista':ok<0?'▼ Bajista':'● Neutral / dudosa'} · ${t}</b>${x}</li>`;
+  $('conf').innerHTML=li(st.v,'Estructura del precio',st.txt)+li(vm,'Medias móviles',mtxt)+li(vo,'Momentum (ROC)',otxt);
+  const tot=st.v+vm+vo;let vt,col;
+  if(tot===3){vt='<b class="pos">Confluencia alcista total (3/3).</b> Estructura, medias y momentum coinciden: la dirección está validada.';col=UP}
+  else if(tot===-3){vt='<b class="neg">Confluencia bajista total (3/3).</b> Estructura, medias y momentum coinciden: la dirección está validada.';col=DN}
+  else if(tot===2){vt='<b class="pos">Confluencia alcista parcial (2/3).</b> Falta una confirmación; cuidado con entrar en tendencias terminales.';col=UP}
+  else if(tot===-2){vt='<b class="neg">Confluencia bajista parcial (2/3).</b> Falta una confirmación; cuidado con entrar en tendencias terminales.';col=DN}
+  else{vt='<b class="warn">Sin confluencia.</b> Las señales se contradicen: el mercado puede estar en rango o a punto de girar. Mejor esperar.';col='#f5b942'}
+  $('verd').innerHTML=vt;$('verd').style.borderLeftColor=col;
+  const sum=sl[i]!=null?c.slice(n-n2).reduce((a,k)=>a+k.c,0):null;
+  $('fx2').innerHTML=
+   `<div>SMA(${n1}) = (P₁ + … + P${n1})/${n1} = <b>${f[i]!=null?fmt(f[i]):'—'}</b></div>`+
+   `<div>SMA(${n2}) = ${sum!=null?fmt(sum):'—'}/${n2} = <b>${sl[i]!=null?fmt(sl[i]):'—'}</b> <i>(precio ${fmt(price)})</i></div>`+
+   `<div>ROC(${nr}) = (Pₜ − Pₜ₋${nr})/Pₜ₋${nr}·100 = (${fmt(price)} − ${fmt(c[i-nr].c)})/${fmt(c[i-nr].c)}·100 = <b>${fmt(roc[i])}%</b></div>`;
+}
+$('b2play').onclick=()=>{T2.run=!T2.run;$('b2play').textContent=T2.run?'⏸ Pausar':'▶ Reanudar'};
+$('b2new').onclick=newT2;$('r2').onchange=newT2;$('s2').onchange=newT2;
+
+/* ======================= 3. RETO ======================= */
+let Q=null,score={ok:0,n:0,streak:0};
+const LAB={up:'Alcista',down:'Bajista',flat:'Lateral',gain:'Gana impulso',lose:'Pierde impulso'};
+function newQ(){
+  let tries=0,q;
+  do{
+    const kind=Math.random()<0.6?'a':'b';tries++;
+    if(kind==='a'){
+      const key=['up','down','flat'][Math.floor(Math.random()*3)],mag=0.18+0.15*Math.random();
+      const g=new Gen(Math.floor(Math.random()*1e6),null,0.5+0.3*Math.random(),()=>({mu:key==='up'?mag:key==='down'?-mag:0,sg:0.5+0.2*Math.random(),mr:key==='flat'?1:0,id:'q'}));
+      const c=mkSeries(g,60),reg=linreg(c.map(k=>k.c)),mp=reg.m/reg.mean*100;
+      const got=mp>0.08?'up':mp<-0.08?'down':'flat';
+      q={kind,key,c,reg,mp,ok:got===key};
+    }else{
+      const dir=Math.random()<0.5?1:-1,acc=Math.random()<0.5;
+      const g=new Gen(Math.floor(Math.random()*1e6),null,0.35,ci=>ci<58?{mu:dir*0.3,sg:0.35,id:'a'}:{mu:dir*(acc?0.8:0),sg:0.35,id:'b'});
+      const c=mkSeries(g,70),roc=rocArr(c,10),xn=dir*roc[69],xp=dir*roc[61];
+      const got=xn-xp>1.5&&xn>1?'gain':xp-xn>1.5&&xp>1?'lose':null;
+      q={kind,dir,key:acc?'gain':'lose',c,roc,xn,xp,ok:got===(acc?'gain':'lose')};
+    }
+  }while(!q.ok&&tries<80);
+  Q={...q,done:false,hint:false};
+  const opts=Q.kind==='a'?['up','down','flat']:['gain','lose'];
+  $('q3o').className='opts'+(opts.length===3?' three':'');
+  $('q3o').innerHTML=opts.map(k=>`<button data-k="${k}">${LAB[k]}</button>`).join('');
+  $('q3o').querySelectorAll('button').forEach(b=>b.onclick=()=>answerQ(b.dataset.k));
+  $('q3t').textContent=Q.kind==='a'?'¿Qué tendencia domina en este tramo?':'La tendencia es '+(Q.dir>0?'alcista':'bajista')+'. ¿Gana o pierde impulso?';
+  $('q3hint').textContent=Q.kind==='a'?'Observa la estructura de máximos y mínimos. La pista dibuja la media móvil SMA(20).':'Se trata de la velocidad del movimiento, no de su dirección. La pista muestra el ROC de 10 velas.';
+  $('q3v').style.display='none';$('q3h').disabled=false;updScore();
+}
+function updScore(){$('q3s').textContent='Aciertos: '+score.ok+' / '+score.n+' · Racha: '+score.streak}
+function answerQ(k){
+  if(!Q||Q.done)return;Q.done=true;Q.hint=true;
+  const ok=k===Q.key;score.n++;if(ok){score.ok++;score.streak++}else score.streak=0;
+  $('q3o').querySelectorAll('button').forEach(b=>b.disabled=true);
+  let txt;
+  if(Q.kind==='a'){
+    const st=structure(pivots(Q.c,3)),sm=smaArr(Q.c,20),last=Q.c[Q.c.length-1].c;
+    txt=`Pendiente de la regresión m = ${fmt(Q.reg.m,3)} (${fmt(Q.mp,3)} % por vela) → ${LAB[Q.key].toLowerCase()}.<br>${st.txt}<br>Precio ${fmt(last)} ${last>sm[59]?'por encima':'por debajo'} de la SMA(20) = ${fmt(sm[59])}.`;
+  }else{
+    txt=`ROC(10) ahora = ${fmt(Q.dir*Q.xn)}% frente a ${fmt(Q.dir*Q.xp)}% ocho velas antes: ${Q.key==='gain'?'el movimiento se acelera, la tendencia gana fuerza.':'el ROC se acerca a cero: la tendencia, aunque sigue en pie, pierde impulso y podría agotarse.'}`;
+  }
+  $('q3v').style.display='block';$('q3v').style.borderLeftColor=ok?UP:DN;
+  $('q3v').innerHTML=(ok?'<b class="pos">✔ Correcto: '+LAB[Q.key]+'.</b><br>':'<b class="neg">✘ Era: '+LAB[Q.key]+'.</b><br>')+txt;
+  updScore();
+}
+function drawQ(){
+  const s=prep($('c3'));if(!s||!Q)return;const{ctx,W,H}=s;
+  const c=Q.c,n=c.length,showROC=Q.kind==='b'&&Q.hint,showSMA=Q.kind==='a'&&Q.hint;
+  const sm=smaArr(c,20);let lo=Infinity,hi=-Infinity;
+  c.forEach((k,i)=>{lo=Math.min(lo,k.l);hi=Math.max(hi,k.h);if(showSMA&&sm[i]!=null){lo=Math.min(lo,sm[i]);hi=Math.max(hi,sm[i])}});
+  if(Q.done&&Q.kind==='a'){const e=[Q.reg.b,Q.reg.b+Q.reg.m*(n-1)];lo=Math.min(lo,...e);hi=Math.max(hi,...e)}
+  const pad=(hi-lo)*0.08;lo-=pad;hi+=pad;
+  const ph=showROC?H*0.68:H,A=area(46,8,W-56,ph-16,lo,hi,0,n-1);
+  grid(ctx,A.x0,A.x0+A.w,lo,hi,A.Y,6);drawCands(ctx,A,c);
+  if(showSMA){drawLine(ctx,A,sm,'#f5b942',2)}
+  if(Q.done&&Q.kind==='a'){
+    ctx.strokeStyle='#4dd0e1';ctx.lineWidth=2;ctx.setLineDash([7,5]);ctx.beginPath();ctx.moveTo(A.X(0),A.Y(Q.reg.b));ctx.lineTo(A.X(n-1),A.Y(Q.reg.b+Q.reg.m*(n-1)));ctx.stroke();ctx.setLineDash([]);
+    drawPivots(ctx,A,pivots(c,3));
+  }
+  if(showROC)drawROC(ctx,area(46,ph+10,W-56,H-ph-18,0,1,0,n-1),Q.roc);
+}
+$('q3h').onclick=()=>{if(Q)Q.hint=true};$('q3n').onclick=newQ;
+
+/* ======================= bucle ======================= */
+['sg2','sp2','n1s','n2s','nr'].forEach(id=>$(id).addEventListener('input',()=>{}));
+let last=performance.now();
+function frame(t){
+  const dt=Math.min(0.1,(t-last)/1000);last=t;
+  if($('p1').classList.contains('on')){drawT1();updateT1()}
+  if($('p2').classList.contains('on')){
+    if(T2.run){T2.acc+=dt*parseFloat($('sp2').value);while(T2.acc>=1){T2.acc-=1;stepT2()}}
+    drawT2();updateT2();
+  }
+  if($('p3').classList.contains('on'))drawQ();
+  requestAnimationFrame(frame);
+}
+newT1();newT2();
+(function(){const q=new URLSearchParams(location.search),b=document.querySelector('.tabs button[data-t="'+q.get('tab')+'"]');if(b)b.click();if(q.get('solo')==='1')document.querySelector('.tabs').style.display='none'})();
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>

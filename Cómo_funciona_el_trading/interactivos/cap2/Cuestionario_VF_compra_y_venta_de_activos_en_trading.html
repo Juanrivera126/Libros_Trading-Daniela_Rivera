@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cuestionario: Compra y venta de activos en trading</title>
+    <style>
+        :root {
+            --bg-color: #f0f4f8; --card-bg: #ffffff; --text-main: #333;
+            --primary: #007bff; --primary-hover: #0056b3;
+            --correct: #28a745; --incorrect: #dc3545;
+            --border: #dee2e6;
+        }
+        body { font-family: system-ui, sans-serif; background: var(--bg-color); color: var(--text-main); line-height: 1.6; margin: 0; padding: 20px; display: flex; flex-direction: column; min-height: 100vh; align-items: center; }
+        .container { max-width: 700px; width: 100%; background: var(--card-bg); padding: 2rem; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.1); }
+        h1, h2 { text-align: center; color: var(--primary); }
+        
+        .progress-bar { display: flex; gap: 5px; justify-content: center; margin-bottom: 20px; flex-wrap: wrap; }
+        .dot { width: 30px; height: 30px; background: #ddd; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 0.8rem; color: #fff; cursor: default; }
+        .dot.active { background: var(--primary); }
+        .dot.correct { background: var(--correct); }
+        .dot.incorrect { background: var(--incorrect); }
+        
+        .question-box { display: none; }
+        .question-box.active { display: block; animation: fadeIn 0.3s; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        
+        .img-wrapper { text-align: center; margin-bottom: 15px; }
+        img { max-width: 100%; max-height: 250px; border-radius: 8px; border: 1px solid #ddd; }
+        
+        .options { display: grid; gap: 10px; margin-top: 15px; grid-template-columns: 1fr 1fr; }
+        button.opt-btn { padding: 15px; background: white; border: 1px solid var(--border); border-radius: 6px; cursor: pointer; font-size: 1rem; transition: 0.2s; text-align: center; }
+        button.opt-btn:hover:not(:disabled) { background: #f8f9fa; border-color: var(--primary); }
+        button.opt-btn.selected { background: var(--primary); color: white; border-color: var(--primary); }
+        button.opt-btn.correct { background: var(--correct) !important; color: white !important; border-color: var(--correct) !important; }
+        button.opt-btn.incorrect { background: var(--incorrect) !important; color: white !important; border-color: var(--incorrect) !important; }
+        
+        .feedback { text-align: center; padding: 10px; margin-top: 15px; font-weight: bold; border-radius: 4px; }
+        .feedback.correct { color: var(--correct); background: #e9f7ef; }
+        .feedback.incorrect { color: var(--incorrect); background: #fce8e6; }
+        
+        .controls { margin-top: 20px; display: flex; justify-content: center; }
+        .action-btn { background: var(--primary); color: white; border: none; padding: 10px 25px; border-radius: 6px; font-size: 1rem; cursor: pointer; }
+        .action-btn:hover { background: var(--primary-hover); }
+        .action-btn:disabled { background: #ccc; cursor: not-allowed; }
+        .hidden { display: none !important; }
+        
+        #results { text-align: center; display: none; }
+    </style>
+</head>
+<body style="overflow: hidden">
+
+<div class="container">
+    <h2 id="main-title">Cuestionario: Compra y venta de activos en trading</h2>
+    
+    <!-- Sección del Juego -->
+    <div id="game-area">
+        <div class="progress-bar" id="progress-dots"></div>
+        
+        <div id="questions-wrapper">
+            <!-- Las preguntas se inyectan aquí vía JS -->
+        </div>
+
+        <div id="feedback-area" class="feedback hidden"></div>
+
+        <div class="controls">
+            <button id="verify-btn" class="action-btn" disabled>Verificar</button>
+            <button id="next-btn" class="action-btn hidden">Siguiente</button>
+        </div>
+    </div>
+
+    <!-- Sección de Resultados -->
+    <div id="results">
+        <h1>¡Cuestionario Completado!</h1>
+        <p id="final-score" style="font-size: 1.5rem; margin: 2rem 0;"></p>
+        <button onclick="location.reload()" class="action-btn">Reiniciar</button>
+    </div>
+</div>
+
+<script>
+    // Datos incrustados (Imágenes en Base64)
+    const quizData = [{"question":"En trading, comprar un activo (ir largo) significa que el inversor espera que su precio suba para obtener beneficios.","image":null,"correctIndex":0,"options":["Verdadero","Falso"]},{"question":"Vender un activo en corto (short selling) consiste en vender un activo que no se posee con la expectativa de que su precio baje.","image":null,"correctIndex":0,"options":["Verdadero","Falso"]},{"question":"La compra y venta de activos en trading solo se puede realizar durante el horario de apertura de la bolsa; no es posible operar en mercados 24/7.","image":null,"correctIndex":1,"options":["Verdadero","Falso"]},{"question":"El apalancamiento permite al trader controlar una posición mayor que el capital disponible, aumentando tanto las ganancias como las pérdidas potenciales.","image":null,"correctIndex":0,"options":["Verdadero","Falso"]},{"question":"En el trading de divisas (Forex), comprar la pareja EUR/USD significa que se está vendiendo dólares americanos y comprando euros.","image":null,"correctIndex":0,"options":["Verdadero","Falso"]},{"question":"La estrategia de 'buy and hold' (comprar y mantener) se considera una forma de trading de corto plazo.","image":null,"correctIndex":1,"options":["Verdadero","Falso"]}];
+    
+    let currentIndex = 0;
+    let score = 0;
+    let selectedBtn = null;
+    let attempts = new Array(quizData.length).fill(null); // null, 'correct', 'incorrect'
+
+    const dom = {
+        wrapper: document.getElementById('questions-wrapper'),
+        dots: document.getElementById('progress-dots'),
+        feedback: document.getElementById('feedback-area'),
+        verifyBtn: document.getElementById('verify-btn'),
+        nextBtn: document.getElementById('next-btn'),
+        gameArea: document.getElementById('game-area'),
+        resultsArea: document.getElementById('results'),
+        finalScore: document.getElementById('final-score'),
+        title: document.getElementById('main-title')
+    };
+
+    function init() {
+        renderDots();
+        renderQuestion();
+        
+        dom.verifyBtn.addEventListener('click', checkAnswer);
+        dom.nextBtn.addEventListener('click', nextQuestion);
+    }
+
+    function renderDots() {
+        dom.dots.innerHTML = '';
+        quizData.forEach((_, i) => {
+            const d = document.createElement('div');
+            d.className = 'dot';
+            d.textContent = i + 1;
+            if (i === currentIndex) d.classList.add('active');
+            if (attempts[i] === 'correct') d.classList.add('completed', 'correct');
+            if (attempts[i] === 'incorrect') d.classList.add('completed', 'incorrect');
+            dom.dots.appendChild(d);
+        });
+    }
+
+    function renderQuestion() {
+        if (currentIndex >= quizData.length) {
+            showResults();
+            return;
+        }
+
+        const q = quizData[currentIndex];
+        dom.title.textContent = `Pregunta ${currentIndex + 1} de ${quizData.length}`;
+        
+        // Generar HTML de la pregunta actual
+        let imgHtml = '';
+        if (q.image) {
+            imgHtml = `<div class="img-wrapper"><img src="${q.image}" alt="Imagen"></div>`;
+        }
+
+        const html = `
+            <div class="question-box active">
+                ${imgHtml}
+                <p style="font-size: 1.2rem; font-weight: 500; text-align: center;">${q.question}</p>
+                <div class="options">
+                    ${q.options.map((opt, idx) => 
+                        `<button class="opt-btn" onclick="selectOption(this, ${idx})">${opt}</button>`
+                    ).join('')}
+                </div>
+            </div>
+        `;
+
+        dom.wrapper.innerHTML = html;
+        dom.feedback.className = 'feedback hidden';
+        dom.feedback.textContent = '';
+        selectedBtn = null;
+        
+        // Reset botones
+        dom.verifyBtn.classList.remove('hidden');
+        dom.verifyBtn.disabled = true;
+        dom.nextBtn.classList.add('hidden');
+        
+        renderDots();
+    }
+
+    // Se hace global para poder llamarla desde el HTML inyectado
+    window.selectOption = function(btn, idx) {
+        if (attempts[currentIndex]) return; // Ya respondida
+        
+        // Limpiar selección previa
+        const allBtns = document.querySelectorAll('.opt-btn');
+        allBtns.forEach(b => b.classList.remove('selected'));
+        
+        btn.classList.add('selected');
+        selectedBtn = { element: btn, index: idx };
+        dom.verifyBtn.disabled = false;
+    };
+
+    function checkAnswer() {
+        if (!selectedBtn) return;
+        
+        const q = quizData[currentIndex];
+        const isCorrect = selectedBtn.index === q.correctIndex;
+        
+        // Marcar botones
+        const allBtns = document.querySelectorAll('.opt-btn');
+        allBtns.forEach((btn, idx) => {
+            btn.disabled = true;
+            if (idx === q.correctIndex) btn.classList.add('correct');
+            else if (idx === selectedBtn.index && !isCorrect) btn.classList.add('incorrect');
+        });
+
+        // Feedback
+        dom.feedback.classList.remove('hidden');
+        if (isCorrect) {
+            score++;
+            dom.feedback.textContent = "¡Correcto!";
+            dom.feedback.classList.add('correct');
+            attempts[currentIndex] = 'correct';
+        } else {
+            dom.feedback.textContent = `Incorrecto. La respuesta era: ${q.options[q.correctIndex]}`;
+            dom.feedback.classList.add('incorrect');
+            attempts[currentIndex] = 'incorrect';
+        }
+
+        dom.verifyBtn.classList.add('hidden');
+        dom.nextBtn.classList.remove('hidden');
+        dom.nextBtn.textContent = (currentIndex === quizData.length - 1) ? "Ver Resultados" : "Siguiente";
+        
+        renderDots();
+    }
+
+    function nextQuestion() {
+        currentIndex++;
+        renderQuestion();
+    }
+
+    function showResults() {
+        dom.gameArea.style.display = 'none';
+        dom.resultsArea.style.display = 'block';
+        const percentage = Math.round((score / quizData.length) * 100);
+        dom.finalScore.innerHTML = `Acertaste <b>${score}</b> de <b>${quizData.length}</b> (${percentage}%)`;
+        dom.title.textContent = "Resultados";
+    }
+
+    // Arrancar
+    init();
+</script>
+</body>
+</html>

@@ -1,0 +1,198 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test: Cómo funciona una bolsa de valores</title>
+    <script>
+        window.MathJax = { tex: { inlineMath: [['$', '$'], ['\\(', '\\)']] }, svg: { fontCache: 'global' } };
+    </script>
+    <script type="text/javascript" id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
+    <style>
+                :root { --primary: #007bff; --success: #28a745; --danger: #dc3545; --bg: #f4f4f9; --white: #fff; --text: #333; }
+                body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; max-width: 900px; margin: 0 auto; padding: 20px; background: var(--bg); color: var(--text); }
+                h1 { text-align: center; color: var(--primary); margin-bottom: 30px; }
+                .hidden { display: none !important; }
+                .card { background: var(--white); padding: 2rem; border-radius: 12px; box-shadow: 0 4px 10px rgba(0,0,0,0.1); }
+                .question-content-wrapper { display: flex; flex-direction: column; gap: 20px; align-items: center; margin-bottom: 20px; }
+                #img-container { width: 100%; text-align: center; }
+                #img-container img { max-width: 100%; height: auto; max-height: 250px; border-radius: 8px; border: 1px solid #ddd; cursor: zoom-in; transition: transform 0.2s; object-fit: cover; }
+                #img-container img:hover { transform: scale(1.02); box-shadow: 0 4px 8px rgba(0,0,0,0.15); }
+                #q-text-container { width: 100%; }
+                #q-text { font-size: 1.25rem; font-weight: 500; line-height: 1.5; }
+                @media(min-width: 700px) { .question-content-wrapper { flex-direction: row; align-items: flex-start; } #img-container { flex: 0 0 250px; } #q-text-container { flex: 1; } }
+                .progress { display: flex; gap: 6px; justify-content: center; margin-bottom: 25px; flex-wrap: wrap; }
+                .dot { width: 32px; height: 32px; background: #e0e0e0; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 0.9rem; color: #555; cursor: default; }
+                .dot.active { background: var(--primary); color: white; transform: scale(1.1); }
+                .dot.correct { background: var(--success); color: white; }
+                .dot.incorrect { background: var(--danger); color: white; }
+                .options { display: grid; gap: 12px; margin-top: 10px; }
+                @media(min-width:600px) { .options { grid-template-columns: 1fr 1fr; } }
+                button { padding: 15px; border: 1px solid #ccc; background: #f8f9fa; border-radius: 8px; text-align: left; cursor: pointer; transition: all 0.2s; font-size: 1rem; color: var(--text); }
+                button:hover:not(:disabled) { background: #e2e6ea; transform: translateY(-2px); }
+                button.selected { background: var(--primary); color: white; border-color: var(--primary); font-weight: 600; }
+                button.correct { background: var(--success) !important; color: white !important; border-color: var(--success); }
+                button.incorrect { background: var(--danger) !important; color: white !important; border-color: var(--danger); }
+                button:disabled { cursor: default; opacity: 0.9; }
+                .actions { margin-top: 25px; display: flex; justify-content: center; }
+                .action-btn { background: var(--primary); color: white; border: none; padding: 12px 24px; border-radius: 6px; cursor: pointer; font-size: 1.1rem; width: 100%; max-width: 300px; font-weight: 600; }
+                .action-btn:hover { background: #0056b3; }
+                .feedback { text-align: center; margin-top: 20px; font-weight: bold; padding: 15px; border-radius: 8px; font-size: 1.1rem; }
+                .feedback.correct { background: #d4edda; color: #155724; border: 1px solid #c3e6cb; }
+                .feedback.incorrect { background: #f8d7da; color: #721c24; border: 1px solid #f5c6cb; }
+                .modal-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background-color: rgba(0, 0, 0, 0.85); z-index: 2000; justify-content: center; align-items: center; cursor: zoom-out; backdrop-filter: blur(5px); }
+                .modal-overlay.active { display: flex; animation: fadeIn 0.2s; }
+                .modal-image { max-width: 95%; max-height: 95vh; object-fit: contain; border-radius: 4px; box-shadow: 0 0 20px rgba(0,0,0,0.5); }
+                @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+            </style>
+</head>
+<body>
+    <h1>Cómo funciona una bolsa de valores</h1>
+
+    <div id="quiz-app">
+        <div id="question-screen">
+            <div id="progress" class="progress"></div>
+            <div class="card">
+                <h3 id="q-header" style="color: #666; margin-top: 0;">Pregunta 1</h3>
+                <div class="question-content-wrapper">
+                    <div id="img-container" class="hidden"></div>
+                    <div id="q-text-container">
+                        <div id="q-text"></div>
+                    </div>
+                </div>
+                <div id="options" class="options"></div>
+                <div id="feedback" class="feedback hidden"></div>
+                <div class="actions">
+                    <button id="verify-btn" class="action-btn" onclick="verify()" disabled>Verificar Respuesta</button>
+                    <button id="next-btn" class="action-btn hidden" onclick="next()">Siguiente Pregunta</button>
+                </div>
+            </div>
+        </div>
+        <div id="results-screen" class="hidden card" style="text-align: center;">
+            <h2 style="color: var(--primary);">Resultados Finales</h2>
+            <p id="final-score" style="font-size: 2rem; margin: 2rem 0; font-weight: bold;"></p>
+            <button class="action-btn" onclick="location.reload()">Reiniciar Test</button>
+        </div>
+    </div>
+    <div id="image-modal" class="modal-overlay" onclick="closeModal()">
+        <img id="modal-image" class="modal-image" src="" alt="Imagen ampliada">
+    </div>
+
+    <script>
+        const questions = [{"text":"¿Cuál es la función principal de una bolsa de valores en la economía?","img":null,"correctIdx":2,"options":["Garantizar que ningún inversionista pierda dinero al comprar acciones de empresas públicas.","Fijar de manera unilateral los precios de todos los productos de consumo básico.","Facilitar el contacto directo entre empresas que buscan financiamiento e inversionistas que buscan rentabilidad.","Prestar dinero directamente a los gobiernos sin necesidad de emitir bonos o títulos de deuda."]},{"text":"¿Qué representa exactamente una acción adquirida en la bolsa de valores?","img":null,"correctIdx":1,"options":["Un derecho de cobro de un préstamo con una tasa de interés fija garantizada por el Estado.","Una parte proporcional del capital social de una empresa, convirtiendo al comprador en socio-propietario.","Un título de deuda que la empresa debe reembolsar obligatoriamente al cabo de un año.","Un contrato de arrendamiento sobre los bienes físicos e inmuebles de una compañía."]},{"text":"¿Cómo se determina el precio de las acciones en el libre mercado de la bolsa?","img":null,"correctIdx":3,"options":["Por un comité regulador estatal que asigna el valor basándose únicamente en la antigüedad de la empresa.","Por decisión exclusiva del director general (CEO) de la empresa emisora al final de cada jornada.","Mediante una fórmula fija donde el precio es siempre igual a los ingresos anuales divididos por $10$.","A través del libre juego de la oferta y la demanda de los participantes del mercado."]},{"text":"¿Qué diferencia principal existe entre el mercado primario y el mercado secundario?","img":null,"correctIdx":1,"options":["En el primario se negocian criptomonedas y en el secundario se negocian acciones tradicionales.","En el primario la empresa recibe el capital directamente de la venta inicial; en el secundario se negocian títulos ya existentes entre inversionistas.","En el primario operan solo inversionistas extranjeros, mientras que en el secundario operan los locales.","En el primario se comercializan materias primas y en el secundario se realizan las ofertas públicas de venta."]},{"text":"¿Quiénes son los intermediarios autorizados legalmente para realizar operaciones de compra y venta de valores en nombre de los inversionistas?","img":null,"correctIdx":0,"options":["Las sociedades de corretaje o casas de bolsa (brokers).","Los auditores externos de las empresas que cotizan.","Cualquier ciudadano con una cuenta de ahorros activa en un banco comercial.","Los bancos centrales de cada país de forma exclusiva."]},{"text":"En el contexto bursátil, ¿qué es un índice bursátil (como el S&P 500 o el IBEX 35)?","img":null,"correctIdx":0,"options":["Una medida estadística que refleja el rendimiento y la tendencia de un grupo representativo de acciones.","El límite máximo de fluctuación de precio que se le permite a una sola acción en un día.","Un listado de todas las empresas que han quebrado durante el último año fiscal.","El porcentaje de impuestos que deben pagar los inversionistas por sus ganancias de capital."]},{"text":"¿Qué significa que una empresa realice una Oferta Pública Inicial (OPI o IPO por sus siglas en inglés)?","img":null,"correctIdx":3,"options":["Que la empresa ha decidido declararse en bancarrota y liquidar todos sus activos al público.","Que la empresa absorbe a su principal competidor mediante un intercambio de acciones privadas.","Que la junta directiva ha decidido recomprar todas las acciones en circulación para volver a ser privada.","Que la empresa vende por primera vez sus acciones al público en general para cotizar en la bolsa."]},{"text":"¿De qué manera un inversionista puede obtener ganancias al invertir en acciones de la bolsa?","img":null,"correctIdx":1,"options":["Únicamente mediante el cobro de un salario mensual garantizado por la bolsa de valores.","A través de la apreciación del precio de la acción (ganancia de capital) y mediante el cobro de dividendos.","A través de la devolución del capital inicial más un interés fijo anual determinado por el banco central.","Exclusivamente cuando la empresa emisora decide cerrar sus operaciones y reparte sus activos netos."]}];
+        let currentIdx = 0;
+        let score = 0;
+        let selectedBtn = null;
+        let results = new Array(questions.length).fill(null); 
+
+        function init() { renderQuestion(); updateProgress(); }
+
+        function openModal(src) {
+            const modal = document.getElementById('image-modal');
+            const img = document.getElementById('modal-image');
+            img.src = src;
+            modal.classList.add('active');
+        }
+        function closeModal() { document.getElementById('image-modal').classList.remove('active'); }
+
+        function updateProgress() {
+            const container = document.getElementById('progress');
+            container.innerHTML = '';
+            questions.forEach((_, i) => {
+                const dot = document.createElement('div');
+                dot.className = 'dot';
+                dot.textContent = i + 1;
+                if(i === currentIdx) dot.classList.add('active');
+                if(results[i] === 'correct') dot.classList.add('correct');
+                if(results[i] === 'incorrect') dot.classList.add('incorrect');
+                container.appendChild(dot);
+            });
+        }
+
+        function renderQuestion() {
+            const q = questions[currentIdx];
+            document.getElementById('q-header').textContent = 'Pregunta ' + (currentIdx + 1) + ' de ' + questions.length;
+            const imgDiv = document.getElementById('img-container');
+            if (q.img) {
+                imgDiv.innerHTML = '<img src="' + q.img + '" onclick="openModal(this.src)" title="Clic para ampliar">';
+                imgDiv.classList.remove('hidden');
+            } else {
+                imgDiv.innerHTML = '';
+                imgDiv.classList.add('hidden');
+            }
+            const txtDiv = document.getElementById('q-text');
+            txtDiv.textContent = q.text;
+            const optsDiv = document.getElementById('options');
+            optsDiv.innerHTML = '';
+            selectedBtn = null;
+            q.options.forEach((opt, idx) => {
+                const btn = document.createElement('button');
+                btn.onclick = () => selectOption(btn, idx);
+                btn.dataset.idx = idx;
+                const label = document.createElement('b');
+                label.textContent = ['A','B','C','D'][idx] + ') ';
+                btn.appendChild(label);
+                btn.appendChild(document.createTextNode(opt));
+                optsDiv.appendChild(btn);
+            });
+            document.getElementById('feedback').className = 'feedback hidden';
+            document.getElementById('verify-btn').classList.remove('hidden');
+            document.getElementById('verify-btn').disabled = true;
+            document.getElementById('next-btn').classList.add('hidden');
+            if(window.MathJax && window.MathJax.typesetPromise) {
+                window.MathJax.typesetPromise([txtDiv, optsDiv]).catch(e => console.log(e));
+            }
+        }
+
+        function selectOption(btn, idx) {
+            if(document.getElementById('verify-btn').classList.contains('hidden')) return; 
+            if(selectedBtn) selectedBtn.classList.remove('selected');
+            selectedBtn = btn;
+            btn.classList.add('selected');
+            document.getElementById('verify-btn').disabled = false;
+        }
+
+        function verify() {
+            if(!selectedBtn) return;
+            const q = questions[currentIdx];
+            const userIdx = parseInt(selectedBtn.dataset.idx);
+            const optsDiv = document.getElementById('options');
+            const btns = optsDiv.getElementsByTagName('button');
+            const feedback = document.getElementById('feedback');
+            for(let b of btns) b.disabled = true;
+            const isCorrect = userIdx === q.correctIdx;
+            if(isCorrect) {
+                score++;
+                selectedBtn.classList.add('correct');
+                feedback.textContent = '¡Correcto!';
+                feedback.className = 'feedback correct';
+                results[currentIdx] = 'correct';
+            } else {
+                selectedBtn.classList.add('incorrect');
+                btns[q.correctIdx].classList.add('correct');
+                feedback.textContent = 'Incorrecto. La respuesta era la opción ' + ['A','B','C','D'][q.correctIdx];
+                feedback.className = 'feedback incorrect';
+                results[currentIdx] = 'incorrect';
+            }
+            document.getElementById('verify-btn').classList.add('hidden');
+            const nextBtn = document.getElementById('next-btn');
+            nextBtn.textContent = (currentIdx === questions.length - 1) ? 'Ver Resultados Finales' : 'Siguiente Pregunta';
+            nextBtn.classList.remove('hidden');
+            updateProgress();
+        }
+
+        function next() {
+            if(currentIdx < questions.length - 1) {
+                currentIdx++;
+                renderQuestion();
+                updateProgress();
+            } else {
+                showResults();
+            }
+        }
+
+        init();
+    </script>
+</body>
+</html>

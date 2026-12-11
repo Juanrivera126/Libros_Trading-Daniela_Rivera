@@ -1,0 +1,657 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Evaluación: Gráficos de Precios</title>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style id="estilosClon">
+        
+        /* --- ESTILOS GLOBALES Y RESET --- */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: radial-gradient(circle at top, #1e293b 0%, #0f172a 100%);
+            color: #f8fafc;
+            display: flex;
+            flex-direction: column; 
+            justify-content: space-between; 
+            align-items: center;
+            min-height: 100vh;
+            padding: 10px;
+            overflow-x: hidden;
+            transition: background-color 0.5s ease; 
+        }
+
+        .container {
+            background-color: rgba(30, 41, 59, 0.7); 
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            padding: 25px;
+            border-radius: 16px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4); 
+            text-align: center;
+            max-width: 800px;
+            width: 100%; 
+            margin-bottom: 15px; 
+            transition: opacity 0.4s ease-in-out, transform 0.4s ease-in-out;
+            opacity: 1;
+            transform: translateY(0);
+            border: 1px solid rgba(56, 189, 248, 0.15); 
+        }
+        .container.fade-out { opacity: 0; transform: translateY(-20px); }
+        .container.fade-in { opacity: 1; transform: translateY(0); }
+
+        /* --- TÍTULOS --- */
+        h1, h2, h3 {
+            font-family: 'Space Grotesk', sans-serif;
+            font-weight: 700;
+            margin-bottom: 15px;
+            letter-spacing: -0.02em;
+        }
+        h1 { 
+            color: #38bdf8; 
+            font-size: 2.1em; 
+            text-shadow: 0 0 20px rgba(56, 189, 248, 0.2);
+        }
+        h2 { 
+            color: #10b981; 
+            font-size: 1.5em; 
+            margin-top: 15px; 
+            margin-bottom: 8px; 
+        }
+
+        /* --- SECCIONES Y INPUTS --- */
+        .input-seccion, .resultados-seccion {
+            margin-bottom: 20px; 
+            display: flex; 
+            flex-direction: column;
+            align-items: center; 
+            gap: 12px; 
+        }
+        
+        .opciones-configuracion {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 10px;
+            width: 100%;
+            margin-bottom: 10px;
+        }
+
+        label { 
+            font-size: 1.1em; 
+            color: #94a3b8; 
+        } 
+
+        input[type="text"], select {
+            padding: 10px 12px; 
+            border-radius: 8px; 
+            border: 2px solid #334155;
+            font-size: 1em; 
+            width: 90%; 
+            max-width: 350px; 
+            background-color: #0f172a; 
+            color: #f8fafc;
+            font-family: 'Inter', sans-serif;
+            transition: border-color 0.3s;
+        }
+        input[type="text"]:focus, select:focus {
+            outline: none;
+            border-color: #38bdf8;
+        }
+        select { cursor: pointer; max-width: 170px; }
+        
+        input[type="text"]:required:invalid { border-color: #ef4444; }
+
+        /* --- BOTONES --- */
+        button {
+            color: white; 
+            border: none;
+            padding: 11px 24px; 
+            border-radius: 30px; 
+            font-size: 0.95em; 
+            font-weight: 600; 
+            cursor: pointer;
+            transition: transform 0.2s ease, box-shadow 0.3s ease, background-image 0.3s ease; 
+            font-family: 'Space Grotesk', sans-serif;
+        }
+        button:hover:not(:disabled) { 
+            transform: translateY(-2px); 
+            box-shadow: 0 8px 20px rgba(0,0,0,0.3); 
+        }
+        button:active:not(:disabled) { 
+            transform: translateY(0); 
+        }
+        button:disabled { 
+            background-image: linear-gradient(135deg, #334155 0%, #1e293b 100%) !important; 
+            box-shadow: none !important; 
+            opacity: 0.5 !important; 
+            cursor: not-allowed;
+            color: #64748b;
+        }
+        
+        button#generarBtn {
+            background-image: linear-gradient(135deg, #0ea5e9 0%, #2563eb 100%);
+            box-shadow: 0 4px 14px rgba(14, 165, 233, 0.3);
+        }
+        button#generarBtn:hover:not(:disabled) { 
+            background-image: linear-gradient(135deg, #38bdf8 0%, #3b82f6 100%); 
+        }
+
+        .secondary-button {
+            background-image: linear-gradient(135deg, #6366f1 0%, #4f46e5 100%);
+            box-shadow: 0 4px 14px rgba(99, 102, 241, 0.3);
+        }
+        .secondary-button:hover:not(:disabled) { 
+            background-image: linear-gradient(135deg, #818cf8 0%, #6366f1 100%); 
+        }
+        
+        .navegacion-seccion {
+            display: flex; 
+            flex-wrap: wrap; 
+            justify-content: center; 
+            align-items: center;
+            width: 100%; 
+            max-width: 450px; 
+            margin: 20px auto 0 auto; 
+            gap: 12px; 
+        }
+        .navegacion-seccion button { flex-grow: 1; min-width: 130px; }
+
+        button#anteriorBtn { 
+            background-image: linear-gradient(135deg, #475569 0%, #334155 100%); 
+        }
+        button#anteriorBtn:hover:not(:disabled) { 
+            background-image: linear-gradient(135deg, #64748b 0%, #475569 100%); 
+        }
+
+        button#siguienteBtn { 
+            background-image: linear-gradient(135deg, #10b981 0%, #059669 100%); 
+            box-shadow: 0 4px 14px rgba(16, 185, 129, 0.3);
+        }
+        button#siguienteBtn:hover:not(:disabled) { 
+            background-image: linear-gradient(135deg, #34d399 0%, #10b981 100%); 
+        }
+
+
+        /* --- CONTENEDORES DE JUEGO --- */
+        .frase-container {
+            background-color: #0f172a; 
+            padding: 20px; 
+            border-radius: 12px;
+            margin-bottom: 25px; 
+            min-height: 70px; 
+            display: flex; 
+            flex-wrap: wrap; 
+            justify-content: center; 
+            align-items: center; 
+            gap: 8px; 
+            font-size: 1.15em; 
+            line-height: 1.8; 
+            color: #e2e8f0; 
+            border: 1px solid #1e293b;
+        }
+        .palabra-frase { padding: 4px 0; } 
+
+        .hueco {
+            display: inline-block; 
+            min-width: 90px; 
+            max-width: 160px; 
+            width: auto; 
+            padding: 0 8px; 
+            height: 36px; 
+            border: 2px dashed #38bdf8; 
+            border-radius: 8px; 
+            margin: 0 5px; 
+            background-color: rgba(56, 189, 248, 0.05); 
+            color: #38bdf8; 
+            text-align: center; 
+            line-height: 32px; 
+            font-weight: 600;
+            transition: background-color 0.3s ease, border-color 0.3s ease, transform 0.2s ease, color 0.3s ease;
+            overflow: hidden; 
+            text-overflow: ellipsis; 
+            white-space: nowrap; 
+            font-size: 0.95em; 
+        }
+        .hueco.drag-over { 
+            background-color: rgba(56, 189, 248, 0.2); 
+            border-style: solid; 
+            transform: scale(1.03); 
+        }
+        .hueco.correcto { 
+            border: 2px solid #10b981; 
+            background-color: rgba(16, 185, 129, 0.15); 
+            color: #10b981; 
+            text-shadow: 0 0 8px rgba(16, 185, 129, 0.3);
+        }
+        .hueco.revelado { 
+            border: 2px solid #f59e0b; 
+            background-color: rgba(245, 158, 11, 0.15); 
+            color: #f59e0b; 
+        }
+        .hueco.error-llenado { 
+            border: 2px solid #ef4444; 
+            background-color: rgba(239, 68, 68, 0.15); 
+            color: #ef4444;
+        }
+
+        .palabras-arrastrables-container {
+            display: flex; 
+            justify-content: center; 
+            flex-wrap: wrap;
+            gap: 12px; 
+            padding: 15px; 
+            margin-bottom: 20px; 
+            min-height: 50px; 
+        }
+        .palabra-arrastrable {
+            background-image: linear-gradient(135deg, #38bdf8 0%, #0284c7 100%); 
+            color: #ffffff; 
+            padding: 8px 18px; 
+            border-radius: 20px; 
+            cursor: grab; 
+            font-weight: 600;
+            transition: transform 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.2); 
+            user-select: none; 
+            font-size: 0.95em; 
+        }
+        .palabra-arrastrable:hover:not(.arrastrando):not(.usada) { 
+            transform: scale(1.08); 
+            box-shadow: 0 6px 15px rgba(56, 189, 248, 0.4); 
+        }
+        .palabra-arrastrable.arrastrando { 
+            opacity: 0.5; 
+            cursor: grabbing; 
+            transform: scale(1.05); 
+        }
+        .palabra-arrastrable.usada { 
+            opacity: 0.25; 
+            cursor: default; 
+            pointer-events: none; 
+            background-image: none;
+            background-color: #334155; 
+            color: #64748b; 
+            box-shadow: none; 
+        }
+
+        /* --- MENSAJES Y PROGRESO --- */
+        .mensaje-feedback, .mensaje-api {
+            font-size: 1em; 
+            font-weight: 600; 
+            margin-top: 15px; 
+            min-height: 28px; 
+            padding: 10px 14px;
+            transition: opacity 0.3s ease, transform 0.3s ease; 
+            border-radius: 8px;
+        }
+        .mensaje-api { color: #38bdf8; background-color: rgba(0,0,0,0.2); }
+        .mensaje-feedback.exito { color: #10b981; background-color: rgba(16, 185, 129, 0.1); border: 1px solid rgba(16, 185, 129, 0.2); }
+        .mensaje-feedback.error { color: #ef4444; background-color: rgba(239, 68, 68, 0.1); border: 1px solid rgba(239, 68, 68, 0.2); }
+        .mensaje-feedback.info { color: #38bdf8; background-color: rgba(56, 189, 248, 0.1); border: 1px solid rgba(56, 189, 248, 0.2); }
+        .mensaje-feedback.hidden-message { opacity: 0; transform: translateY(-10px); pointer-events: none;}
+
+        .progreso-evaluacion { 
+            font-size: 0.95em; 
+            margin-bottom: 8px; 
+            color: #94a3b8; 
+            font-weight: 500;
+        }
+        .resultados-seccion p { font-size: 1.1em; margin: 8px 0; } 
+        .resultados-seccion strong { color: #38bdf8; }
+        .hidden { display: none !important; }
+        
+        footer { 
+            text-align: center; 
+            padding: 15px 10px; 
+            font-size: 0.85em; 
+            color: #475569; 
+            width: 100%; 
+            border-top: 1px solid rgba(255, 255, 255, 0.03);
+            margin-top: 20px;
+        }
+
+        /* --- ANIMACIONES --- */
+        @keyframes pulsoVerdeAnim {
+            0% { background-color: rgba(16, 185, 129, 0.15); transform: scale(1); }
+            50% { background-color: rgba(16, 185, 129, 0.4); transform: scale(1.05); }
+            100% { background-color: rgba(16, 185, 129, 0.15); transform: scale(1); }
+        }
+        .hueco.acierto-animado { animation: pulsoVerdeAnim 0.5s ease-out; }
+
+        @keyframes temblorRojoAnim {
+            0%, 100% { transform: translateX(0); }
+            10%, 30%, 50%, 70%, 90% { transform: translateX(-4px); }
+            20%, 40%, 60%, 80% { transform: translateX(4px); }
+        }
+        .hueco.fallo-animado { animation: temblorRojoAnim 0.3s linear; border-color: #ef4444 !important; }
+        .mensaje-feedback.error-animado { animation: temblorRojoAnim 0.4s linear; }
+
+        .ejercicio-estado-indicador-container { 
+            display: flex; 
+            align-items: center; 
+            justify-content: center; 
+            margin-bottom: 12px; 
+        }
+        .ejercicio-estado-indicador {
+            display: inline-block; 
+            width: 14px; 
+            height: 14px; 
+            border-radius: 50%; 
+            margin-left: 10px; 
+            vertical-align: middle; 
+            border: 1px solid rgba(255,255,255,0.15);
+            transition: background-color 0.3s ease;
+        }
+        .ejercicio-estado-indicador.perfecto { background-color: #10b981; box-shadow: 0 0 8px #10b981; }
+        .ejercicio-estado-indicador.con-errores { background-color: #f59e0b; box-shadow: 0 0 8px #f59e0b; }
+        .ejercicio-estado-indicador.pendiente { background-color: #38bdf8; box-shadow: 0 0 8px #38bdf8; }
+        .ejercicio-estado-indicador.vacio { background-color: rgba(255,255,255,0.1); }
+
+        #api-progress-bar-container {
+            width: 80%; max-width: 350px; background-color: rgba(255,255,255,0.2);
+            border-radius: 5px; margin-top: 8px; height: 8px; overflow: hidden; 
+        }
+        #api-progress-bar { width: 0%; height: 100%; background-color: #38bdf8; transition: width 0.5s ease-out; }
+
+        /* --- MEDIA QUERIES --- */
+        @media (min-width: 600px) { 
+            body { padding: 25px; }
+            .container { padding: 35px; }
+            h1 { font-size: 2.4em; }
+            button { padding: 12px 28px; font-size: 1em; }
+            .frase-container { font-size: 1.25em; gap: 8px; padding: 25px; }
+            .hueco { min-width: 95px; max-width: 160px; height: 38px; line-height: 34px; }
+            .palabras-arrastrables-container { gap: 14px; padding: 18px; }
+            .ejercicio-estado-indicador { width: 16px; height: 16px; }
+            #api-progress-bar-container { height: 10px; max-width: 400px; }
+        }
+    
+        #generadorSeccion { display: none !important; } 
+        .container { margin-top: 20px; } 
+    </style>
+</head>
+<body>
+    <div class="container" id="mainContainer">
+        <h1>📝 Evaluación: Completa la Frase</h1>
+        <p style="text-align:center; color: #94a3b8; font-size:1.1rem; margin-bottom:20px; font-weight: 500;">Tema: Cómo funciona un gráfico de precios 📈</p>
+        <div id="evaluacionSeccion">
+             <div class="ejercicio-estado-indicador-container">
+                 <h2 id="tituloEjercicio"></h2>
+                 <span id="estadoEjercicioActualIndicador" class="ejercicio-estado-indicador vacio"></span>
+            </div>
+            <div class="progreso-evaluacion" id="progresoTexto"></div>
+            <div id="fraseContainer" class="frase-container"></div>
+            <div id="palabrasArrastrablesContainer" class="palabras-arrastrables-container"></div>
+            <div id="mensajeFeedback" class="mensaje-feedback hidden-message" aria-live="polite"></div>
+            <div class="navegacion-seccion">
+                <button id="anteriorBtn" class="hidden">⬅️ Anterior</button>
+                <button id="siguienteBtn" disabled>Siguiente ➡️</button>
+            </div>
+        </div>
+        <div id="resultadosSeccion" class="resultados-seccion hidden">
+            <h2>🎉 ¡Evaluación Completada! 🎉</h2>
+            <p>Aciertos totales: <strong id="puntajeFinal">X</strong> de <strong id="totalAciertosPosibles">Y</strong> posibles.</p>
+            <p>Ejercicios perfectos: <strong id="ejerciciosPerfectos">X</strong> de <strong id="numTotalEjerciciosResultadosClon">5</strong>.</p>
+            <p id="mensajeResultadoFinal"></p>
+            <button id="revisarBtn" class="secondary-button">🧐 Revisar Mis Respuestas</button>
+        </div>
+    </div>
+    <footer>Aplicación creada por Juan Guillermo Rivera Berrío y Jesús Manuel Muñoz Calle con tecnología Gemini 2.5 Pro Review</footer>
+    <script>
+        const mainContainerClone = document.getElementById('mainContainer');
+        const evaluacionSeccion = document.getElementById('evaluacionSeccion');
+        const resultadosSeccion = document.getElementById('resultadosSeccion');
+        const tituloEjercicioElem = document.getElementById('tituloEjercicio');
+        const estadoEjercicioActualIndicadorElem = document.getElementById('estadoEjercicioActualIndicador');
+        const progresoTextoElem = document.getElementById('progresoTexto');
+        const fraseContainer = document.getElementById('fraseContainer');
+        const palabrasArrastrablesContainer = document.getElementById('palabrasArrastrablesContainer');
+        const mensajeFeedback = document.getElementById('mensajeFeedback');
+        const anteriorBtn = document.getElementById('anteriorBtn');
+        const siguienteBtn = document.getElementById('siguienteBtn');
+        const puntajeFinalElem = document.getElementById('puntajeFinal');
+        const totalAciertosPosiblesElem = document.getElementById('totalAciertosPosibles');
+        const ejerciciosPerfectosElem = document.getElementById('ejerciciosPerfectos');
+        const numTotalEjerciciosResultadosElemClon = document.getElementById('numTotalEjerciciosResultadosClon');
+        const mensajeResultadoFinalElem = document.getElementById('mensajeResultadoFinal');
+        const revisarBtn = document.getElementById('revisarBtn');
+
+        const MAX_INTENTOS_FALLIDOS_POR_HUECO_CLON = 1;
+
+        // Nuevos datos enfocados en "Cómo funciona un gráfico de precios"
+        let evaluacionDataClon = [
+            {
+                "fraseOriginalGlobal": "El eje vertical de un gráfico de precios muestra el valor del activo, mientras que el eje horizontal representa el tiempo.",
+                "fraseConFormatoOriginal": ["El", "eje", "vertical", "de", "un", "gráfico", "de", "precios", "muestra", "el", "valor", "del", "activo,", "mientras", "que", "el", "eje", "horizontal", "representa", "el", "tiempo."],
+                "fraseActualConHuecos": [
+                    "El", "eje",
+                    {"esHueco":true,"indiceOriginal":2,"respondido":false,"correcto":false,"revelado":false,"intentos":0,"palabraUsuario":""},
+                    "de", "un", "gráfico", "de", "precios", "muestra", "el",
+                    {"esHueco":true,"indiceOriginal":10,"respondido":false,"correcto":false,"revelado":false,"intentos":0,"palabraUsuario":""},
+                    "del", "activo,", "mientras", "que", "el", "eje",
+                    {"esHueco":true,"indiceOriginal":17,"respondido":false,"correcto":false,"revelado":false,"intentos":0,"palabraUsuario":""},
+                    "representa", "el",
+                    {"esHueco":true,"indiceOriginal":20,"respondido":false,"correcto":false,"revelado":false,"intentos":0,"palabraUsuario":""}
+                ],
+                "palabrasMezcladasParaArrastrar": ["horizontal", "vertical", "tiempo.", "valor"],
+                "totalHuecosEjercicio": 4,
+                "estadoCompletitud": "vacio"
+            },
+            {
+                "fraseOriginalGlobal": "Cada vela japonesa representa un marco de tiempo específico y resume el precio de apertura, máximo, mínimo y cierre.",
+                "fraseConFormatoOriginal": ["Cada", "vela", "japonesa", "representa", "un", "marco", "de", "tiempo", "específico", "y", "resume", "el", "precio", "de", "apertura,", "máximo,", "mínimo", "y", "cierre."],
+                "fraseActualConHuecos": [
+                    "Cada",
+                    {"esHueco":true,"indiceOriginal":1,"respondido":false,"correcto":false,"revelado":false,"intentos":0,"palabraUsuario":""},
+                    "japonesa", "representa", "un", "marco", "de",
+                    {"esHueco":true,"indiceOriginal":7,"respondido":false,"correcto":false,"revelado":false,"intentos":0,"palabraUsuario":""},
+                    "específico", "y", "resume", "el", "precio", "de",
+                    {"esHueco":true,"indiceOriginal":14,"respondido":false,"correcto":false,"revelado":false,"intentos":0,"palabraUsuario":""},
+                    "máximo,", "mínimo", "y",
+                    {"esHueco":true,"indiceOriginal":18,"respondido":false,"correcto":false,"revelado":false,"intentos":0,"palabraUsuario":""}
+                ],
+                "palabrasMezcladasParaArrastrar": ["cierre.", "vela", "apertura,", "tiempo"],
+                "totalHuecosEjercicio": 4,
+                "estadoCompletitud": "vacio"
+            },
+            {
+                "fraseOriginalGlobal": "Una tendencia alcista se caracteriza por máximos y mínimos cada vez más altos en el gráfico de cotizaciones.",
+                "fraseConFormatoOriginal": ["Una", "tendencia", "alcista", "se", "caracteriza", "por", "máximos", "y", "mínimos", "cada", "vez", "más", "altos", "en", "el", "gráfico", "de", "cotizaciones."],
+                "fraseActualConHuecos": [
+                    "Una",
+                    {"esHueco":true,"indiceOriginal":1,"respondido":false,"correcto":false,"revelado":false,"intentos":0,"palabraUsuario":""},
+                    {"esHueco":true,"indiceOriginal":2,"respondido":false,"correcto":false,"revelado":false,"intentos":0,"palabraUsuario":""},
+                    "se", "caracteriza", "por",
+                    {"esHueco":true,"indiceOriginal":6,"respondido":false,"correcto":false,"revelado":false,"intentos":0,"palabraUsuario":""},
+                    "y",
+                    {"esHueco":true,"indiceOriginal":8,"respondido":false,"correcto":false,"revelado":false,"intentos":0,"palabraUsuario":""},
+                    "cada", "vez", "más", "altos", "en", "el", "gráfico", "de", "cotizaciones."
+                ],
+                "palabrasMezcladasParaArrastrar": ["máximos", "tendencia", "mínimos", "alcista"],
+                "totalHuecosEjercicio": 4,
+                "estadoCompletitud": "vacio"
+            },
+            {
+                "fraseOriginalGlobal": "El gráfico de líneas solo une los precios de cierre de cada sesión, simplificando la visualización del mercado.",
+                "fraseConFormatoOriginal": ["El", "gráfico", "de", "líneas", "solo", "une", "los", "precios", "de", "cierre", "de", "cada", "sesión,", "simplificando", "la", "visualización", "del", "mercado."],
+                "fraseActualConHuecos": [
+                    "El", "gráfico", "de",
+                    {"esHueco":true,"indiceOriginal":3,"respondido":false,"correcto":false,"revelado":false,"intentos":0,"palabraUsuario":""},
+                    "solo", "une", "los", "precios", "de",
+                    {"esHueco":true,"indiceOriginal":9,"respondido":false,"correcto":false,"revelado":false,"intentos":0,"palabraUsuario":""},
+                    "de", "cada", "sesión,", "simplificando", "la", "visualización", "del",
+                    {"esHueco":true,"indiceOriginal":17,"respondido":false,"correcto":false,"revelado":false,"intentos":0,"palabraUsuario":""}
+                ],
+                "palabrasMezcladasParaArrastrar": ["cierre", "mercado.", "líneas"],
+                "totalHuecosEjercicio": 3,
+                "estadoCompletitud": "vacio"
+            },
+            {
+                "fraseOriginalGlobal": "Los soportes representan zonas donde el precio tiende a rebotar al alza debido a una fuerte presión de compra.",
+                "fraseConFormatoOriginal": ["Los", "soportes", "representan", "zonas", "donde", "el", "precio", "tiende", "a", "rebotar", "al", "alza", "debido", "a", "una", "fuerte", "presión", "de", "compra."],
+                "fraseActualConHuecos": [
+                    "Los",
+                    {"esHueco":true,"indiceOriginal":1,"respondido":false,"correcto":false,"revelado":false,"intentos":0,"palabraUsuario":""},
+                    "representan", "zonas", "donde", "el", "precio", "tiende", "a",
+                    {"esHueco":true,"indiceOriginal":9,"respondido":false,"correcto":false,"revelado":false,"intentos":0,"palabraUsuario":""},
+                    "al", "alza", "debido", "a", "una", "fuerte", "presión", "de",
+                    {"esHueco":true,"indiceOriginal":18,"respondido":false,"correcto":false,"revelado":false,"intentos":0,"palabraUsuario":""}
+                ],
+                "palabrasMezcladasParaArrastrar": ["rebotar", "compra.", "soportes"],
+                "totalHuecosEjercicio": 3,
+                "estadoCompletitud": "vacio"
+            }
+        ];
+
+        let ejercicioActualIdxClon = 0;
+        let palabraArrastradaElementClon = null;
+        let puntajeTotalClon = 0;
+        let totalHuecosEvaluacionClon = 0;
+        evaluacionDataClon.forEach(ej => totalHuecosEvaluacionClon += ej.totalHuecosEjercicio);
+        let numEjerciciosPerfectosClon = 0;
+
+        async function mostrarSeccionConAnimacionClon(seccionAMostrar) {
+            if(mainContainerClone) mainContainerClone.classList.add('fade-out');
+            await new Promise(resolve => setTimeout(resolve, 300)); 
+            [evaluacionSeccion, resultadosSeccion].forEach(s => s.classList.add('hidden'));
+            seccionAMostrar.classList.remove('hidden');
+            if(mainContainerClone) { mainContainerClone.classList.remove('fade-out'); mainContainerClone.classList.add('fade-in'); setTimeout(() => mainContainerClone.classList.remove('fade-in'), 400); }
+        }
+        function limpiarPalabraClon(palabra) {
+            if (typeof palabra !== 'string') return '';
+            return palabra.replace(/^[.,!?;:"“”()'-]+|[.,!?;:"“”()'-]+$/g, '').toLowerCase();
+        }
+        function aplicarAnimacionClon(elemento, claseAnimacion) {
+            elemento.classList.remove(claseAnimacion); 
+            requestAnimationFrame(() => { elemento.classList.add(claseAnimacion); elemento.addEventListener('animationend', () => { elemento.classList.remove(claseAnimacion); }, { once: true }); });
+        }
+        function mostrarFeedbackConAnimacionClon(mensaje, tipo) {
+            mensajeFeedback.innerHTML = mensaje; mensajeFeedback.className = `mensaje-feedback ${tipo}`; mensajeFeedback.classList.remove('hidden-message'); 
+            if (tipo === 'error') aplicarAnimacionClon(mensajeFeedback, 'error-animado');
+        }
+        function cargarEjercicioClon(idx) {
+            if (idx < 0 || idx >= evaluacionDataClon.length) { if (evaluacionDataClon.length > 0) mostrarResultadosClon(); return; }
+            ejercicioActualIdxClon = idx;
+            const ejercicio = evaluacionDataClon[ejercicioActualIdxClon];
+            mensajeFeedback.textContent = ''; mensajeFeedback.className = "mensaje-feedback hidden-message";
+            tituloEjercicioElem.textContent = `Ejercicio ${idx + 1} de ${evaluacionDataClon.length}`;
+            renderizarEjercicioActualClon(); actualizarProgresoYEstadoEjercicioClon(); 
+            anteriorBtn.classList.toggle('hidden', idx === 0);
+        }
+        function renderizarEjercicioActualClon() {
+            const ejercicio = evaluacionDataClon[ejercicioActualIdxClon];
+            fraseContainer.innerHTML = ''; palabrasArrastrablesContainer.innerHTML = '';
+            ejercicio.fraseActualConHuecos.forEach((elemento, elIdx) => {
+                if (typeof elemento === 'object' && elemento.esHueco) {
+                    const huecoObj = elemento;
+                    const huecoDiv = document.createElement('div');
+                    huecoDiv.classList.add('hueco'); huecoDiv.dataset.indiceElemento = elIdx.toString();
+                    const palabraOriginalDelHueco = ejercicio.fraseConFormatoOriginal[huecoObj.indiceOriginal];
+                    huecoDiv.dataset.palabraOriginalLimpia = limpiarPalabraClon(palabraOriginalDelHueco);
+                    huecoDiv.dataset.palabraFormatoOriginal = palabraOriginalDelHueco;
+                    if (huecoObj.respondido) {
+                        huecoDiv.textContent = huecoObj.palabraUsuario;
+                        if (huecoObj.correcto) huecoDiv.classList.add('correcto');
+                        else if (huecoObj.revelado) huecoDiv.classList.add('revelado');
+                        else huecoDiv.classList.add('error-llenado');
+                    }
+                    if (!huecoObj.correcto && !huecoObj.revelado) {
+                        huecoDiv.addEventListener('dragover', handleDragOverClon); huecoDiv.addEventListener('dragenter', handleDragEnterClon);
+                        huecoDiv.addEventListener('dragleave', handleDragLeaveClon); huecoDiv.addEventListener('drop', handleDropClon);
+                    }
+                    fraseContainer.appendChild(huecoDiv);
+                } else {
+                    const spanPalabra = document.createElement('span'); spanPalabra.classList.add('palabra-frase'); spanPalabra.textContent = String(elemento); fraseContainer.appendChild(spanPalabra);
+                }
+            });
+            const conteoPalabrasMarcadasComoUsadasClon = {};
+            ejercicio.palabrasMezcladasParaArrastrar.forEach((palabraCompleta, pIdx) => {
+                const divPalabra = document.createElement('div'); divPalabra.classList.add('palabra-arrastrable'); divPalabra.textContent = palabraCompleta;
+                divPalabra.draggable = true; const palabraLimpiaActual = limpiarPalabraClon(palabraCompleta);
+                divPalabra.id = `clone-ej${ejercicioActualIdxClon}-drag-${palabraLimpiaActual}-${pIdx}`; divPalabra.dataset.palabraCompleta = palabraCompleta;
+                let vecesYaUsadaEnHuecos = 0;
+                ejercicio.fraseActualConHuecos.forEach(el => {
+                    if (typeof el === 'object' && el.esHueco && (el.correcto || el.revelado)) {
+                        const palabraLimpiaDelHueco = limpiarPalabraClon(el.palabraUsuario || ejercicio.fraseConFormatoOriginal[el.indiceOriginal]);
+                        if (palabraLimpiaDelHueco === palabraLimpiaActual) vecesYaUsadaEnHuecos++;
+                    }
+                });
+                if ((conteoPalabrasMarcadasComoUsadasClon[palabraLimpiaActual] || 0) < vecesYaUsadaEnHuecos) {
+                    divPalabra.classList.add('usada'); divPalabra.draggable = false;
+                    conteoPalabrasMarcadasComoUsadasClon[palabraLimpiaActual] = (conteoPalabrasMarcadasComoUsadasClon[palabraLimpiaActual] || 0) + 1;
+                }
+                divPalabra.addEventListener('dragstart', handleDragStartClon); divPalabra.addEventListener('dragend', handleDragEndClon);
+                palabrasArrastrablesContainer.appendChild(divPalabra);
+            });
+        }
+        function actualizarProgresoYEstadoEjercicioClon() {
+             const ejercicio = evaluacionDataClon[ejercicioActualIdxClon];
+            let huecosLlenadosEnEjercicio = 0, erroresDirectos = 0, revelaciones = 0;
+            ejercicio.fraseActualConHuecos.forEach(el => {
+                if (typeof el === 'object' && el.esHueco) {
+                    if (el.respondido) huecosLlenadosEnEjercicio++;
+                    if (el.respondido && !el.correcto && !el.revelado) erroresDirectos++;
+                    if (el.revelado) revelaciones++;
+                }
+            });
+            progresoTextoElem.textContent = `Progreso: ${huecosLlenadosEnEjercicio} de ${ejercicio.totalHuecosEjercicio} huecos llenos.`;
+            let todosLosHuecosDelEjercicioEstanLlenos = (huecosLlenadosEnEjercicio === ejercicio.totalHuecosEjercicio && ejercicio.totalHuecosEjercicio > 0);
+            let todosDefinitivamenteResueltos = todosLosHuecosDelEjercicioEstanLlenos && ejercicio.fraseActualConHuecos.filter(el => typeof el === 'object' && el.esHueco).every(h => h.correcto || h.revelado);
+
+            if (todosDefinitivamenteResueltos) { 
+                ejercicio.estadoCompletitud = (erroresDirectos === 0 && revelaciones === 0 && ejercicio.fraseActualConHuecos.filter(el => typeof el === 'object' && el.esHueco && el.correcto).length === ejercicio.totalHuecosEjercicio) ? 'perfecto' : 'con-errores';
+            } else if (huecosLlenadosEnEjercicio > 0 || erroresDirectos > 0 || revelaciones > 0) ejercicio.estadoCompletitud = 'pendiente';
+            else ejercicio.estadoCompletitud = 'vacio';
+            
+            estadoEjercicioActualIndicadorElem.className = `ejercicio-estado-indicador ${ejercicio.estadoCompletitud}`;
+            if (ejercicioActualIdxClon === evaluacionDataClon.length - 1) { siguienteBtn.textContent = "Ver Resultados 🏁"; siguienteBtn.disabled = !todosDefinitivamenteResueltos; } 
+            else { siguienteBtn.textContent = "Siguiente ➡️"; siguienteBtn.disabled = !todosLosHuecosDelEjercicioEstanLlenos; }
+        }
+        function handleDragStartClon(e) { palabraArrastradaElementClon = e.target; e.dataTransfer.setData('text/plain', limpiarPalabraClon(palabraArrastradaElementClon.dataset.palabraCompleta)); e.dataTransfer.setData('text/palabra-completa', palabraArrastradaElementClon.dataset.palabraCompleta); requestAnimationFrame(() => {if(palabraArrastradaElementClon) palabraArrastradaElementClon.classList.add('arrastrando');}); }
+        function handleDragEndClon() { requestAnimationFrame(() => { if (palabraArrastradaElementClon) palabraArrastradaElementClon.classList.remove('arrastrando'); }); }
+        function handleDragOverClon(e) { e.preventDefault(); }
+        function handleDragEnterClon(e) { const hueco = e.target.closest('.hueco'); if (hueco && !hueco.classList.contains('correcto') && !hueco.classList.contains('revelado') && !hueco.textContent.trim()) hueco.classList.add('drag-over');}
+        function handleDragLeaveClon(e) { const hueco = e.target.closest('.hueco'); if (hueco) hueco.classList.remove('drag-over');}
+        function handleDropClon(e) {
+            e.preventDefault(); const huecoDiv = e.target.closest('.hueco'); if (!huecoDiv || !palabraArrastradaElementClon || palabraArrastradaElementClon.classList.contains('usada')) return; huecoDiv.classList.remove('drag-over');
+            const ejercicio = evaluacionDataClon[ejercicioActualIdxClon]; const indiceElementoHueco = parseInt(huecoDiv.dataset.indiceElemento); const huecoObj = ejercicio.fraseActualConHuecos[indiceElementoHueco];
+            if (huecoObj.correcto || huecoObj.revelado) { mostrarFeedbackConAnimacionClon('🔵 Este hueco ya está resuelto.', 'info'); palabraArrastradaElementClon = null; return; }
+            const palabraLimpiaHuecoCorrecta = huecoDiv.dataset.palabraOriginalLimpia; const palabraLimpiaTransferida = e.dataTransfer.getData('text/plain'); const palabraCompletaTransferida = e.dataTransfer.getData('text/palabra-completa'); const palabraFormatoOriginalDelHueco = huecoDiv.dataset.palabraFormatoOriginal;
+            let fueAciertoPrevio = huecoObj.correcto; huecoObj.palabraUsuario = palabraCompletaTransferida; huecoObj.respondido = true; 
+            if (palabraLimpiaHuecoCorrecta === palabraLimpiaTransferida) {
+                 if (!fueAciertoPrevio) puntajeTotalClon++;
+                huecoObj.correcto = true; huecoObj.revelado = false; huecoObj.intentos = 0; mostrarFeedbackConAnimacionClon('👍 ¡Correcto!', 'exito'); aplicarAnimacionClon(huecoDiv, 'acierto-animado');
+            } else {
+                huecoObj.correcto = false; huecoObj.intentos++; aplicarAnimacionClon(huecoDiv, 'fallo-animado');
+                if (huecoObj.intentos >= MAX_INTENTOS_FALLIDOS_POR_HUECO_CLON) { huecoObj.revelado = true; huecoObj.palabraUsuario = palabraFormatoOriginalDelHueco; mostrarFeedbackConAnimacionClon(`😟 Incorrecto. La palabra era "<strong>${palabraFormatoOriginalDelHueco}</strong>". Revelada.`, 'error'); } 
+                else { mostrarFeedbackConAnimacionClon(`😟 Incorrecto. Queda ${MAX_INTENTOS_FALLIDOS_POR_HUECO_CLON - huecoObj.intentos +1} intento(s).`, 'error'); }
+            }
+            renderizarEjercicioActualClon(); actualizarProgresoYEstadoEjercicioClon(); palabraArrastradaElementClon = null;
+        }
+        async function mostrarResultadosClon() {
+            numEjerciciosPerfectosClon = evaluacionDataClon.filter(ej => ej.estadoCompletitud === 'perfecto').length;
+            puntajeFinalElem.textContent = puntajeTotalClon; totalAciertosPosiblesElem.textContent = totalHuecosEvaluacionClon; ejerciciosPerfectosElem.textContent = numEjerciciosPerfectosClon;
+            let mensajeFinal = ""; const porcentaje = totalHuecosEvaluacionClon > 0 ? (puntajeTotalClon / totalHuecosEvaluacionClon) * 100 : 0;
+             if (porcentaje >= 90 && numEjerciciosPerfectosClon === evaluacionDataClon.length) mensajeFinal = "¡Impresionante! Todos los ejercicios perfectos. 🌟";
+            else if (porcentaje >= 80) mensajeFinal = "¡Excelente trabajo! Dominas el tema. 🏆";
+            else if (porcentaje >= 60) mensajeFinal = "¡Bien hecho! Sigue practicando. 👍";
+            else mensajeFinal = "Necesitas repasar un poco más. ¡Tú puedes! 📚";
+            mensajeResultadoFinalElem.textContent = mensajeFinal;
+            await mostrarSeccionConAnimacionClon(resultadosSeccion);
+        }
+        anteriorBtn.addEventListener('click', () => { if (ejercicioActualIdxClon > 0) cargarEjercicioClon(ejercicioActualIdxClon - 1); });
+        siguienteBtn.addEventListener('click', () => { if(siguienteBtn.disabled) return; if (ejercicioActualIdxClon < evaluacionDataClon.length - 1) cargarEjercicioClon(ejercicioActualIdxClon + 1); else mostrarResultadosClon(); });
+        revisarBtn.addEventListener('click', async () => { await mostrarSeccionConAnimacionClon(evaluacionSeccion); cargarEjercicioClon(0); });
+        if (evaluacionDataClon && evaluacionDataClon.length > 0) cargarEjercicioClon(0);
+        else document.body.innerHTML = "<div class='container'><h1 style='color:red;'>Error</h1><p style='color:white;'>No se pudieron cargar los datos.</p></div>";
+    </script> 
+</body>
+</html>

@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Juego de la Rana</title>
+    <style>
+        body {
+            font-family: 'Georgia', serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            background-color: #f5f5f5;
+        }
+        #game-container {
+            width: 400px;
+            height: 600px;
+            background-color: #8BC34A;
+            padding: 20px;
+            border-radius: 10px;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+        #question-container {
+            background-color: #AED581;
+            padding: 10px;
+            margin-bottom: 10px;
+            border-radius: 5px;
+            font-size: 16px;
+            text-align: center;
+            min-height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        #score {
+            background-color: #E8F5E9;
+            padding: 5px 10px;
+            border-radius: 5px;
+            display: inline-block;
+            margin-bottom: 10px;
+            font-size: 16px;
+            font-weight: bold;
+        }
+        #river {
+            width: 100%;
+            height: 520px;
+            background-image: url('./rio.png');
+            background-size: cover;
+            background-position: center;
+            position: relative;
+            border-radius: 5px;
+            overflow: hidden;
+        }
+        #frog {
+            width: 50px;
+            height: 50px;
+            background-image: url('./rana.png');
+            background-size: cover;
+            position: absolute;
+            bottom: 10px;
+            left: 50%;
+            transform: translateX(-50%);
+            transition: bottom 0.5s;
+        }
+        #frog-goal {
+            width: 50px;
+            height: 50px;
+            background-image: url('./rana2.png');
+            background-size: cover;
+            position: absolute;
+            top: 10px;
+            left: 50%;
+            transform: translateX(-50%);
+            opacity: 0;
+            transition: opacity 0.5s;
+        }
+        #options {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-top: 20px;
+        }
+        .option {
+            padding: 10px 15px;
+            font-size: 0.9rem;
+            cursor: pointer;
+            background-color: #1E88E5;
+            color: white;
+            border: none;
+            border-radius: 25px;
+            transition: background-color 0.3s ease;
+            text-align: center;
+        }
+        .option:hover {
+            background-color: #1565C0;
+        }
+        #congratulations {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background-color: rgba(255, 255, 255, 0.9);
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+            display: none;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+    </style>
+</head>
+<body>
+    <div id="game-container">
+        <div id="question-container"></div>
+        <div id="score">Puntuación: 0</div>
+        <div id="river">
+            <div id="frog"></div>
+            <div id="frog-goal"></div>
+        </div>
+        <div id="options">
+            <button class="option" onclick="checkAnswer(this)"></button>
+            <button class="option" onclick="checkAnswer(this)"></button>
+            <button class="option" onclick="checkAnswer(this)"></button>
+        </div>
+        <div id="congratulations">
+            <h2>¡Enhorabuena!</h2>
+            <p>Has cruzado el río exitosamente.</p>
+            <button onclick="restartGame()">Jugar de nuevo</button>
+        </div>
+    </div>
+
+    <audio id="jump-sound" src="salto.mp3"></audio>
+    <audio id="congrats-sound" src="felicitaciones.mp3"></audio>
+
+    <script>
+        const questionContainer = document.getElementById('question-container');
+        const scoreElement = document.getElementById('score');
+        const frog = document.getElementById('frog');
+        const frogGoal = document.getElementById('frog-goal');
+        const optionButtons = document.querySelectorAll('.option');
+        const congratulationsElement = document.getElementById('congratulations');
+        const jumpSound = document.getElementById('jump-sound');
+        const congratsSound = document.getElementById('congrats-sound');
+        
+        let currentScore = 0;
+        let currentPosition = 10;
+        const riverHeight = document.getElementById('river').offsetHeight;
+        const frogHeight = frog.offsetHeight;
+        const jumpDistance = (riverHeight - frogHeight - 20) / 5;
+
+        let currentQuestion;
+        let usedQuestions = [];
+
+        // Preguntas actualizadas sobre velas japonesas
+        const questions = [
+            { 
+                q: "¿Qué representa el 'cuerpo' (body) de una vela japonesa?", 
+                a: "La diferencia entre el precio de apertura y el de cierre", 
+                options: ["El precio máximo y el mínimo", "La diferencia entre el precio de apertura y el de cierre", "El volumen de transacciones de ese período"] 
+            },
+            { 
+                q: "¿Qué indican las 'mechas' o 'sombras' (shadows) de una vela?", 
+                a: "Los precios máximos y mínimos alcanzados", 
+                options: ["Los precios máximos y mínimos alcanzados", "La tendencia del mercado del día siguiente", "El promedio del volumen del activo"] 
+            },
+            { 
+                q: "En una vela alcista (verde), ¿dónde se sitúa el precio de apertura?", 
+                a: "En la parte inferior del cuerpo", 
+                options: ["En la parte superior del cuerpo", "En la parte inferior del cuerpo", "En el extremo de la mecha superior"] 
+            },
+            { 
+                q: "¿Qué caracteriza a una vela tipo 'Doji'?", 
+                a: "Apertura y cierre son prácticamente iguales", 
+                options: ["Un cuerpo extremadamente grande", "No tiene mechas o sombras", "Apertura y cierre son prácticamente iguales"] 
+            },
+            { 
+                q: "¿Qué sugiere un patrón 'Martillo' (Hammer) al final de una tendencia bajista?", 
+                a: "Una posible reversión alcista", 
+                options: ["Una posible reversión alcista", "La continuación de la tendencia bajista", "La consolidación lateral sin volumen"] 
+            },
+            { 
+                q: "¿Cuál es el patrón equivalente al 'Martillo' que aparece en una tendencia alcista?", 
+                a: "Hombre colgado (Hanging Man)", 
+                options: ["Hombre colgado (Hanging Man)", "Estrella de la mañana", "Marubozu bajista"] 
+            },
+            { 
+                q: "¿Qué define a una vela de tipo 'Marubozu'?", 
+                a: "Un cuerpo largo sin mechas (o mechas muy cortas)", 
+                options: ["Un cuerpo largo sin mechas (o mechas muy cortas)", "Un cuerpo muy pequeño y largas mechas", "Indecisión total en el mercado"] 
+            },
+            { 
+                q: "¿Qué suele indicar un patrón 'Estrella Fugaz' (Shooting Star)?", 
+                a: "Un posible cambio de alcista a bajista", 
+                options: ["Una fuerte señal de compra inmediata", "Un posible cambio de alcista a bajista", "Que el mercado carece de liquidez"] 
+            },
+            { 
+                q: "¿En qué consiste un patrón 'Envolvente Alcista' (Bullish Engulfing)?", 
+                a: "Una vela alcista que cubre todo el cuerpo de la bajista anterior", 
+                options: ["Una vela alcista que cubre todo el cuerpo de la bajista anterior", "Tres velas verdes seguidas del mismo tamaño", "Una vela con una mecha superior muy larga"] 
+            },
+            { 
+                q: "¿Qué tipo de patrón es la 'Estrella de la Mañana' (Morning Star)?", 
+                a: "Un patrón de reversión alcista de tres velas", 
+                options: ["Un patrón de continuación bajista", "Un patrón de reversión alcista de tres velas", "Una sola vela que marca indecisión"] 
+            },
+            { 
+                q: "Si una vela cierra por debajo de su precio de apertura, ¿qué indica?", 
+                a: "Es una vela bajista", 
+                options: ["Es una vela alcista", "Es una vela bajista", "Es una vela neutra"] 
+            },
+            { 
+                q: "¿Qué caracteriza a un 'Doji Lápida' (Gravestone Doji)?", 
+                a: "Una larga sombra superior y apertura/cierre en el mínimo", 
+                options: ["Una larga sombra superior y apertura/cierre en el mínimo", "Una larga sombra inferior y apertura/cierre en el máximo", "Un cuerpo verde muy pronunciado"] 
+            },
+            { 
+                q: "¿Qué indica una vela con cuerpo muy pequeño y sombras largas en ambos extremos?", 
+                a: "Indecisión o equilibrio entre compradores y vendedores", 
+                options: ["Una fuerte tendencia alcista", "Un incremento masivo en el volumen", "Indecisión o equilibrio entre compradores y vendedores"] 
+            },
+            { 
+                q: "¿Qué patrón se compone de tres velas bajistas consecutivas de cuerpo grande?", 
+                a: "Tres cuervos negros (Three Black Crows)", 
+                options: ["Tres soldados blancos", "Tres cuervos negros (Three Black Crows)", "Línea de perforación"] 
+            },
+            { 
+                q: "¿Qué es un patrón 'Harami'?", 
+                a: "Una vela pequeña contenida en el cuerpo de la vela anterior", 
+                options: ["Una vela pequeña contenida en el cuerpo de la vela anterior", "Una vela que envuelve a las cinco anteriores", "Un cruce de medias móviles"] 
+            },
+            { 
+                q: "¿Cuál es el origen histórico del análisis de velas japonesas?", 
+                a: "El mercado de arroz de Japón en el siglo XVIII", 
+                options: ["El mercado de seda de Kioto en el siglo XIX", "El mercado de arroz de Japón en el siglo XVIII", "La bolsa de Tokio en 1980"] 
+            },
+            { 
+                q: "¿Quién es considerado el pionero del análisis de velas japonesas?", 
+                a: "Munehisa Homma", 
+                options: ["Steve Nison", "Munehisa Homma", "Satoshi Nakamoto"] 
+            },
+            { 
+                q: "¿Quién introdujo estas técnicas de análisis en el mundo occidental?", 
+                a: "Steve Nison", 
+                options: ["Charles Dow", "Steve Nison", "Ralph Nelson Elliott"] 
+            },
+            { 
+                q: "¿Qué significa una mecha inferior muy larga con un cuerpo pequeño arriba?", 
+                a: "Los compradores rechazaron con fuerza los precios bajos", 
+                options: ["Los compradores rechazaron con fuerza los precios bajos", "Los vendedores tomaron el control de la sesión", "Que no hubo operaciones comerciales"] 
+            },
+            { 
+                q: "¿Qué patrón de reversión bajista consta de tres velas y una de ellas es un doji?", 
+                a: "Estrella del Atardecer (Evening Star)", 
+                options: ["Estrella del Atardecer (Evening Star)", "Estrella de la Mañana", "Tres cuervos negros"] 
+            }
+        ];
+
+        function getRandomQuestion() {
+            if (usedQuestions.length === questions.length) {
+                usedQuestions = [];
+            }
+            let question;
+            do {
+                question = questions[Math.floor(Math.random() * questions.length)];
+            } while (usedQuestions.includes(question));
+            usedQuestions.push(question);
+            return question;
+        }
+
+        function displayQuestion() {
+            currentQuestion = getRandomQuestion();
+            questionContainer.innerText = currentQuestion.q;
+            optionButtons.forEach((button, index) => {
+                button.innerText = currentQuestion.options[index];
+            });
+        }
+
+        function checkAnswer(button) {
+            if (button.innerText === currentQuestion.a) {
+                currentScore += 1;
+                currentPosition += jumpDistance;
+                scoreElement.innerText = `Puntuación: ${currentScore}`;
+                frog.style.bottom = `${currentPosition}px`;
+                jumpSound.play();
+                if (currentPosition >= riverHeight - frogHeight - 10) {
+                    frogGoal.style.opacity = 1;
+                    congratulationsElement.style.display = 'block';
+                    congratsSound.play();
+                } else {
+                    displayQuestion();
+                }
+            } else {
+                currentPosition = 10; // Regresar al inicio
+                frog.style.bottom = `${currentPosition}px`;
+                displayQuestion();
+            }
+        }
+
+        function restartGame() {
+            currentScore = 0;
+            currentPosition = 10;
+            scoreElement.innerText = `Puntuación: ${currentScore}`;
+            frog.style.bottom = `${currentPosition}px`;
+            frogGoal.style.opacity = 0;
+            congratulationsElement.style.display = 'none';
+            displayQuestion();
+        }
+
+        displayQuestion();
+    </script>
+</body>
+</html>

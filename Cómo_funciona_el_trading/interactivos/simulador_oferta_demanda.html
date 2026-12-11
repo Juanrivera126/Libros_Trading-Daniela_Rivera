@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Oferta, demanda y precio de equilibrio P*</title>
+<style>
+:root{--bg:#0f1520;--card:#18212f;--card2:#1e293b;--line:#2c3a4f;--tx:#e6edf5;--mut:#8ea0b8;--up:#26a69a;--dn:#ef5350;--acc:#4da3ff;--warn:#f5b942}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.4 system-ui,"Segoe UI",Roboto,sans-serif}
+.app{max-width:1280px;margin:0 auto;padding:12px}
+h1{font-size:20px;margin:0}
+h3{margin:0 0 8px;font-size:13px;text-transform:uppercase;letter-spacing:.05em;color:var(--mut)}
+.sub{color:var(--mut);font-size:12px;margin:2px 0 10px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px;margin-bottom:12px}
+.bar{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px;margin-bottom:12px}
+.bar label{font-size:12px;color:var(--mut);display:flex;align-items:center;gap:6px}
+.bar input[type=range]{width:110px}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:12px}
+@media(max-width:960px){.grid{grid-template-columns:1fr}}
+button,select,input{font:inherit;color:var(--tx);background:var(--card2);border:1px solid var(--line);border-radius:6px;padding:6px 9px}
+input[type=range]{padding:0;width:100%}
+button{cursor:pointer}
+button:hover{border-color:var(--acc)}
+button.primary{background:var(--acc);color:#04111f;border-color:var(--acc);font-weight:600}
+button.up{border-color:var(--up);color:var(--up)}
+button.dn{border-color:var(--dn);color:var(--dn)}
+canvas{display:block;width:100%}
+#sd{height:440px;touch-action:none}
+#ts{height:150px}
+.f{margin-bottom:8px}
+.f label{display:flex;justify-content:space-between;font-size:12px;color:var(--mut);margin-bottom:2px}
+.f label b{color:var(--tx)}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}
+.kv{display:flex;justify-content:space-between;padding:2px 0}
+.kv span:first-child{color:var(--mut)}
+.pos{color:var(--up)}.neg{color:var(--dn)}.warn{color:var(--warn)}
+.status{margin-top:8px;padding:8px;border-radius:6px;background:var(--card2);font-size:13px}
+.legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12px;color:var(--mut);margin-top:6px}
+.legend i{display:inline-block;width:18px;height:3px;vertical-align:middle;margin-right:4px}
+.hint{font-size:11px;color:var(--mut)}
+table.book{width:100%;border-collapse:collapse;font-size:12px}
+table.book td{padding:2px 4px;position:relative}
+table.book td.p{text-align:center;width:22%;font-variant-numeric:tabular-nums}
+.bar-b,.bar-a{position:absolute;top:2px;bottom:2px;opacity:.3}
+.bar-b{right:0;background:var(--up)}.bar-a{left:0;background:var(--dn)}
+table.book td.q{text-align:right;width:39%}
+table.book td.qa{text-align:left;width:39%}
+table.book td span{position:relative}
+.mid td{text-align:center;color:var(--warn);padding:4px;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.gauge{height:10px;border-radius:5px;background:var(--dn);overflow:hidden;margin:6px 0 2px}
+.gauge div{height:100%;background:var(--up);transition:width .15s}
+#log{max-height:170px;overflow:auto;font-size:12px}
+#log div{padding:3px 0;border-bottom:1px solid #1f2b3d}
+.fx div{font-family:Consolas,"Ubuntu Mono",monospace;font-size:12px;padding:3px 0;border-bottom:1px dashed #243249}
+.fx i{color:var(--mut);font-style:normal;font-family:system-ui}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:8px 0}
+.scn{background:var(--card2);padding:8px;border-radius:6px;font-size:13px;min-height:52px}
+.verdict{margin-top:8px;font-size:13px}
+details{margin-bottom:12px}summary{cursor:pointer;color:var(--acc)}
+</style>
+</head>
+<body>
+<div class="app">
+  <h1>Oferta, demanda y precio de equilibrio P*</h1>
+  <div class="sub">Capítulos 5 y 6 de «¿Cómo funciona el trading?» · Qd = a − bP · Qs = c + dP · P* = (a − c)/(b + d)</div>
+
+  <details>
+    <summary>¿Cómo se usa?</summary>
+    <div class="card" style="margin-top:8px"><ol style="margin:0;padding-left:18px">
+      <li>Mueve los deslizadores <b>a, b, c, d</b>: las curvas se desplazan (una sombra punteada recuerda la posición anterior) y P* se recalcula.</li>
+      <li>El precio de mercado (línea amarilla) se mueve hacia P* por el exceso de demanda o de oferta. Puedes <b>arrastrarlo</b> con el ratón para ver cómo vuelve al equilibrio.</li>
+      <li>Usa los <b>eventos</b> (noticias y órdenes de mercado) para ver cómo cambian P* y Q*.</li>
+      <li>En el <b>reto</b>, predice el efecto de una noticia antes de que se aplique.</li>
+    </ol></div>
+  </details>
+
+  <div class="bar">
+    <button id="bPlay" class="primary">⏸ Pausar</button>
+    <label>Rapidez de ajuste λ <input type="range" id="lam" min="0.1" max="3" step="0.1" value="1"><b id="vLam"></b></label>
+    <label>Ruido del mercado <input type="range" id="noise" min="0" max="5" step="0.1" value="0.5"><b id="vNoise"></b></label>
+    <button id="bGhost">Borrar sombra</button>
+    <button id="bReset">↺ Valores iniciales</button>
+  </div>
+
+  <div class="grid">
+    <div>
+      <div class="card">
+        <canvas id="sd"></canvas>
+        <div class="legend">
+          <span><i style="background:#26a69a"></i>Demanda Qd = a − bP</span>
+          <span><i style="background:#ef5350"></i>Oferta Qs = c + dP</span>
+          <span><i style="background:#f5b942"></i>Precio de mercado P (arrástralo)</span>
+          <span><i style="background:#4da3ff"></i>Equilibrio P*</span>
+        </div>
+        <div class="status" id="status"></div>
+      </div>
+      <div class="card"><h3>Precio de mercado vs. precio de equilibrio en el tiempo</h3><canvas id="ts"></canvas></div>
+      <div class="card"><h3>Fórmulas del libro con tus valores</h3><div class="fx" id="fx"></div></div>
+    </div>
+
+    <aside>
+      <div class="card">
+        <h3>Parámetros</h3>
+        <div class="f"><label>a · demanda autónoma (Qd con P=0) <b id="vA"></b></label><input type="range" id="a" min="20" max="300" step="1" value="120"></div>
+        <div class="f"><label>b · sensibilidad de la demanda <b id="vB"></b></label><input type="range" id="b" min="0.2" max="5" step="0.1" value="1"></div>
+        <div class="f"><label>c · oferta base <b id="vC"></b></label><input type="range" id="c" min="-50" max="150" step="1" value="20"></div>
+        <div class="f"><label>d · sensibilidad de la oferta <b id="vD"></b></label><input type="range" id="d" min="0.2" max="5" step="0.1" value="1"></div>
+        <div class="kv"><span>Precio de equilibrio P*</span><b id="rPs" class="pos"></b></div>
+        <div class="kv"><span>Cantidad de equilibrio Q*</span><b id="rQs"></b></div>
+        <div class="kv"><span>Precio de mercado P</span><b id="rP" class="warn"></b></div>
+        <div class="kv"><span>Qd(P) / Qs(P)</span><b id="rQ"></b></div>
+        <div class="kv"><span>Exceso Qd − Qs</span><b id="rEx"></b></div>
+      </div>
+
+      <div class="card">
+        <h3>Eventos de mercado</h3>
+        <div class="f"><label>Tamaño del shock (unidades) <b id="vDsz"></b></label><input type="range" id="dsz" min="5" max="60" step="5" value="20"></div>
+        <div class="row">
+          <button class="up" id="eDUp">↑ Sube la demanda</button>
+          <button class="dn" id="eDDn">↓ Baja la demanda</button>
+          <button class="dn" id="eSUp">↑ Sube la oferta</button>
+          <button class="up" id="eSDn">↓ Baja la oferta</button>
+        </div>
+        <div class="f"><label>Tamaño de la orden de mercado <b id="vMsz"></b></label><input type="range" id="msz" min="10" max="100" step="5" value="40"></div>
+        <div class="row">
+          <button class="up" id="oBuy">Compra grande (mercado)</button>
+          <button class="dn" id="oSell">Venta grande (mercado)</button>
+        </div>
+        <div class="hint">Las órdenes de mercado consumen liquidez y desplazan el equilibrio solo temporalmente; las noticias lo desplazan de forma permanente.</div>
+      </div>
+
+      <div class="card">
+        <h3>Libro de órdenes derivado del modelo</h3>
+        <table class="book"><tbody id="book"></tbody></table>
+        <div class="gauge"><div id="gauge" style="width:50%"></div></div>
+        <div class="hint" id="gaugeTxt"></div>
+      </div>
+
+      <div class="card">
+        <h3>Reto: predice el efecto</h3>
+        <div class="scn" id="scn">Pulsa «Nuevo escenario» para empezar.</div>
+        <div class="opts" id="opts">
+          <button data-c="uu">P ↑ y Q ↑</button><button data-c="ud">P ↑ y Q ↓</button>
+          <button data-c="du">P ↓ y Q ↑</button><button data-c="dd">P ↓ y Q ↓</button>
+        </div>
+        <button id="bNew" class="primary" style="width:100%">Nuevo escenario</button>
+        <div class="verdict" id="verdict"></div>
+        <div class="hint" id="score">Aciertos: 0 / 0</div>
+      </div>
+
+      <div class="card"><h3>Registro</h3><div id="log"></div></div>
+    </aside>
+  </div>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+const fmt=(x,d=2)=>isFinite(x)?x.toLocaleString('es-ES',{minimumFractionDigits:d,maximumFractionDigits:d}):'—';
+const PMAX=200,QMAX=400,SPREAD=0.2;
+const DEF={a0:120,b:1,c0:20,d:1,da:0,dc:0};
+let M={...DEF},P=50,ghost=null,series=[],running=true,dragging=false,geom=null,hoverLine=false;
+let score={ok:0,n:0},cur=null,lastScn=-1,logs=[];
+
+const eff=()=>({a:M.a0+M.da,b:M.b,c:M.c0+M.dc,d:M.d});
+const eq=e=>{const ps=(e.a-e.c)/(e.b+e.d);return{ps,qs:e.a-e.b*ps}};
+const Qd=(e,p)=>Math.max(0,e.a-e.b*p),Qs=(e,p)=>Math.max(0,e.c+e.d*p);
+const lam=()=>parseFloat($('lam').value),noise=()=>parseFloat($('noise').value);
+function gauss(){let u=0;while(!u)u=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*Math.random())}
+function snap(){ghost={...eff()}}
+
+function syncSliders(){
+  $('a').value=M.a0;$('b').value=M.b;$('c').value=M.c0;$('d').value=M.d;labels();
+}
+function labels(){
+  $('vA').textContent=fmt(M.a0,0);$('vB').textContent=fmt(M.b,1);$('vC').textContent=fmt(M.c0,0);$('vD').textContent=fmt(M.d,1);
+  $('vLam').textContent=fmt(lam(),1);$('vNoise').textContent=fmt(noise(),1);$('vDsz').textContent=$('dsz').value;$('vMsz').textContent=$('msz').value;
+}
+function log(msg,cls){logs.unshift({msg,cls:cls||''});if(logs.length>30)logs.pop();$('log').innerHTML=logs.slice(0,8).map(l=>`<div class="${l.cls}">${l.msg}</div>`).join('')}
+
+function applyShock(kind,size,quiet){
+  const e0=eff(),q0=eq(e0);snap();
+  let txt;
+  if(kind==='dUp'){M.a0=Math.min(300,M.a0+size);txt='Sube la demanda (a: '+fmt(e0.a,0)+' → '+fmt(M.a0+M.da,0)+'): la curva de demanda se desplaza a la derecha.'}
+  if(kind==='dDn'){M.a0=Math.max(20,M.a0-size);txt='Baja la demanda (a: '+fmt(e0.a,0)+' → '+fmt(M.a0+M.da,0)+'): la curva de demanda se desplaza a la izquierda.'}
+  if(kind==='sUp'){M.c0=Math.min(150,M.c0+size);txt='Sube la oferta (c: '+fmt(e0.c,0)+' → '+fmt(M.c0+M.dc,0)+'): la curva de oferta se desplaza a la derecha.'}
+  if(kind==='sDn'){M.c0=Math.max(-50,M.c0-size);txt='Baja la oferta (c: '+fmt(e0.c,0)+' → '+fmt(M.c0+M.dc,0)+'): la curva de oferta se desplaza a la izquierda.'}
+  syncSliders();
+  const q1=eq(eff());
+  log(txt+'<br>P*: '+fmt(q0.ps)+' → <b>'+fmt(q1.ps)+'</b> · Q*: '+fmt(q0.qs,1)+' → <b>'+fmt(q1.qs,1)+'</b>','warn');
+  return{q0,q1};
+}
+function marketOrder(side,size){
+  const e0=eff(),q0=eq(e0);snap();
+  if(side==='B')M.da+=size;else M.dc+=size;
+  const q1=eq(eff());
+  log((side==='B'?'Compra':'Venta')+' grande a mercado ('+size+' uds): consume '+(side==='B'?'oferta':'demanda')+' disponible y desplaza P* de '+fmt(q0.ps)+' a <b>'+fmt(q1.ps)+'</b> temporalmente; el efecto se disipa.','warn');
+}
+
+function step(dt){
+  const e=eff(),ps=Math.max(0,eq(e).ps);
+  const k=Math.pow(0.5,dt/5);M.da*=k;M.dc*=k;
+  if(Math.abs(M.da)<0.05)M.da=0;if(Math.abs(M.dc)<0.05)M.dc=0;
+  if(!dragging&&running){
+    P+=lam()*(ps-P)*dt+noise()*Math.sqrt(dt)*gauss();
+    P=Math.max(0.5,Math.min(PMAX-1,P));
+  }
+}
+
+function prep(cv){
+  const dpr=window.devicePixelRatio||1,W=cv.clientWidth,H=cv.clientHeight;
+  if(cv.width!==Math.round(W*dpr)||cv.height!==Math.round(H*dpr)){cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr)}
+  const ctx=cv.getContext('2d');ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,W,H);return{ctx,W,H};
+}
+function curve(ctx,X,Y,f,col,w,dash){
+  ctx.strokeStyle=col;ctx.lineWidth=w;ctx.setLineDash(dash||[]);ctx.beginPath();
+  ctx.moveTo(X(f(0)),Y(0));ctx.lineTo(X(f(PMAX)),Y(PMAX));ctx.stroke();ctx.setLineDash([]);
+}
+function drawSD(){
+  const {ctx,W,H}=prep($('sd'));
+  const ml=48,mb=34,mt=10,mr=14,pw=W-ml-mr,ph=H-mt-mb;
+  geom={ml,mt,pw,ph};
+  const X=q=>ml+q/QMAX*pw,Y=p=>mt+ph-p/PMAX*ph;
+  ctx.font='11px system-ui';ctx.fillStyle='#8ea0b8';ctx.strokeStyle='#223047';ctx.lineWidth=1;ctx.textBaseline='middle';
+  ctx.textAlign='right';
+  for(let p=0;p<=PMAX;p+=50){ctx.beginPath();ctx.moveTo(ml,Y(p));ctx.lineTo(ml+pw,Y(p));ctx.stroke();ctx.fillText(p,ml-6,Y(p))}
+  ctx.textAlign='center';ctx.textBaseline='top';
+  for(let q=0;q<=QMAX;q+=100){ctx.beginPath();ctx.moveTo(X(q),mt);ctx.lineTo(X(q),mt+ph);ctx.stroke();ctx.fillText(q,X(q),mt+ph+4)}
+  ctx.fillText('Q · cantidad',ml+pw/2,mt+ph+18);
+  ctx.save();ctx.translate(12,mt+ph/2);ctx.rotate(-Math.PI/2);ctx.fillText('P · precio',0,0);ctx.restore();
+  ctx.save();ctx.beginPath();ctx.rect(ml,mt,pw,ph);ctx.clip();
+  const e=eff(),E=eq(e);
+  if(ghost){
+    curve(ctx,X,Y,p=>ghost.a-ghost.b*p,'#26a69a66',2,[6,5]);curve(ctx,X,Y,p=>ghost.c+ghost.d*p,'#ef535066',2,[6,5]);
+    const g=eq(ghost);if(g.ps>0){ctx.fillStyle='#8ea0b8';ctx.beginPath();ctx.arc(X(g.qs),Y(g.ps),4,0,7);ctx.fill()}
+  }
+  curve(ctx,X,Y,p=>e.a-e.b*p,'#26a69a',3);curve(ctx,X,Y,p=>e.c+e.d*p,'#ef5350',3);
+  const yP=Y(P),qd=Qd(e,P),qs=Qs(e,P);
+  ctx.strokeStyle='#f5b942';ctx.lineWidth=dragging||hoverLine?2.5:1.5;ctx.setLineDash([6,4]);
+  ctx.beginPath();ctx.moveTo(ml,yP);ctx.lineTo(ml+pw,yP);ctx.stroke();ctx.setLineDash([]);
+  ctx.strokeStyle=qd>=qs?'#26a69a':'#ef5350';ctx.lineWidth=7;ctx.globalAlpha=0.6;
+  ctx.beginPath();ctx.moveTo(X(qs),yP);ctx.lineTo(X(qd),yP);ctx.stroke();ctx.globalAlpha=1;
+  ctx.fillStyle='#26a69a';ctx.beginPath();ctx.arc(X(qd),yP,5,0,7);ctx.fill();
+  ctx.fillStyle='#ef5350';ctx.beginPath();ctx.arc(X(qs),yP,5,0,7);ctx.fill();
+  if(E.ps>0&&E.qs>0){
+    const ex=X(E.qs),ey=Y(E.ps);
+    ctx.strokeStyle='#4da3ff';ctx.lineWidth=1;ctx.setLineDash([4,4]);
+    ctx.beginPath();ctx.moveTo(ml,ey);ctx.lineTo(ex,ey);ctx.lineTo(ex,mt+ph);ctx.stroke();ctx.setLineDash([]);
+    ctx.fillStyle='#4da3ff';ctx.beginPath();ctx.arc(ex,ey,7,0,7);ctx.fill();
+    ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.stroke();
+  }
+  ctx.restore();
+  ctx.textAlign='left';ctx.textBaseline='middle';ctx.font='bold 12px system-ui';
+  if(E.ps>0&&E.qs>0){
+    const ex=X(E.qs),ey=Y(E.ps);
+    ctx.fillStyle='#4da3ff';ctx.fillText('P* = '+fmt(E.ps)+' · Q* = '+fmt(E.qs,1),Math.min(ex+12,W-170),Math.max(ey-16,mt+10));
+  }
+  ctx.fillStyle='#f5b942';ctx.fillText('P = '+fmt(P),ml+6,yP-10);
+}
+function drawTS(){
+  const {ctx,W,H}=prep($('ts'));
+  if(series.length<2)return;
+  let lo=Infinity,hi=-Infinity;series.forEach(s=>{lo=Math.min(lo,s.P,s.ps);hi=Math.max(hi,s.P,s.ps)});
+  const pad=Math.max(2,(hi-lo)*0.15);lo-=pad;hi+=pad;
+  const pw=W-56,Y=v=>H-8-(v-lo)/(hi-lo)*(H-16),X=i=>i/(series.length-1)*pw;
+  ctx.font='11px system-ui';ctx.fillStyle='#8ea0b8';ctx.textBaseline='middle';
+  [lo+pad,(lo+hi)/2,hi-pad].forEach(v=>{ctx.strokeStyle='#223047';ctx.beginPath();ctx.moveTo(0,Y(v));ctx.lineTo(pw,Y(v));ctx.stroke();ctx.fillText(fmt(v,1),pw+6,Y(v))});
+  const line=(key,col,w)=>{ctx.strokeStyle=col;ctx.lineWidth=w;ctx.beginPath();series.forEach((s,i)=>i?ctx.lineTo(X(i),Y(s[key])):ctx.moveTo(X(i),Y(s[key])));ctx.stroke()};
+  line('ps','#4da3ff',2);line('P','#f5b942',1.5);
+  ctx.fillStyle='#4da3ff';ctx.fillText('P*',4,10);ctx.fillStyle='#f5b942';ctx.fillText('P',26,10);
+}
+
+function updateUI(){
+  const e=eff(),E=eq(e),qd=Qd(e,P),qs=Qs(e,P),ex=qd-qs;
+  $('rPs').textContent=E.ps>0?fmt(E.ps):'sin equilibrio';$('rQs').textContent=E.ps>0?fmt(E.qs,1):'—';
+  $('rP').textContent=fmt(P);$('rQ').textContent=fmt(qd,1)+' / '+fmt(qs,1);
+  $('rEx').textContent=(ex>=0?'+':'')+fmt(ex,1);$('rEx').className=Math.abs(ex)<0.5?'':ex>0?'pos':'neg';
+  let st;
+  if(E.ps<=0||E.qs<=0)st='<span class="warn">Con estos parámetros no hay un equilibrio con precio y cantidad positivos (la oferta base c supera a la demanda a). Reduce c o aumenta a.</span>';
+  else if(Math.abs(ex)<0.5)st='<b>Equilibrio:</b> Qd = Qs. No hay exceso de demanda ni de oferta; el precio se estabiliza temporalmente.';
+  else if(ex>0)st='<b class="pos">Exceso de demanda de '+fmt(ex,1)+' uds</b> (P < P*): hay más compradores que vendedores y el precio tiende a <b>subir</b> hacia P* = '+fmt(E.ps)+'.';
+  else st='<b class="neg">Exceso de oferta de '+fmt(-ex,1)+' uds</b> (P > P*): hay más vendedores que compradores y el precio tiende a <b>bajar</b> hacia P* = '+fmt(E.ps)+'.';
+  $('status').innerHTML=st;
+  // libro de órdenes
+  const t=1,rows=[],mx=Math.max(1,Qd(e,P-SPREAD/2-5*t),Qs(e,P+SPREAD/2+5*t));
+  for(let k=5;k>=0;k--){const p=P+SPREAD/2+k*t,q=Qs(e,p);rows.push(`<tr><td class="q"></td><td class="p neg">${fmt(p)}</td><td class="qa"><div class="bar-a" style="width:${q/mx*100}%"></div><span>${fmt(q,1)}</span></td></tr>`)}
+  rows.push(`<tr class="mid"><td colspan="3">Spread = P<sub>ask</sub> − P<sub>bid</sub> = ${fmt(SPREAD)}</td></tr>`);
+  for(let k=0;k<=5;k++){const p=P-SPREAD/2-k*t,q=Qd(e,p);rows.push(`<tr><td class="q"><div class="bar-b" style="width:${q/mx*100}%"></div><span>${fmt(q,1)}</span></td><td class="p pos">${fmt(p)}</td><td class="qa"></td></tr>`)}
+  $('book').innerHTML='<tr><td class="q hint">Demanda acumulada Qd (bid)</td><td></td><td class="qa hint">Oferta acumulada Qs (ask)</td></tr>'+rows.join('');
+  const tot=qd+qs,pb=tot>0?qd/tot*100:50;
+  $('gauge').style.width=pb+'%';$('gaugeTxt').textContent='Presión compradora '+fmt(pb,0)+'% · vendedora '+fmt(100-pb,0)+'% (Qd/(Qd+Qs) en el precio actual)';
+  // formulas
+  $('fx').innerHTML=
+   `<div>Qd = a − bP = ${fmt(e.a,0)} − ${fmt(e.b,1)}·${fmt(P)} = <b>${fmt(qd,1)}</b> <i>(Ley de la Demanda)</i></div>`+
+   `<div>Qs = c + dP = ${fmt(e.c,0)} + ${fmt(e.d,1)}·${fmt(P)} = <b>${fmt(qs,1)}</b> <i>(Ley de la Oferta)</i></div>`+
+   `<div>P* = (a − c)/(b + d) = (${fmt(e.a,0)} − ${fmt(e.c,0)})/(${fmt(e.b,1)} + ${fmt(e.d,1)}) = <b>${fmt(E.ps)}</b></div>`+
+   `<div>Q* = a − bP* = ${fmt(e.a,0)} − ${fmt(e.b,1)}·${fmt(E.ps)} = <b>${fmt(E.qs,1)}</b></div>`+
+   `<div>Qd − Qs = (b + d)(P* − P) = ${fmt(e.b+e.d,1)}·${fmt(E.ps-P)} = <b>${fmt(ex,1)}</b> <i>(el exceso es proporcional a la distancia al equilibrio)</i></div>`+
+   `<div>Ajuste del precio: dP/dt = λ(P* − P) = ${fmt(lam(),1)}·${fmt(E.ps-P)} = <b>${fmt(lam()*(E.ps-P))}</b> por segundo</div>`;
+}
+
+const SCN=[
+ {t:'Una empresa anuncia beneficios récord y los analistas elevan su precio objetivo.',k:'dUp',why:'Más inversores quieren comprar: la demanda aumenta (a ↑), la curva de demanda se desplaza a la derecha y el equilibrio sube en precio y cantidad.'},
+ {t:'El banco central recorta los tipos de interés y el capital fluye hacia los mercados de acciones.',k:'dUp',why:'Aumenta el interés comprador: a ↑ desplaza la demanda a la derecha, con P* y Q* mayores.'},
+ {t:'Estalla una crisis política y los inversores, asustados, quieren salir del activo.',k:'dDn',why:'La demanda cae (a ↓): la curva se desplaza a la izquierda y el equilibrio baja en precio y cantidad.'},
+ {t:'Se descubre un fraude contable y casi nadie quiere comprar ya el activo.',k:'dDn',why:'Desaparece demanda: a ↓ reduce P* y Q*.'},
+ {t:'Un accionista importante decide vender de golpe un gran bloque de acciones.',k:'sUp',why:'Aumenta la oferta (c ↑): la curva de oferta se desplaza a la derecha, lo que ejerce presión bajista; el precio cae y se negocia más cantidad.'},
+ {t:'La empresa emite nuevas acciones y hay más títulos disponibles en el mercado.',k:'sUp',why:'Más oferta (c ↑): P* baja y Q* sube.'},
+ {t:'La empresa anuncia una recompra de acciones y los vendedores retiran sus órdenes.',k:'sDn',why:'La oferta disminuye (c ↓): la curva se desplaza a la izquierda, el precio sube y se negocia menos cantidad.'},
+ {t:'El activo se vuelve escaso: sus poseedores deciden mantenerlo a largo plazo y dejan de vender.',k:'sDn',why:'Menos oferta (c ↓): P* sube y Q* baja.'}
+];
+const EXP={dUp:'uu',dDn:'dd',sUp:'du',sDn:'ud'};
+function newScenario(){
+  M={...DEF};ghost=null;syncSliders();P=eq(eff()).ps;series=[];
+  let i;do{i=Math.floor(Math.random()*SCN.length)}while(i===lastScn);lastScn=i;
+  cur={...SCN[i],done:false};
+  $('scn').textContent=cur.t;$('verdict').innerHTML='';
+  document.querySelectorAll('#opts button').forEach(b=>b.disabled=false);
+}
+function answer(code){
+  if(!cur||cur.done)return;cur.done=true;
+  const ok=code===EXP[cur.k];score.n++;if(ok)score.ok++;
+  document.querySelectorAll('#opts button').forEach(b=>b.disabled=true);
+  const r=applyShock(cur.k,30);
+  $('verdict').innerHTML=(ok?'<b class="pos">✔ Correcto.</b> ':'<b class="neg">✘ No exactamente.</b> ')+cur.why+'<br>Resultado: P* '+fmt(r.q0.ps)+' → <b>'+fmt(r.q1.ps)+'</b>, Q* '+fmt(r.q0.qs,1)+' → <b>'+fmt(r.q1.qs,1)+'</b>.';
+  $('score').textContent='Aciertos: '+score.ok+' / '+score.n;
+}
+
+// interacción
+['a','b','c','d'].forEach(id=>{
+  const el=$(id);
+  el.addEventListener('pointerdown',snap);el.addEventListener('keydown',snap);
+  el.addEventListener('input',()=>{M.a0=parseFloat($('a').value);M.b=parseFloat($('b').value);M.c0=parseFloat($('c').value);M.d=parseFloat($('d').value);labels()});
+});
+['lam','noise','dsz','msz'].forEach(id=>$(id).addEventListener('input',labels));
+$('bPlay').onclick=()=>{running=!running;$('bPlay').textContent=running?'⏸ Pausar':'▶ Reanudar'};
+$('bGhost').onclick=()=>ghost=null;
+$('bReset').onclick=()=>{M={...DEF};ghost=null;syncSliders();P=eq(eff()).ps;series=[];log('Parámetros restablecidos: P* = 50, Q* = 70.')};
+$('eDUp').onclick=()=>applyShock('dUp',parseInt($('dsz').value));
+$('eDDn').onclick=()=>applyShock('dDn',parseInt($('dsz').value));
+$('eSUp').onclick=()=>applyShock('sUp',parseInt($('dsz').value));
+$('eSDn').onclick=()=>applyShock('sDn',parseInt($('dsz').value));
+$('oBuy').onclick=()=>marketOrder('B',parseInt($('msz').value));
+$('oSell').onclick=()=>marketOrder('S',parseInt($('msz').value));
+$('bNew').onclick=newScenario;
+document.querySelectorAll('#opts button').forEach(b=>b.onclick=()=>answer(b.dataset.c));
+const cv=$('sd');
+const yOf=ev=>ev.clientY-cv.getBoundingClientRect().top;
+const Pfrom=y=>Math.max(0.5,Math.min(PMAX-1,(geom.mt+geom.ph-y)/geom.ph*PMAX));
+cv.addEventListener('pointerdown',ev=>{
+  if(!geom)return;const y=yOf(ev),yP=geom.mt+geom.ph-P/PMAX*geom.ph;
+  if(Math.abs(y-yP)<14){dragging=true;try{cv.setPointerCapture(ev.pointerId)}catch(_){}P=Pfrom(y)}
+});
+cv.addEventListener('pointermove',ev=>{
+  if(!geom)return;const y=yOf(ev);
+  if(dragging)P=Pfrom(y);
+  else{const yP=geom.mt+geom.ph-P/PMAX*geom.ph;hoverLine=Math.abs(y-yP)<14;cv.style.cursor=hoverLine?'ns-resize':'default'}
+});
+cv.addEventListener('pointerup',()=>dragging=false);
+cv.addEventListener('pointercancel',()=>dragging=false);
+
+let last=performance.now(),sacc=0;
+function frame(t){
+  const dt=Math.min(0.1,(t-last)/1000);last=t;
+  step(dt);
+  sacc+=dt;if(sacc>=0.2){sacc=0;series.push({P,ps:Math.max(0,eq(eff()).ps)});if(series.length>300)series.shift()}
+  drawSD();drawTS();updateUI();
+  requestAnimationFrame(frame);
+}
+labels();P=eq(eff()).ps;
+log('Mercado en equilibrio: P* = 50 y Q* = 70.');
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>

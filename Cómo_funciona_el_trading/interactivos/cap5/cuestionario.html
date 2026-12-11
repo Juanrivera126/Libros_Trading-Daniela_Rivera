@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cuestionario: Formación de Precios de Mercado</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f0f0f0;
+        }
+        h1 {
+            color: #2c3e50;
+            text-align: center;
+        }
+        #quiz-container {
+            background-color: #fff;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .buttons {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 10px;
+        }
+        button {
+            padding: 10px 20px;
+            font-size: 16px;
+            cursor: pointer;
+            border: none;
+            border-radius: 5px;
+            transition: background-color 0.3s;
+        }
+        .true {
+            background-color: #2ecc71;
+            color: white;
+        }
+        .false {
+            background-color: #e74c3c;
+            color: white;
+        }
+        .next {
+            background-color: #3498db;
+            color: white;
+        }
+        .true:hover, .false:hover, .next:hover {
+            opacity: 0.8;
+        }
+        .feedback {
+            margin-top: 10px;
+            font-weight: bold;
+        }
+        .correct {
+            color: #2ecc71;
+        }
+        .incorrect {
+            color: #e74c3c;
+        }
+        .explanation {
+            margin-top: 5px;
+            font-style: italic;
+        }
+        #result {
+            text-align: center;
+            font-size: 18px;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <h1>Cuestionario: Formación de Precios de Mercado</h1>
+    <div id="quiz-container"></div>
+    <div id="result"></div>
+
+    <script>
+        const questions = [
+            {
+                question: "El precio de un activo financiero tiende a subir cuando la demanda supera a la oferta disponible en el mercado.",
+                answer: true,
+                explanation: "Si hay más participantes queriendo comprar (demanda) que vender (oferta), la competencia presiona los precios al alza para atraer contrapartidas."
+            },
+            {
+                question: "El precio 'Bid' representa el precio más bajo al que un vendedor está dispuesto a liquidar su activo.",
+                answer: false,
+                explanation: "El precio 'Bid' (demanda) es el precio máximo que un comprador está dispuesto a pagar. El precio del vendedor se conoce como 'Ask'."
+            },
+            {
+                question: "En los mercados financieros tradicionales, el precio 'Ask' siempre es mayor que el precio 'Bid'.",
+                answer: true,
+                explanation: "El precio de venta ('Ask') siempre es superior al de compra ('Bid'). La diferencia entre ambos valores se denomina 'spread' o diferencial."
+            },
+            {
+                question: "La liquidez de un mercado financiero no ejerce ninguna influencia sobre el tamaño del 'spread'.",
+                answer: false,
+                explanation: "A mayor liquidez (más participantes y volumen), el spread suele estrecharse. En mercados de baja liquidez, el spread tiende a ampliarse significativamente."
+            },
+            {
+                question: "Los creadores de mercado ('Market Makers') proveen liquidez cotizando de forma continua tanto precios de compra como de venta.",
+                answer: true,
+                explanation: "Su función es asegurar que siempre exista contrapartida inmediata para que los demás operadores puedan ejecutar sus transacciones."
+            },
+            {
+                question: "El libro de órdenes (Order Book) es completamente invisible para los traders en mercados centralizados como la renta variable.",
+                answer: false,
+                explanation: "En los mercados centralizados, los traders pueden acceder a los datos de Nivel 2, que muestran las intenciones de compra y venta pendientes de ejecución."
+            },
+            {
+                question: "Una orden a mercado (Market Order) garantiza la ejecución inmediata, pero no asegura un precio específico.",
+                answer: true,
+                explanation: "Este tipo de orden prioriza la velocidad de ejecución, tomando los mejores precios disponibles en el libro de órdenes en ese preciso instante."
+            },
+            {
+                question: "La volatilidad del precio suele disminuir sustancialmente durante la publicación de noticias macroeconómicas de alto impacto.",
+                answer: false,
+                explanation: "Las noticias relevantes generan incertidumbre y desequilibrios rápidos entre oferta y demanda, lo que comúnmente provoca fuertes repuntes en la volatilidad."
+            },
+            {
+                question: "El precio actual de mercado de un activo representa de manera exacta y permanente su valor intrínseco teórico.",
+                answer: false,
+                explanation: "El precio de mercado es un reflejo de la oferta y demanda momentánea y de las expectativas de los operadores, lo cual suele diferir de su valor intrínseco."
+            },
+            {
+                question: "El 'slippage' o deslizamiento se produce cuando una orden se ejecuta a un precio distinto al solicitado originalmente.",
+                answer: true,
+                explanation: "Ocurre habitualmente en periodos de alta volatilidad o baja liquidez, cuando el precio del activo se mueve antes de que la orden complete su proceso de ejecución."
+            }
+        ];
+
+        let currentQuestion = 0;
+        let score = 0;
+        const quizContainer = document.getElementById('quiz-container');
+        const resultContainer = document.getElementById('result');
+
+        function displayQuestion() {
+            if (currentQuestion < questions.length) {
+                const q = questions[currentQuestion];
+                quizContainer.innerHTML = `
+                    <h2>Pregunta ${currentQuestion + 1} de ${questions.length}</h2>
+                    <p>${q.question}</p>
+                    <div class="buttons">
+                        <button class="true" onclick="checkAnswer(true)">Verdadero</button>
+                        <button class="false" onclick="checkAnswer(false)">Falso</button>
+                    </div>
+                    <div id="feedback" class="feedback"></div>
+                    <div id="explanation" class="explanation"></div>
+                `;
+            } else {
+                showResult();
+            }
+        }
+
+        function checkAnswer(userAnswer) {
+            const q = questions[currentQuestion];
+            const feedbackDiv = document.getElementById('feedback');
+            const explanationDiv = document.getElementById('explanation');
+            const buttons = document.querySelectorAll('.true, .false');
+
+            if (userAnswer === q.answer) {
+                feedbackDiv.textContent = "¡Correcto!";
+                feedbackDiv.className = "feedback correct";
+                score++;
+            } else {
+                feedbackDiv.textContent = "Incorrecto";
+                feedbackDiv.className = "feedback incorrect";
+            }
+
+            explanationDiv.textContent = q.explanation;
+
+            buttons.forEach(button => button.disabled = true);
+
+            quizContainer.innerHTML += `
+                <p style="text-align: center"><button class="next" onclick="nextQuestion()">Siguiente</button></p>
+            `;
+        }
+
+        function nextQuestion() {
+            currentQuestion++;
+            displayQuestion();
+        }
+
+        function showResult() {
+            quizContainer.style.display = 'none';
+            resultContainer.innerHTML = `
+                <h2>Resultado Final</h2>
+                <p>Has acertado ${score} de ${questions.length} preguntas sobre precios de mercado.</p>
+                <p>Puntuación: ${(score / questions.length * 100).toFixed(0)}%</p>
+            `;
+        }
+
+        displayQuestion();
+    </script>
+</body>
+</html>

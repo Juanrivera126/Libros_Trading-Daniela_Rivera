@@ -1,0 +1,424 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Evaluación: Completa la Frase - Mercados_financieros</title>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito&display=swap" rel="stylesheet">
+    <style id="estilosClon">
+        
+        /* --- ESTILOS GLOBALES Y RESET BÁSICO --- */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Nunito', sans-serif;
+            background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);
+            color: #fff;
+            display: flex;
+            flex-direction: column; 
+            justify-content: space-between; 
+            align-items: center;
+            min-height: 100vh;
+            padding: 10px;
+            overflow-x: hidden;
+            transition: background-color 0.5s ease; 
+        }
+
+        .container {
+            background-color: rgba(255, 255, 255, 0.15); 
+            padding: 20px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25); 
+            text-align: center;
+            max-width: 800px;
+            width: 100%; 
+            margin-bottom: 15px; 
+            transition: opacity 0.4s ease-in-out, transform 0.4s ease-in-out;
+            opacity: 1;
+            transform: translateY(0);
+            border: 1px solid rgba(255, 255, 255, 0.1); 
+        }
+        .container.fade-out { opacity: 0; transform: translateY(-20px); }
+        .container.fade-in { opacity: 1; transform: translateY(0); }
+
+        /* --- TÍTULOS --- */
+        h1, h2, h3 {
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3), 0 0 10px rgba(240, 230, 140, 0.2); 
+            font-family: 'Fredoka One', cursive;
+            margin-bottom: 15px;
+        }
+        h1 { color: #f0e68c; font-size: 2em; }
+        h2 { color: #add8e6; font-size: 1.6em; margin-top: 20px; margin-bottom: 8px; }
+
+        /* --- SECCIONES Y INPUTS --- */
+        .input-seccion, .resultados-seccion {
+            margin-bottom: 20px; display: flex; flex-direction: column;
+            align-items: center; gap: 12px; 
+        }
+        
+        .opciones-configuracion {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 10px;
+            width: 100%;
+            margin-bottom: 10px;
+        }
+
+        label { font-size: 1.1em; color: #e0e0e0; } 
+
+        input[type="text"], select {
+            padding: 10px 12px; border-radius: 8px; border: 2px solid #add8e6;
+            font-size: 1em; width: 90%; max-width: 350px; 
+            background-color: rgba(255,255,255,0.9); color: #333;
+            font-family: 'Nunito', sans-serif;
+        }
+        select { cursor: pointer; max-width: 170px; }
+        
+        input[type="text"]:required:invalid { border-color: #ff7f7f; }
+
+        /* --- BOTONES --- */
+        button {
+            color: white; border: none;
+            padding: 10px 22px; 
+            border-radius: 25px; 
+            font-size: 1em; 
+            font-weight: bold; cursor: pointer;
+            transition: transform 0.2s ease, box-shadow 0.3s ease, background-image 0.3s ease; 
+            font-family: 'Fredoka One', cursive;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.4); 
+        }
+        button:hover:not(:disabled) { transform: translateY(-3px) scale(1.05); box-shadow: 0 7px 18px rgba(0,0,0,0.25); }
+        button:active:not(:disabled) { transform: translateY(-1px) scale(1); box-shadow: 0 3px 7px rgba(0,0,0,0.2); }
+        button:disabled { 
+            background-image: linear-gradient(135deg, #cccccc 0%, #b0b0b0 100%) !important; 
+            box-shadow: none !important; opacity: 0.6 !important; cursor: not-allowed;
+        }
+        
+        button#generarBtn {
+            background-image: linear-gradient(135deg, #ff758c 0%, #ff7eb3 100%);
+            box-shadow: 0 5px 15px rgba(255, 105, 180, 0.4);
+        }
+        button#generarBtn:hover:not(:disabled) { background-image: linear-gradient(135deg, #ff69b4 0%, #ff85c1 100%); }
+
+        .secondary-button {
+            background-image: linear-gradient(135deg, #8A2BE2 0%, #A040D0 100%);
+            box-shadow: 0 5px 15px rgba(138, 43, 226, 0.4);
+        }
+        .secondary-button:hover:not(:disabled) { background-image: linear-gradient(135deg, #7B1FA2 0%, #9327B8 100%); }
+        
+        .navegacion-seccion {
+            display: flex; flex-wrap: wrap; justify-content: center; align-items: center;
+            width: 100%; max-width: 450px; margin: 15px auto 0 auto; gap: 10px; 
+        }
+        .navegacion-seccion button { flex-grow: 1; min-width: 130px; }
+
+        button#anteriorBtn { background-image: linear-gradient(135deg, #788490 0%, #A0AAB3 100%); }
+        button#anteriorBtn:hover:not(:disabled) { background-image: linear-gradient(135deg, #636F7A 0%, #8A939C 100%); }
+
+        button#siguienteBtn { background-image: linear-gradient(135deg, #3DCC7E 0%, #28A75C 100%); }
+        button#siguienteBtn:hover:not(:disabled) { background-image: linear-gradient(135deg, #36B870 0%, #21884C 100%); }
+
+
+        /* --- CONTENEDORES DE JUEGO --- */
+        .frase-container {
+            background-color: rgba(0,0,0,0.2); padding: 15px; border-radius: 10px;
+            margin-bottom: 20px; min-height: 60px; 
+            display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 6px; 
+            font-size: 1.2em; line-height: 1.8; color: #f0f8ff; 
+        }
+        .palabra-frase { padding: 4px 0; } 
+
+        .hueco {
+            display: inline-block; min-width: 75px; max-width: 140px; width: auto; 
+            padding: 0 5px; height: 36px; 
+            border: 2px dashed #add8e6; border-radius: 6px; margin: 0 5px; 
+            background-color: rgba(255,255,255,0.1); color: #f0e68c; 
+            text-align: center; line-height: 36px; font-weight: bold;
+            transition: background-color 0.3s ease, border-color 0.3s ease, transform 0.2s ease;
+            overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 1em; 
+        }
+        .hueco.drag-over { background-color: rgba(173, 216, 230, 0.4); border-style: solid; transform: scale(1.03); }
+        .hueco.correcto { border: 2px solid #28a745; background-color: rgba(40, 167, 69, 0.25); color: #fff; }
+        .hueco.revelado { border: 2px solid #ffc107; background-color: rgba(255, 193, 7, 0.25); color: #fff; }
+        .hueco.error-llenado { border: 2px solid #dc3545; background-color: rgba(220, 53, 69, 0.2); }
+
+        .palabras-arrastrables-container {
+            display: flex; justify-content: center; flex-wrap: wrap;
+            gap: 10px; padding: 12px; margin-bottom: 15px; min-height: 45px; 
+        }
+        .palabra-arrastrable {
+            background-color: #ffa07a; color: #5e2a2b; padding: 8px 16px; 
+            border-radius: 18px; cursor: grab; font-weight: bold;
+            transition: transform 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2); user-select: none; font-size: 1em; 
+        }
+        .palabra-arrastrable:hover:not(.arrastrando):not(.usada) { transform: scale(1.1); box-shadow: 0 4px 10px rgba(0,0,0,0.3); background-color: #ffb38a; }
+        .palabra-arrastrable.arrastrando { opacity: 0.6; cursor: grabbing; transform: scale(1.08); box-shadow: 0 6px 12px rgba(0,0,0,0.3); }
+        .palabra-arrastrable.usada { opacity: 0.4; cursor: default; pointer-events: none; background-color: #b0b0b0; color: #444; box-shadow: none; }
+
+        /* --- MENSAJES Y PROGRESO --- */
+        .mensaje-feedback, .mensaje-api {
+            font-size: 1.1em; font-weight: bold; margin-top: 15px; min-height: 28px; padding: 8px 10px;
+            transition: opacity 0.3s ease, transform 0.3s ease; border-radius: 8px;
+        }
+        .mensaje-api { color: #f0e68c; background-color: rgba(0,0,0,0.1); }
+        .mensaje-feedback.exito { color: #e6ffe6; background-color: rgba(40, 167, 69, 0.3); }
+        .mensaje-feedback.error { color: #ffe6e6; background-color: rgba(220, 53, 69, 0.3); }
+        .mensaje-feedback.info { color: #e6f7ff; background-color: rgba(23, 162, 184, 0.3); }
+        .mensaje-feedback.hidden-message { opacity: 0; transform: translateY(-10px); pointer-events: none;}
+
+        .progreso-evaluacion { font-size: 1em; margin-bottom: 8px; color: #e0e0e0; }
+        .resultados-seccion p { font-size: 1.1em; margin: 6px 0; } 
+        .resultados-seccion strong { color: #f0e68c; }
+        .hidden { display: none !important; }
+        
+        footer { text-align: center; padding: 10px; font-size: 0.85em; color: rgba(255, 255, 255, 0.7); width: 100%; }
+
+        /* --- ANIMACIONES --- */
+        @keyframes pulsoVerdeAnim {
+            0% { background-color: rgba(40, 167, 69, 0.25); transform: scale(1); }
+            50% { background-color: rgba(40, 167, 69, 0.7); transform: scale(1.08); }
+            100% { background-color: rgba(40, 167, 69, 0.25); transform: scale(1); }
+        }
+        .hueco.acierto-animado { animation: pulsoVerdeAnim 0.6s ease-out; }
+
+        @keyframes temblorRojoAnim {
+            0%, 100% { transform: translateX(0); }
+            10%, 30%, 50%, 70%, 90% { transform: translateX(-4px); }
+            20%, 40%, 60%, 80% { transform: translateX(4px); }
+        }
+        .hueco.fallo-animado { animation: temblorRojoAnim 0.3s linear; border-color: #dc3545 !important; }
+        .mensaje-feedback.error-animado { animation: temblorRojoAnim 0.4s linear; }
+
+        .ejercicio-estado-indicador-container { display: flex; align-items: center; justify-content: center; margin-bottom: 12px; }
+        .ejercicio-estado-indicador {
+            display: inline-block; width: 16px; height: 16px; border-radius: 50%; 
+            margin-left: 10px; vertical-align: middle; border: 1px solid rgba(255,255,255,0.3);
+            transition: background-color 0.3s ease;
+        }
+        .ejercicio-estado-indicador.perfecto { background-color: #28a745; }
+        .ejercicio-estado-indicador.con-errores { background-color: #ffc107; }
+        .ejercicio-estado-indicador.pendiente { background-color: #17a2b8; }
+        .ejercicio-estado-indicador.vacio { background-color: rgba(255,255,255,0.2); }
+
+        #api-progress-bar-container {
+            width: 80%; max-width: 350px; background-color: rgba(255,255,255,0.2);
+            border-radius: 5px; margin-top: 8px; height: 8px; overflow: hidden; 
+        }
+        #api-progress-bar { width: 0%; height: 100%; background-color: #f0e68c; transition: width 0.5s ease-out; }
+
+        /* --- MEDIA QUERIES --- */
+        @media (min-width: 600px) { 
+            body { padding: 20px; }
+            .container { padding: 30px; }
+            h1 { font-size: 2.3em; }
+            button { padding: 12px 25px; font-size: 1.1em; }
+            .frase-container { font-size: 1.3em; gap: 8px; padding: 20px; }
+            .hueco { min-width: 80px; max-width: 150px; height: 38px; line-height: 38px; }
+            .palabras-arrastrables-container { gap: 12px; padding: 15px; }
+            .ejercicio-estado-indicador { width: 18px; height: 18px; }
+            #api-progress-bar-container { height: 10px; max-width: 400px; }
+        }
+    
+        #generadorSeccion { display: none !important; } 
+        .container { margin-top: 20px; } 
+    </style>
+</head>
+<body>
+    <div class="container" id="mainContainer">
+        <h1>📝 Evaluación: Completa la Frase</h1>
+        <p style="text-align:center; color: #e0e0e0; font-size:1.1em; margin-bottom:20px;">Tema: Mercados_financieros</p>
+        <div id="evaluacionSeccion">
+             <div class="ejercicio-estado-indicador-container">
+                 <h2 id="tituloEjercicio"></h2>
+                 <span id="estadoEjercicioActualIndicador" class="ejercicio-estado-indicador vacio"></span>
+            </div>
+            <div class="progreso-evaluacion" id="progresoTexto"></div>
+            <div id="fraseContainer" class="frase-container"></div>
+            <div id="palabrasArrastrablesContainer" class="palabras-arrastrables-container"></div>
+            <div id="mensajeFeedback" class="mensaje-feedback hidden-message" aria-live="polite"></div>
+            <div class="navegacion-seccion">
+                <button id="anteriorBtn" class="hidden">⬅️ Anterior</button>
+                <button id="siguienteBtn" disabled>Siguiente ➡️</button>
+            </div>
+        </div>
+        <div id="resultadosSeccion" class="resultados-seccion hidden">
+            <h2>🎉 ¡Evaluación Completada! 🎉</h2>
+            <p>Aciertos totales: <strong id="puntajeFinal">X</strong> de <strong id="totalAciertosPosibles">Y</strong> posibles.</p>
+            <p>Ejercicios perfectos: <strong id="ejerciciosPerfectos">X</strong> de <strong id="numTotalEjerciciosResultadosClon">5</strong>.</p>
+            <p id="mensajeResultadoFinal"></p>
+            <button id="revisarBtn" class="secondary-button">🧐 Revisar Mis Respuestas</button>
+        </div>
+    </div>
+    <footer>Aplicación creada por Juan Guillermo Rivera Berrío y Jesús Manuel Muñoz Calle con tecnología Gemini 2.5 Pro Review</footer>
+    <script>
+        const mainContainerClone = document.getElementById('mainContainer');
+        const evaluacionSeccion = document.getElementById('evaluacionSeccion');
+        const resultadosSeccion = document.getElementById('resultadosSeccion');
+        const tituloEjercicioElem = document.getElementById('tituloEjercicio');
+        const estadoEjercicioActualIndicadorElem = document.getElementById('estadoEjercicioActualIndicador');
+        const progresoTextoElem = document.getElementById('progresoTexto');
+        const fraseContainer = document.getElementById('fraseContainer');
+        const palabrasArrastrablesContainer = document.getElementById('palabrasArrastrablesContainer');
+        const mensajeFeedback = document.getElementById('mensajeFeedback');
+        const anteriorBtn = document.getElementById('anteriorBtn');
+        const siguienteBtn = document.getElementById('siguienteBtn');
+        const puntajeFinalElem = document.getElementById('puntajeFinal');
+        const totalAciertosPosiblesElem = document.getElementById('totalAciertosPosibles');
+        const ejerciciosPerfectosElem = document.getElementById('ejerciciosPerfectos');
+        const numTotalEjerciciosResultadosElemClon = document.getElementById('numTotalEjerciciosResultadosClon');
+        const mensajeResultadoFinalElem = document.getElementById('mensajeResultadoFinal');
+        const revisarBtn = document.getElementById('revisarBtn');
+
+        const MAX_INTENTOS_FALLIDOS_POR_HUECO_CLON = 1;
+        let evaluacionDataClon = JSON.parse(`[{"fraseOriginalGlobal":"Los mercados financieros reaccionan con rapidez a las noticias económicas, influyendo en tasas de interés y decisiones de inversión.","fraseConFormatoOriginal":["Los","mercados","financieros","reaccionan","con","rapidez","a","las","noticias","económicas,","influyendo","en","tasas","de","interés","y","decisiones","de","inversión."],"fraseActualConHuecos":["Los","mercados","financieros","reaccionan","con",{"esHueco":true,"indiceOriginal":5,"respondido":false,"correcto":false,"revelado":false,"intentos":0,"palabraUsuario":""},"a","las","noticias",{"esHueco":true,"indiceOriginal":9,"respondido":false,"correcto":false,"revelado":false,"intentos":0,"palabraUsuario":""},"influyendo","en",{"esHueco":true,"indiceOriginal":12,"respondido":false,"correcto":false,"revelado":false,"intentos":0,"palabraUsuario":""},{"esHueco":true,"indiceOriginal":13,"respondido":false,"correcto":false,"revelado":false,"intentos":0,"palabraUsuario":""},"interés","y","decisiones","de","inversión."],"palabrasMezcladasParaArrastrar":["rapidez","de","tasas","económicas,"],"totalHuecosEjercicio":4,"estadoCompletitud":"vacio"},{"fraseOriginalGlobal":"Los mercados financieros reaccionan rápidamente a las noticias, impulsando la compra y venta de acciones en todo el mundo.","fraseConFormatoOriginal":["Los","mercados","financieros","reaccionan","rápidamente","a","las","noticias,","impulsando","la","compra","y","venta","de","acciones","en","todo","el","mundo."],"fraseActualConHuecos":["Los","mercados","financieros","reaccionan",{"esHueco":true,"indiceOriginal":4,"respondido":false,"correcto":false,"revelado":false,"intentos":0,"palabraUsuario":""},"a",{"esHueco":true,"indiceOriginal":6,"respondido":false,"correcto":false,"revelado":false,"intentos":0,"palabraUsuario":""},"noticias,","impulsando","la","compra","y","venta","de",{"esHueco":true,"indiceOriginal":14,"respondido":false,"correcto":false,"revelado":false,"intentos":0,"palabraUsuario":""},"en","todo","el",{"esHueco":true,"indiceOriginal":18,"respondido":false,"correcto":false,"revelado":false,"intentos":0,"palabraUsuario":""}],"palabrasMezcladasParaArrastrar":["mundo.","acciones","rápidamente","las"],"totalHuecosEjercicio":4,"estadoCompletitud":"vacio"},{"fraseOriginalGlobal":"Los mercados financieros reflejan expectativas, regulaciones y riesgos, influyendo en el precio de acciones y bonos.","fraseConFormatoOriginal":["Los","mercados","financieros","reflejan","expectativas,","regulaciones","y","riesgos,","influyendo","en","el","precio","de","acciones","y","bonos."],"fraseActualConHuecos":[{"esHueco":true,"indiceOriginal":0,"respondido":false,"correcto":false,"revelado":false,"intentos":0,"palabraUsuario":""},"mercados","financieros",{"esHueco":true,"indiceOriginal":3,"respondido":false,"correcto":false,"revelado":false,"intentos":0,"palabraUsuario":""},"expectativas,",{"esHueco":true,"indiceOriginal":5,"respondido":false,"correcto":false,"revelado":false,"intentos":0,"palabraUsuario":""},"y","riesgos,","influyendo","en","el","precio",{"esHueco":true,"indiceOriginal":12,"respondido":false,"correcto":false,"revelado":false,"intentos":0,"palabraUsuario":""},"acciones","y","bonos."],"palabrasMezcladasParaArrastrar":["regulaciones","reflejan","Los","de"],"totalHuecosEjercicio":4,"estadoCompletitud":"vacio"},{"fraseOriginalGlobal":"¿Sabías que los mercados financieros pueden cambiar en minutos, reflejando expectativas, riesgo y oportunidades globales?","fraseConFormatoOriginal":["¿Sabías","que","los","mercados","financieros","pueden","cambiar","en","minutos,","reflejando","expectativas,","riesgo","y","oportunidades","globales?"],"fraseActualConHuecos":["¿Sabías",{"esHueco":true,"indiceOriginal":1,"respondido":false,"correcto":false,"revelado":false,"intentos":0,"palabraUsuario":""},"los","mercados","financieros","pueden",{"esHueco":true,"indiceOriginal":6,"respondido":false,"correcto":false,"revelado":false,"intentos":0,"palabraUsuario":""},"en","minutos,","reflejando","expectativas,","riesgo","y","oportunidades",{"esHueco":true,"indiceOriginal":14,"respondido":false,"correcto":false,"revelado":false,"intentos":0,"palabraUsuario":""}],"palabrasMezcladasParaArrastrar":["que","globales?","cambiar"],"totalHuecosEjercicio":3,"estadoCompletitud":"vacio"},{"fraseOriginalGlobal":"Los mercados financieros reaccionan a la inflación y las tasas de interés, generando oportunidades y riesgos para inversores globales.","fraseConFormatoOriginal":["Los","mercados","financieros","reaccionan","a","la","inflación","y","las","tasas","de","interés,","generando","oportunidades","y","riesgos","para","inversores","globales."],"fraseActualConHuecos":["Los","mercados",{"esHueco":true,"indiceOriginal":2,"respondido":false,"correcto":false,"revelado":false,"intentos":0,"palabraUsuario":""},{"esHueco":true,"indiceOriginal":3,"respondido":false,"correcto":false,"revelado":false,"intentos":0,"palabraUsuario":""},"a","la","inflación","y","las",{"esHueco":true,"indiceOriginal":9,"respondido":false,"correcto":false,"revelado":false,"intentos":0,"palabraUsuario":""},{"esHueco":true,"indiceOriginal":10,"respondido":false,"correcto":false,"revelado":false,"intentos":0,"palabraUsuario":""},"interés,","generando","oportunidades","y","riesgos","para","inversores","globales."],"palabrasMezcladasParaArrastrar":["financieros","de","reaccionan","tasas"],"totalHuecosEjercicio":4,"estadoCompletitud":"vacio"}]`);
+        let ejercicioActualIdxClon = 0;
+        let palabraArrastradaElementClon = null;
+        let puntajeTotalClon = 0;
+        let totalHuecosEvaluacionClon = 0;
+        evaluacionDataClon.forEach(ej => totalHuecosEvaluacionClon += ej.totalHuecosEjercicio);
+        let numEjerciciosPerfectosClon = 0;
+
+        async function mostrarSeccionConAnimacionClon(seccionAMostrar) {
+            if(mainContainerClone) mainContainerClone.classList.add('fade-out');
+            await new Promise(resolve => setTimeout(resolve, 300)); 
+            [evaluacionSeccion, resultadosSeccion].forEach(s => s.classList.add('hidden'));
+            seccionAMostrar.classList.remove('hidden');
+            if(mainContainerClone) { mainContainerClone.classList.remove('fade-out'); mainContainerClone.classList.add('fade-in'); setTimeout(() => mainContainerClone.classList.remove('fade-in'), 400); }
+        }
+        function limpiarPalabraClon(palabra) {
+            if (typeof palabra !== 'string') return '';
+            return palabra.replace(/^[.,!?;:"“”()'-]+|[.,!?;:"“”()'-]+$/g, '').toLowerCase();
+        }
+        function aplicarAnimacionClon(elemento, claseAnimacion) {
+            elemento.classList.remove(claseAnimacion); 
+            requestAnimationFrame(() => { elemento.classList.add(claseAnimacion); elemento.addEventListener('animationend', () => { elemento.classList.remove(claseAnimacion); }, { once: true }); });
+        }
+        function mostrarFeedbackConAnimacionClon(mensaje, tipo) {
+            mensajeFeedback.innerHTML = mensaje; mensajeFeedback.className = `mensaje-feedback ${tipo}`; mensajeFeedback.classList.remove('hidden-message'); 
+            if (tipo === 'error') aplicarAnimacionClon(mensajeFeedback, 'error-animado');
+        }
+        function cargarEjercicioClon(idx) {
+            if (idx < 0 || idx >= evaluacionDataClon.length) { if (evaluacionDataClon.length > 0) mostrarResultadosClon(); return; }
+            ejercicioActualIdxClon = idx;
+            const ejercicio = evaluacionDataClon[ejercicioActualIdxClon];
+            mensajeFeedback.textContent = ''; mensajeFeedback.className = "mensaje-feedback hidden-message";
+            tituloEjercicioElem.textContent = `Ejercicio ${idx + 1} de ${evaluacionDataClon.length}`;
+            renderizarEjercicioActualClon(); actualizarProgresoYEstadoEjercicioClon(); 
+            anteriorBtn.classList.toggle('hidden', idx === 0);
+        }
+        function renderizarEjercicioActualClon() {
+            const ejercicio = evaluacionDataClon[ejercicioActualIdxClon];
+            fraseContainer.innerHTML = ''; palabrasArrastrablesContainer.innerHTML = '';
+            ejercicio.fraseActualConHuecos.forEach((elemento, elIdx) => {
+                if (typeof elemento === 'object' && elemento.esHueco) {
+                    const huecoObj = elemento;
+                    const huecoDiv = document.createElement('div');
+                    huecoDiv.classList.add('hueco'); huecoDiv.dataset.indiceElemento = elIdx.toString();
+                    const palabraOriginalDelHueco = ejercicio.fraseConFormatoOriginal[huecoObj.indiceOriginal];
+                    huecoDiv.dataset.palabraOriginalLimpia = limpiarPalabraClon(palabraOriginalDelHueco);
+                    huecoDiv.dataset.palabraFormatoOriginal = palabraOriginalDelHueco;
+                    if (huecoObj.respondido) {
+                        huecoDiv.textContent = huecoObj.palabraUsuario;
+                        if (huecoObj.correcto) huecoDiv.classList.add('correcto');
+                        else if (huecoObj.revelado) huecoDiv.classList.add('revelado');
+                        else huecoDiv.classList.add('error-llenado');
+                    }
+                    if (!huecoObj.correcto && !huecoObj.revelado) {
+                        huecoDiv.addEventListener('dragover', handleDragOverClon); huecoDiv.addEventListener('dragenter', handleDragEnterClon);
+                        huecoDiv.addEventListener('dragleave', handleDragLeaveClon); huecoDiv.addEventListener('drop', handleDropClon);
+                    }
+                    fraseContainer.appendChild(huecoDiv);
+                } else {
+                    const spanPalabra = document.createElement('span'); spanPalabra.classList.add('palabra-frase'); spanPalabra.textContent = String(elemento); fraseContainer.appendChild(spanPalabra);
+                }
+            });
+            const conteoPalabrasMarcadasComoUsadasClon = {};
+            ejercicio.palabrasMezcladasParaArrastrar.forEach((palabraCompleta, pIdx) => {
+                const divPalabra = document.createElement('div'); divPalabra.classList.add('palabra-arrastrable'); divPalabra.textContent = palabraCompleta;
+                divPalabra.draggable = true; const palabraLimpiaActual = limpiarPalabraClon(palabraCompleta);
+                divPalabra.id = `clone-ej${ejercicioActualIdxClon}-drag-${palabraLimpiaActual}-${pIdx}`; divPalabra.dataset.palabraCompleta = palabraCompleta;
+                let vecesYaUsadaEnHuecos = 0;
+                ejercicio.fraseActualConHuecos.forEach(el => {
+                    if (typeof el === 'object' && el.esHueco && (el.correcto || el.revelado)) {
+                        const palabraLimpiaDelHueco = limpiarPalabraClon(el.palabraUsuario || ejercicio.fraseConFormatoOriginal[el.indiceOriginal]);
+                        if (palabraLimpiaDelHueco === palabraLimpiaActual) vecesYaUsadaEnHuecos++;
+                    }
+                });
+                if ((conteoPalabrasMarcadasComoUsadasClon[palabraLimpiaActual] || 0) < vecesYaUsadaEnHuecos) {
+                    divPalabra.classList.add('usada'); divPalabra.draggable = false;
+                    conteoPalabrasMarcadasComoUsadasClon[palabraLimpiaActual] = (conteoPalabrasMarcadasComoUsadasClon[palabraLimpiaActual] || 0) + 1;
+                }
+                divPalabra.addEventListener('dragstart', handleDragStartClon); divPalabra.addEventListener('dragend', handleDragEndClon);
+                palabrasArrastrablesContainer.appendChild(divPalabra);
+            });
+        }
+        function actualizarProgresoYEstadoEjercicioClon() {
+             const ejercicio = evaluacionDataClon[ejercicioActualIdxClon];
+            let huecosLlenadosEnEjercicio = 0, erroresDirectos = 0, revelaciones = 0;
+            ejercicio.fraseActualConHuecos.forEach(el => {
+                if (typeof el === 'object' && el.esHueco) {
+                    if (el.respondido) huecosLlenadosEnEjercicio++;
+                    if (el.respondido && !el.correcto && !el.revelado) erroresDirectos++;
+                    if (el.revelado) revelaciones++;
+                }
+            });
+            progresoTextoElem.textContent = `Progreso: ${huecosLlenadosEnEjercicio} de ${ejercicio.totalHuecosEjercicio} huecos llenos.`;
+            let todosLosHuecosDelEjercicioEstanLlenos = (huecosLlenadosEnEjercicio === ejercicio.totalHuecosEjercicio && ejercicio.totalHuecosEjercicio > 0);
+            let todosDefinitivamenteResueltos = todosLosHuecosDelEjercicioEstanLlenos && ejercicio.fraseActualConHuecos.filter(el => typeof el === 'object' && el.esHueco).every(h => h.correcto || h.revelado);
+
+            if (todosDefinitivamenteResueltos) { 
+                ejercicio.estadoCompletitud = (erroresDirectos === 0 && revelaciones === 0 && ejercicio.fraseActualConHuecos.filter(el => typeof el === 'object' && el.esHueco && el.correcto).length === ejercicio.totalHuecosEjercicio) ? 'perfecto' : 'con-errores';
+            } else if (huecosLlenadosEnEjercicio > 0 || erroresDirectos > 0 || revelaciones > 0) ejercicio.estadoCompletitud = 'pendiente';
+            else ejercicio.estadoCompletitud = 'vacio';
+            
+            estadoEjercicioActualIndicadorElem.className = `ejercicio-estado-indicador ${ejercicio.estadoCompletitud}`;
+            if (ejercicioActualIdxClon === evaluacionDataClon.length - 1) { siguienteBtn.textContent = "Ver Resultados 🏁"; siguienteBtn.disabled = !todosDefinitivamenteResueltos; } 
+            else { siguienteBtn.textContent = "Siguiente ➡️"; siguienteBtn.disabled = !todosLosHuecosDelEjercicioEstanLlenos; }
+        }
+        function handleDragStartClon(e) { palabraArrastradaElementClon = e.target; e.dataTransfer.setData('text/plain', limpiarPalabraClon(palabraArrastradaElementClon.dataset.palabraCompleta)); e.dataTransfer.setData('text/palabra-completa', palabraArrastradaElementClon.dataset.palabraCompleta); requestAnimationFrame(() => {if(palabraArrastradaElementClon) palabraArrastradaElementClon.classList.add('arrastrando');}); }
+        function handleDragEndClon() { requestAnimationFrame(() => { if (palabraArrastradaElementClon) palabraArrastradaElementClon.classList.remove('arrastrando'); }); }
+        function handleDragOverClon(e) { e.preventDefault(); }
+        function handleDragEnterClon(e) { const hueco = e.target.closest('.hueco'); if (hueco && !hueco.classList.contains('correcto') && !hueco.classList.contains('revelado') && !hueco.textContent.trim()) hueco.classList.add('drag-over');}
+        function handleDragLeaveClon(e) { const hueco = e.target.closest('.hueco'); if (hueco) hueco.classList.remove('drag-over');}
+        function handleDropClon(e) {
+            e.preventDefault(); const huecoDiv = e.target.closest('.hueco'); if (!huecoDiv || !palabraArrastradaElementClon || palabraArrastradaElementClon.classList.contains('usada')) return; huecoDiv.classList.remove('drag-over');
+            const ejercicio = evaluacionDataClon[ejercicioActualIdxClon]; const indiceElementoHueco = parseInt(huecoDiv.dataset.indiceElemento); const huecoObj = ejercicio.fraseActualConHuecos[indiceElementoHueco];
+            if (huecoObj.correcto || huecoObj.revelado) { mostrarFeedbackConAnimacionClon('🔵 Este hueco ya está resuelto.', 'info'); palabraArrastradaElementClon = null; return; }
+            const palabraLimpiaHuecoCorrecta = huecoDiv.dataset.palabraOriginalLimpia; const palabraLimpiaTransferida = e.dataTransfer.getData('text/plain'); const palabraCompletaTransferida = e.dataTransfer.getData('text/palabra-completa'); const palabraFormatoOriginalDelHueco = huecoDiv.dataset.palabraFormatoOriginal;
+            let fueAciertoPrevio = huecoObj.correcto; huecoObj.palabraUsuario = palabraCompletaTransferida; huecoObj.respondido = true; 
+            if (palabraLimpiaHuecoCorrecta === palabraLimpiaTransferida) {
+                 if (!fueAciertoPrevio) puntajeTotalClon++;
+                huecoObj.correcto = true; huecoObj.revelado = false; huecoObj.intentos = 0; mostrarFeedbackConAnimacionClon('👍 ¡Correcto!', 'exito'); aplicarAnimacionClon(huecoDiv, 'acierto-animado');
+            } else {
+                huecoObj.correcto = false; huecoObj.intentos++; aplicarAnimacionClon(huecoDiv, 'fallo-animado');
+                if (huecoObj.intentos >= MAX_INTENTOS_FALLIDOS_POR_HUECO_CLON) { huecoObj.revelado = true; huecoObj.palabraUsuario = palabraFormatoOriginalDelHueco; mostrarFeedbackConAnimacionClon(`😟 Incorrecto. La palabra era "<strong>${palabraFormatoOriginalDelHueco}</strong>". Revelada.`, 'error'); } 
+                else { mostrarFeedbackConAnimacionClon(`😟 Incorrecto. Queda ${MAX_INTENTOS_FALLIDOS_POR_HUECO_CLON - huecoObj.intentos +1} intento(s).`, 'error'); }
+            }
+            renderizarEjercicioActualClon(); actualizarProgresoYEstadoEjercicioClon(); palabraArrastradaElementClon = null;
+        }
+        async function mostrarResultadosClon() {
+            numEjerciciosPerfectosClon = evaluacionDataClon.filter(ej => ej.estadoCompletitud === 'perfecto').length;
+            puntajeFinalElem.textContent = puntajeTotalClon; totalAciertosPosiblesElem.textContent = totalHuecosEvaluacionClon; ejerciciosPerfectosElem.textContent = numEjerciciosPerfectosClon;
+            let mensajeFinal = ""; const porcentaje = totalHuecosEvaluacionClon > 0 ? (puntajeTotalClon / totalHuecosEvaluacionClon) * 100 : 0;
+             if (porcentaje >= 90 && numEjerciciosPerfectosClon === evaluacionDataClon.length) mensajeFinal = "¡Impresionante! Todos los ejercicios perfectos. 🌟";
+            else if (porcentaje >= 80) mensajeFinal = "¡Excelente trabajo! Dominas el tema. 🏆";
+            else if (porcentaje >= 60) mensajeFinal = "¡Bien hecho! Sigue practicando. 👍";
+            else mensajeFinal = "Necesitas repasar un poco más. ¡Tú puedes! 📚";
+            mensajeResultadoFinalElem.textContent = mensajeFinal;
+            await mostrarSeccionConAnimacionClon(resultadosSeccion);
+        }
+        anteriorBtn.addEventListener('click', () => { if (ejercicioActualIdxClon > 0) cargarEjercicioClon(ejercicioActualIdxClon - 1); });
+        siguienteBtn.addEventListener('click', () => { if(siguienteBtn.disabled) return; if (ejercicioActualIdxClon < evaluacionDataClon.length - 1) cargarEjercicioClon(ejercicioActualIdxClon + 1); else mostrarResultadosClon(); });
+        revisarBtn.addEventListener('click', async () => { await mostrarSeccionConAnimacionClon(evaluacionSeccion); cargarEjercicioClon(0); });
+        if (evaluacionDataClon && evaluacionDataClon.length > 0) cargarEjercicioClon(0);
+        else document.body.innerHTML = "<div class='container'><h1 style='color:red;'>Error</h1><p style='color:white;'>No se pudieron cargar los datos.</p></div>";
+    </script> 
+</body>
+</html>

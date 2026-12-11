@@ -1,0 +1,835 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+	<meta http-equiv="content-type" content="text/html; charset=UTF-8">
+	<meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1">
+	<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,minimum-scale=1,user-scalable=yes,minimal-ui">
+	<meta name="mobile-web-app-capable" content="yes">
+	<meta name="apple-mobile-web-app-capable" content="yes">
+	<meta name="apple-mobile-web-app-status-bar-style" content="black">
+
+	<title>Libro digital interactivo</title>
+
+	<!-- se precarga la imagen utilizada para el cargador del libro, en caso de que se utilice -->
+	<link rel="preload" as="image" href="images/general/icartesilibri_logo.svg">
+
+	<!-- configuración del libro -->
+	<script>
+	window.book_config = {
+		// parámetro que indica si los capítulos, secciones y figura se auto numeran
+		// para que los capítulos se auto numeren deben utilizar la etiqueta <h1>
+		// para que las secciones se auto numeren deben utilizar la etiqueta <h2>
+		auto_numerate_sections_and_figures: true,
+		// parámetro para que los interactivos se muestren a pantalla completa al presionar el botón de la esquina superior derecha
+		open_interactives_fullscreen: true,
+		// parámetro para usar el id de las referencias bibliográficas en lugar de la autonumeración
+		bibitem_ref_id: false,
+	}
+	</script>
+
+  <!-- núcleo del libro interactivo -->
+  <link rel="stylesheet" href="css/style.css" type="text/css">
+  <script type="text/javascript" src="js/book.js" charset="utf-8"></script>
+  
+  <!-- personalización del usuario -->
+  <link rel="stylesheet" href="extra/fonts.css" type="text/css">
+  <link rel="stylesheet" href="extra/style.css" type="text/css">
+  <link rel="stylesheet" href="extra/mis-estilos.css" type="text/css">
+
+  <!-- inclusión de la biblioteca KaTex -->
+  <link rel="stylesheet" type="text/css" href="extra/katex/katex.min.css"/>
+  <script src="extra/katex/katex.min.js"></script>
+  <link rel="stylesheet" type="text/css" href="extra/katex/copy-tex.min.css"/>
+  <script src="extra/katex/copy-tex.min.js"></script>
+  <script src="extra/katex/auto-render.min.js" ></script>
+
+  <!-- Opcional en caso de requerir formulas químicas -->
+  <script src="extra/katex/mhchem.min.js"></script>
+  
+
+  <script>
+  document.addEventListener("DOMContentLoaded", function() {
+    renderMathInElement(document.body, {
+      delimiters: [ {left: "$$", right: "$$", display: true}, {left: "$", right: "$", display: false}, {left: "\\[", right: "\\]", display: true}, {left: "\\(", right: "\\)", display: false} ]
+    });
+  });
+  </script>
+  
+  <style>
+        .flotad {
+            float: right;
+			margin-top:10px;
+            margin-left: 20px; /* Espacio entre imagen y texto */
+            margin-bottom: 8px;
+            max-width: 50%; /* Tamaño máximo de la imagen */
+        }
+		
+		.flotai {
+            float: left;
+			margin-top:10px;
+			margin-right: 20px; /* Espacio entre imagen y texto */
+            margin-bottom: 8px;
+            max-width: 50%; /* Tamaño máximo de la imagen */
+        }
+        
+    </style>
+</head>
+
+<body>
+	<div id="book_loader_container">
+		<!-- se utiliza un elemento para que funcione como cargador del libro -->
+		<div id="book_loader"></div>
+		<!-- y se indica la imagen a utilizar para personalizar el libro -->
+		<img src="images/general/icartesilibri_logo.svg" width="20%" style="padding-left:1em;">
+	</div>
+	
+	<div id="book_container">
+		<div id="btn_back_page"></div>
+		<div id="btn_next_page"></div>
+		<button id="go_to_table_of_content"></button>
+		
+		<button id="btn_config"></button>
+		<div id="config_options">
+			<div id="dark_light_mode"></div>
+		</div>
+
+		<!-- si este elemento no esta presente, el botón de la tabla de contenido lleva a la primera página con un elemento class="toc_link" -->
+	<div id="table_of_content"></div>
+
+	<div id="pages_container">
+	<!--  -->
+	<div class="page" style="background-color:transparent;"></div>
+
+	<!-- Portada -->
+	<div class="page invertcolor" style="margin:0; padding:0; background-size:contain; background-image:url(images/general/portada.svg);">
+				
+		<div class="invertcolor" style="position: absolute; width: 640px; height: 1025px; left: 0px; top: 0px; background-image: url('images/portada1.png' )"></div>
+					
+		<!-- Nombre del autor del libro -->
+		<div style="position: absolute; bottom: 130px; left:0; width:640px; font-size:32px; color:#f93c01; text-shadow: 2px 1px black; text-align:center; text-shadow: 2px 1px black">Daniela Rivera García<br></div>
+		
+		<!-- Logo de la editorial o institución -->
+		<div class="box-glass" style="position: absolute; bottom: 
+		10px; left:08px; width:640px; text-align:center;"> <a  target="_blank" href="https://proyectodescartes.org"> <img src="images/general/gifanimadoRedProyecto.gif" width="120px"/></a> </div>
+	</div>
+
+	<!--  -->
+	<div class="page" style="display:flex; align-items:center; justify-content:center;">
+		<a style="width:50%" target="_blank" href="https://proyectodescartes.org/iCartesiLibri/"><img src="images/general/icartesilibri_logo.svg" width="100%"></a>
+	</div>
+
+	<!--  -->
+	<!-- init-page-num="true" es un parámetro que indica que a partir de esta página comienza la numeración -->
+	<!-- inicialmente los números de las páginas se numeran con numerales romanos -->
+	<!-- num="" es un parámetro que indica que esta página no lleva numeración visible -->
+	<!--  -->
+	<div class="page" style="text-align:center; font-size:120%;" init-page-num="true" num="">
+		<h1>¿Cómo funciona el trading?</h1>
+		<br><br><br><br>
+		<div style="margin-top: 110px; color: var(--h1-color); font-size:30px"><b>Daniel Rivera García</b>
+		<br><br>
+		</div>
+		<div align="center" style="position: absolute; bottom: 105px; left:0; right:0;"> Fondo Editorial RED Descartes<br><br>
+		<a  target="_blank" href="https://proyectodescartes.org"> <img src="images/general/logo_descartes3.png" width="300px"/></a></div>
+
+		<div align="center" style="position: absolute; bottom: 50px; left:0; right:0;">Córdoba (España)<br/>
+		2026</div>
+	</div>
+
+	<!--  -->
+    <div class="page" num="">
+		<p>¿Cómo funciona el trading?</p>
+		<br>
+		<p>Autor: <br>
+		Daniela Rivera García
+		</p><br>
+      	  
+		<p>
+        Código JavaScript para el libro: <a href="https://github.com/jlongi/libro_interactivo" target="_blank">Joel Espinosa Longi</a>, <a href="https://www.matem.unam.mx/" target="_blank">IMATE</a>, UNAM. <br>
+        Recursos interactivos: <a href="http://descartes.matem.unam.mx/" target="_blank">DescartesJS</a>, <a href="https://proyectodescartes.org/descartescms/herramientas-ia" target="_blank">Herramientas de IA</a>, ChatGPT y Gemini. <br>
+        Fuentes: <a href="https://fonts.google.com/specimen/Lato" target="_blank">Lato</a> y <a href="https://fonts.google.com/specimen/Ubuntu+Mono" target="_blank">UbuntuMono</a><br>
+		Imagen de portada: ilustración generada por GPT Image 2</p><br><br>
+		<p>Red Educativa Digital Descartes<br>
+        Córdoba (España)<br>
+        <a href="mailto:descartes@proyectodescartes.org?Subject=Fondo editorial"> descartes@proyectodescartes.org</a><br>
+        <a href="https://proyectodescartes.org/descartescms/" target="_blank">https://proyectodescartes.org</a><br>
+        <br>
+        Proyecto iCartesiLibri<br>
+        <a href="https://proyectodescartes.org/iCartesiLibri/index.htm" target="_blank">https://proyectodescartes.org/iCartesiLibri/index.htm</a> <br>
+        <br>
+        ISBN: <br>
+		</p>
+		<p style="font-size:10px; position: absolute; bottom: 30px; left: 50px; right:0;"><a href="http://creativecommons.org/licenses/by-nc-sa/4.0" target="_blank"><img src="images/general/88x31.png" style="height:36px; width:99px" /></a><br>
+        Esta obra está bajo una licencia Creative Commons 4.0 internacional: Reconocimiento-No Comercial-Compartir Igual.</p>
+    
+	</div>
+
+	<!--  -->
+	<div class="page">
+		<h2>Tabla de contenido</h2>
+		<div class="toc_link" href="#prefacio"></div>
+		<div class="toc_link" href="#c11"></div>
+		<div class="toc_link" href="#c12"></div>
+		<div class="toc_link" href="#c13"></div>
+		<div class="toc_link" href="#c14"></div>
+		<div class="toc_link" href="#c15"></div>
+		<div class="toc_link" href="#c16"></div>
+		<div class="toc_link" href="#c17"></div>
+		<div class="toc_link" href="#c18"></div>
+		<div class="toc_link" href="#c19"></div>
+		<div class="toc_link" href="#c110"></div>
+				
+	</div>
+
+	
+
+	<!--  -->
+	<!-- num-type-arabic="true" es un parámetro que indica que a partir de esta página la numeración utilizara numerales arábigos -->
+	<!--  -->
+	<div class="page" num-type-arabic="true">
+		<h1 id="prefacio">Prefacio</h1>
+		<p>Comprender el funcionamiento de un fenómeno es el primer paso para dominarlo. Esa es la filosofía que inspira la colección <b>¿Cómo funciona?</b>, una serie de libros concebida para explicar, de manera clara, rigurosa y visual, los principios que gobiernan el mundo que nos rodea. Cada volumen aborda un tema específico mediante una pregunta sencilla, pero profundamente poderosa: ¿cómo funciona?</p>
+		<p>Este libro, <b>¿Cómo funciona el trading?</b>, forma parte de esa colección y mantiene el mismo propósito: transformar conceptos que suelen parecer complejos en conocimientos accesibles, comprensibles y aplicables. En lugar de limitarse a presentar definiciones o procedimientos, esta obra busca revelar los mecanismos que hacen posible el funcionamiento de los mercados financieros, permitiendo al lector comprender las relaciones entre sus diferentes componentes y desarrollar una visión integral del trading.</p>
+		<p>A lo largo de sus páginas descubrirá cómo operan los mercados financieros, cómo se ejecutan las órdenes de compra y venta, cuál es el papel de los brókers, cómo se forman los precios de los activos, de qué manera interactúan la oferta y la demanda, cómo interpretar las velas japonesas, cómo leer un gráfico de precios y cómo identificar tendencias. Cada capítulo combina explicaciones conceptuales con modelos matemáticos, ejemplos ilustrados, recursos interactivos y actividades prácticas que favorecen un aprendizaje activo y significativo.</p>
+		<p>Como es característico de la colección <b>¿Cómo funciona?</b>, el contenido ha sido diseñado para despertar la curiosidad y fomentar la comprensión profunda antes que la simple memorización. El objetivo no es únicamente aprender qué ocurre en los mercados financieros, sino entender por qué ocurre y cuáles son los principios que explican su comportamiento.</p>
+				
+	</div>
+	
+	<div class="page">
+		<p>Además, este libro aprovecha las posibilidades que ofrecen las tecnologías educativas actuales. Sus ilustraciones, simulaciones, ejercicios interactivos y actividades gamificadas convierten el aprendizaje en una experiencia dinámica, permitiendo que cada concepto pueda explorarse desde diferentes perspectivas y a distintos niveles de profundidad.</p>
+		<p>No es necesario contar con experiencia previa en trading para aprovechar esta obra. El contenido ha sido organizado de forma progresiva, de modo que cualquier lector pueda construir una base sólida de conocimientos antes de avanzar hacia conceptos más especializados. Al mismo tiempo, quienes ya poseen conocimientos en los mercados financieros encontrarán explicaciones estructuradas que fortalecen y organizan sus saberes.</p>
+		<p>Esperamos que este libro no solo le permita comprender cómo funciona el trading, sino que también despierte su interés por seguir explorando el apasionante funcionamiento de los sistemas financieros. Ese es, precisamente, el propósito de la colección <b>¿Cómo funciona?</b>: ofrecer respuestas claras a las preguntas fundamentales que nos ayudan a entender mejor el mundo, un mecanismo a la vez.</p>
+				
+		<p>Daniela Rivera García</p>
+		<p>2026</p>	
+	
+	</div>
+
+	<!--  -->
+	<!-- Una página en blanco y sin numeración visible -->
+	<!--  -->
+	<div class="page" num="">
+		<div class="image_expand" style="position: absolute; width: 640px; height: 1025px; left: 0px; top: 0px; background-image: url('images/intro/intro.png'); background-size:contain;" onclick="openImage(this)"></div>
+	</div>
+
+	<!-- pag 7 -->
+	<div class="page">
+		<h2 id="c11">Introducción</h2>
+		<figure class="flotai">
+        <img loading="lazy" src="images/intro/intro2.png" style="border-radius:15px;cursor:pointer;width:100%;" onclick="openImage(this)">
+        <figcaption>Introducción</figcaption></figure>
+		<p>El trading es la actividad de <strong>comprar y vender activos financieros</strong> —como acciones, divisas, materias primas o criptomonedas— con el objetivo principal de obtener una ganancia a partir de las fluctuaciones de sus precios. A diferencia de la inversión tradicional, que suele mantener los activos durante años, el trading opera en plazos mucho más cortos, que pueden variar desde minutos hasta meses. El funcionamiento básico se basa en la ley de la oferta y la demanda: si hay más compradores que vendedores, el precio sube; si hay más vendedores que compradores, el precio baja. El trader actúa como un intermediario que busca anticiparse a estas olas de precio para capitalizarlas.</p>
+		<p>Para entender la mecánica de una operación, es fundamental conocer los precios de mercado. Existen dos cotizaciones clave en cada activo en todo momento: el precio de compra (<em>Bid</em>) y el precio de venta (<em>Ask</em>). La diferencia entre ambos se conoce como <em>spread</em>. Cuando un trader decide abrir una posición de compra (<em>long</em>), adquiere el activo esperando que su valor aumente para venderlo más caro en el futuro. El beneficio o pérdida bruto de esta operación se calcula restando el costo de adquisición del ingreso por venta, multiplicado por el volumen o tamaño de la posición:</p>
+		$$P\&amp;L = (P_{venta} - P_{compra}) \times V$$
+		
+		
+	</div>
+
+	<!-- pag 8 -->
+	<div class="page">
+		<p>Donde $P\&amp;L$ representa el beneficio o pérdida (<em>Profit and Loss</em>), $P_{venta}$ es el precio al que se cierra la operación, $P_{compra}$ es el precio de apertura y $V$ es el volumen de unidades negociadas.</p>
+		<p>La toma de decisiones en el trading no es aleatoria; se basa en dos tipos de análisis: el <strong>análisis fundamental</strong>, que evalúa noticias económicas y estados financieros, y el <strong>análisis técnico</strong>, que estudia gráficos y patrones históricos de precio. Los traders técnicos suelen utilizar indicadores matemáticos para identificar tendencias y puntos de entrada o salida. Uno de los conceptos más importantes para medir la efectividad de una estrategia es el rendimiento porcentual de una operación, el cual permite estandarizar el resultado sin importar el tamaño del capital:</p>
+		$$R = \left( \frac{P_{final} - P_{inicial}}{P_{inicial}} \right) \times 100$$
+		<p>En esta ecuación, $R$ es el rendimiento porcentual, $P_{final}$ es el precio de cierre de la operación y $P_{inicial}$ es el precio de apertura. Un valor positivo indica una ganancia, mientras que uno negativo señala una pérdida.</p>
+		<p>Un aspecto crucial en el funcionamiento del trading es el uso de <strong>apalancamiento</strong> y la gestión del riesgo. El apalancamiento permite a un trader controlar una posición mucho mayor que su capital inicial mediante el uso de margen proporcionado por el bróker. Aunque esto amplifica las ganancias potenciales, también multiplica las pérdidas. Para proteger el capital, los traders utilizan órdenes automáticas como el <em>Stop Loss</em>, que cierra la operación si el precio alcanza un nivel de pérdida predefinido. La viabilidad a largo plazo de un trader no depende de no perder nunca, sino de que el beneficio esperado supere al riesgo asumido.</p>
+	</div>
+
+	<!-- pag 9 -->
+	<div class="page">
+		<p> Esta relación se expresa mediante el ratio riesgo/beneficio:</p>
+		$$RR = \frac{\text{Riesgo potencial}}{\text{Beneficio potencial}}$$
+		<p>Un ratio $RR$ de 1:2 significa que el trader está dispuesto a arriesgar una unidad monetaria para intentar ganar dos. Operar con un plan que asegure un ratio favorable es lo que permite ser rentable estadísticamente, incluso si se pierden más operaciones de las que se ganan.</p>
+		<figure>
+		<img loading="lazy" style="border-radius:15px" class="image_expand" onclick="openImage(this)" src="images/intro/intro3.png" width="90%">
+		<figcaption style="margin-top:-10px">Análisis de datos y gráficos predictivos.</figcaption></figure>
+		
+	</div>
+
+	<!-- pag 10 -->
+	<div class="page">
+		<h2 id="c12">¿Cómo funcionan los mercados financieros?</h2>
+		<p>Los mercados financieros funcionan como grandes plataformas de encuentro donde compradores y vendedores intercambian activos tales como acciones, divisas, materias primas o bonos. El objetivo principal de estos entornos es facilitar la transferencia de capital entre quienes lo tienen (inversores) y quienes lo necesitan (empresas o gobiernos). Este intercambio se rige por el principio fundamental de la <strong>oferta y la demanda</strong>, el cual determina el precio de cada activo en tiempo real. Cuando más participantes desean comprar un activo, su precio tiende a subir; por el contrario, si predominan las intenciones de venta, el precio baja.</p>
+		<figure style="text-align: center"><img loading="lazy" src="images/contenido/c11.png" alt=")" style="border-radius:15px;cursor:pointer;width:100%;" onclick="openImage(this)">
+        <figcaption>¿Cómo funcionan los mercados financieros?</figcaption></figure>
+		
+	</div>
+	
+	<!-- pag 11 -->
+	<div class="page">
+		<figure style="text-align: center"><img loading="lazy" src="images/contenido/c12.png" alt=")" style="border-radius:15px;cursor:pointer;width:95%;" onclick="openImage(this)">
+        <figcaption>El punto de encuentro de compradores y vendedores</figcaption></figure>
+	
+	</div>
+	
+	<!-- pag 12 -->
+	<div class="page">
+		<p>Desde una perspectiva matemática, el <strong>precio de equilibrio</strong> del mercado se alcanza cuando la cantidad demandada es exactamente igual a la cantidad ofertada. Esta relación de equilibrio se expresa de la siguiente manera:</p>
+		$$Q_d(P) = Q_s(P)$$
+		<p>Donde $Q_d$ representa la cantidad demandada, $Q_s$ es la cantidad ofertada y $P$ es el precio del activo financiero. Si el precio actual del mercado es menor que $P$, se generará un exceso de demanda, lo que empujará el precio al alza hasta alcanzar nuevamente el equilibrio. En cambio, si el precio es mayor que $P$, habrá un exceso de oferta que presionará el precio a la baja.</p>
+		<figure style="text-align: center"><img loading="lazy" src="images/contenido/c13.png" alt=")" style="border-radius:15px;cursor:pointer;width:72%;" onclick="openImage(this)">
+        <figcaption>Instrumentos clave.</figcaption></figure>
+
+	</div>
+	
+	<!-- pag 13 -->
+	<div class="page">
+		<p>Para que este sistema opere de manera eficiente, los mercados utilizan un <strong>libro de órdenes</strong> donde se registran las intenciones de los participantes. Los principales tipos de órdenes que interactúan en este libro incluyen:</p>
+		<ul><li><strong>Órdenes de mercado:</strong> Se ejecutan inmediatamente al mejor precio disponible en ese momento.</li>
+		<li><strong>Órdenes limitadas:</strong> Se ejecutan solo a un precio específico o a uno más favorable para el trader.</li></ul>
+		<p>La diferencia entre el mejor precio de compra disponible (<em>bid</em>) y el mejor precio de venta disponible (<em>ask</em>) se conoce como <strong>spread</strong> o diferencial. Este margen se calcula así:</p>
+		$$S = P_{ask} - P_{bid}$$
+		<p>Donde $S$ es el spread, $P_{ask}$ es el precio de venta mínimo y $P_{bid}$ es el precio de compra máximo. Un spread reducido suele ser indicador de un mercado altamente líquido, lo que significa que los activos pueden comprarse y venderse rápidamente sin provocar variaciones drásticas en su cotización.</p>
+		<p>La <strong>volatilidad</strong> es otro concepto crucial en el funcionamiento de estos mercados, ya que mide la magnitud de las fluctuaciones de precio durante un periodo determinado. Para los traders, entender la volatilidad es vital, ya que representa tanto el riesgo asumido como la oportunidad de obtener beneficios. Matemáticamente, la volatilidad se suele expresar como la desviación estándar de los rendimientos históricos del activo, calculada mediante la siguiente fórmula:</p>
+		$$\sigma = \sqrt{ \frac{1}{N-1} \sum_{i=1}^{N} (r_i - \bar{r})^2 }$$
+	
+	</div>
+	
+	<!-- pag 14 -->	
+	<div class="page image_expand" num="" style="margin:0; padding:0; background-size:1280px 825px; background-image:url(images/contenido/c14.jpg);margin-left:0" onclick="openImage(this)">
+		<p style="padding: 40px">En esta expresión, $\sigma$ es la volatilidad, $N$ es el número de periodos observados, $r_i$ es el rendimiento en cada periodo $i$, y $\bar{r}$ es el rendimiento promedio. Una volatilidad alta indica que el precio del activo experimenta cambios bruscos y frecuentes, mientras que una baja sugiere movimientos más estables.</p>
+	
+	</div>
+	
+	<!-- pag 15 -->	
+	<div class="page image_expand" num="" style="margin:0; padding:0; background-size:1280px 825px; background-image:url(images/contenido/c14.jpg);margin-left:0; background-position:-640px 0px;" onclick="openImage(this)">
+		
+	</div>
+	
+	<!-- pag 16 -->	
+	<div class="page">
+		<div class="interactive" poster="posters/p16.png" width="540" height="720" src="interactivos/cap1/evaluacion_Mercados_financieros.html"></div>
+	
+	</div>		
+	
+	<!-- pag 17 -->	
+	<div class="page">	
+		<div class="interactive" poster="posters/p17.png" width="540" height="720" src="interactivos/cap1/puzle_es.html"></div>
+	
+	</div>	
+
+	<!-- pag 18 -->
+	<div class="page">
+		<h2 id="c13">¿Cómo funciona la compra y venta de activos?</h2>
+		<p>La compra y venta de activos es el corazón del trading y se fundamenta en el principio básico del intercambio financiero. Un activo puede ser cualquier instrumento negociable en el mercado, como acciones de una empresa, divisas, materias primas o criptomonedas. El objetivo principal del trader es obtener ganancias a partir de las fluctuaciones de los precios en el mercado. Para lograrlo, se ejecutan operaciones de compra (posiciones largas) cuando se anticipa que el valor del activo aumentará, y operaciones de venta (posiciones cortas) cuando se espera que disminuya. El motor que impulsa esta dinámica es la ley de la oferta y la demanda: si hay más compradores que vendedores, el precio sube; si hay más vendedores que compradores, el precio baja.</p>
+		<figure style="text-align: center"><img loading="lazy" src="images/contenido/c21.jpg" alt=")" style="border-radius:15px;cursor:pointer;width:90%;" onclick="openImage(this)">
+        <figcaption>El arte del trading.</figcaption></figure>
+		
+	</div>
+
+	<!-- pag 19 -->
+	<div class="page">
+		<figure style="text-align: center"><img loading="lazy" src="images/contenido/c22.jpg" alt=")" style="border-radius:15px;cursor:pointer;width:95%;" onclick="openImage(this)">
+        <figcaption>Comprar activos es adquirir valor.</figcaption></figure>
+	
+	</div>
+	
+	<!-- pag 20 -->
+	<div class="page">
+		<p>El cálculo del beneficio o pérdida en una operación de compra tradicional se determina mediante una fórmula matemática sencilla que relaciona el precio de entrada, el precio de salida y el volumen de la transacción:</p>
+		$$B = (P_{venta} - P_{compra}) \times Q - C$$
+		<p>Donde $B$ representa el beneficio neto, $P_{venta}$ es el precio al que se cierra la operación vendiendo el activo, $P_{compra}$ es el precio de apertura, $Q$ es la cantidad de unidades del activo negociadas y $C$ engloba los costes asociados, como comisiones o spreads. Si el resultado de esta ecuación es positivo, el trade ha sido rentable; si es negativo, se incurre en una pérdida.</p>
+		<p>En el entorno real de los mercados financieros, la compraventa no ocurre de manera aislada, sino a través de un libro de órdenes que empareja a compradores y vendedores. Existe una diferencia fundamental entre el precio al que alguien está dispuesto a comprar y el precio al que alguien está dispuesto a vender en un momento dado, conocida como el <em>spread</em> o diferencial de cotización. Esta diferencia se expresa de la siguiente manera:</p>
+		$$\text{Spread} = P_{ask} - P_{bid}$$
+		<p>En esta ecuación, $P_{ask}$ es el precio de demanda (el mejor precio disponible para comprar) y $P_{bid}$ es el precio de oferta (el mejor precio disponible para vender). El spread actúa como un coste de transacción implícito; el mercado debe moverse a favor de la posición del trader al menos en la magnitud de este diferencial antes de que la operación comience a generar una ganancia real.</p>
+		<p>Por otro lado, el mecanismo de la venta en corto (<em>short selling</em>) permite a los traders beneficiarse de la depreciación de un activo. </p>
+		
+	</div>
+
+	<!-- pag 21 -->
+	<div class="page">
+		<p>En este caso, el trader toma prestado el activo de su corredor para venderlo inmediatamente en el mercado al precio actual. Posteriormente, cuando el precio del activo ha caído, el trader lo compra de vuelta a un precio menor para devolverlo y quedarse con la diferencia. El beneficio en esta modalidad se calcula invirtiendo el orden de los precios en la ecuación original:</p>
+		$$B_{short} = (P_{compra} - P_{venta}) \times Q - C$$
+		<p>En este escenario, $P_{compra}$ representa el precio más bajo al que se recompra el activo para cerrar la operación, mientras que $P_{venta}$ es el precio inicial al que se vendió el activo prestado. Esta mecánica es altamente rentable en mercados a la baja, aunque conlleva un riesgo teórico de pérdida ilimitada si el precio del activo comienza a subir sin control.</p>
+		<p>Para que todas estas transacciones se materialicen de manera eficiente, los traders utilizan diferentes tipos de órdenes que dictan las condiciones exactas bajo las cuales se compran o venden los activos. Las más comunes son:</p>
+		<p><strong>Órdenes de mercado:</strong> Se ejecutan inmediatamente al mejor precio disponible en ese momento ($P_{ask}$ para comprar, $P_{bid}$ para vender). Garantizan la ejecución, pero no el precio exacto.</p>
+		<p><strong>Órdenes límite:</strong> Permiten especificar el precio máximo al que se está dispuesto a comprar o el mínimo al que se está dispuesto a vender. Solo se ejecutan si el mercado alcanza ese nivel, garantizando el precio, pero no la ejecución.</p>
+		<p><strong>Órdenes stop:</strong> Actúan como disparadores de seguridad. Se convierten automáticamente en órdenes de mercado una vez que el precio del activo cruza un umbral específico predeterminado por el trader.</p>
+		
+	</div>
+	
+	<!-- pag 22 -->	
+	<div class="page image_expand" num="" style="margin:0; padding:0; background-size:1280px 825px; background-image:url(images/contenido/c23.jpg);margin-left:0" onclick="openImage(this)">
+	
+	</div>
+	
+	<!-- pag 23 -->	
+	<div class="page image_expand" num="" style="margin:0; padding:0; background-size:1280px 825px; background-image:url(images/contenido/c23.jpg);margin-left:0; background-position:-640px 0px;" onclick="openImage(this)">
+		
+	</div>
+	
+	<!-- pag 24 -->	
+	<div class="page">
+		<p>A continuación, se presentan dos actividades interactivas: un cuestionario y un puzle hexagonal giratorio.</p>
+		<div class="interactive" poster="posters/p24.png" width="540" height="550" src="interactivos/cap2/Cuestionario_VF_compra_y_venta_de_activos_en_trading.html"></div>
+	
+	</div>		
+	
+	<!-- pag 25 -->	
+	<div class="page">	
+		<div class="interactive" poster="posters/p25.png" width="540" height="720" src="interactivos/cap2/puzzle_hex_19_piezas.html"></div>
+	
+	</div>	
+
+	<!-- pag 26 -->
+	<div class="page">
+		<h2 id="c14">¿Cómo funciona una bolsa de valores?</h2>
+		<p>Una bolsa de valores es fundamentalmente un mercado centralizado y regulado donde compradores y vendedores se encuentran para intercambiar activos financieros, como acciones, bonos o ETFs. Su objetivo principal es garantizar que las transacciones se realicen de manera <strong>justa, transparente y eficiente</strong>. En este entorno, el precio de los activos no lo fija una entidad única, sino que surge naturalmente de la interacción entre la <strong>oferta</strong> (las órdenes de venta) y la <strong>demanda</strong> (las órdenes de compra).</p>
+		<figure style="text-align: center"><img loading="lazy" src="images/contenido/c31.jpg" alt=")" style="border-radius:15px;cursor:pointer;width:100%;" onclick="openImage(this)">
+        <figcaption>Desmitificando el trading.</figcaption></figure>
+		
+	</div>
+	
+	<!-- pag 27 -->
+	<div class="page">
+		<figure style="text-align: center"><img loading="lazy" src="images/contenido/c32.jpg" alt=")" style="border-radius:15px;cursor:pointer;width:95%;" onclick="openImage(this)">
+        <figcaption>Así funciona una bolsa de valores.</figcaption></figure>
+	
+	</div>
+	
+	<!-- pag 28 -->
+	<div class="page">
+		<p>Para entender cómo se cierran las operaciones, imaginemos que los compradores ofrecen un precio máximo dispuesto a pagar, conocido como precio <em>bid</em> ($P_b$), y los vendedores solicitan un precio mínimo de venta, llamado precio <em>ask</em> ($P_a$). Una transacción solo se ejecuta de manera instantánea cuando el precio de oferta iguala o supera al precio de demanda:</p>
+		$$P_b \geq P_a$$
+		<p>Cuando esta condición se cumple, el motor de cruce de la bolsa empareja ambas órdenes y registra el intercambio, generando así el último precio negociado que veremos reflejado en los gráficos de trading en tiempo real.</p>
+		<p>Toda esta actividad se aloja en el <strong>libro de órdenes</strong>, un registro electrónico que cataloga minuciosamente cada intención de compra o venta pendiente en el sistema. Los participantes del mercado no suelen interactuar directamente con la bolsa, sino que envían sus instrucciones a través de intermediarios autorizados, conocidos como <em>brokers</em> o corredores de bolsa. Los traders utilizan principalmente dos tipos de instrucciones básicas para interactuar en este ecosistema:</p>
+		<p><strong>Órdenes de mercado:</strong> Se ejecutan de inmediato al mejor precio disponible actualmente en el libro.</p>
+		<p><strong>Órdenes limitadas:</strong> Solo se ejecutan a un precio específico o mejor, otorgando al trader un control estricto sobre el costo de entrada o salida.</p>
+		<p>A medida que se ejecutan miles de estas operaciones, la bolsa permite calcular el valor total de una empresa cotizada, una métrica conocida como capitalización bursátil ($MC$).</p>
+	
+	</div>
+
+	<!-- pag 29 -->
+	<div class="page">
+		 <p>Esta se obtiene multiplicando el precio actual de la acción en el mercado ($P$) por el número total de acciones en circulación ($N$): $MC = P \times N$. Esta ecuación refleja el consenso del mercado sobre el tamaño y la valoración de la compañía en un instante determinado, fluctuando segundo a segundo según el flujo de órdenes.</p>
+		 <p>Finalmente, el buen funcionamiento de la bolsa depende en gran medida de la <strong>liquidez</strong>, que es la facilidad con la que un activo puede comprarse o venderse sin provocar alteraciones drásticas en su precio.</p>
+		 <figure style="text-align: center"><img loading="lazy" src="images/contenido/c33.jpg" alt=")" style="border-radius:15px;cursor:pointer;width:88%;" onclick="openImage(this)">
+        <figcaption>La oferta y demanda fijan el precio.</figcaption></figure>
+		 
+	</div>
+	
+	<!-- pag 30 -->	
+	<div class="page image_expand" num="" style="margin:0; padding:0; background-size:1280px 825px; background-image:url(images/contenido/c34.jpg);margin-left:0" onclick="openImage(this)">
+	
+	</div>
+	
+	<!-- pag 31 -->	
+	<div class="page image_expand" num="" style="margin:0; padding:0; background-size:1280px 825px; background-image:url(images/contenido/c34.jpg);margin-left:0; background-position:-640px 0px;" onclick="openImage(this)">
+		
+	</div>
+	
+	<!-- pag 32 -->	
+	<div class="page">
+		
+		<div class="interactive" poster="posters/p32.png" width="540" height="720" src="interactivos/cap3/Test_Interactivo_Cómo_funciona_una_bolsa_de_valores.html"></div>
+	
+	</div>		
+	
+	<!-- pag 33 -->	
+	<div class="page">	
+		<div class="interactive" poster="posters/p33.png" width="540" height="720" src="interactivos/cap3/sopa.html"></div>
+	
+	</div>	
+
+	<!-- pag 34 -->
+	<div class="page">
+		<h2 id="c15">¿Cómo funciona un bróker?</h2>
+		<p>Un bróker actúa como el intermediario fundamental entre los inversores y los mercados financieros. En esencia, es una entidad autorizada y regulada que ejecuta las órdenes de compra y venta de activos —como acciones, divisas o materias primas— en nombre de sus clientes. Sin un bróker, un trader individual no tendría acceso directo a las redes interbancarias ni a las bolsas de valores. Además de proporcionar la plataforma tecnológica para operar, el bróker suministra la liquidez necesaria y las herramientas de análisis para que las transacciones se lleven a cabo de manera casi instantánea.</p>
+		<figure style="text-align: center"><img loading="lazy" src="images/contenido/c41.jpg" alt=")" style="border-radius:15px;cursor:pointer;width:100%;" onclick="openImage(this)">
+        <figcaption>Así funciona un bróker.</figcaption></figure>
+		
+	</div>
+	
+	<!-- pag 35 -->
+	<div class="page">
+		<figure style="text-align: center"><img loading="lazy" src="images/contenido/c42.jpg" alt=")" style="border-radius:15px;cursor:pointer;width:95%;" onclick="openImage(this)">
+        <figcaption>Conecta tu orden con el mercado.</figcaption></figure>
+	
+	</div>
+		
+	<!-- pag 36 -->
+	<div class="page">
+		<p>Existen diferentes modelos de ejecución que determinan cómo un bróker procesa las operaciones. Los más comunes en la industria son:</p>
+		<p><strong>Market Maker (Creador de mercado)</strong>: El bróker crea un mercado interno y suele asumir el lado contrario de la operación del cliente, ofreciendo liquidez propia.</p>
+		<p><strong>ECN (Red de Comunicación Electrónica)</strong>: Las órdenes se dirigen directamente al mercado interbancario, cruzando operaciones con otros participantes reales.</p>
+		<p><strong>STP (Procesamiento Directo)</strong>: El bróker enruta las órdenes de los clientes directamente a los proveedores de liquidez sin intervención.</p>
+		<p>La elección del modelo afecta directamente la transparencia, los costes y la velocidad de ejecución de las operaciones.</p>
+		<p>La principal forma en que un bróker genera ingresos es a través del <strong>spread</strong> y las comisiones. El spread es la diferencia matemática entre el precio al que se puede comprar un activo (Ask) y el precio al que se puede vender (Bid) en un momento dado. Para cualquier operación, este coste se puede cuantificar de la siguiente manera:</p>
+		$$\text{Spread} = \text{Precio Ask} - \text{Precio Bid}$$
+		<p>Donde el precio <strong>Ask</strong> siempre es ligeramente superior al precio <strong>Bid</strong>. Además del spread, algunos brókers cobran una comisión fija o variable por cada lote operado, lo que se suma al coste total de transacción que asume el trader:</p>
+		$$\text{Coste Total} = (\text{Spread} \times \text{Tamaño del Lote}) + \text{Comisión}$$
+		<p style="text-align: justify">Otra función técnica y crucial del bróker es la provisión de <strong>apalancamiento</strong> financiero. El apalancamiento permite al trader controlar una</p>
+	
+	
+	</div>
+
+	<!-- pag 37 -->
+	<div class="page">
+		
+		<p>posición mucho mayor que su capital inicial, actuando el bróker como prestamista temporal. Para operar con apalancamiento, el bróker exige el mantenimiento de un margen, que es un depósito de garantía. La relación matemática básica entre el margen, el tamaño de la posición y el apalancamiento se define como:</p>
+		$$\text{Margen Requerido} = \frac{\text{Tamaño de la Posición}}{\text{Apalancamiento}}$$
+		<p>Por ejemplo, si un trader desea abrir una posición de $10,000$ USD con un apalancamiento de $1:100$, el bróker solo requerirá un margen de:</p>
+		$$\text{Margen Requerido} = \frac{10,000}{100} = 100 \text{ USD}$$
+		<p>Si los movimientos del mercado hacen que el capital disponible caiga por debajo del margen de mantenimiento requerido, el bróker ejecutará un <em>Margin Call</em> (llamada de margen) o cerrará las posiciones automáticamente para protegerse a sí mismo y al cliente de deudas irrecoverables.</p>
+		<figure style="text-align: center"><img loading="lazy" src="images/contenido/c43.jpg" alt=")" style="border-radius:15px;cursor:pointer;width:60%;" onclick="openImage(this)">
+        <figcaption>El broker facilita acceso con costos y controles.</figcaption></figure>
+		
+	</div>
+	
+	<!-- pag 38 -->	
+	<div class="page image_expand" num="" style="margin:0; padding:0; background-size:1280px 825px; background-image:url(images/contenido/c44.jpg);margin-left:0" onclick="openImage(this)">
+	
+	</div>
+	
+	<!-- pag 39 -->	
+	<div class="page image_expand" num="" style="margin:0; padding:0; background-size:1280px 825px; background-image:url(images/contenido/c44.jpg);margin-left:0; background-position:-640px 0px;" onclick="openImage(this)">
+		
+	</div>
+	
+	<!-- pag 40 -->	
+	<div class="page">
+		
+		<div class="interactive" poster="posters/p40.png" width="540" height="740" src="interactivos/cap4/tarjetas.html"></div>
+	
+	</div>		
+	
+	<!-- pag 41 -->	
+	<div class="page">	
+		<div class="interactive" poster="posters/p41.png" width="540" height="740" src="interactivos/cap4/arrastre.html"></div>
+	
+	</div>		
+
+	<!-- pag 42 -->
+	<div class="page">
+		<h2 id="c16">¿Cómo funciona la formación del precio de un activo?</h2>
+		<p>La formación del precio de un activo en los mercados financieros es el resultado directo de la interacción continua entre las fuerzas de la <strong>oferta</strong> (vendedores) y la <strong>demanda</strong> (compradores). En esencia, el precio es el punto de equilibrio donde la cantidad de un activo que los participantes desean vender coincide exactamente con la cantidad que otros desean comprar. Este proceso se rige por el principio de subasta doble, donde los compradores pujan por el precio más alto que están dispuestos a pagar y los vendedores ofrecen el precio más bajo al que están dispuestos a vender.</p>
+		<figure style="text-align: center"><img loading="lazy" src="images/contenido/c51.png" alt=")" style="border-radius:15px;cursor:pointer;width:100%;" onclick="openImage(this)">
+        <figcaption>Así se crean los precios en los mercados.</figcaption></figure>
+			
+	</div>
+	
+	<!-- pag 43 -->
+	<div class="page">
+		<figure style="text-align: center"><img loading="lazy" src="images/contenido/c52.jpg" alt=")" style="border-radius:15px;cursor:pointer;width:95%;" onclick="openImage(this)">
+        <figcaption>El choque que mueve el precio.</figcaption></figure>
+	
+	</div>
+
+	<!-- pag 44 -->
+	<div class="page">
+		<p>Este encuentro de intereses se materializa en el <strong>libro de órdenes</strong> (<em>order book</em>), un registro electrónico que enumera todas las órdenes de compra y venta pendientes en tiempo real. Los elementos clave de esta interacción son:</p>
+		<ul><li><strong>Bid (Oferta de compra):</strong> El precio máximo que un comprador está dispuesto a pagar.</li>
+		<li><strong>Ask (Oferta de venta):</strong> El precio mínimo que un vendedor está dispuesto a aceptar.</li>
+		<li><strong>Spread (Diferencial):</strong> La diferencia entre ambos precios, que se calcula mediante la siguiente expresión:</li>
+		</ul>
+		$$S = P_{ask} - P_{bid}$$
+		<p>Donde $S$ representa el diferencial, $P_{ask}$ es el mejor precio de venta disponible y $P_{bid}$ es el mejor precio de compra disponible. Un <em>spread</em> reducido suele indicar un mercado con alta <strong>liquidez</strong> y eficiencia, lo que significa que los activos pueden intercambiarse rápidamente sin provocar alteraciones drásticas en su valor.</p>
+		<p>Desde una perspectiva económica clásica, el precio de equilibrio del activo se determina igualando las funciones matemáticas de oferta y demanda. Si asumimos que la demanda $Q_d$ y la oferta $Q_s$ dependen linealmente del precio $P$, podemos definir las siguientes ecuaciones de comportamiento del mercado:</p>
+		$$Q_d = a - bP$$
+		$$Q_s = c + dP$$
+		<p>Donde $a, b, c, d$ son constantes que representan la sensibilidad y los factores inherentes al mercado.</p>
+		
+	</div>
+
+	<!-- pag 45 -->
+	<div class="page">
+		<p> Para hallar el precio de equilibrio teórico ($P^*$), simplemente igualamos ambas ecuaciones ($Q_d = Q_s$), lo que nos da como resultado:</p>
+		$$P^* = \frac{a - c}{b + d}$$
+		<p>Este precio teórico $P^*$ es el valor alrededor del cual fluctuará el activo en ausencia de shocks externos, sirviendo como un ancla para las expectativas de los traders.</p>
+		<p>Sin embargo, en el trading real, el precio es una variable dinámica y estocástica que cambia continuamente a medida que ingresa nueva información al mercado. La evolución del precio a lo largo del tiempo se puede modelar de forma simplificada asumiendo que los cambios siguen un proceso estocástico continuo. La variación del precio en un instante de tiempo $dt$ puede expresarse mediante la siguiente ecuación diferencial:</p>
+		$$dP_t = \mu P_t dt + \sigma P_t dW_t$$
+		<p>En esta expresión, $\mu$ representa la tasa de crecimiento esperada (deriva o <em>drift</em>), $\sigma$ es la volatilidad del activo que mide el nivel de riesgo o fluctuación, y $dW_t$ es el proceso de Wiener, que simboliza la componente impredecible o "ruido" del mercado. De este modo, la formación del precio no es estática, sino un proceso constante impulsado por el flujo incesante de noticias, la psicología de los inversores y el volumen de capital disponible.</p>
+		
+	</div>
+	
+	<!-- pag 46 -->	
+	<div class="page image_expand" num="" style="margin:0; padding:0; background-size:1280px 825px; background-image:url(images/contenido/c53.jpg);margin-left:0" onclick="openImage(this)">
+	
+	</div>
+	
+	<!-- pag 47 -->	
+	<div class="page image_expand" num="" style="margin:0; padding:0; background-size:1280px 825px; background-image:url(images/contenido/c53.jpg);margin-left:0; background-position:-640px 0px;" onclick="openImage(this)">
+		
+	</div>
+	
+	<!-- pag 48 -->	
+	<div class="page">
+		<h1>Cuestionario de falso o verdadero</h1>
+		<div class="interactive" poster="posters/p48.png" width="540" height="600" src="interactivos/cap5/cuestionario.html"></div>
+	
+	</div>		
+	
+	<!-- pag 49 -->	
+	<div class="page">
+		<h1>Puzle giratorio</h1>
+		<div class="interactive" poster="posters/p49.png" width="540" height="600" src="interactivos/cap5/giratorio.html"></div>
+	
+	</div>
+
+	<!-- pag 50 -->
+	<div class="page">
+		<h2 id="c17">¿Cómo funcionan la oferta y la demanda?</h2>
+		<p>En el corazón de cualquier mercado financiero se encuentra el principio fundamental de la oferta y la demanda. Estos dos elementos actúan como fuerzas invisibles que determinan el precio de cualquier activo, ya sean acciones, divisas o materias primas. La <strong>demanda</strong> representa el deseo y la capacidad de los compradores para adquirir un activo a un precio determinado, mientras que la <strong>oferta</strong> refleja la cantidad de ese activo que los vendedores están dispuestos a vender. En el trading, entender cómo interactúan estas fuerzas es esencial, ya que el precio de un activo no es más que el punto de equilibrio donde ambas partes llegan a un acuerdo temporal.</p>
+		<figure style="text-align: center"><img loading="lazy" src="images/contenido/c61.jpg" alt=")" style="border-radius:15px;cursor:pointer;width:100%;" onclick="openImage(this)">
+        <figcaption>¿Cómo funcionan la oferta y la demanda?</figcaption></figure>		
+		
+	</div>
+	
+	<!-- pag 51 -->
+	<div class="page">
+		<figure style="text-align: center"><img loading="lazy" src="images/contenido/c62.jpg" alt=")" style="border-radius:15px;cursor:pointer;width:95%;" onclick="openImage(this)">
+        <figcaption>Más compradores sube el precio.</figcaption></figure>
+	
+	</div>
+	
+	<!-- pag 52 -->
+	<div class="page">
+		<p>La relación entre el precio y la cantidad demandada se rige por la <strong>Ley de la Demanda</strong>, la cual establece que, manteniendo todo lo demás constante, a medida que el precio de un activo aumenta, la cantidad demandada disminuye. Esta relación inversa puede modelarse mediante una función lineal simple. Si el precio es $P$ y la cantidad demandada $Q_d$, la ecuación de demanda se expresa así:</p>
+		$$Q_d = a - bP$$
+		<p>Donde $a$ es la demanda autónoma (la demanda teórica cuando el precio es cero) y $b$ es la pendiente que indica qué tan sensible es la demanda a los cambios de precio. En los gráficos de trading, un aumento en la demanda suele representarse como un desplazamiento de la curva hacia la derecha, lo que genera una presión alcista sobre el precio, empujándolo al alza para que más vendedores articipen.</p>
+		<p>Por el contrario, la <strong>Ley de la Oferta</strong> postula que existe una relación directa entre el precio y la cantidad ofrecida. Cuando el precio de un activo sube, más participantes del mercado se sienten incentivados a vender para obtener mayores ganancias, aumentando así la oferta disponible. Matemáticamente, si $Q_s$ representa la cantidad ofrecida, la función de oferta lineal se define como:</p>
+		$$Q_s = c + dP$$
+		<p>En esta ecuación, $c$ es la oferta base y $d$ es la sensibilidad de la oferta ante variaciones en el precio. En el entorno del trading, un aumento en la oferta desplaza la curva hacia la derecha, lo que típicamente ejerce una presión bajista, haciendo que los precios caigan en busca de compradores dispuestos a absorber ese exceso de activos. El verdadero motor del trading ocurre en el <strong>equilibrio del mercado</strong>, el punto exacto donde la cantidad ofrecida iguala a la cantidad demandada.</p>
+	
+	</div>
+
+	<!-- pag 53 -->
+	<div class="page">
+		<p>En este punto, no hay excedentes ni escasez, y el precio se estabiliza temporalmente. Para encontrar este precio de equilibrio ($P^*$), simplemente igualamos las ecuaciones de oferta y demanda:</p>
+		$$a - bP^* = c + dP^*$$
+		<p>Al despejar $P^*$, obtenemos el precio teórico al que se ejecutarán la mayoría de las transacciones en ese momento:</p>
+		$$P^* = \frac{a - c}{b + d}$$
+		<p>Sin embargo, en la realidad del trading, este equilibrio es dinámico y fugaz. Las noticias, los indicadores macroeconómicos y el sentimiento del mercado alteran constantemente los valores de $a$ y $c$, provocando que el precio oscile continuamente alrededor de $P^*$ en busca de nuevos puntos de balance. En la práctica, los traders no suelen trazar estas líneas matemáticas en un gráfico vacío, pero sí observan su manifestación directa en el <strong>libro de órdenes</strong> (<em>order book</em>) de las plataformas de intercambio. Esta herramienta visualiza las fuerzas del mercado en tiempo real a través de:</p>
+		<ul><li><strong>Órdenes de venta (<em>ask</em>):</strong> Representan la oferta disponible y suelen mostrarse en rojo.</li>
+		<li><strong>Órdenes de compra (<em>bid</em>):</strong> Representan la demanda dispuesta a absorber esa oferta, generalmente en verde.</li></ul>
+		<p>La diferencia entre el mejor precio de venta y el mejor precio de compra se conoce como el <em>spread</em>. Cuando un trader ejecuta una orden de mercado, consume parte de la oferta o demanda disponible, desplazando el equilibrio temporalmente. Entender este flujo de órdenes permite a los operadores anticipar movimientos de precio basados en la acumulación y distribución de liquidez en distintos niveles.</p>
+		
+	</div>
+
+	<!-- pag 54 -->	
+	<div class="page image_expand" num="" style="margin:0; padding:0; background-size:1280px 825px; background-image:url(images/contenido/c63.jpg);margin-left:0" onclick="openImage(this)">
+	
+	</div>
+	
+	<!-- pag 55 -->	
+	<div class="page image_expand" num="" style="margin:0; padding:0; background-size:1280px 825px; background-image:url(images/contenido/c63.jpg);margin-left:0; background-position:-640px 0px;" onclick="openImage(this)">
+		
+	</div>
+	
+	<!-- pag 56 -->	
+	<div class="page">
+		<div class="interactive" poster="posters/p56.png" width="540" height="720" src="interactivos/cap6/cuestionario6.html"></div>
+	
+	</div>		
+	
+	<!-- pag 57 -->	
+	<div class="page">
+		<h1>Puzle Memoriza</h1>
+		<div class="interactive" poster="posters/p57.png" width="540" height="600" src="interactivos/cap6/memoriza.html"></div>
+	
+	</div>
+
+	<!-- pag 58 -->
+	<div class="page">
+		<h2 id="c18">¿Cómo funcionan las velas japonesas?</h2>
+		<p>Las velas japonesas son la herramienta visual más utilizada en el trading para representar el movimiento del precio de un activo durante un período de tiempo específico. Cada vela proporciona cuatro piezas fundamentales de información: el precio de <strong>apertura</strong> ($O$), el precio de <strong>cierre</strong> ($C$), el <strong>máximo</strong> ($H$) alcanzado y el <strong>mínimo</strong> ($L$) registrado. La estructura básica se compone de un cuerpo rectangular y dos líneas finas llamadas mechas o sombras. El cuerpo muestra la diferencia entre la apertura y el cierre, mientras que las mechas indican la volatilidad o los extremos del precio durante esa sesión.</p>
+			<figure style="text-align: center"><img loading="lazy" src="images/contenido/c71.jpg" alt=")" style="border-radius:15px;cursor:pointer;width:100%;" onclick="openImage(this)">
+        <figcaption>Descifrando el lenguaje de las velas japonesas.</figcaption></figure>
+		
+	</div>
+	
+	<!-- pag 59 -->
+	<div class="page">
+		<figure style="text-align: center"><img loading="lazy" src="images/contenido/c72.jpg" alt=")" style="border-radius:15px;cursor:pointer;width:95%;" onclick="openImage(this)">
+        <figcaption>Así funcionan las velas japonesas.</figcaption></figure>
+	
+	
+	</div>
+	
+	<!-- pag 60 -->
+	<div class="page">
+		<p>Para comprender la lectura de una vela, es útil analizar su composición mediante relaciones matemáticas simples. El tamaño del <strong>cuerpo</strong> de la vela ($B$) se calcula mediante el valor absoluto de la diferencia entre el precio de apertura y el de cierre:</p>
+		$$B = |C - O|$$
+		<p>Por otro lado, la longitud de las <strong>mechas</strong> revela la intensidad de la presión compradora o vendedora. La mecha superior ($W_u$) representa el rechazo desde el máximo, y la mecha inferior ($W_l$) indica el rechazo desde el mínimo. Estas se definen como:</p>
+		$$W_u = H - \max(O, C)$$
+		$$W_l = \min(O, C) - L$$
+		<p>Donde $\max(O, C)$ y $\min(O, C)$ aseguran que el cálculo se ajuste independientemente de si la vela es alcista o bajista, ofreciendo una medida exacta de la lucha entre compradores y vendedores.</p>
+		<p>La interpretación psicológica del mercado se refleja directamente en el color y la proporción de estos elementos. Una vela <strong>alcista</strong> (generalmente verde o blanca) ocurre cuando el precio de cierre es mayor que el precio de apertura, es decir, $C &gt; O$, lo que indica que los compradores dominaron la sesión.</p>
+		<p>Por el contrario, una vela <strong>bajista</strong> (usualmente roja o negra) se forma cuando el precio de cierre es menor que el de apertura ($C &lt; O$), señalando el control de los vendedores. Esta sencilla relación matemática permite a los traders identificar rápidamente el sentimiento general del mercado en diferentes marcos temporales.</p>
+	
+	</div>	
+	
+
+	<!-- pag 61 -->
+	<div class="page">
+		<figure style="text-align: center" class="flotad"><img loading="lazy" src="images/contenido/c73.jpg" alt=")" style="border-radius:15px;cursor:pointer;width:100%;" onclick="openImage(this)">
+        <figcaption>Así funcionan las velas japonesas.</figcaption></figure>
+		<p>La verdadera habilidad para leer velas japonesas radica en identificar <strong>patrones</strong> compuestos por una o varias velas consecutivas que sugieren posibles giros o continuaciones de tendencia. Algunos de los más representativos incluyen:</p>
+		<p><strong>Doji:</strong> Se forma cuando el precio de apertura y cierre son casi idénticos ($C \approx O$), creando un cuerpo minúsculo. Representa indecisión en el mercado.</p>
+		<p><strong>Martillo:</strong> Tiene un cuerpo pequeño en la parte superior y una mecha inferior muy larga ($W_l \gg B$). Sugiere un rechazo fuerte de los precios bajos y un posible cambio hacia una tendencia alcista.</p>
+		<p><strong>Estrella fugaz:</strong> Es lo inverso al martillo, con una mecha superior larga ($W_u \gg B$) que advierte una posible reversión bajista tras una tendencia al alza.</p>
+		<p>Es imperativo recordar que ninguna vela japonesa debe analizarse de forma aislada, ya que el precio es el resultado de una ecuación dinámica donde la oferta y la demanda interactúan constantemente. Los expertos recomiendan siempre leer las velas en <strong>contexto</strong>, observando dónde se forman dentro de la estructura general del mercado, como en soportes, resistencias o zonas de consolidación. Solo al combinar la geometría de la vela con la ubicación en el gráfico, el trader puede construir una narrativa lógica y probabilística sobre el probable comportamiento futuro del precio.</p>
+		
+	</div>
+
+	<!-- pag 62 -->	
+	<div class="page image_expand" num="" style="margin:0; padding:0; background-size:1280px 825px; background-image:url(images/contenido/c74.jpg);margin-left:0" onclick="openImage(this)">
+	
+	</div>
+	
+	<!-- pag 63 -->	
+	<div class="page image_expand" num="" style="margin:0; padding:0; background-size:1280px 825px; background-image:url(images/contenido/c74.jpg);margin-left:0; background-position:-640px 0px;" onclick="openImage(this)">
+		
+	</div>
+	
+	<!-- pag 64 -->	
+	<div class="page">
+		<div class="interactive" poster="posters/p64.png" width="540" height="720" src="interactivos/cap7/rana/index.html"></div>
+	
+	</div>		
+	
+	<!-- pag 65 -->	
+	<div class="page">
+		<h1>Puzle de intercambio de piezas</h1>
+		<div class="interactive" poster="posters/p65.png" width="540" height="600" src="interactivos/cap7/intercambio.html"></div>
+	
+	</div>
+
+	<!-- pag 66 -->
+	<div class="page">
+		<h2 id="c19">¿Cómo funciona un gráfico de precios?</h2>
+		<p>Un gráfico de precios es la herramienta visual más fundamental en el trading, ya que representa la historia de las transacciones de un activo financiero a lo largo del tiempo. En su forma más básica, el eje horizontal ($X$) representa el tiempo cronológico, mientras que el eje vertical ($Y$) indica el precio del activo. Esta representación bidimensional permite a los traders identificar patrones, tendencias y niveles clave de soporte o resistencia, facilitando la toma de decisiones basada en la acción del precio en lugar de las emociones.</p>
+		<figure style="text-align: center"><img loading="lazy" src="images/contenido/c81.jpg" alt=")" style="border-radius:15px;cursor:pointer;width:100%;" onclick="openImage(this)">
+        <figcaption>¿Cómo funciona un gráfico de precios?</figcaption></figure>	
+		
+	</div>
+	
+	<!-- pag 67 -->
+	<div class="page">
+		<figure style="text-align: center"><img loading="lazy" src="images/contenido/c82.jpg" alt=")" style="border-radius:15px;cursor:pointer;width:95%;" onclick="openImage(this)">
+        <figcaption>Así funciona un gráfico de precios.</figcaption></figure>	
+	
+	</div>	
+	
+	<!-- pag 68 -->
+	<div class="page">
+		<p>Aunque existen varios tipos de gráficos, el más utilizado por su riqueza de información es el gráfico de velas japonesas (o <em>candlestick</em>). Cada vela condensa cuatro datos vitales correspondientes a un período específico: precio de apertura ($O$), precio de cierre ($C$, máximo ($H$) y mínimo ($L$). La relación matemática que define el cuerpo de una vela alcista (donde el precio cerró más alto de lo que abrió) se expresa de la siguiente manera:</p>
+		$$C &gt; O$$
+		<p>Mientras que para una vela bajista, donde los vendedores tomaron el control y el precio cerró por debajo de la apertura, la condición se invierte:</p>
+		$$C &lt; O$$
+		<p>La diferencia entre el precio máximo y el mínimo nos da el rango total de movimiento del precio durante ese período, el cual se calcula como:</p>
+		$$Rango = H - L$$
+		<p>Los gráficos operan en diferentes marcos temporales, conocidos en el trading como <em>timeframes</em>. Un grafico de 1 minuto mostrará una vela nueva cada sesenta segundos, reflejando movimientos micro; por el contrario, un gráfico diario imprimirá una vela por cada jornada de mercado. La teoría del mercado eficiente sugiere que toda la información disponible está ya descontada en el precio actual que se dibuja en la pantalla, por lo que el trader analiza la probabilidad de futuros movimientos basándose en la interacción de la oferta y la demanda.</p>
+		
+	</div>
+
+	<!-- pag 69 -->
+	<div class="page">
+		<figure class="flotai" style="text-align: center"><img loading="lazy" src="images/contenido/c83.jpg" alt=")" style="border-radius:15px;cursor:pointer;width:100%;" onclick="openImage(this)">
+        <figcaption>Tendencias en los precios.</figcaption></figure>
+		<p>Para evaluar el rendimiento o la magnitud del movimiento exhibido en el gráfico, los traders calculan frecuentemente el <strong>retorno porcentual</strong> del precio entre dos puntos temporales. Si el precio de un activo pasa de un valor inicial $P_{t-1}$ a un valor final $P_t$, la fórmula para calcular la variación porcentual es:</p>
+		$$R = \left( \frac{P_t - P_{t-1}}{P_{t-1}} \right) \times 100$$
+		<p>Donde $R$ es el rendimiento expresado en porcentaje. Este cálculo es esencial para determinar si la volatilidad del activo justifica una operación, permitiendo al trader establecer objetivos matemáticos y límites de riesgo.</p>
+		<p>En resumen, un gráfico de precios no es un simple dibujo, sino una representación gráfica de la psicología del mercado y la dinámica económica traducida a números. Para leerlo con eficacia, el operador debe comprender sus elementos estructurales básicos:</p>
+		<ul><li><strong>Ejes coordinados:</strong> Relacionan directamente la variable temporal con el valor del activo.</li>
+		<li><strong>Estructura OHLC:</strong> Los cuatro precios que construyen las velas y definen la volatilidad del período.</li>
+		<li><strong>Matemáticas de variación:</strong> Fórmulas que cuantifican los desplazamientos del precio para gestionar el riesgo de manera objetiva.</li></ul>
+		
+	</div>
+	
+	<!-- pag 70 -->	
+	<div class="page image_expand" num="" style="margin:0; padding:0; background-size:1280px 825px; background-image:url(images/contenido/c84.jpg);margin-left:0" onclick="openImage(this)">
+	
+	</div>
+	
+	<!-- pag 71 -->	
+	<div class="page image_expand" num="" style="margin:0; padding:0; background-size:1280px 825px; background-image:url(images/contenido/c84.jpg);margin-left:0; background-position:-640px 0px;" onclick="openImage(this)">
+		
+	</div>
+	
+	<!-- pag 72 -->	
+	<div class="page">
+		<div class="interactive" poster="posters/p72.png" width="540" height="720" src="interactivos/cap8/evaluacion_precios.html"></div>
+	
+	</div>		
+	
+	<!-- pag 73 -->	
+	<div class="page">
+		<h1>Puzle Jisaw</h1>
+		<div class="interactive" poster="posters/p73.png" width="540" height="680" src="interactivos/cap8/puzle_es.html"></div>
+	
+	</div>
+
+	<!-- pag 74 -->
+	<div class="page">
+		<h2 id="c110">¿Cómo funcionan las tendencias?</h2>
+		<p>Identificar una tendencia es el primer paso fundamental para entender el comportamiento del mercado, ya que "la tendencia es tu amiga" hasta que termina. En el análisis técnico, una tendencia no es simplemente una apreciación visual, sino una estructura matemática y geométrica del precio a lo largo del tiempo. Una <strong>tendencia alcista</strong> se define por una sucesión de <strong>máximos más altos</strong> y <strong>mínimos más altos</strong>, lo que indica que la demanda supera a la oferta. Por el contrario, una <strong>tendencia bajista</strong> se caracteriza por una secuencia de <strong>máximos más bajos</strong> y <strong>mínimos más bajos</strong>, señalando que los vendedores tienen el control. Cuando el precio fluctúa sin una dirección clara, se dice que el mercado está en rango o consolidación.</p>
+		<figure style="text-align: center"><img loading="lazy" src="images/contenido/c91.jpg" alt=")" style="border-radius:15px;cursor:pointer;width:97%;" onclick="openImage(this)">
+        <figcaption>Así funcionan las tendencias.</figcaption></figure>	
+		
+	</div>
+	
+	<!-- pag 75 -->
+	<div class="page">
+		<figure style="text-align: center"><img loading="lazy" src="images/contenido/c92.jpg" alt=")" style="border-radius:15px;cursor:pointer;width:95%;" onclick="openImage(this)">
+        <figcaption>Patrone de precios.</figcaption></figure>	
+	
+	</div>
+
+	<!-- pag 76 -->
+	<div class="page">
+		<p>Para modelar esta dirección de manera objetiva, los operadores suelen trazar <strong>líneas de tendencia</strong>, las cuales se pueden expresar matemáticamente como una función lineal donde el precio $P$ depende del tiempo $t$. La ecuación de una línea de tendencia se define como:</p>
+		$$P(t) = mt + b$$
+		<p>Donde $m$ representa la <strong>pendiente</strong> de la tendencia y $b$ es el intercepto con el eje vertical (el precio inicial). Si $m &gt; 0$, la pendiente es positiva y confirma una tendencia alcista; si $m &lt; 0$, la pendiente es negativa evidenciando una tendencia bajista; y si $m \approx 0$, el mercado se encuentra en un estado lateral.</p>
+		<p>Más allá del trazado geométrico, los traders utilizan <strong>indicadores técnicos</strong> para filtrar el "ruido" del mercado y confirmar la fuerza direccional. El más empleado es la <strong>Media Móvil Simple (SMA)</strong>, la cual suaviza las fluctuaciones del precio calculando el promedio de los cierres durante un período específico. La fórmula para una SMA de $n$ periodos es:</p>
+		$$SMA = \frac{P_1 + P_2 + \dots + P_n}{n} = \frac{1}{n} \sum_{i=1}^{n} P_i$$
+		<p>Donde $P_i$ es el precio de cierre en el periodo $i$ y $n$ es el número de periodos evaluados. La identificación de la tendencia mediante este indicador se logra observando la posición del precio respecto a la media y la pendiente de la propia SMA. Si el precio se mantiene por encima de una SMA de 200 periodos, el consenso general es que el activo está en una tendencia alcista de largo plazo.</p>		
+	
+	</div>
+
+	<!-- pag 77 -->
+	<div class="page">
+		<p>Otro aspecto crucial en la identificación es medir la velocidad o <strong>momento</strong> de la tendencia. Un mercado puede tener una pendiente positiva, pero si su velocidad disminuye, podría advertir un agotamiento inminente. El indicador <strong>Rate of Change (ROC)</strong> evalúa este cambio porcentual del precio a lo largo del tiempo mediante la siguiente expresión:</p>
+		$$ROC = \left( \frac{P_t - P_{t-n}}{P_{t-n}} \right) \times 100$$
+		<p>Aquí, $P_t$ es el precio actual y $P_{t-n}$ es el precio de hace $n$ periodos. Un ROC creciente en territorio positivo sugiere que la tendencia alcista está ganando fuerza, mientras que un ROC que desciende hacia cero indica que la tendencia está perdiendo impulso, incluso si el precio aún no ha comenzado a caer.</p>
+		<p>En la práctica profesional, la identificación de tendencias rara vez se basa en una sola herramienta. Los expertos requieren una confluencia de señales para validar una dirección antes de tomar decisiones. Los elementos esenciales que se corroboran incluyen:</p>
+		<p><strong>Estructura del precio:</strong> Formación de máximos y mínimos consecutivos acordes a la dirección esperada.</p>
+		<p><strong>Medias móviles:</strong> El precio debe operar de manera consistente por encima (alcista) o por debajo (bajista) de las medias móviles de referencia.</p>
+		<p><strong>Momentum:</strong> Los indicadores de velocidad deben confirmar que la fuerza del movimiento acompaña a la estructura del precio, evitando así entrar en tendencias terminales o a punto de revertir.</p>
+		
+	</div>
+
+	<!-- pag 78 -->	
+	<div class="page image_expand" num="" style="margin:0; padding:0; background-size:1280px 825px; background-image:url(images/contenido/c93.jpg);margin-left:0" onclick="openImage(this)">
+	
+	</div>
+	
+	<!-- pag 79 -->	
+	<div class="page image_expand" num="" style="margin:0; padding:0; background-size:1280px 825px; background-image:url(images/contenido/c93.jpg);margin-left:0; background-position:-640px 0px;" onclick="openImage(this)">
+		
+	</div>
+	
+	<!-- pag 80 -->	
+	<div class="page">
+		<div class="interactive" poster="posters/p80.png" width="540" height="720" src="interactivos/cap9/tarjetas.html"></div>
+	
+	</div>		
+	
+	<!-- pag 81 -->	
+	<div class="page">
+		<div class="interactive" poster="posters/p81.png" width="540" height="720" src="interactivos/cap9/arrastre.html"></div>
+	
+	</div>	
+	
+	<!--  -->
+	<div class="page invertcolor" num="" style="background-image: radial-gradient(white, #ecf0f1, #e3e5e7); display:flex; align-items:center; justify-content:center;">
+			<a style="width:50%" target="_blank" href="https://descartes.matem.unam.mx/"><img loading="lazy" src="images/general/logo_descartes.svg" width="100%"></a>
+	</div>
+	
+	<!-- [cierra] pages_container -->
+	</div>
+
+	<!-- [cierra] book_container -->
+	</div>
+
+</body>
+</html>

@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Laboratorio de velas japonesas</title>
+<style>
+:root{--bg:#0f1520;--card:#18212f;--card2:#1e293b;--line:#2c3a4f;--tx:#e6edf5;--mut:#8ea0b8;--up:#26a69a;--dn:#ef5350;--acc:#4da3ff;--warn:#f5b942}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.4 system-ui,"Segoe UI",Roboto,sans-serif}
+.app{max-width:1200px;margin:0 auto;padding:12px}
+h1{font-size:20px;margin:0}
+h3{margin:0 0 8px;font-size:13px;text-transform:uppercase;letter-spacing:.05em;color:var(--mut)}
+.sub{color:var(--mut);font-size:12px;margin:2px 0 10px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px;margin-bottom:12px}
+.tabs{display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap}
+.tabs button{padding:8px 14px}
+.tabs button.on{background:var(--acc);color:#04111f;border-color:var(--acc);font-weight:600}
+.pane{display:none}.pane.on{display:block}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 370px;gap:12px}
+@media(max-width:960px){.grid{grid-template-columns:1fr}}
+button,select,input{font:inherit;color:var(--tx);background:var(--card2);border:1px solid var(--line);border-radius:6px;padding:6px 9px}
+input[type=range]{padding:0;width:100%}
+input[type=number]{width:100%}
+button{cursor:pointer}
+button:hover{border-color:var(--acc)}
+button:disabled{opacity:.45;cursor:default}
+button.primary{background:var(--acc);color:#04111f;border-color:var(--acc);font-weight:600}
+canvas{display:block;width:100%;touch-action:none}
+#cv1{height:470px;cursor:default}
+#cv2{height:330px}
+#hist{height:120px}
+#cv3{height:360px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}
+.row4{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:8px}
+.presets{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-bottom:10px}
+.f{margin-bottom:8px}
+.f label{display:flex;justify-content:space-between;font-size:12px;color:var(--mut);margin-bottom:2px}
+.f label b{color:var(--tx)}
+.kv{display:flex;justify-content:space-between;padding:2px 0}
+.kv span:first-child{color:var(--mut)}
+.pos{color:var(--up)}.neg{color:var(--dn)}.warn{color:var(--warn)}.mut{color:var(--mut)}
+.badge{display:inline-block;padding:3px 10px;border-radius:12px;font-weight:700;font-size:13px;margin-bottom:6px}
+.prop{display:flex;height:16px;border-radius:4px;overflow:hidden;margin:6px 0 2px;background:var(--card2)}
+.prop div{height:100%}
+.hint{font-size:11px;color:var(--mut)}
+.fx div{font-family:Consolas,"Ubuntu Mono",monospace;font-size:12px;padding:3px 0;border-bottom:1px dashed #243249}
+.fx i{color:var(--mut);font-style:normal;font-family:system-ui}
+.read li{margin:3px 0}
+.read{padding-left:18px;margin:6px 0 0;font-size:13px}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
+.verdict{font-size:13px;margin-top:8px}
+.ctx{padding:8px;background:var(--card2);border-radius:6px;font-size:12px;margin-top:8px;color:var(--warn)}
+.prog{height:6px;background:var(--card2);border-radius:3px;overflow:hidden;margin:6px 0}
+.prog div{height:100%;background:var(--acc)}
+details{margin-bottom:12px}summary{cursor:pointer;color:var(--acc)}
+</style>
+</head>
+<body>
+<div class="app">
+  <h1>Laboratorio de velas japonesas</h1>
+  <div class="sub">Capítulo 7 de «¿Cómo funciona el trading?» · B = |C − O| · Wu = H − max(O,C) · Wl = min(O,C) − L</div>
+
+  <div class="tabs">
+    <button class="on" data-t="p1">1 · Constructor</button>
+    <button data-t="p2">2 · Formación en vivo</button>
+    <button data-t="p3">3 · Reto de patrones</button>
+  </div>
+
+  <!-- ======= 1. CONSTRUCTOR ======= -->
+  <div class="pane on" id="p1">
+    <div class="grid">
+      <div class="card">
+        <canvas id="cv1"></canvas>
+        <div class="hint" style="margin-top:6px">Arrastra los puntos <b>O</b> (apertura), <b>C</b> (cierre), <b>H</b> (máximo) y <b>L</b> (mínimo). H y L se ajustan solos para contener el cuerpo.</div>
+      </div>
+      <aside>
+        <div class="card">
+          <h3>Ejemplos</h3>
+          <div class="presets">
+            <button data-p="bull">Alcista</button><button data-p="bear">Bajista</button><button data-p="doji">Doji</button>
+            <button data-p="hammer">Martillo</button><button data-p="star">Estrella fugaz</button><button data-p="long">Cuerpo largo</button>
+          </div>
+          <div class="row4">
+            <div class="f"><label>O</label><input type="number" id="nO" step="0.1"></div>
+            <div class="f"><label>H</label><input type="number" id="nH" step="0.1"></div>
+            <div class="f"><label>L</label><input type="number" id="nL" step="0.1"></div>
+            <div class="f"><label>C</label><input type="number" id="nC" step="0.1"></div>
+          </div>
+        </div>
+        <div class="card">
+          <h3>Análisis de la vela</h3>
+          <div id="kBadge"></div>
+          <div class="kv"><span>Cuerpo B</span><b id="kB"></b></div>
+          <div class="kv"><span>Mecha superior Wu</span><b id="kWu"></b></div>
+          <div class="kv"><span>Mecha inferior Wl</span><b id="kWl"></b></div>
+          <div class="kv"><span>Rango H − L</span><b id="kR"></b></div>
+          <div class="kv"><span>Rendimiento (C−O)/O</span><b id="kRet"></b></div>
+          <div class="prop" id="kProp"></div>
+          <div class="hint">Proporción del rango: <span class="warn">mecha sup.</span> · <span id="kPc">cuerpo</span> · <span style="color:#8ea0b8">mecha inf.</span></div>
+          <ul class="read" id="kRead"></ul>
+          <div class="ctx">Ninguna vela debe analizarse de forma aislada: léela en contexto (soportes, resistencias, tendencia).</div>
+        </div>
+        <div class="card">
+          <h3>Criterios del detector</h3>
+          <div class="f"><label>Doji si B ≤ <b id="vK1"></b> % del rango</label><input type="range" id="k1" min="2" max="25" step="1" value="10"></div>
+          <div class="f"><label>Mecha «larga» (≫) si ≥ <b id="vK2"></b> × el cuerpo</label><input type="range" id="k2" min="1.5" max="5" step="0.5" value="2"></div>
+          <div class="hint">El libro usa C ≈ O y Wl ≫ B sin dar números: aquí tú decides cuánto es «casi» y cuánto es «mucho».</div>
+        </div>
+        <div class="card"><h3>Fórmulas con tus valores</h3><div class="fx" id="kFx"></div></div>
+      </aside>
+    </div>
+  </div>
+
+  <!-- ======= 2. FORMACIÓN ======= -->
+  <div class="pane" id="p2">
+    <div class="grid">
+      <div>
+        <div class="card">
+          <canvas id="cv2"></canvas>
+          <div class="prog"><div id="fProg" style="width:0%"></div></div>
+          <div class="hint" id="fInfo"></div>
+        </div>
+        <div class="card"><h3>Velas formadas (cada una abre donde cerró la anterior)</h3><canvas id="hist"></canvas></div>
+      </div>
+      <aside>
+        <div class="card">
+          <h3>Controles</h3>
+          <div class="row">
+            <button id="bPlay2" class="primary">▶ Iniciar</button>
+            <button id="bFinish">⏩ Completar</button>
+            <button id="bNew2">Nueva vela</button>
+            <button id="bSend">Enviar al constructor</button>
+          </div>
+          <label style="font-size:12px;color:var(--mut)"><input type="checkbox" id="auto" checked style="width:auto"> Continuar automáticamente con otra vela</label>
+          <div style="height:8px"></div>
+          <div class="f"><label>Ticks por vela <b id="vN"></b></label><input type="range" id="fN" min="20" max="200" step="10" value="80"></div>
+          <div class="f"><label>Volatilidad <b id="vVol"></b></label><input type="range" id="fVol" min="0.05" max="1" step="0.05" value="0.3"></div>
+          <div class="f"><label>Presión: ← vendedores · compradores → <b id="vBias"></b></label><input type="range" id="fBias" min="-1" max="1" step="0.1" value="0"></div>
+          <div class="f"><label>Velocidad <b id="vSpd"></b></label><input type="range" id="fSpd" min="1" max="30" step="1" value="8"></div>
+        </div>
+        <div class="card">
+          <h3>La vela ahora</h3>
+          <div id="fBadge"></div>
+          <div class="kv"><span>Apertura O</span><b id="fO"></b></div>
+          <div class="kv"><span>Máximo H</span><b id="fH"></b></div>
+          <div class="kv"><span>Mínimo L</span><b id="fL"></b></div>
+          <div class="kv"><span>Cierre C (actual)</span><b id="fC"></b></div>
+          <div class="kv"><span>B / Wu / Wl</span><b id="fBw"></b></div>
+          <div class="hint" style="margin-top:6px">La vela resume un periodo: el cuerpo muestra de dónde a dónde pasó el precio y las mechas, hasta dónde llegó sin quedarse. Prueba una presión neutra con alta volatilidad: aparecen mechas largas y cuerpos pequeños.</div>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <!-- ======= 3. RETO ======= -->
+  <div class="pane" id="p3">
+    <div class="grid">
+      <div class="card">
+        <canvas id="cv3"></canvas>
+        <div class="hint" style="margin-top:6px">El recuadro marca la última vela. Observa también lo que ocurrió antes.</div>
+      </div>
+      <aside>
+        <div class="card">
+          <h3>¿Qué patrón es la última vela?</h3>
+          <div class="opts" id="qOpts">
+            <button data-k="doji">Doji</button><button data-k="hammer">Martillo</button>
+            <button data-k="star">Estrella fugaz</button><button data-k="bull">Vela alcista</button>
+            <button data-k="bear">Vela bajista</button><button id="bHint">💡 Pista</button>
+          </div>
+          <button id="bNext" class="primary" style="width:100%">Siguiente vela</button>
+          <div class="verdict" id="qVerdict"></div>
+          <div class="hint" id="qScore" style="margin-top:6px"></div>
+        </div>
+        <div class="card"><h3>Reglas del libro</h3>
+          <div class="fx">
+            <div>Doji: C ≈ O <i>(indecisión)</i></div>
+            <div>Martillo: Wl ≫ B, cuerpo arriba <i>(rechazo de precios bajos)</i></div>
+            <div>Estrella fugaz: Wu ≫ B, cuerpo abajo <i>(rechazo de precios altos)</i></div>
+            <div>Alcista: C &gt; O · Bajista: C &lt; O</div>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </div>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+const fmt=(x,d=2)=>isFinite(x)?x.toLocaleString('es-ES',{minimumFractionDigits:d,maximumFractionDigits:d}):'—';
+const UP='#26a69a',DN='#ef5350',NEU='#9aa7b8';
+const NAMES={doji:'Doji',hammer:'Martillo',star:'Estrella fugaz',bull:'Vela alcista',bear:'Vela bajista',none:'Sin rango'};
+const BADGE={doji:'#9aa7b8',hammer:'#4da3ff',star:'#f5b942',bull:UP,bear:DN,none:'#556'};
+function gauss(){let u=0;while(!u)u=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*Math.random())}
+const colOf=(o,c)=>c>o?UP:c<o?DN:NEU;
+
+function prep(cv){
+  const dpr=window.devicePixelRatio||1,W=cv.clientWidth,H=cv.clientHeight;
+  if(!W)return null;
+  if(cv.width!==Math.round(W*dpr)||cv.height!==Math.round(H*dpr)){cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr)}
+  const ctx=cv.getContext('2d');ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,W,H);return{ctx,W,H};
+}
+function drawC(ctx,x,bw,Y,o,h,l,c,col,lw){
+  col=col||colOf(o,c);ctx.strokeStyle=col;ctx.fillStyle=col;ctx.lineWidth=lw||2;
+  ctx.beginPath();ctx.moveTo(x,Y(h));ctx.lineTo(x,Y(l));ctx.stroke();
+  const y1=Y(Math.max(o,c)),y2=Y(Math.min(o,c));ctx.fillRect(x-bw/2,y1,bw,Math.max(2,y2-y1));
+}
+function niceStep(r){const p=Math.pow(10,Math.floor(Math.log10(r))),m=r/p;return(m<1.5?1:m<3.5?2:m<7.5?5:10)*p}
+function grid(ctx,ml,W,lo,hi,Y,n){
+  const st=niceStep((hi-lo)/(n||5));ctx.font='11px system-ui';ctx.fillStyle='#8ea0b8';ctx.strokeStyle='#223047';ctx.lineWidth=1;ctx.textAlign='right';ctx.textBaseline='middle';
+  for(let v=Math.ceil(lo/st)*st;v<=hi;v+=st){ctx.beginPath();ctx.moveTo(ml,Y(v));ctx.lineTo(W,Y(v));ctx.stroke();ctx.fillText(fmt(v,st<1?1:0),ml-6,Y(v))}
+}
+
+/* ---------- clasificador ---------- */
+function classify(o,h,l,c,k1,k2){
+  const B=Math.abs(c-o),R=h-l,Wu=h-Math.max(o,c),Wl=Math.min(o,c)-l;
+  if(R<=1e-9)return{key:'none',B,R,Wu,Wl,long:false};
+  let key;
+  if(B<=k1*R)key='doji';
+  else if(Wl>=k2*B&&Wu<=0.25*R)key='hammer';
+  else if(Wu>=k2*B&&Wl<=0.25*R)key='star';
+  else key=c>o?'bull':'bear';
+  return{key,B,R,Wu,Wl,long:B>=0.8*R};
+}
+const DESC={
+  doji:'Apertura y cierre casi idénticos (C ≈ O): cuerpo minúsculo. Representa indecisión en el mercado.',
+  hammer:'Cuerpo pequeño arriba y mecha inferior muy larga (Wl ≫ B). Rechazo fuerte de los precios bajos: posible cambio a tendencia alcista.',
+  star:'Lo inverso al martillo: mecha superior muy larga (Wu ≫ B). Rechazo de los precios altos: posible reversión bajista tras una subida.',
+  bull:'C > O: los compradores dominaron la sesión.',
+  bear:'C < O: los vendedores tomaron el control de la sesión.'
+};
+function readLines(a,o,c){
+  const L=[],R=a.R;if(R<=0)return['La vela no tiene rango: el precio no se movió.'];
+  L.push(c>o?'Cierre por encima de la apertura: <b class="pos">dominaron los compradores</b>.':c<o?'Cierre por debajo de la apertura: <b class="neg">dominaron los vendedores</b>.':'Cierre igual a la apertura: nadie impuso su precio.');
+  if(a.B/R>=0.8)L.push('Cuerpo largo y casi sin mechas: un bando controló toda la sesión.');
+  else if(a.B/R<=0.3)L.push('Cuerpo pequeño: ni compradores ni vendedores lograron mantener su ventaja.');
+  if(a.Wu/R>0.3)L.push('Mecha superior larga: el precio llegó a H pero los vendedores lo rechazaron.');
+  if(a.Wl/R>0.3)L.push('Mecha inferior larga: el precio cayó hasta L pero los compradores lo rechazaron.');
+  return L;
+}
+function badge(a){return `<span class="badge" style="background:${BADGE[a.key]};color:#04111f">${NAMES[a.key]}${a.long&&(a.key==='bull'||a.key==='bear')?' · cuerpo largo':''}</span>`}
+
+/* ---------- pestañas ---------- */
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x===b));
+  document.querySelectorAll('.pane').forEach(p=>p.classList.toggle('on',p.id===b.dataset.t));
+  if(b.dataset.t==='p3'&&!Q)newQ();
+});
+
+/* ======================= 1. CONSTRUCTOR ======================= */
+const LO=80,HI=120;
+let K={o:100,h:108,l:96,c:105},G=null,drag=null;
+const PRESETS={bull:[98,108,96,106],bear:[106,108,96,98],doji:[100,106,94,100.3],hammer:[103,106.4,92,106],star:[97,108,93.6,94],long:[94,106.3,93.8,106]};
+const clampP=v=>Math.max(LO+1,Math.min(HI-1,Math.round(v*10)/10));
+function setVal(key,v){
+  v=clampP(v);
+  if(key==='o'||key==='c'){K[key]=v;K.h=Math.max(K.h,v);K.l=Math.min(K.l,v)}
+  if(key==='h')K.h=Math.max(v,Math.max(K.o,K.c));
+  if(key==='l')K.l=Math.min(v,Math.min(K.o,K.c));
+}
+function drawBracket(ctx,x,y1,y2,txt,col,side,ly){
+  ctx.strokeStyle=col;ctx.fillStyle=col;ctx.lineWidth=2;ctx.beginPath();
+  ctx.moveTo(x-5*side,y1);ctx.lineTo(x,y1);ctx.lineTo(x,y2);ctx.lineTo(x-5*side,y2);ctx.stroke();
+  ctx.textAlign=side>0?'left':'right';ctx.textBaseline='middle';ctx.font='bold 12px system-ui';
+  ctx.fillText(txt,x+8*side,ly==null?(y1+y2)/2:ly);
+}
+function drawBody3(ctx,x,Y,h,mx,mn,l,o,c,a,short){
+  const segs=[[Y(h),Y(mx),(short?'Wu ':'Wu = ')+fmt(a.Wu),'#f5b942'],[Y(mx),Y(mn),(short?'B ':'B = ')+fmt(a.B),colOf(o,c)],[Y(mn),Y(l),(short?'Wl ':'Wl = ')+fmt(a.Wl),'#8ea0b8']];
+  const ly=segs.map(s=>(s[0]+s[1])/2);
+  for(let i=1;i<3;i++)if(ly[i]-ly[i-1]<15)ly[i]=ly[i-1]+15;
+  segs.forEach((s,i)=>drawBracket(ctx,x,s[0],s[1],s[2],s[3],1,ly[i]));
+}
+function drawCons(){
+  const s=prep($('cv1'));if(!s)return;const{ctx,W,H}=s;
+  const u=Math.min(1,W/560),ml=46,mt=16,mb=16,ph=H-mt-mb,Y=p=>mt+(HI-p)/(HI-LO)*ph;
+  grid(ctx,ml,W,LO,HI,Y,6);
+  const cx=ml+(W-ml)/2,bw=70*u,k1=parseFloat($('k1').value)/100,k2=parseFloat($('k2').value);
+  const{o,h,l,c}=K,a=classify(o,h,l,c,k1,k2);
+  G={cx,bw,Y,mt,ph};
+  ctx.strokeStyle='#ffffff22';ctx.setLineDash([4,4]);ctx.lineWidth=1;
+  [o,c].forEach(v=>{ctx.beginPath();ctx.moveTo(ml,Y(v));ctx.lineTo(W,Y(v));ctx.stroke()});ctx.setLineDash([]);
+  drawC(ctx,cx,bw,Y,o,h,l,c);
+  const narrow=W<520,xr=cx+bw/2+(narrow?72:104),xl=cx-bw/2-(narrow?72:110),mx=Math.max(o,c),mn=Math.min(o,c);
+  drawBody3(ctx,xr,Y,h,mx,mn,l,o,c,a,narrow);
+  drawBracket(ctx,xl,Y(h),Y(l),'H−L = '+fmt(a.R),'#4da3ff',-1);
+  const hs=handles();
+  ctx.font='bold 11px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';
+  for(const k in hs){
+    const p=hs[k];ctx.fillStyle=drag===k?'#fff':'#e6edf5';ctx.beginPath();ctx.arc(p.x,p.y,10,0,7);ctx.fill();
+    ctx.strokeStyle='#04111f';ctx.lineWidth=1.5;ctx.stroke();ctx.fillStyle='#04111f';ctx.fillText(k.toUpperCase(),p.x,p.y+.5);
+  }
+  ctx.font='12px system-ui';ctx.fillStyle='#e6edf5';
+  ctx.textAlign='right';ctx.fillText('O '+fmt(o,1),hs.o.x-16,hs.o.y);
+  ctx.textAlign='left';ctx.fillText('C '+fmt(c,1),hs.c.x+16,hs.c.y);
+  ctx.textAlign='center';ctx.fillText('H '+fmt(h,1),cx,Y(h)-20);ctx.fillText('L '+fmt(l,1),cx,Y(l)+22);
+}
+function handles(){return{o:{x:G.cx-G.bw/2,y:G.Y(K.o)},c:{x:G.cx+G.bw/2,y:G.Y(K.c)},h:{x:G.cx,y:G.Y(K.h)},l:{x:G.cx,y:G.Y(K.l)}}}
+const cv1=$('cv1');
+const pt=e=>{const r=cv1.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top}};
+const invY=y=>HI-(y-G.mt)/G.ph*(HI-LO);
+function pick(p){
+  if(!G)return null;const hs=handles();let best=null,bd=18;
+  for(const k in hs){const d=Math.hypot(hs[k].x-p.x,hs[k].y-p.y);if(d<bd){bd=d;best=k}}
+  return best;
+}
+cv1.addEventListener('pointerdown',e=>{const k=pick(pt(e));if(k){drag=k;try{cv1.setPointerCapture(e.pointerId)}catch(_){}setVal(k,invY(pt(e).y))}});
+cv1.addEventListener('pointermove',e=>{
+  const p=pt(e);
+  if(drag)setVal(drag,invY(p.y));
+  else cv1.style.cursor=pick(p)?'grab':'default';
+});
+['pointerup','pointercancel'].forEach(t=>cv1.addEventListener(t,()=>drag=null));
+document.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{const p=PRESETS[b.dataset.p];K={o:p[0],h:p[1],l:p[2],c:p[3]}});
+[['nO','o'],['nH','h'],['nL','l'],['nC','c']].forEach(([id,k])=>$(id).addEventListener('change',()=>{const v=parseFloat($(id).value);if(isFinite(v))setVal(k,v)}));
+function updateCons(){
+  const k1=parseFloat($('k1').value)/100,k2=parseFloat($('k2').value);
+  $('vK1').textContent=$('k1').value;$('vK2').textContent=fmt(k2,1);
+  const{o,h,l,c}=K,a=classify(o,h,l,c,k1,k2);
+  ['nO','nH','nL','nC'].forEach((id,i)=>{const el=$(id);if(document.activeElement!==el)el.value=fmt([o,h,l,c][i],1).replace(',','.')});
+  $('kBadge').innerHTML=badge(a)+`<div class="hint" style="margin-bottom:6px">${DESC[a.key]||''}</div>`;
+  $('kB').textContent=fmt(a.B);$('kWu').textContent=fmt(a.Wu);$('kWl').textContent=fmt(a.Wl);$('kR').textContent=fmt(a.R);
+  const ret=(c-o)/o*100;$('kRet').textContent=(ret>=0?'+':'')+fmt(ret)+'%';$('kRet').className=ret>0?'pos':ret<0?'neg':'';
+  const R=a.R||1;
+  $('kProp').innerHTML=`<div style="width:${a.Wu/R*100}%;background:#f5b942"></div><div style="width:${a.B/R*100}%;background:${colOf(o,c)}"></div><div style="width:${a.Wl/R*100}%;background:#8ea0b8"></div>`;
+  $('kPc').textContent='cuerpo '+fmt(a.B/R*100,0)+'%';
+  $('kRead').innerHTML=readLines(a,o,c).map(t=>`<li>${t}</li>`).join('');
+  $('kFx').innerHTML=
+   `<div>B = |C − O| = |${fmt(c,1)} − ${fmt(o,1)}| = <b>${fmt(a.B)}</b></div>`+
+   `<div>Wu = H − max(O,C) = ${fmt(h,1)} − ${fmt(Math.max(o,c),1)} = <b>${fmt(a.Wu)}</b></div>`+
+   `<div>Wl = min(O,C) − L = ${fmt(Math.min(o,c),1)} − ${fmt(l,1)} = <b>${fmt(a.Wl)}</b></div>`+
+   `<div>Rango = H − L = ${fmt(h,1)} − ${fmt(l,1)} = <b>${fmt(a.R)}</b></div>`+
+   `<div>${c>o?'C > O → vela alcista':c<o?'C < O → vela bajista':'C = O → sin cuerpo'}</div>`+
+   `<div>Wl/B = ${a.B>0?fmt(a.Wl/a.B,1):'∞'} · Wu/B = ${a.B>0?fmt(a.Wu/a.B,1):'∞'} <i>(umbral «≫»: ${fmt(k2,1)})</i></div>`;
+}
+$('k1').addEventListener('input',updateCons);$('k2').addEventListener('input',updateCons);
+
+/* ======================= 2. FORMACIÓN ======================= */
+let F={ticks:[],O:100,H:100,L:100,N:80,running:false,done:false,lo:98,hi:102,hist:[],acc:0,nextAt:0};
+function newForm(){
+  const start=F.hist.length?F.hist[F.hist.length-1].c:100;
+  F.N=parseInt($('fN').value);F.ticks=[start];F.O=F.H=F.L=start;F.done=false;F.lo=start-2;F.hi=start+2;F.acc=0;
+}
+function stepForm(){
+  if(F.done)return;
+  const vol=parseFloat($('fVol').value),bias=parseFloat($('fBias').value);
+  const p=F.ticks[F.ticks.length-1]+vol*(0.8*gauss()+0.35*bias);
+  F.ticks.push(p);if(p>F.H)F.H=p;if(p<F.L)F.L=p;
+  if(p<F.lo+0.3)F.lo=p-1.5;if(p>F.hi-0.3)F.hi=p+1.5;
+  if(F.ticks.length-1>=F.N)finishForm();
+}
+function finishForm(){
+  while(F.ticks.length-1<F.N){stepForm();if(F.done)return}
+  if(F.done)return;
+  F.done=true;F.running=false;$('bPlay2').textContent='▶ Iniciar';
+  F.hist.push({o:F.O,h:F.H,l:F.L,c:F.ticks[F.ticks.length-1]});if(F.hist.length>40)F.hist.shift();
+  F.nextAt=performance.now()+1500;
+}
+function drawForm(){
+  const s=prep($('cv2'));if(!s)return;const{ctx,W,H}=s;
+  const ml=46,mt=12,mb=12,ph=H-mt-mb,split=W*0.66,Y=p=>mt+(F.hi-p)/(F.hi-F.lo)*ph;
+  grid(ctx,ml,W,F.lo,F.hi,Y,5);
+  const tw=split-ml-12,X=i=>ml+i/F.N*tw,cur=F.ticks[F.ticks.length-1];
+  const hl=(v,col,txt,dash)=>{ctx.strokeStyle=col;ctx.lineWidth=1;ctx.setLineDash(dash);ctx.beginPath();ctx.moveTo(ml,Y(v));ctx.lineTo(W-6,Y(v));ctx.stroke();ctx.setLineDash([]);ctx.fillStyle=col;ctx.font='11px system-ui';ctx.textAlign='left';ctx.textBaseline='bottom';ctx.fillText(txt,ml+4,Y(v)-2)};
+  hl(F.O,'#4da3ff','O',[5,4]);hl(F.H,'#f5b942','H',[2,3]);hl(F.L,'#8ea0b8','L',[2,3]);
+  ctx.strokeStyle='#e6edf5';ctx.lineWidth=1.5;ctx.beginPath();F.ticks.forEach((v,i)=>i?ctx.lineTo(X(i),Y(v)):ctx.moveTo(X(i),Y(v)));ctx.stroke();
+  ctx.fillStyle='#e6edf5';ctx.beginPath();ctx.arc(X(F.ticks.length-1),Y(cur),4,0,7);ctx.fill();
+  ctx.strokeStyle='#2c3a4f';ctx.beginPath();ctx.moveTo(split,mt);ctx.lineTo(split,H-mb);ctx.stroke();
+  drawC(ctx,(split+W-6)/2,Math.min(50,(W-split)*0.4),Y,F.O,F.H,F.L,cur);
+  ctx.fillStyle='#8ea0b8';ctx.font='11px system-ui';ctx.textAlign='center';ctx.textBaseline='top';
+  ctx.fillText('ticks del periodo',ml+tw/2,H-mb-2+0);ctx.fillText('vela resultante',(split+W-6)/2,mt+2);
+}
+function drawHist(){
+  const s=prep($('hist'));if(!s)return;const{ctx,W,H}=s;
+  const d=F.hist;if(!d.length){ctx.fillStyle='#8ea0b8';ctx.font='12px system-ui';ctx.fillText('Aún no hay velas completas. Pulsa «Completar» o espera a que termine una.',10,H/2);return}
+  let lo=Infinity,hi=-Infinity;d.forEach(c=>{lo=Math.min(lo,c.l);hi=Math.max(hi,c.h)});const pad=(hi-lo)*0.1||1;lo-=pad;hi+=pad;
+  const Y=p=>6+(hi-p)/(hi-lo)*(H-12),sp=W/42;
+  d.forEach((c,i)=>drawC(ctx,sp*(i+1),Math.max(4,sp*0.6),Y,c.o,c.h,c.l,c.c,null,1.5));
+}
+function updateForm(){
+  $('vN').textContent=$('fN').value;$('vVol').textContent=fmt(parseFloat($('fVol').value));
+  const b=parseFloat($('fBias').value);$('vBias').textContent=b===0?'neutra':(b>0?'compradores ':'vendedores ')+fmt(Math.abs(b),1);
+  $('vSpd').textContent=$('fSpd').value;
+  const cur=F.ticks[F.ticks.length-1],a=classify(F.O,F.H,F.L,cur,parseFloat($('k1').value)/100,parseFloat($('k2').value));
+  $('fBadge').innerHTML=badge(a)+(F.done?'':' <span class="hint">(provisional)</span>');
+  $('fO').textContent=fmt(F.O);$('fH').textContent=fmt(F.H);$('fL').textContent=fmt(F.L);$('fC').textContent=fmt(cur);
+  $('fBw').textContent=fmt(a.B)+' / '+fmt(a.Wu)+' / '+fmt(a.Wl);
+  const n=F.ticks.length-1;$('fProg').style.width=n/F.N*100+'%';
+  $('fInfo').textContent=F.done?'Vela completa ('+F.N+' ticks): '+NAMES[a.key]+'. Rendimiento '+fmt((cur-F.O)/F.O*100)+'%.':'Tick '+n+' de '+F.N+'. La vela sigue formándose: C cambia con cada tick.';
+}
+$('bPlay2').onclick=()=>{if(F.done)newForm();F.running=!F.running;$('bPlay2').textContent=F.running?'⏸ Pausar':'▶ Iniciar'};
+$('bFinish').onclick=()=>{if(F.done)newForm();finishForm()};
+$('bNew2').onclick=()=>{newForm();F.running=true;$('bPlay2').textContent='⏸ Pausar'};
+$('bSend').onclick=()=>{
+  const c=F.hist.length&&F.done?F.hist[F.hist.length-1]:{o:F.O,h:F.H,l:F.L,c:F.ticks[F.ticks.length-1]};
+  const sh=100-c.o;K={o:clampP(c.o+sh),h:clampP(c.h+sh),l:clampP(c.l+sh),c:clampP(c.c+sh)};
+  K.h=Math.max(K.h,K.o,K.c);K.l=Math.min(K.l,K.o,K.c);
+  document.querySelector('[data-t="p1"]').click();
+};
+['fN','fVol','fBias','fSpd'].forEach(id=>$(id).addEventListener('input',()=>{if(id==='fN'&&F.ticks.length<=1)F.N=parseInt($('fN').value)}));
+
+/* ======================= 3. RETO ======================= */
+let Q=null,score={ok:0,n:0,streak:0};
+const R0=()=>Math.random();
+function genContext(trend){
+  const out=[];let p=100;
+  for(let i=0;i<12;i++){
+    const o=p;let h=o,l=o,c=o;
+    for(let t=0;t<10;t++){c+=0.5*gauss()+trend*0.2;if(c>h)h=c;if(c<l)l=c}
+    out.push({o,h,l,c});p=c;
+  }
+  return out;
+}
+function genTarget(key,prev,R){
+  let B,Wu,Wl,dir=R0()<0.5?1:-1;
+  if(key==='doji'){B=R*(0.01+0.07*R0());const s=0.3+0.4*R0();Wu=(R-B)*s;Wl=R-B-Wu}
+  else if(key==='hammer'){B=R*(0.12+0.13*R0());Wu=R*0.08*R0();Wl=R-B-Wu}
+  else if(key==='star'){B=R*(0.12+0.13*R0());Wl=R*0.08*R0();Wu=R-B-Wl}
+  else{B=R*(0.5+0.35*R0());const w=R-B;Wu=w*R0();Wl=w-Wu;dir=key==='bull'?1:-1}
+  const o=prev,c=o+dir*B,mx=Math.max(o,c),mn=Math.min(o,c);
+  return{o,c,h:mx+Wu,l:mn-Wl};
+}
+const LESSON={
+  hammer:'Apareció tras una caída: los vendedores empujaron el precio hacia abajo, pero los compradores lo rechazaron con fuerza. Es una posible señal de giro alcista; mejor confirmarla con la vela siguiente y con un soporte cercano.',
+  star:'Apareció tras una subida: los compradores llevaron el precio arriba, pero los vendedores lo devolvieron. Es una posible señal de reversión bajista; confírmala con la vela siguiente y una resistencia cercana.',
+  doji:'Apertura y cierre casi iguales: indecisión. Su significado depende del contexto; tras una tendencia fuerte puede anticipar una pausa o un giro.',
+  bull:'Los compradores dominaron la sesión: C > O con un cuerpo grande frente a sus mechas.',
+  bear:'Los vendedores dominaron la sesión: C < O con un cuerpo grande frente a sus mechas.'
+};
+function newQ(){
+  const keys=['doji','hammer','star','bull','bear'];let key,cand,ctxC,trend,tries=0;
+  do{
+    key=keys[Math.floor(R0()*keys.length)];
+    trend=key==='hammer'?-1:key==='star'?1:[-1,0,1][Math.floor(R0()*3)];
+    ctxC=genContext(trend);
+    const avg=ctxC.reduce((s,c)=>s+(c.h-c.l),0)/ctxC.length;
+    cand=genTarget(key,ctxC[ctxC.length-1].c,avg*(1.2+0.6*R0()));
+    tries++;
+  }while(classify(cand.o,cand.h,cand.l,cand.c,0.1,2).key!==key&&tries<50);
+  Q={key,ctx:ctxC,t:cand,done:false,hint:false,trend};
+  $('qVerdict').innerHTML='';
+  document.querySelectorAll('#qOpts [data-k]').forEach(b=>b.disabled=false);$('bHint').disabled=false;
+  updateScore();
+}
+function updateScore(){$('qScore').textContent='Aciertos: '+score.ok+' / '+score.n+' · Racha: '+score.streak}
+function answerQ(k){
+  if(!Q||Q.done)return;Q.done=true;Q.hint=true;
+  const ok=k===Q.key;score.n++;if(ok){score.ok++;score.streak++}else score.streak=0;
+  document.querySelectorAll('#qOpts button').forEach(b=>b.disabled=true);
+  const t=Q.t,a=classify(t.o,t.h,t.l,t.c,0.1,2);
+  $('qVerdict').innerHTML=(ok?'<b class="pos">✔ Correcto: '+NAMES[Q.key]+'.</b>':'<b class="neg">✘ Era: '+NAMES[Q.key]+'.</b>')+'<br>B = '+fmt(a.B)+' · Wu = '+fmt(a.Wu)+' · Wl = '+fmt(a.Wl)+' · rango = '+fmt(a.R)+' (cuerpo = '+fmt(a.B/a.R*100,0)+'% del rango)'+
+    '<div class="ctx">'+LESSON[Q.key]+'</div>';
+  updateScore();
+}
+function drawQ(){
+  const s=prep($('cv3'));if(!s||!Q)return;const{ctx,W,H}=s;
+  const all=[...Q.ctx,Q.t];let lo=Infinity,hi=-Infinity;all.forEach(c=>{lo=Math.min(lo,c.l);hi=Math.max(hi,c.h)});
+  const pad=(hi-lo)*0.12;lo-=pad;hi+=pad;
+  const ml=46,Y=p=>10+(hi-p)/(hi-lo)*(H-20),sp=(W-ml-Math.min(120,W*0.2))/(all.length+0.5),bw=Math.min(26,sp*0.62);
+  grid(ctx,ml,W,lo,hi,Y,5);
+  all.forEach((c,i)=>drawC(ctx,ml+sp*(i+0.7),bw,Y,c.o,c.h,c.l,c.c,null,2));
+  const x=ml+sp*(all.length-1+0.7),t=Q.t;
+  ctx.strokeStyle='#f5b942';ctx.lineWidth=1.5;ctx.setLineDash([5,4]);ctx.strokeRect(x-bw/2-9,Y(t.h)-8,bw+18,Y(t.l)-Y(t.h)+16);ctx.setLineDash([]);
+  if(Q.hint){
+    const mx=Math.max(t.o,t.c),mn=Math.min(t.o,t.c),a=classify(t.o,t.h,t.l,t.c,0.1,2),xr=x+bw/2+22;
+    drawBody3(ctx,xr,Y,t.h,mx,mn,t.l,t.o,t.c,a,true);
+  }
+}
+document.querySelectorAll('#qOpts [data-k]').forEach(b=>b.onclick=()=>answerQ(b.dataset.k));
+$('bHint').onclick=()=>{if(Q)Q.hint=true};
+$('bNext').onclick=newQ;
+
+/* ======================= bucle ======================= */
+let last=performance.now();
+function frame(t){
+  const dt=Math.min(0.1,(t-last)/1000);last=t;
+  if(F.running&&!F.done){F.acc+=dt*parseFloat($('fSpd').value)*6;let k=0;while(F.acc>=1&&k<60&&!F.done){F.acc-=1;k++;stepForm()}}
+  if(F.done&&$('auto').checked&&t>F.nextAt&&document.getElementById('p2').classList.contains('on')){newForm();F.running=true;$('bPlay2').textContent='⏸ Pausar'}
+  if($('p1').classList.contains('on')){drawCons();updateCons()}
+  if($('p2').classList.contains('on')){drawForm();drawHist();updateForm()}
+  if($('p3').classList.contains('on'))drawQ();
+  requestAnimationFrame(frame);
+}
+newForm();updateCons();
+(function(){const q=new URLSearchParams(location.search),b=document.querySelector('.tabs button[data-t="'+q.get('tab')+'"]');if(b)b.click();if(q.get('solo')==='1')document.querySelector('.tabs').style.display='none'})();
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
