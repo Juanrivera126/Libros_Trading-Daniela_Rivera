@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>La aversión a la pérdida</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f6f8fb;--panel:#fff;--ink:#16202e;--mute:#5d6b7e;--line:#d9e0ea;--blue:#0b6bb5;--win:#1f9d68;--loss:#d6453d;--lossd:#8f1f1a;--hl:#ffe08a}
+@media (prefers-color-scheme:dark){:root{--bg:#0f1620;--panel:#17212e;--ink:#e8eef6;--mute:#9aa9bd;--line:#2a3849;--blue:#5db4f2;--win:#3cc38b;--loss:#f06a62;--lossd:#ffb4ae;--hl:#6b5a1d}}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:400 16px/1.55 Lato,system-ui,sans-serif;padding:20px}
+.wrap{max-width:1080px;margin:0 auto}
+h1{font-size:clamp(1.5rem,3.4vw,2.1rem);line-height:1.15;margin:0 0 6px;font-weight:900;color:var(--blue)}
+.sub{margin:0 0 20px;color:var(--mute);max-width:70ch}
+.grid{display:grid;grid-template-columns:300px 1fr;gap:18px;align-items:start}
+@media(max-width:820px){.grid{grid-template-columns:1fr}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px}
+.card h2{font-size:1.05rem;margin:0 0 10px;font-weight:700}
+label{display:block;font-weight:700;font-size:.92rem;margin-top:12px}
+label span{float:right;color:var(--blue)}
+input[type=range]{width:100%;accent-color:var(--blue)}
+input[type=password],input[type=text],select,textarea{width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);font:inherit}
+textarea{resize:vertical;min-height:64px}
+button{font:inherit;font-weight:700;border:0;border-radius:6px;padding:10px 14px;cursor:pointer;background:var(--blue);color:#fff}
+button.alt{background:transparent;color:var(--blue);border:1px solid var(--blue)}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--hl);outline-offset:2px}
+button:disabled{opacity:.6;cursor:wait}
+.row{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+.right{display:grid;gap:18px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.stat{border-left:4px solid var(--line);padding:2px 0 2px 10px}
+.stat b{display:block;font-size:1.7rem;line-height:1.1;font-weight:900}
+.stat small{color:var(--mute)}
+.stat.a{border-color:var(--blue)}.stat.b{border-color:var(--loss)}.stat.c{border-color:var(--win)}
+.tape{display:flex;flex-wrap:wrap;gap:2px;margin-top:8px}
+.tape i{width:11px;height:11px;border-radius:2px;background:var(--win);opacity:.55}
+.tape i.l{background:var(--loss);opacity:.9}
+.tape i.r{outline:2px solid var(--lossd);opacity:1;z-index:1}
+.note{font-size:.88rem;color:var(--mute);margin:8px 0 0}
+.hist{display:flex;align-items:flex-end;gap:4px;height:150px;border-bottom:1px solid var(--line);margin-top:10px}
+.hist div{flex:1;background:var(--blue);opacity:.45;border-radius:3px 3px 0 0;min-height:1px;position:relative}
+.hist div.hot{background:var(--loss);opacity:.9}
+.hist div span{position:absolute;top:-17px;left:0;right:0;text-align:center;font-size:.7rem;color:var(--mute)}
+.axis{display:flex;gap:4px}.axis div{flex:1;text-align:center;font-size:.75rem;color:var(--mute)}
+#ai-out{white-space:pre-wrap;margin-top:12px;padding:12px;border-left:4px solid var(--blue);background:var(--bg);border-radius:0 6px 6px 0;min-height:48px}
+#ai-out.err{border-color:var(--loss)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:520px){.two{grid-template-columns:1fr}}
+footer{margin:22px 0 0;color:var(--mute);font-size:.85rem;max-width:80ch}
+
+input[type=number]{width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);font:inherit}
+input[type=number]:focus-visible{outline:3px solid var(--hl);outline-offset:2px}
+svg.chart{width:100%;height:auto;display:block;margin-top:8px}
+.chart text{font:400 11px Lato,system-ui,sans-serif;fill:var(--mute)}
+.chart .me{font-weight:700;fill:var(--blue)}
+.warn{color:var(--lossd);font-weight:700}
+
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:560px){.cols{grid-template-columns:1fr}}
+.cols h3{margin:0 0 8px;font-size:.98rem}
+.sw{display:inline-block;width:14px;height:4px;border-radius:2px;vertical-align:middle;margin-right:6px}
+
+.bars{display:flex;gap:28px;align-items:flex-end;justify-content:center;height:170px;border-bottom:1px solid var(--line);margin-top:12px}
+.bar{width:90px;text-align:center;font-weight:700;font-size:.9rem}
+.bar i{display:block;border-radius:4px 4px 0 0;margin-bottom:4px}
+.bar span{display:block;color:var(--mute);font-weight:400;font-size:.8rem}
+.bl{display:flex;gap:28px;justify-content:center;margin-top:6px;font-weight:700}
+.bl div{width:90px;text-align:center}
+.game{border-left:4px solid var(--blue);padding:4px 0 4px 12px;margin-top:10px}
+#gQ{font-size:1.1rem;font-weight:700;margin:0 0 8px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>Perder $100 duele más que lo que alegra ganar $100</h1>
+<p class="sub">Del libro <em>¿Cómo funciona la psicología del trading?</em> (caps. 1 y 3, p. 19): según la teoría prospectiva de Kahneman y Tversky, el dolor de una pérdida es aproximadamente el doble que el placer de una ganancia equivalente. Mueve la curva, y después mide tu propia aversión con unas apuestas hipotéticas.</p>
+
+<div class="grid">
+<section class="card" aria-label="Parámetros">
+<h2>La función de valor</h2>
+<label for="lam">Aversión a la pérdida (λ) <span id="lamV"></span></label>
+<input id="lam" type="range" min="1" max="4" step="0.05" value="2">
+<label for="alp">Sensibilidad decreciente (α) <span id="alpV"></span></label>
+<input id="alp" type="range" min="0.5" max="1" step="0.01" value="0.88">
+<label for="amt">Monto de la ganancia o pérdida (USD) <span id="amtV"></span></label>
+<input id="amt" type="range" min="10" max="1000" step="10" value="100">
+<div class="row">
+<button id="r1" type="button" class="alt">Sin aversión (λ = 1)</button>
+<button id="r2" type="button" class="alt">Libro (λ ≈ 2)</button>
+</div>
+<p class="note">λ indica cuántas veces pesa una pérdida frente a una ganancia del mismo tamaño. α menor que 1 significa que cada dólar adicional pesa menos a medida que el monto crece. Los estudios originales estiman α cerca de 0,88 y λ entre 2 y 2,25; el libro habla de «aproximadamente el doble».</p>
+</section>
+
+<div class="right">
+<section class="card" aria-live="polite">
+<h2>Lo que sientes frente a lo que ocurre</h2>
+<div class="stats">
+<div class="stat c"><b id="vG">–</b><small id="vGL">Alegría de la ganancia</small></div>
+<div class="stat b"><b id="vL">–</b><small id="vLL">Dolor de la pérdida</small></div>
+<div class="stat"><b id="vR">–</b><small>Cuánto más duele</small></div>
+<div class="stat a"><b id="vE">–</b><small id="vEL">Ganancia que compensa la pérdida</small></div>
+</div>
+<svg class="chart" id="chart" viewBox="0 0 620 300" role="img" aria-label="Función de valor de la teoría prospectiva"></svg>
+<p class="note" id="chartNote"></p>
+<div class="bars" id="bars" role="img" aria-label="Comparación entre la alegría de ganar y el dolor de perder el mismo monto"></div>
+<div class="bl"><div>Ganar</div><div>Perder</div></div>
+<p class="note" id="trading"></p>
+</section>
+
+<section class="card">
+<h2>Mide tu propia aversión</h2>
+<p class="note" style="margin-top:0">Apuestas hipotéticas con una moneda justa: cara ganas, sello pierdes $100. No hay dinero real; responde con lo primero que sentirías.</p>
+<div class="game">
+<p id="gQ"></p>
+<div class="row" style="margin-top:0">
+<button id="gYes" type="button">Acepto</button>
+<button id="gNo" type="button" class="alt">No acepto</button>
+<button id="gReset" type="button" class="alt">Reiniciar</button>
+</div>
+<p class="note" id="gRes" aria-live="polite"></p>
+<div class="row" style="margin-top:4px"><button id="gApply" type="button" class="alt" hidden>Usar mi λ en la curva</button></div>
+</div>
+</section>
+
+<section class="card">
+<h2>Tutor de psicotrading con IA</h2>
+<label for="provider">Proveedor de IA</label>
+<select id="provider">
+<optgroup label="Gratuitos">
+<option value="free" selected>Red Descartes</option>
+<option value="google">Google AI Studio</option>
+<option value="mistral">Mistral AI</option>
+<option value="cohere">Cohere</option>
+<option value="groq">Groq</option>
+</optgroup>
+<optgroup label="Pago por uso">
+<option value="pollinations">Pollinations AI</option>
+<option value="openrouter">OpenRouter</option>
+<option value="deepseek">DeepSeek</option>
+</optgroup>
+</select>
+<label for="model">Modelo</label>
+<select id="model"></select>
+<label for="key" id="keyL">API Key</label>
+<input id="key" type="password" autocomplete="off">
+<div class="row" id="keyBtns">
+<button id="getKey" type="button" class="alt">🔑 Obtener API Key</button>
+<button id="valKey" type="button" class="alt">✅ Validar</button>
+<button id="clrKey" type="button" class="alt">🧹 Limpiar</button>
+</div>
+<p class="note" id="keyStatus" aria-live="polite"></p>
+<label for="q">Pregunta (opcional)</label>
+<textarea id="q" placeholder="Ej.: ¿Qué debería hacer en mi plan si llevo 3 pérdidas seguidas?"></textarea>
+<div class="row"><button id="ask">Explícame estos resultados</button></div>
+<div id="ai-out" aria-live="polite">El tutor leerá tus parámetros y resultados y te los explicará en lenguaje sencillo.</div>
+<p class="note">Las llaves se guardan solo en este navegador, una por proveedor. Material educativo: no es asesoría de inversión.</p>
+</section>
+</div>
+</div>
+<footer>Simulación didáctica para el libro de Daniela Rivera García, Fondo Editorial RED Descartes. Licencia CC BY-NC-SA 4.0. Función de valor: Tversky y Kahneman (1992). Material educativo: no es asesoría de inversión.</footer>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const f=(x,d=2)=>x.toLocaleString("es-CO",{minimumFractionDigits:d,maximumFractionDigits:d});
+let last=null,myLam=null;
+
+const val=(x,lam,alp)=>x>=0?Math.pow(x,alp):-lam*Math.pow(-x,alp);
+
+function run(){
+  const lam=+$("lam").value,alp=+$("alp").value,amt=+$("amt").value;
+  $("lamV").textContent="λ = "+f(lam,2);$("alpV").textContent="α = "+f(alp,2);$("amtV").textContent="$"+f(amt,0);
+  const vg=val(amt,lam,alp),vl=val(-amt,lam,alp);
+  const eq=amt*Math.pow(lam,1/alp);
+  $("vGL").textContent=`Alegría de ganar $${f(amt,0)}`;$("vLL").textContent=`Dolor de perder $${f(amt,0)}`;
+  $("vG").textContent="+"+f(vg,0);$("vL").textContent=f(vl,0);$("vR").textContent="× "+f(lam,2);
+  $("vEL").textContent=`Ganancia que compensa perder $${f(amt,0)}`;$("vE").textContent="$"+f(eq,0);
+  // curva
+  const W=620,H=300,Mx=36,My=22,R=amt*2.2,mxv=lam*Math.pow(R,alp);
+  const X=x=>Mx+(x+R)/(2*R)*(W-2*Mx),Y=v=>H/2-(v/mxv)*(H/2-My);
+  let s=`<line x1="${Mx}" x2="${W-Mx}" y1="${Y(0)}" y2="${Y(0)}" style="stroke:var(--mute)"/><line x1="${X(0)}" x2="${X(0)}" y1="${My-8}" y2="${H-My+8}" style="stroke:var(--mute)"/>`;
+  s+=`<text x="${W-Mx}" y="${Y(0)-6}" text-anchor="end">ganancia ($)</text><text x="${Mx}" y="${Y(0)-6}">pérdida ($)</text><text x="${X(0)+6}" y="${My}">valor percibido</text>`;
+  const gain=[],loss=[],mir=[];
+  for(let i=0;i<=100;i++){const x=R*i/100;gain.push(`${X(x).toFixed(1)},${Y(val(x,lam,alp)).toFixed(1)}`);loss.push(`${X(-x).toFixed(1)},${Y(val(-x,lam,alp)).toFixed(1)}`);mir.push(`${X(-x).toFixed(1)},${Y(-val(x,lam,alp)).toFixed(1)}`)}
+  s+=`<polyline points="${mir.join(" ")}" fill="none" style="stroke:var(--mute);stroke-width:1.5;stroke-dasharray:5 4"/>`;
+  s+=`<polyline points="${gain.join(" ")}" fill="none" style="stroke:var(--win);stroke-width:3"/><polyline points="${loss.join(" ")}" fill="none" style="stroke:var(--loss);stroke-width:3"/>`;
+  s+=`<line x1="${X(amt)}" x2="${X(amt)}" y1="${Y(0)}" y2="${Y(vg)}" style="stroke:var(--win);stroke-dasharray:3 3"/><line x1="${X(-amt)}" x2="${X(-amt)}" y1="${Y(0)}" y2="${Y(vl)}" style="stroke:var(--loss);stroke-dasharray:3 3"/>`;
+  s+=`<circle cx="${X(amt)}" cy="${Y(vg)}" r="5" style="fill:var(--win)"/><circle cx="${X(-amt)}" cy="${Y(vl)}" r="5" style="fill:var(--loss)"/>`;
+  s+=`<text class="me" x="${X(amt)+8}" y="${Y(vg)+4}">+$${f(amt,0)}</text><text class="me" x="${X(-amt)-8}" y="${Y(vl)+4}" text-anchor="end">−$${f(amt,0)}</text>`;
+  s+=`<text x="${X(-R*0.55)}" y="${Y(-val(R*0.55,lam,alp))-8}" style="fill:var(--mute)">cómo se sentiría sin aversión</text>`;
+  $("chart").innerHTML=s;
+  $("chartNote").textContent=lam>1.001?`La línea punteada es la pérdida «simétrica»: lo que sentirías si perder pesara igual que ganar. La curva roja cae más abajo, y esa brecha es la aversión a la pérdida.`:`Con λ = 1 la pérdida pesa igual que la ganancia y la curva roja coincide con la línea punteada.`;
+  // barras
+  const mb=Math.max(Math.abs(vg),Math.abs(vl));
+  $("bars").innerHTML=`<div class="bar"><i style="height:${Math.abs(vg)/mb*120}px;background:var(--win)"></i>+${f(vg,0)}<span>alegría</span></div><div class="bar"><i style="height:${Math.abs(vl)/mb*120}px;background:var(--loss)"></i>${f(vl,0)}<span>dolor</span></div>`;
+  $("trading").textContent=lam>1.001?`En el trading: una operación 50/50 que arriesga $${f(amt,0)} solo se siente «justa» si promete unos $${f(eq,0)} de ganancia. Por eso el miedo empuja a cerrar rápido las ganadoras y a mantener las perdedoras con la esperanza de que reviertan (efecto disposición), y por eso conviene decidir salidas y stops en frío, con el plan.`:`Con λ = 1 no hay efecto disposición por aversión: ganar y perder pesan igual. Es el punto de referencia, no lo habitual en las personas.`;
+  last={lam,alp,amt,vg,vl,eq,my:myLam};
+}
+
+// Juego de bisección: cara ganas G, sello pierdes 100
+const G={lo:50,hi:500,n:0,cur:200,N:5,done:false};
+function gShow(){
+  if(G.done)return;
+  $("gQ").textContent=`Pregunta ${G.n+1} de ${G.N}: cara ganas $${f(G.cur,0)}, sello pierdes $100. ¿Aceptas?`;
+  $("gYes").disabled=$("gNo").disabled=false;
+}
+function gAnswer(yes){
+  if(yes)G.hi=G.cur;else G.lo=G.cur;
+  G.n++;
+  if(G.n>=G.N){
+    G.done=true;$("gYes").disabled=$("gNo").disabled=true;
+    const est=(G.lo+G.hi)/2,alp=+$("alp").value;
+    myLam=Math.max(0.5,Math.pow(est/100,alp));
+    let t=`Tu punto de indiferencia está cerca de $${f(est,0)} de ganancia por cada $100 que arriesgas. Eso equivale a λ ≈ ${f(myLam,2)} con α = ${f(alp,2)}.`;
+    if(G.hi<=62)t+=" Aceptaste hasta apuestas casi sin ventaja: tu aversión parece baja.";
+    else if(G.lo>=480)t+=" Rechazaste casi todo: tu aversión es alta, y mi estimación es un mínimo.";
+    else t+=myLam>2.5?" Eso es más aversión que el promedio de los estudios.":myLam<1.5?" Eso es menos aversión que el promedio de los estudios.":" Eso está cerca del promedio de los estudios.";
+    $("gQ").textContent="Listo.";$("gRes").textContent=t;$("gApply").hidden=false;
+    if(last)last.my=myLam;
+    return;
+  }
+  G.cur=Math.round((G.lo+G.hi)/2);gShow();
+}
+function gReset(){G.lo=50;G.hi=500;G.n=0;G.cur=200;G.done=false;myLam=null;$("gRes").textContent="";$("gApply").hidden=true;if(last)last.my=null;gShow()}
+$("gYes").onclick=()=>gAnswer(true);$("gNo").onclick=()=>gAnswer(false);$("gReset").onclick=gReset;
+$("gApply").onclick=()=>{$("lam").value=Math.min(4,Math.max(1,Math.round(myLam*20)/20));run()};
+
+["lam","alp","amt"].forEach(i=>$(i).addEventListener("input",run));
+$("r1").onclick=()=>{$("lam").value=1;run()};$("r2").onclick=()=>{$("lam").value=2;run()};
+
+const PROVIDERS={
+ pollinations:{name:"Pollinations AI",url:"https://gen.pollinations.ai/v1/chat/completions",validateUrl:"https://gen.pollinations.ai/v1/models",model:"openai",ph:"plln_sk_...",keyUrl:"https://enter.pollinations.ai/authorize"},
+ free:{name:"Red Descartes",url:"https://node.proyectodescartes.org/api/ia/text",model:"openai",free:true,ph:"",keyUrl:""},
+ openrouter:{name:"OpenRouter",url:"https://openrouter.ai/api/v1/chat/completions",validateUrl:"https://openrouter.ai/api/v1/models",model:"google/gemini-2.5-flash",ph:"sk-or-...",keyUrl:"https://openrouter.ai/keys"},
+ google:{name:"Google AI Studio",url:"https://generativelanguage.googleapis.com/v1beta/models/",validateUrl:"https://generativelanguage.googleapis.com/v1beta/models",model:"gemini-3.8-flash",ph:"AIzaSy...",keyUrl:"https://aistudio.google.com/app/apikey"},
+ mistral:{name:"Mistral AI",url:"https://api.mistral.ai/v1/chat/completions",validateUrl:"https://api.mistral.ai/v1/models",model:"open-mistral-7b",ph:"Clave Mistral API...",keyUrl:"https://console.mistral.ai/api-keys/"},
+ cohere:{name:"Cohere",url:"https://api.cohere.com/v2/chat",validateUrl:"https://api.cohere.com/v1/models",model:"command-a-plus-05-2026",ph:"Clave Cohere API...",keyUrl:"https://dashboard.cohere.com/api-keys"},
+ groq:{name:"Groq",url:"https://api.groq.com/openai/v1/chat/completions",validateUrl:"https://api.groq.com/openai/v1/models",model:"llama-3.1-8b-instant",ph:"gsk_...",keyUrl:"https://console.groq.com/keys"},
+ deepseek:{name:"DeepSeek",url:"https://api.deepseek.com/chat/completions",validateUrl:"https://api.deepseek.com/models",model:"deepseek-flash",ph:"sk-...",keyUrl:"https://platform.deepseek.com/api_keys"}
+};
+const MODELS={
+ pollinations:["openai","openai/gpt-5.6-luna","moonshotai/kimi-k2.6","x-ai/grok-4.3","mistral-small-3.2","qwen-coder","gemini-fast","z-ai/glm-5.3-flash","openai/gpt-6-luna","minimax/minimax-m3","meta/llama-3.3-70b-instruct","google/gemini-3.8-flash","anthropic/claude-haiku-5.5","mistralai/mistral-large-4"],
+ free:["openai","openai-fast","gemini-fast","gemini-search","mistral","nova-fast","perplexity-fast","deepseek"],
+ openrouter:["google/gemini-2.5-flash","deepseek/deepseek-chat-v3-0324","openai/gpt-5-mini","moonshotai/kimi-k2.6","meta-llama/llama-3.3-70b-instruct","openrouter/free"],
+ google:["gemini-3.8-flash","gemini-3.7-flash","gemini-3.6-flash","gemini-3.1-pro-preview"],
+ mistral:["open-mistral-7b","open-mixtral-8x7b"],
+ cohere:["command-a-plus-05-2026","command-a-03-2025","command-a-reasoning-08-2025","command-r7b-12-2024"],
+ groq:["llama-3.1-8b-instant","llama-3.3-70b-versatile","openai/gpt-oss-120b","openai/gpt-oss-20b"],
+ deepseek:["deepseek-flash","deepseek-v4-pro"]
+};
+const keyName=p=>p+"_api_key";
+const store={get:k=>{try{return localStorage.getItem(k)||""}catch(e){return ""}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}},del:k=>{try{localStorage.removeItem(k)}catch(e){}}};
+const say=t=>{$("keyStatus").textContent=t};
+
+function updateProvider(){
+  const p=$("provider").value,c=PROVIDERS[p];
+  $("model").replaceChildren(...(MODELS[p]||[c.model]).map(m=>new Option(m,m)));
+  $("model").value=c.model;
+  $("keyL").textContent=c.free?"No se requiere API Key":"API Key ("+c.name+")";
+  $("key").placeholder=c.ph;$("key").disabled=!!c.free;
+  $("key").value=c.free?"":store.get(keyName(p));
+  $("keyBtns").style.display=c.free?"none":"";
+  say("");store.set("pref_rachas_provider",p);
+}
+function initProvider(){
+  const h=new URLSearchParams(location.hash.slice(1)).get("api_key");
+  if(h){store.set(keyName("pollinations"),h);store.set("pref_rachas_provider","pollinations");history.replaceState(null,"",location.pathname+location.search)}
+  const sp=store.get("pref_rachas_provider");
+  $("provider").value=PROVIDERS[sp]?sp:"free";
+  updateProvider();
+}
+$("provider").addEventListener("change",updateProvider);
+$("key").addEventListener("change",()=>{const p=$("provider").value;if(!PROVIDERS[p].free)store.set(keyName(p),$("key").value.trim())});
+$("getKey").onclick=()=>{
+  const p=$("provider").value,c=PROVIDERS[p];if(!c.keyUrl)return;
+  if(p==="pollinations"){location.href=c.keyUrl+"?redirect_url="+encodeURIComponent(location.href.split("#")[0]);return}
+  window.open(c.keyUrl,"_blank","noopener,noreferrer");
+};
+$("clrKey").onclick=()=>{const p=$("provider").value;store.del(keyName(p));$("key").value="";say("API Key eliminada del navegador para "+PROVIDERS[p].name+".")};
+$("valKey").onclick=async()=>{
+  const p=$("provider").value,c=PROVIDERS[p],key=$("key").value.trim();
+  if(!key){say("Introduce una API Key antes de validarla.");return}
+  $("valKey").disabled=true;say("Validando…");
+  try{
+    const h={};if(p==="google")h["x-goog-api-key"]=key;else h.Authorization="Bearer "+key;
+    const r=await fetch(c.validateUrl,{headers:h});
+    if(!r.ok)throw new Error(r.status+": "+(await r.text()).slice(0,160));
+    store.set(keyName(p),key);say("API Key válida para "+c.name+".");
+  }catch(e){say("No se pudo validar la API Key de "+c.name+". "+e.message)}
+  $("valKey").disabled=false;
+};
+
+async function callApi(prompt){
+  const p=$("provider").value,c=PROVIDERS[p],m=$("model").value,key=$("key").value.trim();
+  let url=c.url,body;const h={"Content-Type":"application/json"};
+  if(c.free)body={prompt,model:m};
+  else if(p==="google"){url+=m+":generateContent";h["x-goog-api-key"]=key;body={contents:[{role:"user",parts:[{text:prompt}]}]}}
+  else{
+    h.Authorization="Bearer "+key;
+    if(p==="openrouter"){h["HTTP-Referer"]=location.origin;h["X-Title"]="Aversión a la pérdida"}
+    body={model:m,messages:[{role:"user",content:prompt}]};
+  }
+  const r=await fetch(url,{method:"POST",headers:h,body:JSON.stringify(body)});
+  if(!r.ok){
+    const t=(await r.text().catch(()=>"")).slice(0,200);
+    if(!c.free&&(r.status===401||r.status===403))throw new Error("Revisa tu API Key de "+c.name+" (error "+r.status+").");
+    throw new Error("Error "+r.status+" de "+c.name+". "+t);
+  }
+  const txt=await r.text();let d;
+  try{d=JSON.parse(txt)}catch(e){return txt}
+  if(typeof d==="string")return d;
+  if(p==="google")return(d.candidates?.[0]?.content?.parts||[]).map(x=>x.text||"").join("");
+  if(p==="cohere")return(d.message?.content||[]).map(x=>x.text||"").join("");
+  if(c.free)return d.text||d.response||d.choices?.[0]?.message?.content||"";
+  return d.choices?.[0]?.message?.content||"";
+}
+
+async function ask(){
+  const out=$("ai-out"),btn=$("ask"),c=PROVIDERS[$("provider").value];
+  if(!last)run();
+  if(!c.free&&!$("key").value.trim()){out.className="err";out.textContent="Este proveedor necesita una API Key. Usa «Obtener API Key» o elige Red Descartes, que no la requiere.";return}
+  const q=$("q").value.trim(),p=last;
+  const ctx=`Función de valor de la teoría prospectiva con λ = ${f(p.lam,2)} y α = ${f(p.alp,2)}. Para un monto de $${f(p.amt,0)}: valor percibido de la ganancia +${f(p.vg,0)}, de la pérdida ${f(p.vl,0)}. Una apuesta 50/50 que arriesga $${f(p.amt,0)} se siente justa con una ganancia de unos $${f(p.eq,0)}.`+(p.my?` El estudiante midió su propia aversión con apuestas hipotéticas: λ ≈ ${f(p.my,2)}.`:"");
+  const sys="Eres un tutor de psicología del trading para estudiantes hispanohablantes. Usa un español claro y cálido. Explica con base en los números dados qué es la aversión a la pérdida (Kahneman y Tversky), cómo se relaciona con el efecto disposición (cerrar rápido las ganadoras y aguantar las perdedoras) y con el miedo a perder, y cómo un plan escrito, stops colocados desde el inicio y riesgo pequeño por operación reducen su efecto. No juzgues la aversión del estudiante: es un rasgo humano común. Máximo 200 palabras. No des asesoría de inversión ni recomiendes activos.";
+  out.className="";out.textContent="Pensando…";btn.disabled=true;
+  try{
+    const t=await callApi(sys+"\n\n"+ctx+"\n\n"+(q||"Explícame estos resultados y cómo me afectan al operar."));
+    out.textContent=t.trim()||"El modelo no devolvió texto. Prueba con otro modelo.";
+  }catch(e){out.className="err";out.textContent="No se pudo consultar al tutor. "+e.message}
+  btn.disabled=false;
+}
+$("ask").onclick=ask;
+run();gShow();initProvider();
+</script>
+</body>
+</html>
