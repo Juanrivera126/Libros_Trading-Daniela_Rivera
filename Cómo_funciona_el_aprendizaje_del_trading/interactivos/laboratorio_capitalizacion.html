@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>La bola de nieve del capital</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700;9..144,900&family=Nunito+Sans:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--noche:#10324a;--hielo:#d9effa;--nieve:#fff;--pino:#0f7c6c;--cielo:#2b8fd6;--baya:#b83280}
+*{box-sizing:border-box;margin:0}
+body{font:16px/1.5 'Nunito Sans',sans-serif;color:var(--noche);background:linear-gradient(#9fd3f2,#d9effa 320px,#fff 900px) no-repeat #fff;padding:16px}
+main{max-width:920px;margin:auto}
+h1,h2,output.g{font-family:Fraunces,serif;line-height:1.1}
+h1{font-size:clamp(30px,6vw,50px);font-weight:900;text-align:center}
+h2{font-size:24px;margin:34px 0 8px}
+.sub{text-align:center}
+svg{width:100%;display:block}
+.barra{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.barra input{flex:1;min-width:160px}
+button{cursor:pointer;border:0;border-radius:14px 14px 14px 4px;padding:10px 16px;font:700 15px 'Nunito Sans';background:var(--noche);color:#fff}
+button.s{background:var(--hielo);color:var(--noche)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--baya)}
+input[type=range]{width:100%;accent-color:var(--cielo)}
+.tres{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin:12px 0}
+.copo{background:var(--nieve);border-radius:24px;padding:14px;text-align:center;box-shadow:0 10px 24px #2b8fd62b}
+output.g{display:block;font-size:32px;font-weight:700}
+.controles{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:8px 22px;margin-top:14px}
+label{font-weight:700}label output{float:right}
+canvas{width:100%;height:270px;margin-top:10px}
+.formula{font:italic 700 20px Fraunces,serif;text-align:center;margin-top:8px;overflow-wrap:anywhere}
+</style>
+</head>
+<body>
+<main>
+<h1>La bola de nieve del capital</h1>
+<p class="sub">Las mismas operaciones, tres formas de reinvertir. Hazlas rodar.</p>
+
+<svg viewBox="0 0 700 300" role="img" aria-label="Bola de nieve que baja una ladera y cambia de tamaño según el capital">
+  <path d="M0 80 L700 280 V300 H0Z" fill="#fff"/>
+  <path d="M0 80 L700 280" stroke="#7fbfe6" stroke-width="3" fill="none"/>
+  <g id="bola"><circle id="c" r="24" fill="#fff" stroke="#2b8fd6" stroke-width="3"/><path id="marca" stroke="#9fd3f2" stroke-width="5" fill="none" stroke-linecap="round"/></g>
+  <text id="rotulo" x="690" y="40" text-anchor="end" font-size="26" font-weight="700" fill="#10324a"></text>
+  <text id="rotulo2" x="690" y="66" text-anchor="end" font-size="16" fill="#10324a"></text>
+</svg>
+<div class="barra">
+  <button id="rodar">Hacer rodar</button>
+  <input type="range" id="t" min="0" max="100" value="100" aria-label="Operación mostrada">
+  <button class="s" id="otra">Otra secuencia</button>
+</div>
+
+<div class="tres">
+  <div class="copo" style="border-top:8px solid var(--baya)">Capital fijo<output class="g" id="r0"></output><small>Siempre opera con lo inicial</small></div>
+  <div class="copo" style="border-top:8px solid var(--pino)">Reinversión parcial<output class="g" id="r1"></output><small id="s1"></small></div>
+  <div class="copo" style="border-top:8px solid var(--cielo)">Reinversión total<output class="g" id="r2"></output><small>Todo vuelve a la bola</small></div>
+</div>
+<canvas id="g" role="img" aria-label="Comparación de las tres curvas de capital"></canvas>
+
+<div class="controles">
+  <label>Capital inicial<output id="o_ci"></output><input type="range" id="ci" min="100" max="10000" step="100" value="1000"></label>
+  <label>Operaciones<output id="o_n"></output><input type="range" id="n" min="10" max="300" step="10" value="100"></label>
+  <label>Acierto<output id="o_w"></output><input type="range" id="w" min="10" max="90" value="50"></label>
+  <label>Ganancia por acierto<output id="o_gan"></output><input type="range" id="gan" min="0.5" max="30" step="0.5" value="2"></label>
+  <label>Pérdida por fallo<output id="o_per"></output><input type="range" id="per" min="0.5" max="30" step="0.5" value="1"></label>
+  <label>Parte de la ganancia que reinvierte<output id="o_q"></output><input type="range" id="q" min="0" max="100" step="5" value="50"></label>
+</div>
+<div class="barra" style="margin-top:10px"><button class="s" data-p="2,1">Riesgo prudente (1 %)</button><button class="s" data-p="10,5">Riesgo alto (5 %)</button><button class="s" data-p="30,15">Riesgo extremo (15 %)</button></div>
+<p class="formula">Cf = Ci × (1 + r₁) × (1 + r₂) × … × (1 + rₙ)</p>
+
+<h2>Caer es más fácil que subir</h2>
+<label>Si pierdes<output id="o_x"></output><input type="range" id="x" min="5" max="95" step="5" value="50"></label>
+<div class="tres">
+  <div class="copo">Te quedan de $1.000<output class="g" id="queda"></output></div>
+  <div class="copo">Para recuperarte necesitas ganar<output class="g" id="sube" style="color:var(--baya)"></output></div>
+  <div class="copo">Si ganas el mismo porcentaje, llegas a<output class="g" id="igual"></output></div>
+</div>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const usd=v=>'$'+Math.round(v).toLocaleString('es-CO');
+let azar=[],series,anim;
+const nuevaSecuencia=()=>azar=Array.from({length:300},Math.random);
+
+function calcular(){
+  const ci=+$('ci').value,n=+$('n').value,w=$('w').value/100,g=$('gan').value/100,p=$('per').value/100,q=$('q').value/100;
+  const r=azar.slice(0,n).map(a=>a<w?g:-p);
+  series=[0,q,1].map((f,k)=>{
+    let c=ci;const s=[c];
+    r.forEach(ri=>{
+      // base que se arriesga: lo inicial más la fracción reinvertida de las ganancias
+      const base=c<=ci&&k?c:Math.min(c,ci+f*(c-ci));
+      c=Math.max(0,c+base*ri);s.push(c);
+    });
+    return s;
+  });
+  ['ci','n','w','gan','per','q','x'].forEach(i=>$('o_'+i).textContent=i==='ci'?usd(ci):$(i).value+(i==='n'?'':' %'));
+  $('t').max=n;
+}
+function mostrar(){
+  const t=Math.min(+$('t').value,+$('n').value),ci=+$('ci').value;
+  series.forEach((s,i)=>$('r'+i).textContent=usd(s[t]));
+  $('s1').textContent=`Reinvierte el ${$('q').value} % de las ganancias`;
+  const v=series[2][t],radio=Math.max(8,Math.min(62,24*Math.sqrt(v/ci))),av=t/+$('n').value;
+  const x=70+av*540,y=80+x*2/7-radio*1.04;
+  $('bola').setAttribute('transform',`translate(${x},${y}) rotate(${av*1080})`);
+  $('c').setAttribute('r',radio);
+  $('marca').setAttribute('d',`M${-radio*.55} 0 A${radio*.55} ${radio*.55} 0 0 1 0 ${-radio*.55}`);
+  $('rotulo').textContent=usd(v);$('rotulo2').textContent=`Operación ${t}, reinversión total`;
+  grafico(t);
+}
+function grafico(t){
+  const c=$('g'),d=devicePixelRatio||1,W=c.clientWidth,H=c.clientHeight;
+  c.width=W*d;c.height=H*d;
+  const x=c.getContext('2d');x.scale(d,d);x.font="12px 'Nunito Sans'";
+  const max=Math.max(...series.flat())*1.05,n=series[0].length-1;
+  const px=i=>i/n*(W-60),py=v=>H-6-v/max*(H-16);
+  x.strokeStyle='#d9effa';x.fillStyle='#10324a';
+  for(let i=1;i<5;i++){const v=max*i/5;x.beginPath();x.moveTo(0,py(v));x.lineTo(W-60,py(v));x.stroke();x.fillText(usd(v),W-55,py(v)+4)}
+  ['#b83280','#0f7c6c','#2b8fd6'].forEach((col,k)=>{
+    x.strokeStyle=col;x.lineWidth=2.5;x.beginPath();
+    series[k].slice(0,t+1).forEach((v,i)=>x[i?'lineTo':'moveTo'](px(i),py(v)));x.stroke();
+  });
+}
+function caida(){
+  const p=$('x').value/100;
+  $('o_x').textContent=$('x').value+' %';
+  $('queda').textContent=usd(1000*(1-p));
+  $('sube').textContent=(p/(1-p)*100).toFixed(1).replace('.',',')+' %';
+  $('igual').textContent=usd(1000*(1-p)*(1+p));
+}
+function todo(){cancelAnimationFrame(anim);calcular();$('t').value=$('n').value;mostrar()}
+['ci','n','w','gan','per','q'].forEach(i=>$(i).oninput=todo);
+$('t').oninput=()=>{cancelAnimationFrame(anim);mostrar()};
+$('x').oninput=caida;
+$('otra').onclick=()=>{nuevaSecuencia();todo()};
+$('rodar').onclick=()=>{
+  cancelAnimationFrame(anim);
+  const inicio=performance.now(),n=+$('n').value;
+  const paso=ahora=>{
+    const a=Math.min(1,(ahora-inicio)/6000);$('t').value=Math.round(a*n);mostrar();
+    if(a<1)anim=requestAnimationFrame(paso);
+  };
+  anim=requestAnimationFrame(paso);
+};
+document.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{[$('gan').value,$('per').value]=b.dataset.p.split(',');todo()});
+addEventListener('resize',mostrar);
+nuevaSecuencia();todo();caida();
+</script>
+</body>
+</html>

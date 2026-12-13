@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Construye tu estrategia</title>
+<link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&family=Ubuntu+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--noche:#13204a;--panel:#1c2d63;--linea:#32457f;--oro:#f2b84b;--sube:#3fd6a0;--baja:#ff7268;--texto:#f6f1e6;--suave:#aab6dc}
+*{box-sizing:border-box;margin:0}
+body{background:var(--noche);color:var(--texto);font:15px/1.45 Lato,sans-serif;padding:14px}
+main{max-width:1040px;margin:auto;display:grid;gap:12px;grid-template-columns:320px minmax(0,1fr);align-items:start}
+h1{grid-column:1/-1;font-size:26px;font-weight:900;border-bottom:3px solid var(--oro);padding-bottom:8px}
+h2{font-size:17px;color:var(--oro);margin-bottom:8px}
+section{background:var(--panel);border-radius:14px;padding:14px}
+ol{padding-left:20px}
+li{margin-bottom:10px}li::marker{color:var(--oro);font-weight:900}
+label{display:block;font-weight:700}
+label small{font-weight:400;color:var(--suave);display:block;margin-top:4px}
+select,input{width:100%;margin-top:3px;background:var(--noche);color:var(--texto);border:1px solid var(--linea);border-radius:8px;padding:7px;font:15px 'Ubuntu Mono',monospace}
+.der{display:grid;gap:12px}
+#frase{font-size:16px;line-height:1.6;border-left:4px solid var(--oro);padding-left:12px}
+button{cursor:pointer;border:0;border-radius:9px;padding:10px 14px;font:700 14px Lato,sans-serif;background:var(--linea);color:var(--texto)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--oro)}
+.oro{background:var(--oro);color:var(--noche)}
+canvas{width:100%;height:280px;display:block}
+.tabla{overflow:auto;margin-top:8px}
+table{width:100%;border-collapse:collapse}
+th,td{padding:5px 6px;border-bottom:1px solid var(--linea);text-align:right}
+th:first-child{text-align:left;font-weight:400;color:var(--suave)}
+td{font-family:'Ubuntu Mono',monospace}
+#juicio{margin-top:10px}
+@media(max-width:760px){main{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<main>
+<h1>Construye tu estrategia</h1>
+<section>
+  <h2>Los 7 componentes</h2>
+  <ol>
+    <li><label>Mercado<select id="mer"><option value="0">Divisas (EUR/USD)</option><option value="1">Acciones</option><option value="2">Criptomonedas</option></select></label></li>
+    <li><label>Temporalidad<select id="temp"><option value="1">Diaria</option><option value="0.41">4 horas</option><option value="0.2">1 hora</option></select></label></li>
+    <li><label>Régimen<select id="reg"><option value="t">Solo en tendencia alcista</option><option value="x">Cualquier condición</option><option value="r">Solo en mercado lateral</option></select></label></li>
+    <li><label>Entrada<select id="ent"><option value="rup">Ruptura del máximo de 20 velas</option><option value="cru">Cruce de medias 10 y 30</option><option value="ret">Tres cierres bajistas seguidos</option></select></label></li>
+    <li><label>Stop (veces el rango medio)<input id="stop" type="number" value="2" min="0.5" max="6" step="0.5"></label></li>
+    <li><label>Salida<select id="sal"><option value="obj">Objetivo fijo (múltiplo del riesgo)</option><option value="mov">Stop móvil</option><option value="tie">Después de 10 velas</option></select></label>
+      <label id="cajaR"><small>Objetivo: veces el riesgo</small><input id="obj" type="number" value="2" min="0.5" max="6" step="0.5"></label></li>
+    <li><label>Tamaño: % del capital en riesgo<input id="rie" type="number" value="1" min="0.1" max="10" step="0.1"></label></li>
+  </ol>
+</section>
+
+<div class="der">
+  <section><h2>Tu estrategia escrita</h2><p id="frase"></p></section>
+  <section>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">
+      <button class="oro" id="probar">Probar estrategia</button>
+      <button id="nuevos">Probar en datos nuevos</button>
+    </div>
+    <canvas id="g" role="img" aria-label="Curvas de capital con y sin costos"></canvas>
+    <p style="font-size:13px"><span style="color:var(--sube)">━ Sin costos</span> &nbsp; <span style="color:var(--oro)">━ Con costos</span></p>
+    <div class="tabla"><table id="res"></table></div>
+    <p id="juicio" aria-live="polite"></p>
+  </section>
+  <p style="color:var(--suave);font-size:13px">Precios generados al azar con tramos de tendencia y lateralidad. Solo opera compras. Un buen resultado aquí no garantiza nada en un mercado real.</p>
+</div>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+// volatilidad diaria y costo total (ida y vuelta) como fracción del precio
+const MER=[{v:.006,c:.0002},{v:.015,c:.0015},{v:.035,c:.003}];
+let semilla=7,serie=1;
+
+function rng(a){return()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function datos(vol){
+  const r=rng(semilla),n=()=>Math.sqrt(-2*Math.log(r()||1e-9))*Math.cos(2*Math.PI*r());
+  const k=[];let p=100,d=0,base=100;
+  for(let i=0;i<1600;i++){
+    if(i%80===0){d=[.18,0,-.15][r()*3|0];base=p}
+    const o=p*(1+n()*vol*.1);
+    const c=o*(1+d*vol+n()*vol+(d===0?(base-o)/base*.08:0));
+    k.push({o,c,h:Math.max(o,c)*(1+Math.abs(n())*vol*.5),l:Math.min(o,c)*(1-Math.abs(n())*vol*.5)});
+    p=c;
+  }
+  return k;
+}
+const media=(k,i,n)=>{let s=0;for(let j=i-n+1;j<=i;j++)s+=k[j].c;return s/n};
+function senal(k,i,tipo){
+  if(tipo==='rup'){for(let j=i-20;j<i;j++)if(k[j].h>=k[i].c)return false;return true}
+  if(tipo==='cru')return media(k,i,10)>media(k,i,30)&&media(k,i-1,10)<=media(k,i-1,30);
+  return k[i].c<k[i-1].c&&k[i-1].c<k[i-2].c&&k[i-2].c<k[i-3].c;
+}
+function probar(){
+  const m=MER[+$('mer').value],k=datos(m.v*Math.sqrt(+$('temp').value));
+  const reg=$('reg').value,ent=$('ent').value,sal=$('sal').value;
+  const mult=Math.max(.5,+$('stop').value||2),R=Math.max(.5,+$('obj').value||2),rie=Math.min(10,Math.max(.1,+$('rie').value||1))/100;
+  const ops=[];
+  for(let i=60;i<k.length-1;i++){
+    const tend=media(k,i,50)/media(k,i-10,50)-1, fuerte=m.v*Math.sqrt(+$('temp').value)*.8;
+    if(reg==='t'&&!(k[i].c>media(k,i,50)&&tend>0))continue;
+    if(reg==='r'&&Math.abs(tend)>fuerte)continue;
+    if(!senal(k,i,ent))continue;
+    let atr=0;for(let j=i-13;j<=i;j++)atr+=k[j].h-k[j].l;atr/=14;
+    const e=k[i+1].o,dist=atr*mult;let stop=e-dist,x=null,j=i+1;
+    for(;j<k.length;j++){
+      const v=k[j];
+      if(v.l<=stop){x=Math.min(stop,v.o);break}
+      if(sal==='obj'&&v.h>=e+dist*R){x=Math.max(e+dist*R,v.o);break}
+      if(sal==='tie'&&j-i>=10){x=v.c;break}
+      if(sal==='mov')stop=Math.max(stop,v.c-dist);
+    }
+    if(x===null)break;
+    ops.push({bruto:(x-e)/dist,neto:(x-e-e*m.c)/dist});
+    i=j;
+  }
+  mostrar(ops,rie);
+}
+function metricas(ops,campo,rie){
+  let cap=10000,pico=cap,dd=0,gan=0,per=0,n=0;const curva=[cap];
+  ops.forEach(o=>{
+    const r=o[campo];cap=Math.max(0,cap*(1+rie*r));curva.push(cap);
+    pico=Math.max(pico,cap);dd=Math.max(dd,1-cap/pico);
+    if(r>0){gan+=r;n++}else per-=r;
+  });
+  const t=ops.length||1;
+  return{curva,cap,dd,ac:n/t*100,exp:(gan-per)/t,pf:per?gan/per:0};
+}
+function mostrar(ops,rie){
+  const a=metricas(ops,'bruto',rie),b=metricas(ops,'neto',rie);
+  const fila=(n,f)=>`<tr><th>${n}</th><td>${f(a)}</td><td>${f(b)}</td></tr>`;
+  $('res').innerHTML=`<tr><th>Serie ${serie}: ${ops.length} operaciones</th><th>Sin costos</th><th>Con costos</th></tr>`+
+    fila('Capital final',x=>'$'+Math.round(x.cap).toLocaleString('es-CO'))+
+    fila('Tasa de acierto',x=>x.ac.toFixed(0)+' %')+
+    fila('Expectativa por operación',x=>x.exp.toFixed(2)+' R')+
+    fila('Profit factor',x=>x.pf?x.pf.toFixed(2):'—')+
+    fila('Drawdown máximo',x=>(x.dd*100).toFixed(1)+' %');
+  let t;
+  if(!ops.length)t='Las reglas no generaron operaciones. Cambia el régimen o la entrada.';
+  else if(ops.length<50)t='Muestra pequeña (menos de 50 operaciones): todavía no puedes distinguir ventaja de suerte.';
+  else if(b.exp>0)t='Expectativa positiva después de costos en esta serie. Pruébala en datos nuevos antes de creerle.';
+  else if(a.exp>0)t='La señal gana sin costos y pierde con ellos: los costos se comen la ventaja.';
+  else t='Sin ventaja: la expectativa es negativa incluso sin costos.';
+  if(rie>.02)t+=' Además, arriesgas más del 2 % por operación.';
+  $('juicio').textContent=t;
+  grafico(a.curva,b.curva);
+}
+function grafico(a,b){
+  const c=$('g'),r=devicePixelRatio||1,W=c.clientWidth,H=c.clientHeight;
+  c.width=W*r;c.height=H*r;
+  const x=c.getContext('2d');x.scale(r,r);x.font="12px 'Ubuntu Mono',monospace";
+  const todo=a.concat(b,10000),max=Math.max(...todo)*1.02,min=Math.min(...todo)*.98;
+  const py=v=>H-(v-min)/(max-min)*H,ancho=W-56;
+  x.strokeStyle='#32457f';x.fillStyle='#aab6dc';
+  for(let i=1;i<5;i++){const v=min+(max-min)*i/5;x.beginPath();x.moveTo(0,py(v));x.lineTo(ancho,py(v));x.stroke();x.fillText(Math.round(v),ancho+6,py(v)+4)}
+  x.setLineDash([5,5]);x.strokeStyle='#f6f1e6';x.beginPath();x.moveTo(0,py(10000));x.lineTo(ancho,py(10000));x.stroke();x.setLineDash([]);
+  [[a,'#3fd6a0'],[b,'#f2b84b']].forEach(([s,col])=>{
+    x.strokeStyle=col;x.lineWidth=2;x.beginPath();
+    s.forEach((v,i)=>x[i?'lineTo':'moveTo'](i/Math.max(1,s.length-1)*ancho,py(v)));x.stroke();
+  });
+}
+function frase(){
+  const txt=id=>$(id).selectedOptions[0].text.toLowerCase();
+  const salida=$('sal').value==='obj'?`en un objetivo de ${$('obj').value} veces el riesgo`:$('sal').value==='mov'?'cuando el precio toque el stop móvil':'después de 10 velas';
+  $('cajaR').hidden=$('sal').value!=='obj';
+  $('frase').textContent=`En ${$('mer').selectedOptions[0].text}, en velas de temporalidad ${txt('temp')} y ${txt('reg')}, compro en la apertura de la vela siguiente a la señal de ${txt('ent')}. Pongo el stop a ${$('stop').value} veces el rango medio, salgo ${salida} y arriesgo el ${$('rie').value} % del capital.`;
+}
+document.querySelectorAll('select,input').forEach(e=>e.oninput=()=>{frase();probar()});
+$('probar').onclick=probar;
+$('nuevos').onclick=()=>{semilla+=101;serie++;probar()};
+addEventListener('resize',probar);
+frase();probar();
+</script>
+</body>
+</html>

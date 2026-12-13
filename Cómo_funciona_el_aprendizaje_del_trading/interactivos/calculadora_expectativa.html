@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>La balanza de la expectativa</title>
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Archivo:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--sol:#ffd23f;--tinta:#141414;--gana:#1253d6;--pierde:#d81e4a;--blanco:#fff}
+*{box-sizing:border-box;margin:0}
+body{background:var(--sol);color:var(--tinta);font:16px/1.45 Archivo,sans-serif;padding:18px}
+main{max-width:820px;margin:auto;text-align:center}
+h1,h2,.num{font-family:'Archivo Black',sans-serif;line-height:1.05}
+h1{font-size:clamp(32px,7vw,60px)}
+h2{font-size:22px;margin:30px 0 10px;border-top:5px solid var(--tinta);padding-top:12px;text-align:left}
+.fila{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:14px 0}
+button{cursor:pointer;font:700 14px Archivo,sans-serif;background:none;color:var(--tinta);border:3px solid var(--tinta);padding:8px 14px}
+button:hover{background:var(--tinta);color:var(--sol)}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:4px solid var(--blanco)}
+svg{width:100%;max-width:620px}
+#viga,.plato{transition:transform .5s}
+.num{font-size:clamp(46px,12vw,92px)}
+.controles{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;text-align:left;margin-top:14px}
+label{font-weight:700}label output{float:right}
+input[type=range]{width:100%;accent-color:var(--tinta)}
+.cifras{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));background:var(--tinta);color:var(--blanco);gap:2px;margin-top:14px}
+.cifras div{padding:12px;border:1px solid #444}
+.cifras b{display:block;font:28px 'Archivo Black'}
+canvas{width:100%;height:280px;background:var(--blanco);border:3px solid var(--tinta)}
+textarea{width:100%;height:80px;font:15px Archivo;padding:10px;border:3px solid var(--tinta)}
+p{margin-top:8px}
+</style>
+</head>
+<body>
+<main>
+<h1>¿Tu método gana o pierde?</h1>
+<p>Acertar mucho no basta. Mueve los controles y mira hacia dónde se inclina la balanza.</p>
+<div class="fila">
+  <button data-c="40,900,350">Caso del libro: acierta 40 %</button>
+  <button data-c="40,300,350">Mismo acierto, ganancias pequeñas</button>
+  <button data-c="80,50,300">Acierta 80 % y aun así…</button>
+</div>
+
+<svg viewBox="0 0 620 300" role="img" aria-labelledby="desc">
+  <title id="desc">Balanza de ganancias y pérdidas</title>
+  <path d="M310 80 L250 290 H370 Z" fill="#141414"/>
+  <line id="viga" x1="100" y1="80" x2="520" y2="80" stroke="#141414" stroke-width="12" style="transform-origin:310px 80px"/>
+  <g class="plato" id="pg"><path d="M100 80 L40 180 M100 80 L160 180" stroke="#141414" stroke-width="3" fill="none"/><path d="M30 180 H170 Q160 225 100 225 Q40 225 30 180Z" fill="#1253d6"/><text id="tg" x="100" y="207" fill="#fff" font-size="20" font-weight="700" text-anchor="middle"></text><text x="100" y="250" text-anchor="middle" font-weight="700">Ganancias</text></g>
+  <g class="plato" id="pp"><path d="M520 80 L460 180 M520 80 L580 180" stroke="#141414" stroke-width="3" fill="none"/><path d="M450 180 H590 Q580 225 520 225 Q460 225 450 180Z" fill="#d81e4a"/><text id="tp" x="520" y="207" fill="#fff" font-size="20" font-weight="700" text-anchor="middle"></text><text x="520" y="250" text-anchor="middle" font-weight="700">Pérdidas</text></g>
+  <circle cx="310" cy="80" r="14" fill="#fff" stroke="#141414" stroke-width="5"/>
+</svg>
+
+<div class="num" id="exp" aria-live="polite"></div>
+<p>de expectativa por operación</p>
+<p id="formula"></p>
+
+<div class="controles">
+  <label>Tasa de acierto<output id="oa"></output><input type="range" id="a" min="1" max="99" value="40"></label>
+  <label>Ganancia promedio<output id="og"></output><input type="range" id="g" min="10" max="2000" step="10" value="900"></label>
+  <label>Pérdida promedio<output id="op"></output><input type="range" id="p" min="10" max="2000" step="10" value="350"></label>
+</div>
+<div class="cifras">
+  <div>Relación de pago<b id="rp"></b></div>
+  <div>Profit factor<b id="pf"></b></div>
+  <div>Acierto mínimo para no perder<b id="min"></b></div>
+</div>
+
+<h2>100 operaciones, 40 futuros posibles</h2>
+<canvas id="c" role="img" aria-label="Simulación de 40 curvas de capital"></canvas>
+<div class="fila"><button id="otra">Simular otra vez</button></div>
+<div class="cifras">
+  <div>Futuros que terminan en pérdida<b id="neg"></b></div>
+  <div>Drawdown máximo típico<b id="dd"></b></div>
+  <div>Peor racha perdedora típica<b id="racha"></b></div>
+</div>
+
+<h2>Usa tus propias operaciones</h2>
+<textarea id="mis" aria-label="Resultados de tus operaciones separados por espacios" placeholder="Escribe cada resultado separado por espacios o punto y coma. Ejemplo: 900 -350 -200 450"></textarea>
+<div class="fila"><button id="calc">Calcular con mis datos</button></div>
+<p id="msg" aria-live="polite"></p>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const usd=v=>(v<0?'−$':v>0?'+$':'$')+Math.abs(v).toLocaleString('es-CO',{maximumFractionDigits:2});
+const mediana=a=>a.slice().sort((x,y)=>x-y)[a.length>>1];
+
+function pintar(){
+  const a=$('a').value/100,g=+$('g').value,p=+$('p').value,e=a*g-(1-a)*p;
+  $('oa').textContent=$('a').value+' %';$('og').textContent='$'+g;$('op').textContent='$'+p;
+  $('exp').textContent=usd(Math.round(e*100)/100);
+  $('exp').style.color=e>0?'#1253d6':e<0?'#d81e4a':'#141414';
+  $('formula').textContent=`(${a.toFixed(2)} × $${g}) − (${(1-a).toFixed(2)} × $${p}) = ${usd(Math.round(e*100)/100)}`;
+  $('rp').textContent=(g/p).toFixed(2);
+  $('pf').textContent=(a*g/((1-a)*p)).toFixed(2);
+  $('min').textContent=(p/(g+p)*100).toFixed(1)+' %';
+  $('tg').textContent='$'+Math.round(a*g);$('tp').textContent='$'+Math.round((1-a)*p);
+  const ang=-(a*g-(1-a)*p)/(a*g+(1-a)*p)*16, r=ang*Math.PI/180;
+  $('viga').style.transform=`rotate(${ang}deg)`;
+  const dx=210*(1-Math.cos(r)),dy=210*Math.sin(r);
+  $('pg').style.transform=`translate(${dx}px,${-dy}px)`;
+  $('pp').style.transform=`translate(${-dx}px,${dy}px)`;
+}
+function simular(){
+  const a=$('a').value/100,g=+$('g').value,p=+$('p').value;
+  const curvas=[],dds=[],rachas=[];let neg=0;
+  for(let k=0;k<40;k++){
+    let cap=10000,pico=cap,dd=0,r=0,mr=0;const s=[cap];
+    for(let i=0;i<100;i++){
+      if(Math.random()<a){cap+=g;r=0}else{cap-=p;r++}
+      cap=Math.max(0,cap);s.push(cap);pico=Math.max(pico,cap);dd=Math.max(dd,1-cap/pico);mr=Math.max(mr,r);
+      if(!cap){while(s.length<101)s.push(0);break}
+    }
+    if(cap<10000)neg++;curvas.push(s);dds.push(dd);rachas.push(mr);
+  }
+  $('neg').textContent=neg+' de 40';$('dd').textContent=(mediana(dds)*100).toFixed(0)+' %';$('racha').textContent=mediana(rachas)+' seguidas';
+  const c=$('c'),q=devicePixelRatio||1,W=c.clientWidth,H=c.clientHeight;
+  c.width=W*q;c.height=H*q;
+  const x=c.getContext('2d');x.scale(q,q);
+  const todo=curvas.flat().concat(10000),max=Math.max(...todo),min=Math.min(...todo);
+  const y=v=>H-18-(v-min)/(max-min||1)*(H-36);
+  curvas.forEach(s=>{
+    x.strokeStyle=s[s.length-1]>=10000?'#1253d655':'#d81e4a66';x.beginPath();
+    s.forEach((v,i)=>x[i?'lineTo':'moveTo'](i/100*W,y(v)));x.stroke();
+  });
+  x.strokeStyle='#141414';x.setLineDash([6,5]);x.beginPath();x.moveTo(0,y(10000));x.lineTo(W,y(10000));x.stroke();
+  x.fillStyle='#141414';x.font='13px Archivo';x.fillText('Capital inicial: $10.000',8,y(10000)-6);
+}
+const todo=()=>{pintar();simular()};
+['a','g','p'].forEach(i=>$(i).oninput=todo);
+document.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{[$('a').value,$('g').value,$('p').value]=b.dataset.c.split(',');todo()});
+$('otra').onclick=simular;
+$('calc').onclick=()=>{
+  const n=$('mis').value.replace(/−/g,'-').split(/[\s;]+/).filter(Boolean).map(t=>+t.replace(',','.')).filter(Number.isFinite);
+  const gan=n.filter(v=>v>0),per=n.filter(v=>v<0);
+  if(!gan.length||!per.length){$('msg').textContent='Necesito al menos una ganancia (número positivo) y una pérdida (número negativo).';return}
+  const prom=l=>Math.abs(l.reduce((s,v)=>s+v,0)/l.length), real=n.reduce((s,v)=>s+v,0)/n.length;
+  $('g').max=Math.max(2000,Math.ceil(prom(gan)));$('p').max=Math.max(2000,Math.ceil(prom(per)));
+  $('a').value=Math.round(gan.length/n.length*100);$('g').value=prom(gan);$('p').value=prom(per);
+  todo();
+  $('msg').textContent=`${n.length} operaciones. Expectativa exacta de tus datos: ${usd(Math.round(real*100)/100)}. Los controles muestran valores redondeados.`+(n.length<50?' Son menos de 50: todavía puede ser cuestión de suerte.':'');
+};
+addEventListener('resize',simular);
+todo();
+</script>
+</body>
+</html>

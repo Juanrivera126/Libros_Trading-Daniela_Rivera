@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>La consola de tu portafolio</title>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=IBM+Plex+Sans:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--mesa:#2b222f;--metal:#dcd8d2;--tinta:#1c181e;--luz:#c6ff4a}
+*{box-sizing:border-box;margin:0}
+body{background:var(--mesa);color:var(--tinta);font:15px/1.45 'IBM Plex Sans',sans-serif;padding:14px}
+main{max-width:920px;margin:auto;background:var(--metal);border-radius:8px;padding:18px;border-bottom:14px solid #9d978f}
+h1,h2,.pantalla b,h3{font-family:'Chakra Petch',sans-serif;line-height:1.15}
+h1{font-size:clamp(26px,5vw,40px)}
+h2{font-size:20px;margin:20px 0 8px}
+button,select{font:600 14px 'IBM Plex Sans';padding:9px 13px;border:0;border-radius:4px;background:var(--tinta);color:#fff;cursor:pointer;box-shadow:0 3px 0 #0005}
+button:active{transform:translateY(2px);box-shadow:none}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #6a2bd9}
+.fila{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;align-items:center}
+.pantalla{background:var(--tinta);color:var(--luz);border-radius:6px;padding:12px;display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin-top:12px}
+.pantalla b{display:block;font-size:24px}
+.pantalla span{color:#bdb6c2;font-size:12px}
+.canales{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:12px}
+.canal{background:#eeebe6;border-radius:6px;padding:8px 2px;text-align:center;border-top:10px solid var(--c)}
+.canal h3{font-size:clamp(11px,2.4vw,16px)}
+.mando{display:flex;justify-content:center;gap:clamp(4px,2vw,16px);height:170px;margin:8px 0}
+input[type=range]{writing-mode:vertical-lr;direction:rtl;width:28px;height:100%;accent-color:var(--tinta)}
+.vu{width:14px;background:var(--tinta);position:relative;border-radius:3px;overflow:hidden}
+.vu i{position:absolute;bottom:0;left:0;right:0;background:var(--c);transition:height .3s}
+.vu u{position:absolute;left:0;right:0;height:3px;background:#fff}
+.canal small{display:block;font-size:12px}
+#aviso{margin-top:10px;min-height:44px;background:#fff;border-radius:4px;padding:10px}
+canvas{width:100%;height:240px;background:var(--tinta);border-radius:6px}
+</style>
+</head>
+<body>
+<main>
+<h1>La consola de tu portafolio</h1>
+<p>Mezcla $10.000 entre cinco activos, deja correr los meses y decide cuándo volver a tu mezcla.</p>
+<div class="fila">
+  <span>Perfil:</span>
+  <button data-p="15,55,10,0,20">Conservador</button>
+  <button data-p="40,35,10,5,10">Moderado</button>
+  <button data-p="60,10,10,15,5">Agresivo</button>
+</div>
+
+<div class="canales" id="canales"></div>
+<p class="fila">La barra de color muestra el peso actual y la línea blanca, tu objetivo.</p>
+
+<div class="pantalla">
+  <div><span>Valor</span><b id="valor"></b></div>
+  <div><span>Mes</span><b id="mes"></b></div>
+  <div><span>Rendimiento anualizado</span><b id="anual"></b></div>
+  <div><span>Volatilidad anual</span><b id="vol"></b></div>
+  <div><span>Caída máxima</span><b id="dd"></b></div>
+  <div><span>Sin reequilibrar tendrías</span><b id="sombra"></b></div>
+</div>
+
+<div class="fila">
+  <button id="m1">Avanzar 1 mes</button>
+  <button id="m12">Avanzar 1 año</button>
+  <button id="cripto">Caída de cripto</button>
+  <button id="crisis">Crisis bursátil</button>
+  <button id="reeq" style="background:#6a2bd9">Reequilibrar ahora</button>
+  <button id="reset">Reiniciar</button>
+</div>
+<div class="fila"><label for="auto">Reequilibrio automático:</label><select id="auto"><option value="no">No</option><option value="tri">Cada 3 meses</option><option value="umb">Si un activo se desvía 5 puntos</option></select></div>
+<p id="aviso" aria-live="polite"></p>
+
+<h2>Tu portafolio frente al que nunca se toca</h2>
+<canvas id="g" role="img" aria-label="Evolución del valor con y sin reequilibrio"></canvas>
+<p><b style="color:#3f6b00">Verde:</b> tu portafolio. <b>Blanco:</b> sin reequilibrar. Cada reequilibrio cuesta 0,5 % de lo que se mueve. Rendimientos inventados con fines didácticos.</p>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const A=[['Acciones','#e8553e',.008,.045,1],['Bonos','#2b7bd6',.003,.015,-.1],['Materias primas','#d99a00',.004,.05,.3],['Cripto','#8a3ffc',.015,.2,.6],['Efectivo','#3c9a5f',.002,0,0]];
+let meta=[40,35,10,5,10],mio,otro,h,h2,mes,costos;
+const suma=a=>a.reduce((s,v)=>s+v,0);
+const usd=v=>'$'+Math.round(v).toLocaleString('es-CO');
+const normal=()=>Math.sqrt(-2*Math.log(Math.random()||1e-9))*Math.cos(2*Math.PI*Math.random());
+
+$('canales').innerHTML=A.map((a,i)=>`<div class="canal" style="--c:${a[1]}"><h3>${a[0]}</h3><div class="mando"><input type="range" id="f${i}" min="0" max="100" aria-label="Objetivo de ${a[0]}"><div class="vu"><i id="n${i}"></i><u id="u${i}"></u></div></div><small id="t${i}"></small><small id="d${i}"></small></div>`).join('');
+
+function reiniciar(){
+  mes=0;costos=0;mio=meta.map(p=>p*100);otro=mio.slice();h=[10000];h2=[10000];
+  pintar('Portafolio nuevo. Avanza el tiempo o provoca un evento.');
+}
+function reequilibrar(){
+  const total=suma(mio),movido=suma(mio.map((v,i)=>Math.abs(total*meta[i]/100-v)))/2;
+  const ordenes=mio.map((v,i)=>{const d=total*meta[i]/100-v;return Math.abs(d)>=1?`${d>0?'compra':'vende'} ${usd(Math.abs(d))} de ${A[i][0].toLowerCase()}`:''}).filter(Boolean);
+  const costo=movido*.005;costos+=costo;
+  mio=meta.map(p=>(total-costo)*p/100);
+  return ordenes.length?`Reequilibrio: ${ordenes.join(', ')}. Costo: ${usd(costo)}.`:'Tu mezcla ya está en el objetivo.';
+}
+const desvio=()=>{const t=suma(mio);return Math.max(...mio.map((v,i)=>Math.abs(v/t*100-meta[i])))};
+function paso(r){
+  mes++;
+  mio=mio.map((v,i)=>v*(1+r[i]));otro=otro.map((v,i)=>v*(1+r[i]));
+  let t='';
+  if(($('auto').value==='tri'&&mes%3===0)||($('auto').value==='umb'&&desvio()>=5))t=reequilibrar();
+  h.push(suma(mio));h2.push(suma(otro));
+  return t;
+}
+function mercado(){
+  const z=normal();
+  return A.map(a=>Math.max(-.9,a[2]+a[3]*(a[4]*z+Math.sqrt(1-a[4]*a[4])*normal())));
+}
+function avanzar(n){
+  let t='';for(let i=0;i<n;i++)t=paso(mercado())||t;
+  if(!t)t=desvio()>=5?`Un activo se desvió ${desvio().toFixed(0)} puntos de tu objetivo. ¿Reequilibras?`:'Tu mezcla sigue cerca del objetivo.';
+  pintar(t);
+}
+function pintar(texto){
+  const total=suma(mio);
+  mio.forEach((v,i)=>{
+    const p=v/total*100,d=p-meta[i];
+    $('f'+i).value=meta[i];$('n'+i).style.height=p+'%';$('u'+i).style.bottom=meta[i]+'%';
+    $('t'+i).textContent=`Meta ${Math.round(meta[i])} %`;
+    $('d'+i).textContent=`Hoy ${p.toFixed(0)} %${Math.abs(d)>=1?` (${d>0?'+':''}${d.toFixed(0)})`:''}`;
+  });
+  const r=h.slice(1).map((v,i)=>v/h[i]-1),m=suma(r)/(r.length||1);
+  let pico=0,dd=0;h.forEach(v=>{pico=Math.max(pico,v);dd=Math.max(dd,1-v/pico)});
+  $('valor').textContent=usd(total);$('mes').textContent=mes;$('sombra').textContent=usd(suma(otro));
+  $('anual').textContent=mes>=12?((Math.pow(total/10000,12/mes)-1)*100).toFixed(1)+' %':'tras 12 meses';
+  $('vol').textContent=r.length>1?(Math.sqrt(suma(r.map(x=>(x-m)**2))/(r.length-1)*12)*100).toFixed(1)+' %':'—';
+  $('dd').textContent=(dd*100).toFixed(1)+' %';
+  $('aviso').textContent=texto+(meta[3]>10?' Ojo: tu meta en cripto supera el 10 % del ejemplo del libro.':'');
+  grafico();
+}
+function grafico(){
+  const c=$('g'),d=devicePixelRatio||1,W=c.clientWidth,H=c.clientHeight;
+  c.width=W*d;c.height=H*d;
+  const x=c.getContext('2d');x.scale(d,d);x.font="12px 'IBM Plex Sans'";
+  const todo=h.concat(h2),max=Math.max(...todo)*1.05,min=Math.min(...todo)*.95;
+  const px=i=>8+i/Math.max(12,h.length-1)*(W-70),py=v=>H-(v-min)/(max-min)*H;
+  x.fillStyle='#bdb6c2';x.strokeStyle='#4a4350';
+  for(let i=1;i<5;i++){const v=min+(max-min)*i/5;x.beginPath();x.moveTo(0,py(v));x.lineTo(W-60,py(v));x.stroke();x.fillText(usd(v),W-56,py(v)+4)}
+  [[h2,'#fff',1.5],[h,'#c6ff4a',3]].forEach(([s,col,g])=>{
+    x.strokeStyle=col;x.lineWidth=g;x.beginPath();s.forEach((v,i)=>x[i?'lineTo':'moveTo'](px(i),py(v)));x.stroke();
+  });
+}
+// al mover un canal, los demás se ajustan para sumar 100
+A.forEach((_,i)=>$('f'+i).oninput=e=>{
+  const v=+e.target.value,resto=suma(meta)-meta[i];
+  meta=meta.map((p,j)=>j===i?v:resto?p*(100-v)/resto:(100-v)/4);
+  mes?pintar('Cambiaste tu objetivo. Reequilibra para aplicarlo.'):reiniciar();
+});
+document.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{meta=b.dataset.p.split(',').map(Number);reiniciar()});
+$('m1').onclick=()=>avanzar(1);
+$('m12').onclick=()=>avanzar(12);
+$('cripto').onclick=()=>{const antes=suma(mio);const t=paso([0,0,0,-.5,0]);pintar(`Cripto cayó 50 %. Tu portafolio cambió ${((suma(mio)/antes-1)*100).toFixed(1)} %. ${t}`)};
+$('crisis').onclick=()=>{const antes=suma(mio);const t=paso([-.25,.04,-.1,-.4,0]);pintar(`Crisis bursátil. Tu portafolio cambió ${((suma(mio)/antes-1)*100).toFixed(1)} %. ${t}`)};
+$('reeq').onclick=()=>{const t=reequilibrar();h[h.length-1]=suma(mio);pintar(t)};
+$('reset').onclick=reiniciar;
+addEventListener('resize',grafico);
+reiniciar();
+</script>
+</body>
+</html>

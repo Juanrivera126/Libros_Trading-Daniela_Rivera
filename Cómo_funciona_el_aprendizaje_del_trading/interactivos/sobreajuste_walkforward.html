@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Laboratorio de sobreajuste</title>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--tinta:#15302b;--papel:#eaf5f1;--blanco:#fff;--ent:#6238e8;--pru:#e4570f;--cuad:#cfe5de}
+*{box-sizing:border-box;margin:0}
+body{color:var(--tinta);font:16px/1.45 'Atkinson Hyperlegible',sans-serif;padding:16px;background:var(--papel) linear-gradient(var(--cuad) 1px,transparent 1px) 0 0/24px 24px;background-image:linear-gradient(var(--cuad) 1px,transparent 1px),linear-gradient(90deg,var(--cuad) 1px,transparent 1px)}
+main{max-width:960px;margin:auto}
+h1,h2{font-family:'Bricolage Grotesque',sans-serif;line-height:1.1}
+h1{font-size:clamp(30px,6vw,52px);font-weight:800;margin-bottom:6px}
+h2{font-size:24px;margin-bottom:6px}
+nav{display:flex;gap:4px;margin-top:16px}
+nav button{border-bottom:0;border-radius:14px 14px 0 0;background:var(--cuad)}
+nav button.on{background:var(--tinta);color:var(--blanco)}
+.hoja{background:var(--blanco);border:2px solid var(--tinta);box-shadow:8px 8px 0 var(--tinta);padding:18px}
+button,select{font:700 15px 'Atkinson Hyperlegible',sans-serif;border:2px solid var(--tinta);background:var(--blanco);color:var(--tinta);padding:8px 14px;border-radius:30px;cursor:pointer}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--pru)}
+.fila{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0;align-items:center}
+.mapas{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:20px}
+.mapa{display:grid;grid-template-columns:34px repeat(8,1fr);gap:3px;font-size:12px;align-items:center;text-align:center;margin-top:6px}
+.mapa button{aspect-ratio:1;padding:0;border:0;border-radius:4px}
+.mapa button.sel{outline:3px solid var(--tinta);outline-offset:0;border-radius:50%}
+.tapado button{background:repeating-linear-gradient(45deg,#fbe0d0 0 4px,#fff 4px 8px)!important}
+.marcas{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}
+.marca{border-top:8px solid var(--ent);padding-top:6px}.marca.p{border-color:var(--pru)}
+.marca b{display:block;font:800 36px 'Bricolage Grotesque',sans-serif}
+.nota{margin-top:14px;padding:10px 14px;background:var(--papel);border-radius:12px;min-height:44px}
+input[type=range]{width:100%;accent-color:var(--ent)}
+label{flex:1;min-width:200px}
+.tiempo{display:grid;gap:6px;margin-top:8px}
+.pista{position:relative;height:30px;background:var(--papel)}
+.pista span{position:absolute;top:0;bottom:0;color:#fff;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;overflow:hidden;white-space:nowrap}
+.pista .e{background:var(--ent)}.pista .t{background:var(--pru)}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+<h1>¿Aprendió el mercado o se lo memorizó?</h1>
+<p>Ajusta un cruce de medias móviles y descubre cómo rinde con datos que no ha visto.</p>
+<div class="fila"><label style="flex:0">Datos:</label>
+<select id="senal" aria-label="Tipo de datos"><option value="0">Puro azar</option><option value="1" selected>Azar con algo de tendencia</option></select>
+<button id="otra">Generar otros datos</button></div>
+
+<nav><button class="on" id="t1">1. Sobreajuste</button><button id="t2">2. Walk-forward</button></nav>
+
+<section class="hoja" id="s1">
+  <h2>Busca la mejor combinación</h2>
+  <p>Cada casilla es una pareja de medias. Las columnas son la media rápida y las filas la lenta. Verde gana, rojo pierde.</p>
+  <div class="fila"><button id="mejor">Elegir la mejor del entrenamiento</button><button id="revelar">Revelar la prueba</button></div>
+  <div class="mapas">
+    <div><h3 style="color:var(--ent)">Entrenamiento (70 % inicial)</h3><div class="mapa" id="mE"></div></div>
+    <div><h3 style="color:var(--pru)">Prueba (30 % final)</h3><div class="mapa" id="mP"></div></div>
+  </div>
+  <div class="marcas">
+    <div class="marca">Rendimiento en entrenamiento<b id="rE">—</b></div>
+    <div class="marca p">Rendimiento en prueba<b id="rP">—</b></div>
+  </div>
+  <p class="nota" id="n1" aria-live="polite"></p>
+</section>
+
+<section class="hoja" id="s2" hidden>
+  <h2>Avanza por ventanas</h2>
+  <p>En cada paso se elige la mejor pareja en el tramo morado y se aplica, sin cambios, en el tramo naranja siguiente.</p>
+  <div class="fila">
+    <label>Entrenamiento: <b id="vL"></b> días<input type="range" id="L" min="200" max="600" step="50" value="400"></label>
+    <label>Prueba: <b id="vT"></b> días<input type="range" id="T" min="50" max="250" step="25" value="150"></label>
+    <button id="paso">Avanzar una ventana</button><button id="todo">Ver todas</button>
+  </div>
+  <div class="tiempo" id="linea"></div>
+  <div class="marcas">
+    <div class="marca">Promedio anual en entrenamiento<b id="aE">—</b></div>
+    <div class="marca p">Promedio anual fuera de muestra<b id="aP">—</b></div>
+  </div>
+  <p class="nota" id="n2" aria-live="polite"></p>
+</section>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const R=[3,5,8,12,16,20,25,30], S=[35,45,55,65,80,100,120], N=1620, INI=120, CORTE=INI+1050;
+let semilla=11,ret,sel=null,visto=false,miradas=0,pasos=1;
+
+function rng(a){return()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function generar(){
+  const r=rng(semilla),n=()=>Math.sqrt(-2*Math.log(r()||1e-9))*Math.cos(2*Math.PI*r());
+  const p=[100],s=+$('senal').value;let d=0;
+  for(let i=1;i<N;i++){if(i%90===0)d=s*(r()-.48)*.004;p.push(p[i-1]*Math.exp(d+n()*.01))}
+  const acum=[0];p.forEach(v=>acum.push(acum[acum.length-1]+v));
+  const ma=(i,k)=>(acum[i+1]-acum[i+1-k])/k;
+  // ret[lenta][rápida][día]: rendimiento del día, con costo de 0,05 % por cambio de posición
+  ret=S.map(l=>R.map(f=>{
+    const a=new Float64Array(N);let antes=0;
+    for(let i=INI;i<N;i++){
+      const pos=ma(i-1,f)>ma(i-1,l)?1:0;
+      a[i]=pos*Math.log(p[i]/p[i-1])-(pos!==antes?.0005:0);antes=pos;
+    }
+    return a;
+  }));
+}
+// rendimiento anualizado (252 días) entre dos índices
+const anual=(l,f,a,b)=>{let s=0;for(let i=a;i<b;i++)s+=ret[l][f][i];return(Math.exp(s*252/(b-a))-1)*100};
+const pct=v=>(v>0?'+':'')+v.toFixed(1)+' %';
+function mejor(a,b){
+  let m={v:-1e9};
+  S.forEach((_,l)=>R.forEach((_,f)=>{const v=anual(l,f,a,b);if(v>m.v)m={l,f,v}}));
+  return m;
+}
+function mapa(id,a,b){
+  $(id).innerHTML='<span></span>'+R.map(f=>`<span>${f}</span>`).join('')+S.map((l,i)=>`<span>${l}</span>`+R.map((f,j)=>{
+    const v=anual(i,j,a,b),o=Math.min(1,.12+Math.abs(v)/25);
+    const txt=id==='mP'&&!visto?'oculto':pct(v);
+    return `<button data-l="${i}" data-f="${j}" class="${sel&&sel.l===i&&sel.f===j?'sel':''}" style="background:${v>=0?`rgba(16,145,100,${o})`:`rgba(214,45,70,${o})`}" aria-label="Medias ${f} y ${l}: ${txt}" title="${f}/${l}: ${txt}"></button>`}).join('')).join('');
+}
+function uno(){
+  mapa('mE',INI,CORTE);mapa('mP',CORTE,N);
+  $('mP').classList.toggle('tapado',!visto);
+  $('revelar').textContent=visto?'Prueba revelada':'Revelar la prueba';
+  const e=sel?anual(sel.l,sel.f,INI,CORTE):null,p=sel?anual(sel.l,sel.f,CORTE,N):null;
+  $('rE').textContent=sel?pct(e):'—';$('rP').textContent=sel&&visto?pct(p):'?';
+  let t='Elige una casilla del entrenamiento. La prueba permanece tapada hasta que decidas.';
+  if(sel&&!visto)t=`Elegiste las medias ${R[sel.f]} y ${S[sel.l]}. ¿Cuánto crees que rendirá en la prueba? Anótalo y revélala.`;
+  if(sel&&visto){
+    t=p<e/2?'El resultado se desploma fuera del entrenamiento: parte de lo que viste era sobreajuste.':'Esta vez el resultado se sostiene. Genera otros datos y comprueba si se repite.';
+    if(miradas>0)t+=` Ojo: cambiaste de casilla ${miradas} ${miradas===1?'vez':'veces'} después de ver la prueba. Esos datos ya no son nuevos.`;
+  }
+  $('n1').textContent=t;
+}
+function dos(){
+  const L=+$('L').value,T=+$('T').value,total=N-INI;
+  $('vL').textContent=L;$('vT').textContent=T;
+  const v=[];for(let a=INI;a+L+T<=N;a+=T){const m=mejor(a,a+L);v.push({a,m,p:anual(m.l,m.f,a+L,a+L+T)})}
+  pasos=Math.min(pasos,v.length);
+  const vistas=v.slice(0,pasos),x=i=>(i-INI)/total*100,w=d=>d/total*100;
+  $('linea').innerHTML=vistas.map(o=>`<div class="pista" title="Medias ${R[o.m.f]} y ${S[o.m.l]}"><span class="e" style="left:${x(o.a)}%;width:${w(L)}%">${R[o.m.f]}/${S[o.m.l]}: ${pct(o.m.v)}</span><span class="t" style="left:${x(o.a+L)}%;width:${w(T)}%">${pct(o.p)}</span></div>`).join('');
+  const me=vistas.reduce((s,o)=>s+o.m.v,0)/pasos,mp=vistas.reduce((s,o)=>s+o.p,0)/pasos;
+  $('aE').textContent=pct(me);$('aP').textContent=pct(mp);
+  const cambios=new Set(vistas.map(o=>o.m.l+'-'+o.m.f)).size;
+  $('n2').textContent=`Ventana ${pasos} de ${v.length}. Parejas distintas elegidas: ${cambios}. `+(mp<=0?'Fuera de muestra no hay ganancia: el ajuste no se traslada al futuro.':mp<me/2?'Fuera de muestra se conserva menos de la mitad de lo prometido.':'Fuera de muestra se conserva buena parte del resultado.');
+  $('paso').disabled=pasos>=v.length;
+}
+function nuevo(){generar();sel=null;visto=false;miradas=0;pasos=1;uno();dos()}
+$('mE').onclick=e=>{
+  const d=e.target.dataset;if(d.l===undefined)return;
+  const l=+d.l,f=+d.f;
+  if(visto&&(!sel||sel.l!==l||sel.f!==f))miradas++;
+  sel={l,f};uno();
+};
+$('mejor').onclick=()=>{const m=mejor(INI,CORTE);if(visto&&(!sel||sel.l!==m.l||sel.f!==m.f))miradas++;sel=m;uno()};
+$('revelar').onclick=()=>{if(!sel){$('n1').textContent='Primero elige una casilla. Así la prueba no influye en tu decisión.';return}visto=true;uno()};
+$('otra').onclick=()=>{semilla+=37;nuevo()};
+$('senal').onchange=nuevo;
+$('L').oninput=$('T').oninput=()=>{pasos=1;dos()};
+$('paso').onclick=()=>{pasos++;dos()};
+$('todo').onclick=()=>{pasos=99;dos()};
+[1,2].forEach(k=>$('t'+k).onclick=()=>[1,2].forEach(j=>{$('s'+j).hidden=j!==k;$('t'+j).classList.toggle('on',j===k)}));
+nuevo();
+</script>
+</body>
+</html>

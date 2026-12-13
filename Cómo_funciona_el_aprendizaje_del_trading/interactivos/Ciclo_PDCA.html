@@ -1,0 +1,892 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ciclo PDCA con Prueba A/B - Mejora tu Estrategia de Trading</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Tahoma, sans-serif; }
+  body {
+    background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+    color: #e2e8f0;
+    min-height: 100vh;
+    padding: 20px;
+  }
+  .container {
+    max-width: 1400px;
+    margin: 0 auto;
+  }
+  header {
+    background: linear-gradient(135deg, #065f46 0%, #0891b2 100%);
+    padding: 25px 30px;
+    border-radius: 16px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+    margin-bottom: 20px;
+  }
+  header h1 { font-size: 26px; margin-bottom: 6px; }
+  header p { opacity: 0.9; font-size: 14px; }
+  .pdca-flow {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+  .pdca-step {
+    background: rgba(30, 41, 59, 0.8);
+    padding: 16px;
+    border-radius: 12px;
+    border-top: 4px solid #475569;
+    transition: all 0.3s;
+    cursor: pointer;
+  }
+  .pdca-step.active {
+    border-top-color: #06b6d4;
+    background: rgba(8, 145, 178, 0.15);
+    transform: translateY(-3px);
+  }
+  .pdca-step.done {
+    border-top-color: #10b981;
+    background: rgba(16, 185, 129, 0.08);
+  }
+  .pdca-step .letter {
+    font-size: 28px;
+    font-weight: bold;
+    color: #06b6d4;
+    margin-bottom: 4px;
+  }
+  .pdca-step .name { font-weight: 600; font-size: 14px; }
+  .pdca-step .desc { font-size: 12px; opacity: 0.7; margin-top: 4px; }
+  .main-grid {
+    display: grid;
+    grid-template-columns: 320px 1fr 340px;
+    gap: 20px;
+  }
+  .panel {
+    background: rgba(30, 41, 59, 0.9);
+    border-radius: 14px;
+    padding: 22px;
+    border: 1px solid rgba(148, 163, 184, 0.1);
+  }
+  .panel h2 {
+    font-size: 16px;
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid rgba(148, 163, 184, 0.15);
+  }
+  .form-group { margin-bottom: 16px; }
+  .form-group label {
+    display: block;
+    font-size: 12px;
+    margin-bottom: 6px;
+    opacity: 0.85;
+    font-weight: 500;
+  }
+  .form-group .hint {
+    font-size: 11px;
+    opacity: 0.6;
+    margin-top: 4px;
+    font-style: italic;
+  }
+  input[type="range"] {
+    width: 100%;
+    height: 6px;
+    background: rgba(148, 163, 184, 0.2);
+    border-radius: 3px;
+    outline: none;
+    -webkit-appearance: none;
+  }
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 18px;
+    height: 18px;
+    background: #06b6d4;
+    border-radius: 50%;
+    cursor: pointer;
+    box-shadow: 0 2px 6px rgba(6, 182, 212, 0.5);
+  }
+  .range-value {
+    display: inline-block;
+    background: rgba(6, 182, 212, 0.2);
+    color: #22d3ee;
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-weight: 600;
+    font-size: 13px;
+    margin-left: 6px;
+  }
+  .rule-input {
+    width: 100%;
+    background: rgba(15, 23, 42, 0.6);
+    border: 1px solid rgba(148, 163, 184, 0.2);
+    color: #e2e8f0;
+    padding: 10px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-family: inherit;
+    resize: vertical;
+    min-height: 60px;
+  }
+  .rule-input:focus { outline: none; border-color: #06b6d4; }
+  .btn {
+    width: 100%;
+    padding: 12px;
+    border: none;
+    border-radius: 10px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+  }
+  .btn-primary {
+    background: linear-gradient(135deg, #06b6d4 0%, #0891b2 100%);
+    color: white;
+  }
+  .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 5px 15px rgba(6,182,212,0.4); }
+  .btn-primary:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+  .btn-secondary {
+    background: rgba(148, 163, 184, 0.15);
+    color: #cbd5e1;
+    margin-top: 8px;
+  }
+  .btn-secondary:hover { background: rgba(148, 163, 184, 0.25); }
+  .sample-comparison {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-bottom: 20px;
+  }
+  .sample-card {
+    background: rgba(15, 23, 42, 0.6);
+    border-radius: 12px;
+    padding: 18px;
+    border: 2px solid transparent;
+  }
+  .sample-card.group-a { border-color: rgba(139, 92, 246, 0.4); }
+  .sample-card.group-b { border-color: rgba(236, 72, 153, 0.4); }
+  .sample-card h3 {
+    font-size: 14px;
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .group-tag {
+    padding: 3px 8px;
+    border-radius: 6px;
+    font-size: 11px;
+    font-weight: 700;
+  }
+  .tag-a { background: rgba(139, 92, 246, 0.2); color: #c4b5fd; }
+  .tag-b { background: rgba(236, 72, 153, 0.2); color: #f9a8d4; }
+  .metric-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .metric {
+    background: rgba(30, 41, 59, 0.5);
+    padding: 10px;
+    border-radius: 8px;
+  }
+  .metric .label {
+    font-size: 10px;
+    opacity: 0.7;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+  .metric .value {
+    font-size: 18px;
+    font-weight: bold;
+    margin-top: 2px;
+  }
+  .metric .value.positive { color: #34d399; }
+  .metric .value.negative { color: #f87171; }
+  .chart-container {
+    background: rgba(15, 23, 42, 0.6);
+    border-radius: 12px;
+    padding: 16px;
+    margin-bottom: 16px;
+  }
+  .chart-title {
+    font-size: 13px;
+    margin-bottom: 10px;
+    opacity: 0.9;
+    display: flex;
+    justify-content: space-between;
+  }
+  canvas { display: block; width: 100%; }
+  .verdict-box {
+    padding: 18px;
+    border-radius: 12px;
+    margin-bottom: 16px;
+    border-left: 5px solid;
+  }
+  .verdict-box.significant {
+    background: rgba(16, 185, 129, 0.1);
+    border-color: #10b981;
+  }
+  .verdict-box.not-significant {
+    background: rgba(245, 158, 11, 0.1);
+    border-color: #f59e0b;
+  }
+  .verdict-box.insufficient {
+    background: rgba(100, 116, 139, 0.15);
+    border-color: #64748b;
+  }
+  .verdict-title {
+    font-size: 15px;
+    font-weight: 700;
+    margin-bottom: 6px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .verdict-text { font-size: 13px; line-height: 1.6; opacity: 0.9; }
+  .stat-row {
+    display: flex;
+    justify-content: space-between;
+    padding: 8px 0;
+    border-bottom: 1px dashed rgba(148, 163, 184, 0.15);
+    font-size: 13px;
+  }
+  .stat-row:last-child { border-bottom: none; }
+  .stat-row .key { opacity: 0.75; }
+  .stat-row .val { font-weight: 600; }
+  .lesson {
+    background: linear-gradient(135deg, rgba(6, 182, 212, 0.1), rgba(8, 145, 178, 0.1));
+    border: 1px solid rgba(6, 182, 212, 0.3);
+    padding: 14px;
+    border-radius: 10px;
+    font-size: 13px;
+    line-height: 1.6;
+    margin-top: 12px;
+  }
+  .lesson strong { color: #22d3ee; display: block; margin-bottom: 6px; }
+  .empty-state {
+    text-align: center;
+    padding: 60px 20px;
+    opacity: 0.6;
+  }
+  .empty-state .icon { font-size: 56px; margin-bottom: 12px; }
+  .empty-state p { font-size: 14px; line-height: 1.6; }
+  .cycle-counter {
+    background: rgba(6, 182, 212, 0.15);
+    padding: 10px;
+    border-radius: 8px;
+    text-align: center;
+    margin-bottom: 16px;
+    font-size: 13px;
+  }
+  .cycle-counter strong { color: #22d3ee; font-size: 18px; }
+  .spinner {
+    display: inline-block;
+    width: 14px;
+    height: 14px;
+    border: 2px solid rgba(255,255,255,0.3);
+    border-top-color: white;
+    border-radius: 50%;
+    animation: spin 0.7s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .legend {
+    display: flex;
+    gap: 16px;
+    justify-content: center;
+    font-size: 12px;
+    margin-top: 8px;
+    opacity: 0.8;
+  }
+  .legend-item { display: flex; align-items: center; gap: 6px; }
+  .legend-dot { width: 10px; height: 10px; border-radius: 50%; }
+  @media (max-width: 1100px) {
+    .main-grid { grid-template-columns: 1fr; }
+    .pdca-flow { grid-template-columns: repeat(2, 1fr); }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <h1>🔄 Ciclo PDCA con Prueba A/B · Mejora tu Estrategia</h1>
+    <p>Planifica un cambio, ejecuta dos muestras, verifica si la diferencia es real o azar, y actúa en consecuencia.</p>
+  </header>
+
+  <div class="pdca-flow">
+    <div class="pdca-step active" data-step="P">
+      <div class="letter">P</div>
+      <div class="name">Plan</div>
+      <div class="desc">Define la regla a probar</div>
+    </div>
+    <div class="pdca-step" data-step="D">
+      <div class="letter">D</div>
+      <div class="name">Do</div>
+      <div class="desc">Ejecuta backtest A vs B</div>
+    </div>
+    <div class="pdca-step" data-step="C">
+      <div class="letter">C</div>
+      <div class="name">Check</div>
+      <div class="desc">Analiza la significancia</div>
+    </div>
+    <div class="pdca-step" data-step="A">
+      <div class="letter">A</div>
+      <div class="name">Act</div>
+      <div class="desc">Adopta, ajusta o descarta</div>
+    </div>
+  </div>
+
+  <div class="main-grid">
+    <!-- PANEL IZQUIERDO: PLAN -->
+    <aside class="panel">
+      <h2>📋 Fase 1 · PLAN</h2>
+
+      <div class="cycle-counter">
+        Ciclo PDCA actual: <strong id="cycleNum">1</strong>
+      </div>
+
+      <div class="form-group">
+        <label>🔵 Regla A (baseline actual)</label>
+        <textarea class="rule-input" id="ruleA">Entrada en cruce de EMA 20/50 en H1, SL en último swing, TP en ratio 1.5:1</textarea>
+      </div>
+
+      <div class="form-group">
+        <label>% de acierto estimado de A</label>
+        <input type="range" id="winRateA" min="20" max="80" value="48">
+        <div><span class="range-value" id="winRateAVal">48%</span></div>
+      </div>
+
+      <div class="form-group">
+        <label>Ratio Riesgo:Beneficio de A</label>
+        <input type="range" id="rrA" min="0.5" max="4" step="0.1" value="1.5">
+        <div><span class="range-value" id="rrAVal">1.5 : 1</span></div>
+      </div>
+
+      <div class="form-group">
+        <label>🟣 Regla B (modificación a probar)</label>
+        <textarea class="rule-input" id="ruleB">Añadir filtro: solo operar si RSI(14) está entre 40 y 60</textarea>
+        <div class="hint">Hipótesis: el filtro reducirá operaciones malas</div>
+      </div>
+
+      <div class="form-group">
+        <label>% de acierto esperado de B</label>
+        <input type="range" id="winRateB" min="20" max="85" value="55">
+        <div><span class="range-value" id="winRateBVal">55%</span></div>
+      </div>
+
+      <div class="form-group">
+        <label>Ratio Riesgo:Beneficio de B</label>
+        <input type="range" id="rrB" min="0.5" max="4" step="0.1" value="1.8">
+        <div><span class="range-value" id="rrBVal">1.8 : 1</span></div>
+      </div>
+
+      <div class="form-group">
+        <label>Tamaño de muestra (operaciones por grupo)</label>
+        <input type="range" id="sampleSize" min="20" max="300" step="10" value="80">
+        <div><span class="range-value" id="sampleSizeVal">80</span></div>
+        <div class="hint">Muestras pequeñas = más ruido. Se recomiendan ≥100.</div>
+      </div>
+
+      <button class="btn btn-primary" id="btnRun" onclick="runExperiment()">
+        ▶ Ejecutar prueba A/B (Fase D)
+      </button>
+      <button class="btn btn-secondary" onclick="resetCycle()">
+        🔄 Reiniciar ciclo
+      </button>
+    </aside>
+
+    <!-- PANEL CENTRAL: RESULTADOS -->
+    <section class="panel">
+      <h2>📊 Fase 2-3 · DO & CHECK</h2>
+      <div id="resultsArea">
+        <div class="empty-state">
+          <div class="icon">🧪</div>
+          <p>Configura las reglas A y B en el panel izquierdo y pulsa <strong>"Ejecutar prueba A/B"</strong> para generar las muestras simuladas y compararlas estadísticamente.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- PANEL DERECHO: ACT -->
+    <aside class="panel">
+      <h2>🎯 Fase 4 · ACT</h2>
+      <div id="actArea">
+        <div class="empty-state" style="padding:30px 10px">
+          <div class="icon">⚖️</div>
+          <p style="font-size:13px">La decisión aparecerá aquí tras el análisis estadístico.</p>
+        </div>
+      </div>
+    </aside>
+  </div>
+</div>
+
+<script>
+let cycleCount = 1;
+let currentResults = null;
+
+// Actualizar valores de sliders en tiempo real
+const sliders = [
+  { id: 'winRateA', valId: 'winRateAVal', suffix: '%' },
+  { id: 'rrA', valId: 'rrAVal', suffix: ' : 1' },
+  { id: 'winRateB', valId: 'winRateBVal', suffix: '%' },
+  { id: 'rrB', valId: 'rrBVal', suffix: ' : 1' },
+  { id: 'sampleSize', valId: 'sampleSizeVal', suffix: '' }
+];
+sliders.forEach(s => {
+  const el = document.getElementById(s.id);
+  el.addEventListener('input', () => {
+    document.getElementById(s.valId).textContent = el.value + s.suffix;
+  });
+});
+
+// Actualizar pasos PDCA visuales
+function setPdcaStep(step) {
+  const steps = document.querySelectorAll('.pdca-step');
+  const order = ['P', 'D', 'C', 'A'];
+  const idx = order.indexOf(step);
+  steps.forEach((el, i) => {
+    el.classList.remove('active', 'done');
+    if (i < idx) el.classList.add('done');
+    else if (i === idx) el.classList.add('active');
+  });
+}
+
+// Simular N operaciones con probabilidad p y ratio R:1
+function simulateTrades(n, winProb, rr) {
+  const trades = [];
+  let equity = 0;
+  const equityCurve = [0];
+  let wins = 0, losses = 0;
+  let grossWin = 0, grossLoss = 0;
+
+  for (let i = 0; i < n; i++) {
+    const win = Math.random() < winProb;
+    if (win) {
+      equity += rr;
+      grossWin += rr;
+      wins++;
+    } else {
+      equity -= 1;
+      grossLoss += 1;
+      losses++;
+    }
+    equityCurve.push(equity);
+    trades.push({ win, pnl: win ? rr : -1 });
+  }
+
+  const winRate = wins / n;
+  const expectancy = (winProb * rr) - ((1 - winProb) * 1);
+  const profitFactor = grossLoss > 0 ? grossWin / grossLoss : Infinity;
+  const maxDD = computeMaxDrawdown(equityCurve);
+
+  return { trades, equityCurve, wins, losses, winRate, expectancy, profitFactor, maxDD, finalEquity: equity };
+}
+
+function computeMaxDrawdown(curve) {
+  let peak = curve[0], maxDD = 0;
+  for (const v of curve) {
+    if (v > peak) peak = v;
+    const dd = peak - v;
+    if (dd > maxDD) maxDD = dd;
+  }
+  return maxDD;
+}
+
+// Z-test para dos proporciones
+function zTestProportions(x1, n1, x2, n2) {
+  const p1 = x1 / n1, p2 = x2 / n2;
+  const pPool = (x1 + x2) / (n1 + n2);
+  const se = Math.sqrt(pPool * (1 - pPool) * (1/n1 + 1/n2));
+  if (se === 0) return { z: 0, pValue: 1 };
+  const z = (p2 - p1) / se;
+  const pValue = 2 * (1 - normalCDF(Math.abs(z)));
+  return { z, pValue, p1, p2 };
+}
+
+// Aproximación de CDF normal (Abramowitz & Stegun)
+function normalCDF(x) {
+  const a1 = 0.254829592, a2 = -0.284496736, a3 = 1.421413741;
+  const a4 = -1.453152027, a5 = 1.061405429, p = 0.3275911;
+  const sign = x < 0 ? -1 : 1;
+  x = Math.abs(x) / Math.sqrt(2);
+  const t = 1.0 / (1.0 + p * x);
+  const y = 1.0 - (((((a5*t + a4)*t) + a3)*t + a2)*t + a1)*t * Math.exp(-x*x);
+  return 0.5 * (1.0 + sign * y);
+}
+
+// Test t aproximado para dos muestras (expectancy)
+function tTestApprox(mean1, mean2, std1, std2, n1, n2) {
+  const se = Math.sqrt(std1*std1/n1 + std2*std2/n2);
+  if (se === 0) return { t: 0, pValue: 1 };
+  const t = (mean2 - mean1) / se;
+  const df = n1 + n2 - 2;
+  // Aproximación p-value usando normal para df grande
+  const pValue = 2 * (1 - normalCDF(Math.abs(t)));
+  return { t, pValue, df };
+}
+
+function computeStd(trades, mean) {
+  const variance = trades.reduce((s, t) => s + Math.pow(t.pnl - mean, 2), 0) / trades.length;
+  return Math.sqrt(variance);
+}
+
+function runExperiment() {
+  const btn = document.getElementById('btnRun');
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spinner"></span> Simulando backtest...';
+  setPdcaStep('D');
+
+  setTimeout(() => {
+    const n = parseInt(document.getElementById('sampleSize').value);
+    const wrA = parseInt(document.getElementById('winRateA').value) / 100;
+    const rrA = parseFloat(document.getElementById('rrA').value);
+    const wrB = parseInt(document.getElementById('winRateB').value) / 100;
+    const rrB = parseFloat(document.getElementById('rrB').value);
+
+    const groupA = simulateTrades(n, wrA, rrA);
+    const groupB = simulateTrades(n, wrB, rrB);
+
+    // Tests estadísticos
+    const winRateTest = zTestProportions(groupA.wins, n, groupB.wins, n);
+    const meanA = groupA.trades.reduce((s,t) => s + t.pnl, 0) / n;
+    const meanB = groupB.trades.reduce((s,t) => s + t.pnl, 0) / n;
+    const stdA = computeStd(groupA.trades, meanA);
+    const stdB = computeStd(groupB.trades, meanB);
+    const expectancyTest = tTestApprox(meanA, meanB, stdA, stdB, n, n);
+
+    currentResults = { n, groupA, groupB, winRateTest, expectancyTest, meanA, meanB };
+
+    renderResults();
+    renderAct();
+    setPdcaStep('C');
+
+    btn.disabled = false;
+    btn.innerHTML = '▶ Ejecutar nueva simulación';
+  }, 900);
+}
+
+function renderResults() {
+  const r = currentResults;
+  const area = document.getElementById('resultsArea');
+
+  const fmt = (v, d=2) => v.toFixed(d);
+  const fmtPct = (v) => (v*100).toFixed(1) + '%';
+  const pnlClass = v => v >= 0 ? 'positive' : 'negative';
+
+  area.innerHTML = `
+    <div class="sample-comparison">
+      <div class="sample-card group-a">
+        <h3><span class="group-tag tag-a">GRUPO A</span> Regla actual</h3>
+        <div class="metric-grid">
+          <div class="metric">
+            <div class="label">Win Rate</div>
+            <div class="value">${fmtPct(r.groupA.winRate)}</div>
+          </div>
+          <div class="metric">
+            <div class="label">Expectancy</div>
+            <div class="value ${pnlClass(r.groupA.expectancy)}">${fmt(r.groupA.expectancy, 3)}</div>
+          </div>
+          <div class="metric">
+            <div class="label">Profit Factor</div>
+            <div class="value">${fmt(r.groupA.profitFactor)}</div>
+          </div>
+          <div class="metric">
+            <div class="label">P&L Final</div>
+            <div class="value ${pnlClass(r.groupA.finalEquity)}">${fmt(r.groupA.finalEquity, 2)}R</div>
+          </div>
+          <div class="metric">
+            <div class="label">Max Drawdown</div>
+            <div class="value negative">${fmt(r.groupA.maxDD, 2)}R</div>
+          </div>
+          <div class="metric">
+            <div class="label">Ops (W/L)</div>
+            <div class="value">${r.groupA.wins}/${r.groupA.losses}</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="sample-card group-b">
+        <h3><span class="group-tag tag-b">GRUPO B</span> Regla modificada</h3>
+        <div class="metric-grid">
+          <div class="metric">
+            <div class="label">Win Rate</div>
+            <div class="value">${fmtPct(r.groupB.winRate)}</div>
+          </div>
+          <div class="metric">
+            <div class="label">Expectancy</div>
+            <div class="value ${pnlClass(r.groupB.expectancy)}">${fmt(r.groupB.expectancy, 3)}</div>
+          </div>
+          <div class="metric">
+            <div class="label">Profit Factor</div>
+            <div class="value">${fmt(r.groupB.profitFactor)}</div>
+          </div>
+          <div class="metric">
+            <div class="label">P&L Final</div>
+            <div class="value ${pnlClass(r.groupB.finalEquity)}">${fmt(r.groupB.finalEquity, 2)}R</div>
+          </div>
+          <div class="metric">
+            <div class="label">Max Drawdown</div>
+            <div class="value negative">${fmt(r.groupB.maxDD, 2)}R</div>
+          </div>
+          <div class="metric">
+            <div class="label">Ops (W/L)</div>
+            <div class="value">${r.groupB.wins}/${r.groupB.losses}</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="chart-container">
+      <div class="chart-title">
+        <span>📈 Curva de equity (simulación)</span>
+        <span style="opacity:0.6;font-size:11px">${r.n} operaciones por grupo</span>
+      </div>
+      <canvas id="equityChart" width="800" height="220"></canvas>
+      <div class="legend">
+        <div class="legend-item"><span class="legend-dot" style="background:#a78bfa"></span> Grupo A</div>
+        <div class="legend-item"><span class="legend-dot" style="background:#f472b6"></span> Grupo B</div>
+      </div>
+    </div>
+
+    <div class="chart-container">
+      <div class="chart-title">
+        <span>📊 Distribución de resultados por operación</span>
+      </div>
+      <canvas id="distChart" width="800" height="180"></canvas>
+    </div>
+
+    <div class="chart-container">
+      <div class="chart-title"><span>🔬 Análisis estadístico</span></div>
+      <div class="stat-row">
+        <span class="key">Diferencia en win rate (B − A)</span>
+        <span class="val">${fmtPct(r.winRateTest.p2 - r.winRateTest.p1)}</span>
+      </div>
+      <div class="stat-row">
+        <span class="key">Estadístico z (win rate)</span>
+        <span class="val">${fmt(r.winRateTest.z)}</span>
+      </div>
+      <div class="stat-row">
+        <span class="key">Valor p (win rate)</span>
+        <span class="val" style="color:${r.winRateTest.pValue < 0.05 ? '#34d399' : '#fbbf24'}">${fmt(r.winRateTest.pValue, 4)}</span>
+      </div>
+      <div class="stat-row">
+        <span class="key">Diferencia en expectancy (B − A)</span>
+        <span class="val ${pnlClass(r.meanB - r.meanA)}">${fmt(r.meanB - r.meanA, 3)}R</span>
+      </div>
+      <div class="stat-row">
+        <span class="key">Estadístico t (expectancy)</span>
+        <span class="val">${fmt(r.expectancyTest.t)}</span>
+      </div>
+      <div class="stat-row">
+        <span class="key">Valor p (expectancy)</span>
+        <span class="val" style="color:${r.expectancyTest.pValue < 0.05 ? '#34d399' : '#fbbf24'}">${fmt(r.expectancyTest.pValue, 4)}</span>
+      </div>
+      <div class="stat-row">
+        <span class="key">Nivel de significancia α</span>
+        <span class="val">0.05</span>
+      </div>
+    </div>
+  `;
+
+  drawEquityChart();
+  drawDistChart();
+}
+
+function drawEquityChart() {
+  const canvas = document.getElementById('equityChart');
+  const ctx = canvas.getContext('2d');
+  const W = canvas.width, H = canvas.height;
+  ctx.clearRect(0, 0, W, H);
+
+  const curveA = currentResults.groupA.equityCurve;
+  const curveB = currentResults.groupB.equityCurve;
+  const all = [...curveA, ...curveB];
+  const minV = Math.min(...all), maxV = Math.max(...all);
+  const range = maxV - minV || 1;
+  const pad = 30;
+
+  // Grid
+  ctx.strokeStyle = 'rgba(148,163,184,0.1)';
+  ctx.lineWidth = 1;
+  for (let i = 0; i <= 4; i++) {
+    const y = pad + (H - 2*pad) * i / 4;
+    ctx.beginPath(); ctx.moveTo(pad, y); ctx.lineTo(W - pad, y); ctx.stroke();
+  }
+
+  // Zero line
+  const zeroY = pad + (H - 2*pad) * (maxV / range);
+  if (zeroY > pad && zeroY < H - pad) {
+    ctx.strokeStyle = 'rgba(148,163,184,0.3)';
+    ctx.setLineDash([4, 4]);
+    ctx.beginPath(); ctx.moveTo(pad, zeroY); ctx.lineTo(W - pad, zeroY); ctx.stroke();
+    ctx.setLineDash([]);
+  }
+
+  function drawCurve(curve, color) {
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    curve.forEach((v, i) => {
+      const x = pad + (W - 2*pad) * i / (curve.length - 1);
+      const y = pad + (H - 2*pad) * (maxV - v) / range;
+      if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    });
+    ctx.stroke();
+  }
+
+  drawCurve(curveA, '#a78bfa');
+  drawCurve(curveB, '#f472b6');
+}
+
+function drawDistChart() {
+  const canvas = document.getElementById('distChart');
+  const ctx = canvas.getContext('2d');
+  const W = canvas.width, H = canvas.height;
+  ctx.clearRect(0, 0, W, H);
+
+  const rrA = parseFloat(document.getElementById('rrA').value);
+  const rrB = parseFloat(document.getElementById('rrB').value);
+
+  // Histograma de PnL: bins en -1, 0, +rrA para A y -1, 0, +rrB para B
+  // Simplificado: mostrar proporción de pérdidas vs ganancias
+  const pad = 40;
+  const barW = (W - 2*pad) / 4 - 20;
+
+  const data = [
+    { label: 'A: Pérdidas', value: currentResults.groupA.losses, color: '#a78bfa' },
+    { label: 'A: Ganancias', value: currentResults.groupA.wins, color: '#c4b5fd' },
+    { label: 'B: Pérdidas', value: currentResults.groupB.losses, color: '#f472b6' },
+    { label: 'B: Ganancias', value: currentResults.groupB.wins, color: '#f9a8d4' }
+  ];
+  const maxV = Math.max(...data.map(d => d.value));
+
+  data.forEach((d, i) => {
+    const x = pad + i * ((W - 2*pad) / 4) + 10;
+    const h = (H - 2*pad) * d.value / maxV;
+    const y = H - pad - h;
+    ctx.fillStyle = d.color;
+    ctx.fillRect(x, y, barW, h);
+    ctx.fillStyle = '#e2e8f0';
+    ctx.font = '12px Segoe UI';
+    ctx.textAlign = 'center';
+    ctx.fillText(d.value, x + barW/2, y - 6);
+    ctx.fillStyle = 'rgba(226,232,240,0.7)';
+    ctx.font = '11px Segoe UI';
+    ctx.fillText(d.label, x + barW/2, H - pad + 16);
+  });
+}
+
+function renderAct() {
+  const r = currentResults;
+  const area = document.getElementById('actArea');
+  const alpha = 0.05;
+
+  const wrSignificant = r.winRateTest.pValue < alpha;
+  const expSignificant = r.expectancyTest.pValue < alpha;
+  const bBetter = r.meanB > r.meanA;
+
+  let verdictClass, verdictIcon, verdictTitle, verdictText, lesson;
+
+  if (!wrSignificant && !expSignificant) {
+    verdictClass = 'not-significant';
+    verdictIcon = '🎲';
+    verdictTitle = 'Diferencia NO estadísticamente significativa';
+    const diffPct = ((r.winRateTest.p2 - r.winRateTest.p1) * 100).toFixed(1);
+    verdictText = `Aunque B parece ${bBetter ? 'mejor' : 'peor'} en esta muestra (Δ win rate = ${diffPct} pp), el valor p (${r.winRateTest.pValue.toFixed(4)}) es ≥ 0.05. <strong>No podemos descartar que la diferencia se deba al azar.</strong>`;
+    lesson = `<strong>💡 Lección clave:</strong> una diferencia visible en muestras pequeñas puede ser puro ruido. Antes de cambiar tu estrategia, necesitas más datos. Repite el ciclo PDCA aumentando el tamaño muestral (≥150 operaciones por grupo). No tomes decisiones sobre muestras pequeñas.`;
+  } else if (wrSignificant && bBetter) {
+    verdictClass = 'significant';
+    verdictIcon = '✅';
+    verdictTitle = 'Mejora estadísticamente significativa';
+    verdictText = `El grupo B supera a A con un valor p de ${r.expectancyTest.pValue.toFixed(4)} en expectancy. <strong>Hay evidencia sólida de que la modificación funciona.</strong>`;
+    lesson = `<strong>💡 Lección clave:</strong> cuando p < 0.05, hay menos del 5% de probabilidad de ver una diferencia tan grande solo por azar. Puedes <strong>adoptar la regla B</strong>, pero sigue monitorizándola en vivo (fase A del PDCA). Guarda el registro para futuros ciclos.`;
+  } else if (wrSignificant && !bBetter) {
+    verdictClass = 'significant';
+    verdictIcon = '⛔';
+    verdictTitle = 'Empeoramiento estadísticamente significativo';
+    verdictText = `El grupo B es <strong>peor que A</strong> de forma significativa (p = ${r.expectancyTest.pValue.toFixed(4)}). La modificación perjudica el rendimiento.`;
+    lesson = `<strong>💡 Lección clave:</strong> el test también detecta empeoramientos. <strong>Descarta la regla B</strong> y documenta por qué falló tu hipótesis. Este "fracaso" es información valiosa para el siguiente ciclo PDCA.`;
+  } else {
+    verdictClass = 'insufficient';
+    verdictIcon = '🔍';
+    verdictTitle = 'Resultado mixto: requiere más análisis';
+    verdictText = `El win rate cambia significativamente pero la expectancy no (o viceversa). Esto puede deberse a que el ratio R:R compensa (o empeora) los resultados.`;
+    lesson = `<strong>💡 Lección clave:</strong> el win rate no lo es todo. Una regla puede bajar el % de acierto pero subir la expectancy si mejora el ratio riesgo/beneficio. Analiza ambas métricas antes de decidir.`;
+  }
+
+  area.innerHTML = `
+    <div class="verdict-box ${verdictClass}">
+      <div class="verdict-title">${verdictIcon} ${verdictTitle}</div>
+      <div class="verdict-text">${verdictText}</div>
+    </div>
+
+    <div style="margin-bottom:16px">
+      <div style="font-size:12px;opacity:0.7;margin-bottom:8px;text-transform:uppercase">Decisión recomendada:</div>
+      ${getDecisionButtons()}
+    </div>
+
+    <div class="lesson">${lesson}</div>
+
+    <button class="btn btn-primary" style="margin-top:14px" onclick="nextCycle()">
+      ➡ Siguiente ciclo PDCA
+    </button>
+  `;
+
+  setPdcaStep('A');
+}
+
+function getDecisionButtons() {
+  const r = currentResults;
+  const wrSig = r.winRateTest.pValue < 0.05;
+  const expSig = r.expectancyTest.pValue < 0.05;
+  const bBetter = r.meanB > r.meanA;
+
+  if (wrSig && expSig && bBetter) {
+    return `<button class="btn btn-primary" style="background:linear-gradient(135deg,#10b981,#059669)">✅ Adoptar regla B como nueva baseline</button>`;
+  } else if (wrSig && expSig && !bBetter) {
+    return `<button class="btn btn-primary" style="background:linear-gradient(135deg,#ef4444,#dc2626)">⛔ Descartar regla B</button>`;
+  } else {
+    return `<button class="btn btn-primary" style="background:linear-gradient(135deg,#f59e0b,#d97706)">🔬 Iterar con muestra mayor</button>`;
+  }
+}
+
+function nextCycle() {
+  cycleCount++;
+  document.getElementById('cycleNum').textContent = cycleCount;
+  // La nueva regla B pasa a ser la A si fue adoptada
+  const r = currentResults;
+  if (r && r.winRateTest.pValue < 0.05 && r.expectancyTest.pValue < 0.05 && r.meanB > r.meanA) {
+    document.getElementById('ruleA').value = document.getElementById('ruleB').value;
+    document.getElementById('winRateA').value = document.getElementById('winRateB').value;
+    document.getElementById('winRateAVal').textContent = document.getElementById('winRateB').value + '%';
+    document.getElementById('rrA').value = document.getElementById('rrB').value;
+    document.getElementById('rrAVal').textContent = document.getElementById('rrB').value + ' : 1';
+  }
+  setPdcaStep('P');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function resetCycle() {
+  cycleCount = 1;
+  document.getElementById('cycleNum').textContent = 1;
+  document.getElementById('resultsArea').innerHTML = `
+    <div class="empty-state">
+      <div class="icon">🧪</div>
+      <p>Configura las reglas A y B en el panel izquierdo y pulsa <strong>"Ejecutar prueba A/B"</strong> para generar las muestras simuladas y compararlas estadísticamente.</p>
+    </div>
+  `;
+  document.getElementById('actArea').innerHTML = `
+    <div class="empty-state" style="padding:30px 10px">
+      <div class="icon">⚖️</div>
+      <p style="font-size:13px">La decisión aparecerá aquí tras el análisis estadístico.</p>
+    </div>
+  `;
+  setPdcaStep('P');
+}
+</script>
+</body>
+</html>

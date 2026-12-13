@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mi primera cuenta demo</title>
+<link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&family=Ubuntu+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--noche:#13204a;--panel:#1c2d63;--linea:#32457f;--oro:#f2b84b;--sube:#3fd6a0;--baja:#ff7268;--texto:#f6f1e6;--suave:#aab6dc}
+*{box-sizing:border-box;margin:0}
+body{background:var(--noche);color:var(--texto);font:15px/1.45 Lato,sans-serif;padding:14px}
+main{max-width:1040px;margin:auto;display:grid;gap:12px;grid-template-columns:minmax(0,1fr) 290px}
+header,.abajo{grid-column:1/-1}
+header{display:flex;flex-wrap:wrap;gap:8px 28px;align-items:end;border-bottom:3px solid var(--oro);padding-bottom:10px}
+h1{font-size:26px;font-weight:900;margin-right:auto}
+h2{font-size:15px;margin-bottom:8px;color:var(--oro)}
+.dato{color:var(--suave);font-size:13px}
+.dato b{display:block;font:700 22px 'Ubuntu Mono',monospace;color:var(--texto)}
+section,aside{background:var(--panel);border-radius:14px;padding:12px}
+canvas{width:100%;height:340px;display:block}
+.fila{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+label{display:block;font-size:13px;color:var(--suave);margin-bottom:8px}
+input,select{width:100%;margin-top:3px;background:var(--noche);color:var(--texto);border:1px solid var(--linea);border-radius:8px;padding:7px;font:16px 'Ubuntu Mono',monospace}
+.dos{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+button{cursor:pointer;border:0;border-radius:9px;padding:8px 12px;font:700 14px Lato,sans-serif;background:var(--linea);color:var(--texto)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--oro)}
+button:disabled{opacity:.4;cursor:default}
+.compra,.venta{flex:1;padding:13px;font-size:16px;color:var(--noche)}
+.compra{background:var(--sube)}.venta{background:var(--baja)}
+.modo{display:grid;grid-template-columns:1fr 1fr;background:var(--noche);border-radius:10px;padding:3px;margin-bottom:10px}
+.modo button{background:none}.modo .on{background:var(--oro);color:var(--noche)}
+#riesgo{font-size:13px;margin:2px 0 10px}
+#aviso{min-height:22px;margin-top:8px;color:var(--oro)}
+.abajo{display:grid;gap:12px;grid-template-columns:1fr 2fr}
+li{list-style:none;padding:3px 0 3px 26px;position:relative;color:var(--suave)}
+li:before{content:"○";position:absolute;left:4px}
+li.ok{color:var(--texto)}li.ok:before{content:"✔";color:var(--sube)}
+.tabla{overflow:auto;max-height:200px}
+table{width:100%;border-collapse:collapse;font:14px 'Ubuntu Mono',monospace}
+td,th{text-align:left;padding:4px 6px;border-bottom:1px solid var(--linea);white-space:nowrap}
+.g{color:var(--sube)!important}.p{color:var(--baja)!important}
+@media(max-width:720px){main,.abajo{grid-template-columns:minmax(0,1fr)}canvas{height:260px}}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <h1>Mi primera cuenta demo</h1>
+  <div class="dato">Saldo virtual<b id="saldo"></b></div>
+  <div class="dato">Equidad<b id="equidad"></b></div>
+  <div class="dato">Resultado abierto<b id="abierto"></b></div>
+  <div class="dato">Costo de condiciones reales<b id="costo"></b></div>
+</header>
+
+<section>
+  <div class="fila" style="margin-bottom:8px">
+    <strong>EUR/USD simulado</strong><span id="precio" style="font:700 18px 'Ubuntu Mono';color:var(--oro);margin-right:auto"></span>
+    <button id="pausa">Pausar</button>
+    <button id="vel">Velocidad ×1</button>
+    <button id="reset">Reiniciar</button>
+  </div>
+  <canvas id="g" role="img" aria-label="Gráfico de velas del precio simulado"></canvas>
+  <div id="aviso" aria-live="polite">Define tu stop-loss y tu take-profit, y abre tu primera operación.</div>
+</section>
+
+<aside>
+  <div class="modo">
+    <button id="mDemo" class="on">Demo ideal</button>
+    <button id="mReal">Condiciones reales</button>
+  </div>
+  <div class="dos">
+    <label>Lotes<input id="lotes" type="number" value="0.20" min="0.01" max="5" step="0.01"></label>
+    <label>Tipo de orden<select id="tipo"><option value="m">A mercado</option><option value="l">Limitada (10 pips)</option></select></label>
+    <label>Stop-loss (pips)<input id="sl" type="number" value="20" min="0"></label>
+    <label>Take-profit (pips)<input id="tp" type="number" value="40" min="0"></label>
+  </div>
+  <label>¿Por qué entras?<select id="motivo"><option>Sigo la tendencia</option><option>Rompió un nivel</option><option>Rebote en soporte o resistencia</option><option>Corazonada</option></select></label>
+  <div id="riesgo"></div>
+  <div class="fila"><button class="compra" id="compra">Comprar</button><button class="venta" id="venta">Vender</button></div>
+  <div class="fila" style="margin-top:10px">
+    <button id="cerrar">Cerrar</button>
+    <button id="parcial">Cerrar 50 %</button>
+    <button id="be">Stop a la entrada</button>
+  </div>
+</aside>
+
+<div class="abajo">
+  <section><h2>Retos de práctica</h2><ul id="retos"></ul></section>
+  <section><h2>Diario de operaciones</h2>
+    <div class="tabla"><table><thead><tr><th>Tipo</th><th>Lotes</th><th>Motivo</th><th>Salida</th><th>Resultado</th></tr></thead><tbody id="diario"></tbody></table></div>
+    <p id="resumen" class="dato" style="margin-top:8px">Aún no hay operaciones cerradas.</p>
+  </section>
+</div>
+</main>
+<script>
+const $=id=>document.getElementById(id), PIP=0.0001, VALOR=10;
+const RETOS=['Abre una operación con stop-loss y take-profit','Haz un cierre parcial','Lleva el stop al precio de entrada','Opera en condiciones reales','Completa 5 operaciones'];
+let velas,precio,deriva,tics,saldo,costo,pos,orden,hist,hechos,real=false,pausa=false,vel=1,reloj;
+
+const azar=()=>Math.sqrt(-2*Math.log(Math.random()||1e-9))*Math.cos(2*Math.PI*Math.random());
+const spread=()=>real?1.5*PIP:0;
+const desliz=()=>real?Math.random()*2*PIP:0;
+const dinero=v=>(v<0?'−$':'$')+Math.abs(v).toLocaleString('es-CO',{minimumFractionDigits:2,maximumFractionDigits:2});
+const salidaEn=p=>p.dir>0?precio:precio+p.spread;
+const ganancia=(p,s,l=p.lotes)=>(s-p.entrada)*p.dir/PIP*VALOR*l;
+const aviso=t=>$('aviso').textContent=t;
+const reto=i=>{hechos[i]=true;$('retos').innerHTML=RETOS.map((r,k)=>`<li class="${hechos[k]?'ok':''}">${r}</li>`).join('')};
+
+function mover(){
+  if(Math.random()<.015) deriva=azar()*.25*PIP;
+  precio+=deriva+azar()*1.2*PIP;
+  let v=velas[velas.length-1];
+  if(tics++%8===0){v={o:v.c,h:v.c,l:v.c,c:v.c};velas.push(v);if(velas.length>60)velas.shift()}
+  v.c=precio;v.h=Math.max(v.h,precio);v.l=Math.min(v.l,precio);
+}
+function reiniciar(){
+  precio=1.105;deriva=0;tics=0;velas=[{o:precio,h:precio,l:precio,c:precio}];
+  for(let i=0;i<360;i++)mover();
+  saldo=10000;costo=0;pos=orden=null;hist=[];hechos=[];
+  $('retos').innerHTML=RETOS.map(r=>`<li>${r}</li>`).join('');
+  aviso('Cuenta nueva con $10.000 virtuales.');pintar();
+}
+function abrir(dir){
+  const lotes=+$('lotes').value, sl=Math.max(0,+$('sl').value), tp=Math.max(0,+$('tp').value);
+  if(!(lotes>=.01&&lotes<=5)) return aviso('Escribe un tamaño entre 0,01 y 5 lotes.');
+  const o={dir,lotes,sl,tp,motivo:$('motivo').value};
+  if($('tipo').value==='l'){
+    o.nivel=precio-dir*10*PIP;orden=o;
+    aviso(`Orden limitada en ${o.nivel.toFixed(5)}. Se activa si el precio llega allí.`);
+  } else ejecutar(o,precio+(dir>0?spread():0)+dir*desliz());
+  pintar();
+}
+function ejecutar(o,entrada){
+  const sp=spread(), ideal=o.nivel??precio;
+  pos={...o,entrada,spread:sp,real,stop:o.sl?entrada-o.dir*o.sl*PIP:null,obj:o.tp?entrada+o.dir*o.tp*PIP:null};
+  costo+=Math.max(0,(entrada-ideal)*o.dir/PIP*VALOR*o.lotes);
+  orden=null;
+  if(o.sl&&o.tp)reto(0);
+  if(real)reto(3);
+  aviso(`${o.dir>0?'Compra':'Venta'} abierta en ${entrada.toFixed(5)}.`);
+}
+function cerrar(salida,razon,parte=1){
+  if(!pos)return;
+  let l=parte<1?Math.round(pos.lotes*parte*100)/100:pos.lotes;
+  if(l<.01)return aviso('La posición es muy pequeña para dividirla.');
+  const g=ganancia(pos,salida,l);
+  saldo+=g;hist.unshift({dir:pos.dir,l,motivo:pos.motivo,razon,g});
+  pos.lotes=Math.round((pos.lotes-l)*100)/100;
+  if(parte<1)reto(1);
+  if(pos.lotes<.01)pos=null;
+  if(hist.length>=5)reto(4);
+  aviso(`${razon}: ${dinero(g)}`);
+}
+function cerrarMercado(razon,parte){
+  if(!pos)return;
+  const d=desliz();costo+=d/PIP*VALOR*pos.lotes*parte;
+  cerrar(salidaEn(pos)-pos.dir*d,razon,parte);pintar();
+}
+function revisar(){
+  if(orden&&(precio-orden.nivel)*orden.dir<=0) ejecutar(orden,orden.nivel+(orden.dir>0?spread():0));
+  if(!pos)return;
+  const s=salidaEn(pos);
+  if(pos.stop&&(s-pos.stop)*pos.dir<=0){
+    const d=pos.real?Math.random()*3*PIP:0;costo+=d/PIP*VALOR*pos.lotes;
+    cerrar(pos.stop-pos.dir*d,'Stop-loss');
+  } else if(pos.obj&&(s-pos.obj)*pos.dir>=0) cerrar(pos.obj,'Take-profit');
+}
+function grafico(){
+  const c=$('g'),r=devicePixelRatio||1,W=c.clientWidth,H=c.clientHeight;
+  c.width=W*r;c.height=H*r;
+  const x=c.getContext('2d');x.scale(r,r);x.font="12px 'Ubuntu Mono',monospace";
+  const niveles=[];
+  if(pos)niveles.push([pos.entrada,'#f2b84b','Entrada'],[pos.stop,'#ff7268','Stop'],[pos.obj,'#3fd6a0','Objetivo']);
+  if(orden)niveles.push([orden.nivel,'#f6f1e6','Limitada']);
+  const vals=velas.flatMap(v=>[v.h,v.l]).concat(niveles.map(n=>n[0]).filter(Boolean));
+  const max=Math.max(...vals)+3*PIP,min=Math.min(...vals)-3*PIP,ancho=W-62;
+  const y=p=>(max-p)/(max-min)*H, paso=ancho/60;
+  x.strokeStyle='#32457f';x.fillStyle='#aab6dc';
+  for(let i=1;i<6;i++){const p=min+(max-min)*i/6;x.beginPath();x.moveTo(0,y(p));x.lineTo(ancho,y(p));x.stroke();x.fillText(p.toFixed(4),ancho+8,y(p)+4)}
+  velas.forEach((v,i)=>{
+    const cx=i*paso+paso/2;
+    x.fillStyle=x.strokeStyle=v.c>=v.o?'#3fd6a0':'#ff7268';
+    x.beginPath();x.moveTo(cx,y(v.h));x.lineTo(cx,y(v.l));x.stroke();
+    x.fillRect(cx-paso*.33,y(Math.max(v.o,v.c)),paso*.66,Math.max(1,Math.abs(y(v.o)-y(v.c))));
+  });
+  niveles.forEach(([p,col,n])=>{
+    if(!p)return;
+    x.strokeStyle=x.fillStyle=col;x.setLineDash([6,4]);x.beginPath();x.moveTo(0,y(p));x.lineTo(ancho,y(p));x.stroke();x.setLineDash([]);
+    x.fillText(n+' '+p.toFixed(5),6,y(p)-4);
+  });
+}
+function pintar(){
+  const ab=pos?ganancia(pos,salidaEn(pos)):0;
+  $('saldo').textContent=dinero(saldo);$('equidad').textContent=dinero(saldo+ab);
+  $('abierto').textContent=dinero(ab);$('abierto').className=ab>0?'g':ab<0?'p':'';
+  $('costo').textContent=dinero(costo);$('precio').textContent=precio.toFixed(5);
+  const sl=+$('sl').value, pct=sl*VALOR*(+$('lotes').value)/saldo*100;
+  $('riesgo').textContent=sl>0?`Arriesgas ${dinero(pct*saldo/100)} (${pct.toFixed(1)} % del saldo)${pct>2?'. Es más del 2 %: reduce los lotes.':'.'}`:'Sin stop-loss, la pérdida no tiene límite definido.';
+  $('riesgo').className=sl>0&&pct<=2?'g':'p';
+  $('compra').disabled=$('venta').disabled=!!(pos||orden);
+  $('parcial').disabled=$('be').disabled=!pos;
+  $('cerrar').disabled=!(pos||orden);$('cerrar').textContent=orden?'Cancelar orden':'Cerrar';
+  $('diario').innerHTML=hist.map(h=>`<tr><td>${h.dir>0?'Compra':'Venta'}</td><td>${h.l.toFixed(2)}</td><td>${h.motivo}</td><td>${h.razon}</td><td class="${h.g>=0?'g':'p'}">${dinero(h.g)}</td></tr>`).join('');
+  const n=hist.length;
+  $('resumen').textContent=n?`${n} cierres, ${Math.round(hist.filter(h=>h.g>0).length/n*100)} % con ganancia, resultado total ${dinero(saldo-10000)}.`:'Aún no hay operaciones cerradas.';
+  grafico();
+}
+function correr(){clearInterval(reloj);reloj=setInterval(()=>{if(!pausa){mover();revisar();pintar()}},280/vel)}
+
+$('compra').onclick=()=>abrir(1);
+$('venta').onclick=()=>abrir(-1);
+$('cerrar').onclick=()=>{if(orden){orden=null;aviso('Orden cancelada.');pintar()}else cerrarMercado('Cierre manual',1)};
+$('parcial').onclick=()=>cerrarMercado('Cierre parcial',.5);
+$('be').onclick=()=>{
+  if((salidaEn(pos)-pos.entrada)*pos.dir<=0)return aviso('Primero la operación debe ir en ganancia.');
+  pos.stop=pos.entrada;reto(2);aviso('Stop movido al precio de entrada.');pintar();
+};
+$('pausa').onclick=e=>{pausa=!pausa;e.target.textContent=pausa?'Continuar':'Pausar'};
+$('vel').onclick=e=>{vel=vel===1?3:1;e.target.textContent='Velocidad ×'+vel;correr()};
+$('reset').onclick=reiniciar;
+['sl','lotes'].forEach(i=>$(i).oninput=pintar);
+[['mDemo',false],['mReal',true]].forEach(([id,v])=>$(id).onclick=()=>{
+  real=v;$('mDemo').classList.toggle('on',!v);$('mReal').classList.toggle('on',v);
+  aviso(v?'Ahora hay spread de 1,5 pips y deslizamiento. Se aplica a las órdenes nuevas.':'Demo ideal: sin spread ni deslizamiento.');
+});
+reiniciar();correr();
+</script>
+</body>
+</html>

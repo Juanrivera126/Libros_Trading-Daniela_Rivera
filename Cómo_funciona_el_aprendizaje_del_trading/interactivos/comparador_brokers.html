@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Elige tu bróker</title>
+<link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&family=Ubuntu+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--noche:#13204a;--panel:#1c2d63;--linea:#32457f;--oro:#f2b84b;--sube:#3fd6a0;--baja:#ff7268;--texto:#f6f1e6;--suave:#aab6dc}
+*{box-sizing:border-box;margin:0}
+body{background:var(--noche);color:var(--texto);font:15px/1.45 Lato,sans-serif;padding:14px}
+main{max-width:1040px;margin:auto;display:grid;gap:12px}
+h1{font-size:26px;font-weight:900;border-bottom:3px solid var(--oro);padding-bottom:8px}
+h2{font-size:17px;color:var(--oro);margin-bottom:8px}
+h3{font-size:17px}
+section{background:var(--panel);border-radius:14px;padding:14px}
+.controles{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:4px 22px}
+label.r{display:block;color:var(--suave);font-size:14px}
+label.r b{float:right;color:var(--texto);font-family:'Ubuntu Mono',monospace}
+input[type=range]{width:100%;accent-color:var(--oro)}
+.lista{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}
+article{background:var(--noche);border:2px solid var(--linea);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:8px}
+article.primero{border-color:var(--oro)}
+.puesto{display:flex;justify-content:space-between;align-items:baseline}
+.puesto span{font:700 26px 'Ubuntu Mono',monospace;color:var(--oro)}
+.barra{height:8px;background:var(--linea);border-radius:5px;overflow:hidden}
+.barra i{display:block;height:100%;background:var(--oro)}
+dl{display:grid;grid-template-columns:1fr auto;gap:2px 8px;font-size:14px}
+dt{color:var(--suave)}dd{text-align:right;font-family:'Ubuntu Mono',monospace}
+.frase{display:block;width:100%;text-align:left;margin-top:6px;background:none;border:1px dashed var(--linea);font-weight:400}
+.frase.marcada{border:1px solid var(--oro);background:#f2b84b26}
+.frase.bien{border:1px solid var(--baja);background:#ff726826}
+.frase small{display:block;color:var(--suave);margin-top:3px}
+button{cursor:pointer;border:0;border-radius:9px;padding:8px 12px;font:700 14px Lato,sans-serif;background:var(--linea);color:var(--texto)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--oro)}
+.oro{background:var(--oro);color:var(--noche)}
+article>.oro{margin-top:auto}
+#dictamen,#marcador{margin-top:10px;min-height:22px}
+.g{color:var(--sube)}.p{color:var(--baja)}
+</style>
+</head>
+<body>
+<main>
+<h1>Elige tu bróker</h1>
+<p>Cuatro brókeres inventados compiten por tu dinero. Describe cómo operas, decide qué te importa, investiga sus anuncios y elige.</p>
+
+<section><h2>1. Cómo vas a operar</h2><div class="controles" id="perfil"></div></section>
+<section><h2>2. Qué te importa más</h2><div class="controles" id="pesos"></div></section>
+
+<section>
+  <h2>3. Comparación</h2>
+  <div class="lista" id="ranking" aria-live="polite"></div>
+  <div id="dictamen" aria-live="polite"></div>
+</section>
+
+<section>
+  <h2>4. Detecta las señales de alerta</h2>
+  <p style="margin-bottom:10px">Marca las frases que te harían desconfiar y luego revisa tus respuestas.</p>
+  <div class="lista" id="anuncios"></div>
+  <div style="margin-top:12px;display:flex;gap:8px"><button class="oro" id="revisar">Revisar respuestas</button><button id="borrar">Empezar de nuevo</button></div>
+  <div id="marcador" aria-live="polite"></div>
+</section>
+
+<p style="color:var(--suave);font-size:13px">Brókeres, reguladores y tarifas son ficticios. Antes de abrir una cuenta real en Colombia, consulta la información de la Superintendencia Financiera y verifica el registro de la entidad en la página de su regulador.</p>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const PERFIL=[['ops','Operaciones al mes',1,200,20],['lotes','Lotes por operación',0.01,2,0.2,0.01],['noches','Noches abierta (promedio)',0,10,1],['retiros','Retiros al año',0,12,2]];
+const PESOS=[['reg','Regulación y seguridad',8],['cos','Costos',6],['pla','Plataforma',5],['sop','Soporte',4]];
+// spread en pips, comisión y swap en USD por lote, custodia mensual, costo por retiro
+const B=[
+{n:'Andes Markets',t:'Creador de mercado',r:'Primer nivel',reg:9,pla:8,sop:8,sp:1.4,com:0,sw:6,cu:0,re:0,
+ f:[['Fondos de clientes en cuentas segregadas.',0,'Es una protección habitual de un bróker regulado.'],['El 74 % de las cuentas minoristas pierde dinero con CFD.',0,'Advertir el riesgo con claridad es buena señal.'],['Somos la contraparte de sus operaciones.',0,'Es un posible conflicto de interés, pero lo declaran. Vigila la ejecución.']]},
+{n:'Nodo ECN',t:'ECN/STP',r:'Primer nivel',reg:9,pla:9,sop:6,sp:0.2,com:7,sw:5,cu:5,re:5,
+ f:[['Cobramos comisión fija por lote y custodia mensual.',0,'Son costos informados de antemano.'],['Licencia verificable en el registro público del regulador.',0,'Aun así, compruébalo tú en ese registro.'],['No garantizamos ganancias ni precios sin deslizamiento.',0,'Es una afirmación realista.']]},
+{n:'Bahía Trade',t:'Creador de mercado',r:'Registro extraterritorial',reg:4,pla:6,sop:5,sp:0.9,com:0,sw:9,cu:0,re:25,
+ f:[['Registrados en una isla con supervisión simplificada.',1,'La protección al inversor suele ser débil o nula.'],['Apalancamiento de hasta 1:1000.',1,'Multiplica las pérdidas tanto como las ganancias.'],['Gráficos con indicadores básicos.',0,'Es una limitación, no un indicio de fraude.']]},
+{n:'Cóndor Profit FX',t:'No informa',r:'Sin regulación',reg:0,pla:7,sop:9,sp:0,com:0,sw:0,cu:0,re:0,
+ f:[['Rentabilidad garantizada del 15 % mensual.',1,'Nadie puede garantizar rendimientos en los mercados.'],['Deposita hoy: el bono del 100 % vence en una hora.',1,'La urgencia busca que decidas sin verificar.'],['Tu asesor personal operará por ti desde su celular.',1,'Ceder el control de la cuenta es un riesgo grave.'],['Para retirar debes pagar primero un impuesto de liberación.',1,'Es una táctica frecuente para sacar más dinero.']]}
+];
+const v={},w={};let revisado=false,marcas=new Set(),elegido=null;
+
+function deslizadores(caja,datos,destino){
+  datos.forEach(d=>{
+    const [k,nombre]=d, esPeso=destino===w;
+    const min=esPeso?0:d[2],max=esPeso?10:d[3],ini=esPeso?d[2]:d[4],paso=esPeso?1:d[5]||1;
+    destino[k]=ini;
+    $(caja).insertAdjacentHTML('beforeend',`<label class="r">${nombre}<b id="v_${k}">${ini}</b><input type="range" id="${k}" min="${min}" max="${max}" step="${paso}" value="${ini}"></label>`);
+    $(k).oninput=e=>{destino[k]=+e.target.value;$('v_'+k).textContent=e.target.value;pintar()};
+  });
+}
+function costo(b){
+  const n=v.ops*12;
+  return n*v.lotes*(b.sp*10+b.com+b.sw*v.noches)+b.cu*12+b.re*v.retiros;
+}
+const usd=x=>'$'+Math.round(x).toLocaleString('es-CO');
+
+function pintar(){
+  const costos=B.map(costo), minimo=Math.min(...costos), suma=w.reg+w.cos+w.pla+w.sop||1;
+  const lista=B.map((b,i)=>{
+    const cos=10*(minimo+100)/(costos[i]+100);
+    return {b,i,c:costos[i],nota:(w.reg*b.reg+w.cos*cos+w.pla*b.pla+w.sop*b.sop)/suma};
+  }).sort((a,z)=>z.nota-a.nota);
+  $('ranking').innerHTML=lista.map((x,k)=>`<article class="${k?'':'primero'}">
+    <div class="puesto"><h3>${k+1}. ${x.b.n}</h3><span>${x.nota.toFixed(1)}</span></div>
+    <div class="barra"><i style="width:${x.nota*10}%"></i></div>
+    <dl><dt>Costo anual anunciado</dt><dd>${usd(x.c)}</dd><dt>Regulación</dt><dd>${x.b.r}</dd><dt>Modelo</dt><dd>${x.b.t}</dd><dt>Spread</dt><dd>${x.b.sp} pips</dd><dt>Comisión por lote</dt><dd>$${x.b.com}</dd><dt>Plataforma / soporte</dt><dd>${x.b.pla} / ${x.b.sop}</dd></dl>
+    <button class="oro" data-i="${x.i}">Elegir este bróker</button></article>`).join('');
+  dictamen();
+}
+function dictamen(){
+  if(elegido===null)return;
+  const b=B[elegido];
+  const t=[
+    `Buena base: regulación fuerte y sin comisión por lote. Con tu perfil costaría ${usd(costo(b))} al año. Revisa que la ejecución no se vea afectada por el conflicto de interés.`,
+    `Buena base: regulación fuerte y ejecución ECN. Con tu perfil costaría ${usd(costo(b))} al año. La custodia pesa más si operas poco.`,
+    'Cuidado: la supervisión es débil. Si hay un problema, recuperar tu dinero puede ser muy difícil. Además, retirar es caro.',
+    'Alto riesgo de fraude. Sus costos de cero no sirven de nada si no puedes retirar tu dinero.'
+  ][elegido];
+  $('dictamen').innerHTML=`<b class="${elegido<2?'g':'p'}">${b.n}.</b> ${t}`;
+}
+function anuncios(){
+  $('anuncios').innerHTML=B.map((b,i)=>`<article><h3>${b.n}</h3><div>${b.f.map((f,j)=>{
+    const id=i+'-'+j, m=marcas.has(id), clase=revisado?(f[1]?'bien':''):(m?'marcada':'');
+    const nota=revisado?`<small>${f[1]?'Alerta':'No es alerta'}${m===!!f[1]?', acertaste':', fallaste'}. ${f[2]}</small>`:'';
+    return `<button class="frase ${clase}" data-f="${id}" aria-pressed="${m}">${f[0]}${nota}</button>`}).join('')}</div></article>`).join('');
+}
+$('ranking').onclick=e=>{const i=e.target.dataset.i;if(i!==undefined){elegido=+i;dictamen()}};
+$('anuncios').onclick=e=>{
+  const f=e.target.closest('[data-f]');if(!f||revisado)return;
+  const id=f.dataset.f;marcas.has(id)?marcas.delete(id):marcas.add(id);anuncios();
+  document.querySelector(`[data-f="${id}"]`).focus();
+};
+$('revisar').onclick=()=>{
+  revisado=true;anuncios();
+  let alertas=0,halladas=0,falsas=0;
+  B.forEach((b,i)=>b.f.forEach((f,j)=>{const m=marcas.has(i+'-'+j);if(f[1]){alertas++;if(m)halladas++}else if(m)falsas++}));
+  $('marcador').innerHTML=`<b>Detectaste ${halladas} de ${alertas} señales de alerta y marcaste ${falsas} de más.</b>`;
+};
+$('borrar').onclick=()=>{revisado=false;marcas.clear();$('marcador').textContent='';anuncios()};
+deslizadores('perfil',PERFIL,v);deslizadores('pesos',PESOS,w);
+pintar();anuncios();
+</script>
+</body>
+</html>
