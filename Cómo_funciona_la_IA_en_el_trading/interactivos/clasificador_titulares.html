@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>¿Buena o mala noticia?</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700&family=Figtree:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#ffd84d;--card:#fffdf5;--ink:#24123a;--pos:#0b7a4b;--neu:#57607a;--neg:#c22f3d;--mark:#24123a1a}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#24123a;--card:#37204f;--ink:#fff3c4;--pos:#4ade9b;--neu:#b8c0dc;--neg:#ff8089;--mark:#ffffff22}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;padding:16px}
+main{max-width:620px;margin:auto}
+h1,h2{font-family:Fraunces,Georgia,serif;line-height:1.15;margin:8px 0}
+h1{font-size:clamp(2rem,8vw,3.2rem)}
+#card{background:var(--card);border-radius:28px 6px;padding:24px;box-shadow:0 10px 0 var(--ink);transition:transform .35s,opacity .35s;margin:14px 0 24px}
+#card.out{transform:translateX(60px) rotate(4deg);opacity:0}
+#head{font-size:clamp(1.35rem,5vw,1.9rem);min-height:3.5em}
+mark{background:var(--mark);color:inherit;border-bottom:4px solid;border-radius:4px;padding:0 3px}
+mark.p{color:var(--pos)}mark.n{color:var(--neg)}
+.btns{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+button{font:700 1rem Figtree,system-ui,sans-serif;border:3px solid var(--c,var(--ink));color:var(--c,var(--ink));background:var(--card);border-radius:99px;padding:12px 6px;cursor:pointer}
+button:hover:enabled{background:var(--c,var(--ink));color:var(--card)}
+button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:4px solid var(--ink);outline-offset:3px}
+#res p{margin:8px 0}
+#dots{display:flex;gap:5px}#dots i{flex:1;height:8px;border-radius:8px;background:var(--mark)}#dots i.done{background:var(--ink)}
+input{width:100%;font:inherit;padding:12px;border-radius:12px;border:3px solid var(--ink);background:var(--card);color:var(--ink)}
+section{margin-top:30px}
+</style>
+</head>
+<body>
+<main>
+<h1>¿Buena o mala noticia?</h1>
+<p>Clasifica diez titulares de empresas inventadas según lo que sugieren para la empresa. Después compara tu lectura con la de una máquina que cuenta palabras.</p>
+<div id="dots" aria-hidden="true"></div>
+<div id="card">
+<h2 id="head"></h2>
+<div class="btns">
+<button style="--c:var(--neg)" data-v="-1">Negativa</button>
+<button style="--c:var(--neu)" data-v="0">Neutral</button>
+<button style="--c:var(--pos)" data-v="1">Positiva</button>
+</div>
+<div id="res" aria-live="polite"></div>
+</div>
+<section>
+<h2>Intenta engañar a la máquina</h2>
+<input id="own" placeholder="Escribe un titular, por ejemplo: No habrá crisis" aria-label="Tu propio titular">
+<p id="ownres" aria-live="polite"></p>
+</section>
+<p><small>Este contador de palabras es un método sencillo, no un modelo de lenguaje. Los modelos de lenguaje entienden mejor el contexto, pero también se equivocan. Titulares y precios son ficticios y no constituyen una recomendación de inversión.</small></p>
+</main>
+<script>
+const $=id=>document.getElementById(id),B=[...document.querySelectorAll("[data-v]")];
+const T=[
+["Nubo Andina reporta ganancias récord en el trimestre",1,3.1,"Un caso directo: las palabras y el contexto coinciden."],
+["Cafetera Sol cae tras retirar un lote defectuoso",-1,-4.2,"También es claro: hay un problema y la acción cae."],
+["TransRío anuncia su reunión anual de accionistas",0,.1,"Es un trámite. No toda noticia trae una señal."],
+["Voltia reduce sus pérdidas a la mitad",1,2.4,"“Pérdidas” suena mal, pero reducirlas es una mejora."],
+["Genial: la app de PagaYa se cae justo el día de pago",-1,-3.5,"Es ironía. “Genial” no es un elogio."],
+["Minera Alto no logra crecer este año",-1,-2,"La negación cambia el sentido de “logra” y “crecer”."],
+["AgroLima gana menos de lo que esperaba el mercado",-1,-5,"Importa la expectativa: ganar menos de lo previsto decepciona."],
+["Nubo Andina sube sus ventas, como todos esperaban",1,-1.8,"La noticia es buena, pero el precio bajó: quizá ya estaba descontada."],
+["Regulador cierra investigación contra Voltia sin sanciones",1,2.7,"“Sin sanciones” es un alivio."],
+["¡Todos compran TransRío! Va a explotar, dice un usuario anónimo",1,-6,"El tono es eufórico, pero la fuente no es confiable. El sentimiento no mide la verdad."]];
+const POS=["gananci","gana","récord","sube","crec","logr","compr","explot","genial","excelente","mejor"],NEG=["pérdid","cae","caída","defect","sanci","crisis","fraude","baja","quiebra"];
+const NAME={"-1":"negativa",0:"neutral",1:"positiva"};
+function read(text){
+ let score=0,flip=0;
+ const esc=text.replace(/[&<>"]/g,c=>`&#${c.charCodeAt(0)};`);
+ const html=esc.split(/(&#\d+;|[^\p{L}&#;]+)/u).map(w=>{
+  const l=w.toLowerCase();
+  if(l=="no"||l=="sin"){flip=4;return w}
+  if(!/\p{L}/u.test(l))return w;
+  let v=POS.some(s=>l.startsWith(s))?1:NEG.some(s=>l.startsWith(s))?-1:0;
+  if(flip){flip--;v=-v}
+  score+=v;
+  return v?`<mark class="${v>0?"p":"n"}">${w}</mark>`:w;
+ }).join("");
+ return{s:Math.sign(score),html};
+}
+let i=0,me=0,bot=0,price=0;
+function show(){
+ $("card").classList.remove("out");
+ $("dots").innerHTML=T.map((_,k)=>`<i class="${k<i?"done":""}"></i>`).join("");
+ if(i==T.length){
+  $("head").textContent="Tu resultado";B.forEach(b=>b.hidden=true);
+  $("res").innerHTML=`<p><b>Tú:</b> ${me} de 10 coincidencias con la lectura en contexto.<br><b>Contador de palabras:</b> ${bot} de 10.<br><b>Sentimiento en contexto y precio en la misma dirección:</b> ${price} de 9 noticias no neutrales.</p><p><b>Para discutir:</b> aunque clasifiques bien una noticia, ¿qué más necesitarías saber antes de decidir una operación?</p><button id="again">Jugar de nuevo</button>`;
+  $("again").onclick=()=>{i=me=bot=price=0;B.forEach(b=>b.hidden=false);show()};
+  return;
+ }
+ $("head").textContent=T[i][0];$("res").innerHTML="";B.forEach(b=>b.disabled=false);
+}
+B.forEach(b=>b.onclick=()=>{
+ const[text,ref,move,why]=T[i],m=read(text),v=+b.dataset.v;
+ me+=v==ref;bot+=m.s==ref;price+=ref!=0&&Math.sign(move)==ref;
+ B.forEach(x=>x.disabled=true);
+ $("head").innerHTML=m.html;
+ $("res").innerHTML=`<p><b>Tú:</b> ${NAME[v]}. <b>Máquina:</b> ${NAME[m.s]}. <b>En contexto:</b> ${NAME[ref]}.</p><p>${why}</p><p>Precio después del titular: <b style="color:var(--${move>=0?"pos":"neg"})">${move>0?"▲ +":"▼ "}${String(move).replace(".",",")} %</b></p><button id="next">${i==9?"Ver resultado":"Siguiente titular"}</button>`;
+ $("next").onclick=()=>{$("card").classList.add("out");setTimeout(()=>{i++;show()},350)};
+});
+$("own").oninput=e=>{
+ const m=read(e.target.value);
+ $("ownres").innerHTML=e.target.value?`${m.html}<br><b>La máquina lee: ${NAME[m.s]}.</b>`:"";
+};
+show();
+</script>
+</body>
+</html>

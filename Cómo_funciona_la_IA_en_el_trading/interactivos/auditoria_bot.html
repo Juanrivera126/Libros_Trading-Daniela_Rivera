@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>¿Este bot es tan bueno como parece?</title>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400;62..125,800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#f2f1f7;--card:#fff;--ink:#17153a;--soft:#595778;--ad:#2338d8;--adink:#fff;--gold:#ffdf3d;--line:#2338d8;--ref:#c4620a}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#100f24;--card:#1d1b3a;--ink:#efeeff;--soft:#b2b0d4;--line:#8c9bff;--ref:#ffa048}}
+*{box-sizing:border-box}
+body{margin:0;padding:16px;background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif}
+main{max-width:760px;margin:auto}
+h1{font-size:clamp(1.8rem,7vw,3rem);font-stretch:75%;line-height:1.02;margin:6px 0 14px}
+#ad{background:var(--ad);color:var(--adink);text-align:center;border-radius:20px;padding:22px 12px;transition:filter .5s,transform .5s}
+#big{font-size:clamp(3.4rem,18vw,7rem);font-weight:800;font-stretch:65%;color:var(--gold);line-height:1;font-variant-numeric:tabular-nums}
+.stamp{display:inline-block;border:4px solid var(--gold);border-radius:8px;padding:2px 12px;margin-top:8px;font-weight:800;transform:rotate(-3deg)}
+.tests{display:grid;gap:8px;margin:14px 0}
+.tests button{font:inherit;text-align:left;background:var(--card);color:var(--ink);border:2px solid var(--line);border-radius:12px;padding:12px;cursor:pointer}
+.tests button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button:focus-visible{outline:3px solid var(--ref);outline-offset:2px}
+canvas{width:100%;display:block;background:var(--card);border-radius:14px}
+#say{font-weight:800;min-height:4.5em}
+#new{font:inherit;font-weight:800;background:none;color:var(--ink);border:2px solid var(--ink);border-radius:99px;padding:9px 18px;cursor:pointer}
+input{width:100%;accent-color:var(--line)}
+small{color:var(--soft)}
+</style>
+</head>
+<body>
+<main>
+<h1>¿Este bot es tan bueno como parece?</h1>
+<div id="ad"><div>TurboBot promete</div><div id="big"></div><div id="sub"></div><div class="stamp" id="stamp"></div></div>
+<p><label>¿Cuánto confiarías en él? <b id="tv">70 %</b><input type="range" id="trust" value="70"></label></p>
+<p>Somételo a estas pruebas. Puedes activarlas en cualquier orden.</p>
+<div class="tests">
+<button id="t0" aria-pressed="false"><b>Quitarle información del futuro.</b> Que decida solo con precios ya conocidos.</button>
+<button id="t1" aria-pressed="false"><b>Cobrarle comisiones.</b> 0,2 % por cada compra o venta.</button>
+<button id="t2" aria-pressed="false"><b>Darle datos nuevos.</b> 250 días que nadie usó para ajustarlo.</button>
+</div>
+<canvas id="cv" height="240" aria-label="Capital del bot comparado con comprar y mantener"></canvas>
+<small>Línea continua: el bot. Línea punteada: comprar y no hacer nada. Ambos empiezan con $100.</small>
+<p id="stats"></p>
+<p id="say" aria-live="polite"></p>
+<button id="new">Auditar otro bot</button>
+<p><small>Mercado simulado al azar, sin ningún patrón que aprovechar. El vendedor probó muchas configuraciones y solo muestra la que mejor salió. Ejercicio educativo, no es asesoría financiera.</small></p>
+</main>
+<script>
+const $=id=>document.getElementById(id),on=[0,0,0];
+let p,best,shown=0,raf,used=new Set();
+const gauss=()=>Math.sqrt(-2*Math.log(1-Math.random()))*Math.cos(6.283*Math.random());
+const avg=(i,n)=>{let s=0;for(let k=i-n+1;k<=i;k++)s+=p[k];return s/n};
+function run(a,b,from,leak,fee){
+ let c=100,pos=0,peak=100,dd=0,ops=0,eq=[100];
+ for(let i=from;i<from+250*(from>100?1:2);i++){
+  const t=i+leak,x=avg(t,a)>avg(t,b)?1:0;
+  if(x!=pos){pos=x;ops++;if(fee)c*=.998}
+  if(pos)c*=p[i+1]/p[i];
+  eq.push(c);peak=Math.max(peak,c);dd=Math.max(dd,1-c/peak);
+ }
+ return{eq,dd,ops,ret:c-100};
+}
+function market(){
+ p=[100];for(let i=1;i<=812;i++)p.push(p[i-1]*(1+gauss()*.012));
+ best={ret:-1e9};let n=0;
+ for(let a=2;a<=20;a++)for(let b=a+3;b<=60;b+=3){
+  n++;const r=run(a,b,60,1,0);if(r.ret>best.ret)best={ret:r.ret,a,b};
+ }
+ best.n=n;on.fill(0);used.clear();[0,1,2].forEach(k=>$("t"+k).setAttribute("aria-pressed",false));update();
+}
+const fmt=v=>(v>=0?"+":"−")+Math.abs(v).toFixed(0)+" %";
+function update(){
+ const from=on[2]?560:60,r=run(best.a,best.b,from,on[0]?0:1,on[1]);
+ const days=r.eq.length-1,hold=r.eq.map((_,i)=>100*p[from+i]/p[from]),h=hold[days]-100;
+ const start=shown,end=r.ret,t0=performance.now();cancelAnimationFrame(raf);
+ (function count(t){const k=Math.max(0,Math.min(1,(t-t0)/700));shown=start+(end-start)*k;$("big").textContent=fmt(shown);if(k<1)raf=requestAnimationFrame(count)})(t0);
+ const passed=on.filter(Boolean).length;
+ $("sub").textContent=`de rendimiento en ${days} días`;
+ $("stamp").textContent=["Anuncio sin auditar","1 prueba aplicada","2 pruebas aplicadas","Auditoría completa"][passed];
+ $("ad").style.filter=`saturate(${1-passed*.2})`;
+ $("stats").textContent=`Peor caída: ${(r.dd*100).toFixed(0)} %. Operaciones: ${r.ops}. Comprar y mantener: ${fmt(h)}.`;
+ $("say").textContent=passed<3?(passed?[on[0]&&"Sin mirar el futuro se ve cuánto dependía de hacer trampa.",on[1]&&"Cada operación tiene un precio, y se acumula.",on[2]&&"Los datos nuevos muestran si había algo más que ajuste al pasado."].filter(Boolean).join(" "):`Antes de creerle: el vendedor probó ${best.n} configuraciones y eligió la de promedios de ${best.a} y ${best.b} días.`):
+ `Auditoría completa: ${fmt(r.ret)} frente a ${fmt(h)} de comprar y mantener. ${r.ret>h?"Le ganó esta vez, pero el mercado es puro azar: fue suerte.":"El anuncio se desinfló."} Vuelve a mover tu nivel de confianza.`;
+ draw(r.eq,hold);
+}
+function draw(a,b){
+ const c=$("cv"),w=c.clientWidth,q=devicePixelRatio||1,g=c.getContext("2d");c.width=w*q;c.height=240*q;c.style.height="240px";g.scale(q,q);
+ const all=a.concat(b),lo=Math.min(...all),hi=Math.max(...all),css=n=>getComputedStyle(document.documentElement).getPropertyValue(n);
+ [[b,"--ref",[6,5]],[a,"--line",[]]].forEach(([d,col,dash])=>{
+  g.strokeStyle=css(col);g.lineWidth=3;g.setLineDash(dash);g.beginPath();
+  d.forEach((v,i)=>g.lineTo(10+i/(d.length-1)*(w-20),228-(v-lo)/(hi-lo||1)*216));g.stroke();
+ });
+}
+[0,1,2].forEach(k=>$("t"+k).onclick=()=>{on[k]^=1;$("t"+k).setAttribute("aria-pressed",!!on[k]);update()});
+$("trust").oninput=e=>$("tv").textContent=e.target.value+" %";
+$("new").onclick=market;
+addEventListener("resize",update);
+market();
+</script>
+</body>
+</html>

@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Construye tu bot</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#e3f4f6;--card:#fff;--ink:#062f3a;--soft:#48707a;--a:#00798c;--buy:#127a3e;--sell:#c23a2b}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#061c23;--card:#0f2e38;--ink:#e2fbff;--soft:#9fc7ce;--a:#3fd3e6;--buy:#5ee08f;--sell:#ff8a7a}}
+*{box-sizing:border-box}
+body{margin:0;padding:16px;background:var(--bg);color:var(--ink);font:16px/1.5 Outfit,system-ui,sans-serif}
+main{max-width:760px;margin:auto}
+h1{font-size:clamp(2rem,8vw,3.2rem);font-weight:800;line-height:1;margin:6px 0}
+.card{background:var(--card);border-radius:18px;padding:14px;margin:12px 0}
+.rule{margin:8px 0;font-weight:600}
+select{font:inherit;font-weight:600;color:var(--a);background:var(--card);border:0;border-bottom:3px solid var(--a);max-width:100%;padding:4px}
+button{font:inherit;font-weight:600;color:var(--ink);background:var(--card);border:2px solid var(--a);border-radius:99px;padding:10px 18px;cursor:pointer}
+#go{background:var(--a);color:var(--card)}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+:focus-visible{outline:3px solid var(--sell);outline-offset:2px}
+canvas{width:100%;display:block}
+#bot{font-size:1.3rem;font-weight:800}
+#log{height:7.5em;overflow:auto;font-size:.92rem;color:var(--soft)}
+#many{font-weight:600}
+small{color:var(--soft)}
+</style>
+</head>
+<body>
+<main>
+<h1>Construye tu bot</h1>
+<p>Define cuándo compra, cuándo vende y cuándo debe detenerse. El bot hará exactamente eso, incluso cuando sea mala idea.</p>
+<div class="card">
+<div class="rule">Compra cuando <select id="in"><option value="0">el precio supera su promedio de 10 días</option><option value="1">el precio cae 3 % en tres días</option><option value="2">el precio sube tres días seguidos</option></select></div>
+<div class="rule">Vende cuando <select id="out"><option value="0">el precio baja de su promedio de 10 días</option><option value="1">la operación gana 5 %</option><option value="2">el precio cae dos días seguidos</option></select></div>
+<div class="rule">Corta una operación <select id="stop"><option value="0">nunca</option><option value="4">si pierde 4 %</option><option value="8">si pierde 8 %</option></select></div>
+<div class="rule">Freno de emergencia: <select id="brake"><option value="0">desactivado</option><option value="10">apagarse si el capital cae 10 %</option><option value="20">apagarse si el capital cae 20 %</option></select></div>
+<div class="rule">Mercado <select id="mk"><option value="up">con tendencia al alza</option><option value="side" selected>sin rumbo</option><option value="crash">con una caída repentina</option></select></div>
+</div>
+<div class="row"><button id="go">Encender el bot</button><button id="off">Apagar (supervisor humano)</button><button id="new">Otro mercado</button><button id="test">Probar en 200 mercados</button></div>
+<div class="card">
+<div id="bot" aria-live="polite"></div>
+<canvas id="cv" height="220" aria-label="Precio con las compras y ventas del bot"></canvas>
+<small>▲ compra, ▼ venta.</small>
+<div id="log"></div>
+</div>
+<p id="many" aria-live="polite"></p>
+<p><small>Simulación con datos inventados. Capital inicial $10 000 y comisión de 0,2 % por operación. Las órdenes se ejecutan al precio de cierre, así que un corte puede perder más de lo fijado. No es asesoría financiera.</small></p>
+</main>
+<script>
+const $=id=>document.getElementById(id),N=120,H=12;
+let p,S,timer,cfg;
+const gauss=()=>Math.sqrt(-2*Math.log(1-Math.random()))*Math.cos(6.283*Math.random());
+function series(type){
+ const q=[100],c=50+Math.floor(Math.random()*40);
+ for(let i=1;i<N+H;i++){
+  let r=gauss()*.015+(type=="up"?.0025:type=="side"?(100-q[i-1])*.0008:.0015);
+  if(type=="crash"&&i>=c&&i<c+7)r=-.04+gauss()*.012;
+  q.push(q[i-1]*(1+r));
+ }
+ return q;
+}
+const read=()=>({in:+$("in").value,out:+$("out").value,stop:+$("stop").value,brake:+$("brake").value});
+const fresh=()=>({i:H,cash:1e4,units:0,entry:0,peak:1e4,dd:0,off:false,marks:[],ops:0,log:[]});
+function trade(s,q,buy,why){
+ const x=q[s.i];
+ if(buy){s.units=s.cash*.998/x;s.cash=0;s.entry=x}else{s.cash=s.units*x*.998;s.units=0}
+ s.ops++;s.marks.push([s.i-H,x,buy]);s.log.unshift(`Día ${s.i-H}: ${buy?"compra":"venta"} a $${x.toFixed(1)} (${why}).`);
+}
+function step(s,q,c){
+ const i=++s.i,x=q[i],m=q.slice(i-9,i+1).reduce((a,b)=>a+b)/10;
+ const value=s.cash+s.units*x;s.peak=Math.max(s.peak,value);const fall=1-value/s.peak;s.dd=Math.max(s.dd,fall);
+ if(s.off)return;
+ if(c.brake&&fall*100>=c.brake){if(s.units)trade(s,q,false,"freno de emergencia");s.off=true;s.log.unshift(`Día ${i-H}: el bot se apagó.`);return}
+ if(s.units){
+  if(c.stop&&x<=s.entry*(1-c.stop/100))trade(s,q,false,"corte de pérdida");
+  else if([x<m,x>=s.entry*1.05,x<q[i-1]&&q[i-1]<q[i-2]][c.out])trade(s,q,false,"regla de venta");
+ }else if([x>m,x/q[i-3]-1<=-.03,x>q[i-1]&&q[i-1]>q[i-2]&&q[i-2]>q[i-3]][c.in])trade(s,q,true,"regla de compra");
+}
+const total=(s,q)=>s.cash+s.units*q[s.i];
+const hold=q=>1e4*.998*q[N+H-1]/q[H];
+const money=v=>"$"+Math.round(v).toLocaleString("es-CO");
+function render(){
+ const day=S.i-H,end=S.i==N+H-1;
+ $("bot").textContent=`${S.off?"⛔ Apagado":end?"🏁 Terminó":timer?"🤖 Operando":"💤 En espera"}. Día ${day}: ${money(total(S,p))}, ${S.ops} operaciones, peor caída ${(S.dd*100).toFixed(1)} %.${end?` Comprar y mantener: ${money(hold(p))}.`:""}`;
+ $("log").innerHTML=S.log.join("<br>")||"Aquí verás cada decisión y su motivo.";
+ const c=$("cv"),w=c.clientWidth,r=devicePixelRatio||1,g=c.getContext("2d");c.width=w*r;c.height=220*r;c.style.height="220px";g.scale(r,r);
+ const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n);
+ const v=p.slice(H,S.i+1),lo=Math.min(...p.slice(H))*.97,hi=Math.max(...p.slice(H))*1.03;
+ const X=d=>10+d/(N-1)*(w-20),Y=x=>210-(x-lo)/(hi-lo)*200;
+ g.strokeStyle=css("--a");g.lineWidth=2.5;g.beginPath();v.forEach((x,d)=>g.lineTo(X(d),Y(x)));g.stroke();
+ g.font="16px sans-serif";g.textAlign="center";
+ S.marks.forEach(([d,x,buy])=>{g.fillStyle=css(buy?"--buy":"--sell");g.fillText(buy?"▲":"▼",X(d),Y(x)+(buy?18:-8))});
+}
+const halt=()=>{clearInterval(timer);timer=null};
+function reset(){halt();S=fresh();cfg=read();render()}
+function market(){p=series($("mk").value);$("many").textContent="";reset()}
+$("go").onclick=()=>{
+ reset();
+ timer=setInterval(()=>{step(S,p,cfg);if(S.i==N+H-1)halt();render()},90);render();
+};
+$("off").onclick=()=>{
+ if(S.off||S.i==N+H-1)return;
+ halt();if(S.units)trade(S,p,false,"orden del supervisor");S.off=true;render();
+};
+["in","out","stop","brake"].forEach(k=>$(k).onchange=()=>{$("many").textContent="";reset()});
+$("mk").onchange=$("new").onclick=market;
+$("test").onclick=()=>{
+ const c=read();let win=0,sum=0,worst=0;
+ for(let n=0;n<200;n++){
+  const q=series($("mk").value),s=fresh();while(s.i<N+H-1)step(s,q,c);
+  const t=total(s,q);win+=t>hold(q);sum+=t;worst=Math.max(worst,s.dd);
+ }
+ $("many").textContent=`En 200 mercados de este tipo: capital final promedio ${money(sum/200)}, superó a comprar y mantener en ${win} y su peor caída fue ${(worst*100).toFixed(0)} %. Una sola corrida buena no basta.`;
+};
+addEventListener("resize",render);
+market();
+</script>
+</body>
+</html>

@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Detector de errores en datos</title>
+<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@500;800&family=Red+Hat+Text:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#f4eefb;--card:#fff;--ink:#2a1650;--soft:#665688;--line:#7a3fd1;--ok:#14764a;--bad:#c02b55;--rule:#e3d8f3}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#170f29;--card:#261a42;--ink:#f3edff;--soft:#bcaede;--line:#b68cff;--ok:#54dc9d;--bad:#ff7d9f;--rule:#3b2b61}}
+*{box-sizing:border-box}
+body{margin:0;padding:16px;background:var(--bg);color:var(--ink);font:16px/1.5 "Red Hat Text",system-ui,sans-serif}
+main{max-width:720px;margin:auto}
+h1,#signal{font-family:"Red Hat Display",system-ui,sans-serif;font-weight:800;line-height:1.1}
+h1{font-size:clamp(1.8rem,7vw,2.8rem);margin:6px 0}
+.panel{position:sticky;top:0;background:var(--bg);padding:8px 0;z-index:2}
+canvas{width:100%;display:block;background:var(--card);border-radius:14px}
+#signal{font-size:1.35rem;margin-top:8px}
+#say{min-height:3em;font-weight:600;margin:4px 0}
+#rows{background:var(--card);border-radius:14px;overflow:hidden}
+.row{display:grid;grid-template-columns:1fr 1fr 1fr;width:100%;font:inherit;color:inherit;text-align:right;background:none;border:0;border-bottom:1px solid var(--rule);padding:9px 14px;font-variant-numeric:tabular-nums}
+button.row{cursor:pointer}button.row:hover{background:var(--rule)}
+.row span:first-child{text-align:left}
+.row.fixed{box-shadow:inset 8px 0 var(--ok)}.row.no{box-shadow:inset 8px 0 var(--bad)}
+button:focus-visible{outline:3px solid var(--line);outline-offset:-3px}
+.head{font-weight:600;color:var(--soft)}
+#new{font:inherit;font-weight:600;margin-top:12px;background:var(--line);color:var(--card);border:0;border-radius:99px;padding:11px 22px;cursor:pointer}
+</style>
+</head>
+<body>
+<main>
+<h1>Detector de errores en datos</h1>
+<p>Esta tabla de 30 días de un activo ficticio tiene <b>cinco errores</b>. Toca las filas sospechosas. Cada error que encuentres se corrige y puede cambiar lo que dice el modelo.</p>
+<div class="panel">
+<canvas id="cv" height="150" aria-label="Gráfico del precio según los datos actuales"></canvas>
+<div id="signal" aria-live="polite"></div>
+<p id="say" aria-live="polite"></p>
+</div>
+<div id="rows"></div>
+<button id="new">Nueva tabla</button>
+<p><small>El modelo es una regla simple: si el promedio de los últimos 5 datos supera al de los últimos 15, dice “sube”; si no, “baja”. Datos inventados, con fines educativos.</small></p>
+</main>
+<script>
+const $=id=>document.getElementById(id),money=v=>v.toLocaleString("es-CO",{maximumFractionDigits:2});
+let D,found,alarms;
+function make(){
+ D=Array.from({length:30},(_,i)=>({day:i+1,p:+(80-.45*i+Math.random()*1.2).toFixed(2),v:Math.round(800+Math.random()*500)}));
+ const pick=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+ const err=(k,key,val,why)=>{D[k].real=D[k][key];D[k].key=key;D[k][key]=val;D[k].why=why};
+ let k=pick(26,28);err(k,"p",+(D[k].p*10).toFixed(2),"Precio diez veces mayor: un punto decimal mal puesto.");
+ k=pick(18,23);err(k,"p",null,"Faltaba el precio y el modelo lo tomaba como cero. Se completó con el día anterior: es una estimación que hay que declarar.");
+ k=pick(12,16);err(k,"p",+(D[k].p/100).toFixed(2),"Precio cien veces menor: posiblemente otra unidad.");
+ k=pick(7,10);err(k,"v",-D[k].v,"Un volumen no puede ser negativo. En un caso real se confirma en la fuente.");
+ if(D[D.length-1])D.splice(pick(2,4),0,null);
+ const j=D.indexOf(null);D[j]={...D[j-1],dup:true,why:"Día repetido: contaba dos veces la misma jornada."};
+ const m=D.find(d=>d.key=="p"&&d[d.key]===null);m.real=D[D.indexOf(m)-1].p;
+ found=alarms=0;$("say").textContent="Fíjate en valores imposibles, vacíos, repetidos o muy distintos a sus vecinos.";render();
+}
+const avg=a=>a.reduce((s,d)=>s+(d.p||0),0)/a.length;
+function render(){
+ $("rows").innerHTML=`<div class="row head"><span>Día</span><span>Precio ($)</span><span>Volumen</span></div>`+D.map((d,i)=>`<button class="row ${d.state||""}" data-i="${i}"><span>${d.day}</span><span>${d.p===null?"(vacío)":money(d.p)}</span><span>${money(d.v)}</span></button>`).join("");
+ const up=avg(D.slice(-5))>avg(D.slice(-15));
+ $("signal").innerHTML=`El modelo dice: <span style="color:var(--${up?"ok":"bad"})">${up?"▲ sube":"▼ baja"}</span> · ${found} de 5 errores`;
+ draw();
+}
+function draw(){
+ const c=$("cv"),w=c.clientWidth,q=devicePixelRatio||1,g=c.getContext("2d");c.width=w*q;c.height=150*q;c.style.height="150px";g.scale(q,q);
+ const v=D.map(d=>d.p||0),lo=Math.min(...v),hi=Math.max(...v);
+ g.strokeStyle=getComputedStyle(document.documentElement).getPropertyValue("--line");g.lineWidth=3;g.lineJoin="round";g.beginPath();
+ v.forEach((y,i)=>g.lineTo(8+i/(v.length-1)*(w-16),140-(y-lo)/(hi-lo||1)*130));g.stroke();
+}
+$("rows").onclick=e=>{
+ const b=e.target.closest("button");if(!b||found==5)return;
+ let i=+b.dataset.i,d=D[i];
+ if(!d.dup&&D[i+1]?.dup){i++;d=D[i]}
+ if(d.why&&d.state!="fixed"){
+  found++;$("say").textContent=d.why;
+  if(d.dup){D.splice(i,1);D[i-1].state="fixed"}else{d[d.key]=d.real;d.state="fixed"}
+  if(found==5)$("say").textContent+=` Tabla limpia, con ${alarms} falsas alarmas. Compara la señal de ahora con la inicial: ¿habrías operado con datos sin revisar?`;
+ }else if(!d.why){d.state="no";alarms++;$("say").textContent="Esa fila no tiene errores. Una variación normal no se debe borrar."}
+ render();
+};
+$("new").onclick=make;
+addEventListener("resize",draw);
+make();
+</script>
+</body>
+</html>

@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cazador de promesas engañosas</title>
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#e7f2e4;--card:#fff;--ink:#14281a;--soft:#4f6655;--hit:#ffcdc4;--miss:#dfe3e0;--go:#1d6b3a;--red:#b3261e}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#0e1c12;--card:#1a2e20;--ink:#eaf7e8;--soft:#a7c2ac;--hit:#7c2c25;--miss:#3b463e;--go:#7fd99a;--red:#ff8c82}}
+*{box-sizing:border-box}
+body{margin:0;padding:16px;background:var(--bg);color:var(--ink);font:16px/1.5 Lexend,system-ui,sans-serif}
+main{max-width:560px;margin:auto}
+h1{font-size:clamp(1.8rem,7vw,2.7rem);line-height:1.08;margin:6px 0}
+.hud{display:flex;justify-content:space-between;font-weight:600;margin:14px 0 6px}
+#msg{background:var(--card);border-radius:22px 22px 22px 4px;padding:16px;animation:in .4s}
+@keyframes in{from{transform:translateY(24px);opacity:0}}
+@media(prefers-reduced-motion:reduce){#msg{animation:none}}
+#from{font-weight:800;margin-bottom:8px}
+.s{display:block;width:100%;text-align:left;font:inherit;color:inherit;background:none;border:2px dashed transparent;border-radius:10px;padding:6px 8px;cursor:pointer}
+.s:hover:enabled{border-color:var(--soft)}
+.s:disabled{cursor:default}
+.s.hit{background:var(--hit);border:2px solid var(--red)}
+.s.miss{background:var(--miss)}
+.s small{display:block;font-weight:600;margin-top:2px}
+button:focus-visible{outline:3px solid var(--go);outline-offset:2px}
+.act{font:inherit;font-weight:800;background:var(--go);color:var(--card);border:0;border-radius:99px;padding:12px 24px;margin-top:14px;cursor:pointer}
+#note{font-weight:600;min-height:3em}
+</style>
+</head>
+<body>
+<main>
+<h1>Cazador de promesas engañosas</h1>
+<p>Toca las frases que te parezcan señales de alerta. Cuidado: no todo es trampa. Cuando termines, revisa el mensaje.</p>
+<div class="hud"><span id="round"></span><span id="score"></span></div>
+<div id="msg"></div>
+<button class="act" id="act"></button>
+<p id="note" aria-live="polite"></p>
+<p><small>Mensajes y marcas ficticios. Antes de entregar dinero en Colombia, comprueba que la entidad esté vigilada por la Superintendencia Financiera.</small></p>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const M=[
+["📱 Grupo “Señales VIP IA”",[
+["Hola, te agregamos a nuestra comunidad de trading."],
+["Nuestra IA gana el 5 % diario, garantizado.","Nadie puede garantizar ganancias, y menos tan altas y constantes."],
+["No necesitas saber nada: el bot lo hace todo.","Delegar sin entender te impide detectar fallas o fraudes."],
+["Solo quedan 3 cupos, decide hoy.","La urgencia busca que no investigues."],
+["Envía tu depósito a la cuenta personal del asesor.","El dinero a cuentas personales es una alerta grave."]]],
+["🎥 Anuncio en una red social",[
+["CripTurbo: el secreto que los bancos te ocultan.","Apelar a secretos genera intriga sin aportar pruebas."],
+["Un famoso empresario ya duplicó su dinero con nosotros.","Los testimonios e imágenes de famosos se pueden falsificar con IA."],
+["Mira las capturas de nuestros usuarios ganadores.","Las capturas se editan y no muestran a quienes perdieron."],
+["Invita a 5 amigos y gana más.","Depender de traer gente es propio de esquemas piramidales."]]],
+["📧 Correo de una plataforma educativa",[
+["Te invitamos a un curso sobre análisis de datos de mercado."],
+["Operar implica riesgo y puedes perder dinero."],
+["Los resultados pasados no aseguran resultados futuros."],
+["El programa y el costo completo están publicados antes de inscribirte."],
+["No pedimos acceso a tus cuentas ni depósitos para operar."]]],
+["💬 Mensaje directo de un “asesor”",[
+["Vi que te interesa invertir y quiero ayudarte."],
+["Instala esta aplicación y compárteme tu pantalla.","Con control remoto o tu pantalla pueden robar claves y dinero."],
+["Nuestra IA cuántica nunca ha tenido una pérdida.","Palabras de moda y cero pérdidas: ambas son alertas."],
+["Para retirar tus ganancias debes pagar primero un impuesto.","Cobrar para liberar un retiro es una estafa frecuente."],
+["No le cuentes a nadie, es una oportunidad exclusiva.","El secreto evita que alguien te advierta."]]]];
+let i=0,done=false,found=0,false_=0;
+const TOTAL=M.flatMap(m=>m[1]).filter(s=>s[1]).length;
+function show(){
+ done=false;$("note").textContent="";
+ $("round").textContent=`Mensaje ${i+1} de ${M.length}`;score();
+ $("msg").innerHTML=`<div id="from">${M[i][0]}</div>`+M[i][1].map(s=>`<button class="s" aria-pressed="false">${s[0]}</button>`).join("");
+ $("msg").style.animation="none";void $("msg").offsetWidth;$("msg").style.animation="";
+ document.querySelectorAll(".s").forEach(b=>b.onclick=()=>{
+  const on=b.classList.toggle("miss");b.setAttribute("aria-pressed",on);
+ });
+ $("act").textContent="Revisar mensaje";
+}
+const score=()=>$("score").textContent=`Cazadas: ${found} de ${TOTAL}`;
+function review(){
+ let ok=0,lost=0,bad=0;
+ document.querySelectorAll(".s").forEach((b,k)=>{
+  const why=M[i][1][k][1],picked=b.classList.contains("miss");b.disabled=true;b.classList.remove("miss");
+  if(why){b.classList.add("hit");picked?ok++:lost++;b.insertAdjacentHTML("beforeend",`<small>${picked?"✔ La cazaste.":"✖ Se te escapó."} ${why}</small>`)}
+  else if(picked){bad++;b.classList.add("miss");b.insertAdjacentHTML("beforeend","<small>Falsa alarma: por sí sola no es una señal de engaño.</small>")}
+ });
+ found+=ok;false_+=bad;done=true;score();
+ $("note").textContent=ok+lost?`En este mensaje: ${ok} cazadas, ${lost} escapadas y ${bad} falsas alarmas.`:`Este mensaje no tenía señales claras de alerta. Falsas alarmas: ${bad}. Aun así, conviene verificar quién lo envía.`;
+ $("act").textContent=i<M.length-1?"Siguiente mensaje":"Ver resultado";
+}
+function finish(){
+ $("round").textContent="Resultado";
+ $("msg").innerHTML=`<div id="from">Cazaste ${found} de ${TOTAL} señales, con ${false_} falsas alarmas.</div><p><b>Antes de creer una promesa:</b></p><p>Desconfía de la ganancia segura y de la prisa.<br>Verifica la entidad en fuentes oficiales.<br>No compartas claves ni pantalla.<br>Consulta con alguien de confianza.</p>`;
+ $("act").textContent="Jugar de nuevo";i=M.length;
+}
+$("act").onclick=()=>{
+ if(i==M.length){i=found=false_=0;show()}
+ else if(!done)review();
+ else if(i<M.length-1){i++;show()}
+ else finish();
+};
+show();
+</script>
+</body>
+</html>

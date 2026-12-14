@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Entrena tu modelo</title>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#eef6f3;--grid:#cfe3dc;--card:#fff;--ink:#0d3b36;--up:#0a8f6a;--down:#e06a12;--acc:#0d3b36}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#0c201e;--grid:#183531;--card:#122b28;--ink:#e4f5ef;--up:#35d6a4;--down:#ff9a47;--acc:#e4f5ef}}
+*{box-sizing:border-box}
+body{margin:0;padding:16px;color:var(--ink);font:15px/1.5 Sora,system-ui,sans-serif;background:var(--bg) linear-gradient(var(--grid) 1px,transparent 1px) 0 0/24px 24px}
+main{max-width:900px;margin:auto}
+h1{font-size:clamp(1.7rem,6vw,2.6rem);line-height:1.05;margin:4px 0 8px}
+.wrap{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px;align-items:start}
+.box{background:var(--card);border:2px solid var(--ink);border-radius:6px;padding:14px;box-shadow:6px 6px 0 var(--grid)}
+canvas{width:100%;display:block}
+#map{aspect-ratio:1;cursor:crosshair}
+label{display:block;font-weight:600;margin-bottom:10px}
+input[type=range],select{width:100%;accent-color:var(--up)}
+select,button{font:inherit;color:var(--ink);background:var(--card);border:2px solid var(--ink);border-radius:6px;padding:8px 12px}
+button{font-weight:600;cursor:pointer}
+#go{background:var(--acc);color:var(--bg);width:100%}
+:focus-visible{outline:3px solid var(--down);outline-offset:2px}
+.scores{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0;text-align:center}
+.scores b{display:block;font-size:1.7rem;font-variant-numeric:tabular-nums}
+#msg,#ask{font-weight:600;min-height:3em}
+</style>
+</head>
+<body>
+<main>
+<h1>Entrena tu modelo</h1>
+<p>Cada punto es un día de un mercado inventado. El modelo mira el cambio del precio y el volumen de ese día e intenta adivinar si al día siguiente <b style="color:var(--up)">● sube</b> o <b style="color:var(--down)">■ baja</b>. El fondo muestra lo que ha aprendido.</p>
+<div class="wrap">
+<div class="box">
+<canvas id="map" aria-label="Mapa de decisiones del modelo"></canvas>
+<small>Horizontal: cambio del precio. Vertical: volumen. Toca el mapa para consultar al modelo.</small>
+<p id="ask" aria-live="polite"></p>
+</div>
+<div class="box">
+<label>Patrón escondido en el mercado
+<select id="sig"><option value="0">Ninguno: puro azar</option><option value="2.5" selected>Débil</option><option value="8">Claro</option></select></label>
+<label>Días para aprender: <span id="nv"></span><input id="n" type="range" min="20" max="400" step="10" value="60"></label>
+<label>Flexibilidad del modelo: <span id="dv"></span><input id="d" type="range" min="1" max="7" value="1"></label>
+<button id="go">Entrenar</button>
+<p><label><input type="checkbox" id="show"> Ver días nuevos en el mapa</label></p>
+<button id="new">Generar otro mercado</button>
+</div>
+</div>
+<div class="box" style="margin-top:14px">
+<div class="scores">
+<div>Acierto en lo aprendido<b id="a">–</b></div>
+<div>Acierto en días nuevos<b id="b">–</b></div>
+<div>Decir siempre lo más común<b id="c">–</b></div>
+</div>
+<canvas id="err" height="130" aria-label="Error del modelo durante el entrenamiento"></canvas>
+<small>Error durante el entrenamiento. Línea continua: días aprendidos. Línea punteada: días nuevos. Cuanto más baja, mejor.</small>
+<p id="msg" aria-live="polite"></p>
+</div>
+<p><small>Simulación educativa. Los mercados reales son más ruidosos y cambian con el tiempo.</small></p>
+</main>
+<script>
+const $=id=>document.getElementById(id),EPOCHS=3000;
+let train=[],test=[],W,terms,ep=0,curve=[],raf;
+const sig=z=>1/(1+Math.exp(-z));
+function sample(n){
+ const k=+$("sig").value;
+ return Array.from({length:n},()=>{
+  const x=Math.random()*2-1,y=Math.random()*2-1;
+  return{x,y,t:Math.random()<sig(k*(x+.9*y*y-.3))?1:0};
+ });
+}
+const phi=(x,y)=>terms.map(([i,j])=>x**i*y**j);
+const dot=f=>f.reduce((s,v,k)=>s+v*W[k],0);
+const prob=(x,y)=>sig(dot(phi(x,y)));
+function setup(){
+ cancelAnimationFrame(raf);
+ const d=+$("d").value;terms=[];
+ for(let i=0;i<=d;i++)for(let j=0;i+j<=d;j++)terms.push([i,j]);
+ W=terms.map(()=>0);ep=0;curve=[];
+ for(const s of [train,test])s.forEach(p=>p.f=phi(p.x,p.y));
+ $("nv").textContent=train.length;
+ $("dv").textContent=d+(d==1?" (una línea recta)":d<4?" (curvas suaves)":" (formas muy complejas)");
+ $("a").textContent=$("b").textContent="–";
+ const up=train.filter(p=>p.t).length*2>=train.length?1:0;
+ $("c").textContent=pct(test.filter(p=>p.t==up).length/test.length);
+ $("msg").textContent="El modelo todavía no sabe nada. Pulsa Entrenar.";$("ask").textContent="";
+ draw();
+}
+function market(){train=sample(+$("n").value);test=sample(600);setup()}
+const pct=v=>Math.round(v*100)+" %";
+function measure(set){
+ let loss=0,ok=0;
+ for(const p of set){
+  const q=Math.min(1-1e-6,Math.max(1e-6,sig(dot(p.f))));
+  loss-=p.t?Math.log(q):Math.log(1-q);ok+=(q>.5)==p.t;
+ }
+ return[loss/set.length,ok/set.length];
+}
+function step(){
+ for(let s=0;s<40;s++,ep++){
+  const g=W.map(()=>0);
+  for(const p of train){const e=p.t-sig(dot(p.f));p.f.forEach((v,k)=>g[k]+=e*v)}
+  W=W.map((w,k)=>w+2*g[k]/train.length);
+ }
+ const A=measure(train),B=measure(test);curve.push([A[0],B[0]]);
+ $("a").textContent=pct(A[1]);$("b").textContent=pct(B[1]);draw();
+ if(ep<EPOCHS){$("msg").textContent=`Aprendiendo: ronda ${ep} de ${EPOCHS}.`;raf=requestAnimationFrame(step)}
+ else{
+  const gap=A[1]-B[1];
+  $("msg").textContent=+$("sig").value==0?"No había nada que aprender. Si acierta mucho en lo aprendido, solo memorizó el azar.":gap>.1?"Sobreajuste: el modelo memorizó detalles que no se repiten. Prueba con más días o menos flexibilidad.":B[1]<.6?"Acierta poco en días nuevos. Quizá es demasiado rígido o el patrón es muy débil.":"Se comporta parecido en días nuevos. Aun así, sigue equivocándose: predecir no es saber.";
+ }
+}
+function canvas(id,h){
+ const c=$(id),w=c.clientWidth,q=devicePixelRatio||1,g=c.getContext("2d");h=h||w;
+ c.width=w*q;c.height=h*q;g.scale(q,q);return[g,w,h];
+}
+const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n);
+function draw(){
+ let[g,w]=canvas("map");const up=css("--up"),down=css("--down"),N=36,c=w/N;
+ for(let i=0;i<N;i++)for(let j=0;j<N;j++){
+  const p=prob((i+.5)/N*2-1,1-(j+.5)/N*2);
+  g.globalAlpha=Math.abs(p-.5)*1.1;g.fillStyle=p>.5?up:down;g.fillRect(i*c,j*c,c+1,c+1);
+ }
+ g.globalAlpha=1;
+ for(const p of $("show").checked?test.slice(0,200):train){
+  const x=(p.x+1)/2*w,y=(1-p.y)/2*w;
+  g.fillStyle=p.t?up:down;g.strokeStyle=css("--card");g.beginPath();
+  p.t?g.arc(x,y,4,0,7):g.rect(x-3.5,y-3.5,7,7);g.fill();g.stroke();
+ }
+ let[e,ew,eh]=canvas("err",130);
+ const max=Math.max(.8,...curve.flat());
+ [0,1].forEach(k=>{
+  e.setLineDash(k?[6,5]:[]);e.lineWidth=3;e.strokeStyle=k?down:up;e.beginPath();
+  curve.forEach((v,i)=>e.lineTo(i/(EPOCHS/40-1)*ew,eh-v[k]/max*(eh-8)));e.stroke();
+ });
+}
+$("map").onclick=ev=>{
+ const r=ev.target.getBoundingClientRect(),p=prob((ev.clientX-r.left)/r.width*2-1,1-(ev.clientY-r.top)/r.height*2);
+ $("ask").textContent=ep?`Para un día así, el modelo calcula ${pct(p)} de probabilidad de subida.`:"Primero entrena el modelo.";
+};
+$("go").onclick=()=>{setup();step()};
+$("new").onclick=$("sig").onchange=$("n").oninput=market;
+$("d").oninput=setup;
+$("show").onchange=draw;
+addEventListener("resize",draw);
+market();
+</script>
+</body>
+</html>

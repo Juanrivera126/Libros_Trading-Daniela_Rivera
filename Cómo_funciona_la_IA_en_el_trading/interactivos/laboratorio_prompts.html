@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Laboratorio de prompts</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#e8eef7;--card:#fff;--ink:#132033;--soft:#526079;--a:#1f5fd1;--warn:#ffd1c9}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#0f1826;--card:#1b283b;--ink:#eaf1ff;--soft:#aab9d3;--a:#79a9ff;--warn:#7a2f27}}
+*{box-sizing:border-box}
+body{margin:0;padding:16px;background:var(--bg);color:var(--ink);font:16px/1.5 "Space Grotesk",system-ui,sans-serif}
+main{max-width:820px;margin:auto}
+h1{font-size:clamp(1.9rem,7vw,2.8rem);line-height:1.05;margin:6px 0}
+h2{font-size:1.2rem;margin:26px 0 8px}
+.card{background:var(--card);border-radius:14px;padding:14px}
+.block{display:flex;gap:10px;background:var(--card);border-left:14px solid var(--c);border-radius:4px 14px 14px 4px;padding:10px 12px;margin:8px 0;cursor:pointer;opacity:.55;transition:margin .25s,opacity .25s}
+.block:has(:checked){opacity:1;margin-left:18px}
+.block small{display:block;color:var(--soft)}
+meter{width:100%;height:18px}
+pre,textarea{white-space:pre-wrap;font:inherit;width:100%;color:var(--ink);background:var(--card);border:2px solid var(--soft);border-radius:12px;padding:12px;margin:0}
+input:not([type=checkbox]),select,button{font:inherit;color:var(--ink);background:var(--card);border:2px solid var(--soft);border-radius:10px;padding:9px 12px}
+button{cursor:pointer;font-weight:700;border-color:var(--a);color:var(--a)}
+button.main{background:var(--a);color:var(--card)}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}.row input{flex:1;min-width:150px}
+mark{background:var(--warn);color:var(--ink);border-radius:4px;padding:0 3px;font-weight:700}
+#out{white-space:pre-wrap;min-height:3em}
+:focus-visible{outline:3px solid var(--a);outline-offset:2px}
+</style>
+</head>
+<body>
+<main>
+<h1>Laboratorio de prompts</h1>
+<p>Arma una petición para analizar una operación ficticia, pruébala con un asistente de IA y verifica lo que responde.</p>
+<h2>La ficha: la única fuente de datos</h2>
+<pre id="data">Empresa ficticia: Nubo Andina
+Capital disponible: $10000
+Acciones compradas: 40
+Precio de entrada: $50
+Precio actual: $54
+Stop (salida por pérdida): $47
+Objetivo: $59
+Volumen de hoy: 120000 (promedio: 80000)
+Noticia: la empresa lanzó un servicio nuevo. No hay cifras de ventas.</pre>
+<h2>Construye tu prompt</h2>
+<div id="blocks"></div>
+<meter id="q" min="0" max="6" low="3" high="5" optimum="6" aria-label="Partes incluidas en el prompt"></meter>
+<div id="tip" aria-live="polite"></div>
+<pre id="prompt"></pre>
+<div class="row"><button id="copy">Copiar prompt</button></div>
+<h2>Obtén una respuesta</h2>
+<div class="row">
+<select id="prov" aria-label="Proveedor"></select>
+<select id="model" aria-label="Modelo"></select>
+<input id="key" type="password" placeholder="Tu llave API" aria-label="Llave API">
+<button class="main" id="send">Enviar a la IA</button>
+</div>
+<p>Red Descartes no pide llave. También puedes pegar abajo la respuesta de otro asistente o usar el ejemplo.</p>
+<textarea id="ans" rows="6" placeholder="Aquí aparece o se pega la respuesta" aria-label="Respuesta de la IA"></textarea>
+<div class="row"><button id="demo">Usar una respuesta de ejemplo</button><button class="main" id="check">Revisar las cifras</button></div>
+<div class="card"><div id="out" aria-live="polite">Las cifras dudosas aparecerán resaltadas aquí.</div></div>
+<h2>Revisión humana</h2>
+<div class="card" id="list">
+<label><input type="checkbox"> Rehíce los cálculos por mi cuenta.</label><br>
+<label><input type="checkbox"> Separé los datos de las opiniones y predicciones.</label><br>
+<label><input type="checkbox"> Busqué afirmaciones que no salen de la ficha.</label><br>
+<label><input type="checkbox"> Revisé si menciona riesgos e incertidumbre.</label>
+</div>
+<p><small>Un buen prompt reduce errores, pero no los elimina. Las llaves se guardan en este navegador; borra el campo para eliminarla. Ejercicio educativo, no es asesoría financiera.</small></p>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const P=[
+["Rol","#8b5cf6","Di quién debe ser la IA.","Actúa como tutor de análisis de riesgo para principiantes."],
+["Datos","#0ea5a0","Entrega la ficha.",""],
+["Tarea","#2f6fe0","Pide algo concreto.","Calcula la ganancia actual, la pérdida posible hasta el stop, su porcentaje del capital y la relación beneficio/riesgo."],
+["Límites","#e0526e","Evita que rellene vacíos.","Usa solo los datos de la ficha. Si falta algo, di “no lo sé”. No inventes cifras ni predigas el precio."],
+["Formato","#d98a00","Di cómo responder.","Responde en una lista breve, en lenguaje sencillo."],
+["Verificación","#3f9b46","Pide que muestre su trabajo.","Muestra cada operación y separa hechos de supuestos."]];
+$("blocks").innerHTML=P.map((p,i)=>`<label class="block" style="--c:${p[1]}"><input type="checkbox" ${i==2?"checked":""}><span><b>${p[0]}</b><small>${p[2]}</small></span></label>`).join("");
+const boxes=[...$("blocks").querySelectorAll("input")];
+function build(){
+ $("prompt").textContent=P.map((p,i)=>boxes[i].checked?(i==1?"Ficha:\n"+$("data").textContent:p[3]):"").filter(Boolean).join("\n\n")||"Activa al menos un bloque.";
+ $("q").value=boxes.filter(b=>b.checked).length;
+ const miss=P.filter((p,i)=>!boxes[i].checked).map(p=>p[0].toLowerCase());
+ $("tip").textContent=miss.length?"Falta: "+miss.join(", ")+".":"Prompt completo. Ahora toca verificar.";
+}
+boxes.forEach(b=>b.onchange=build);build();
+    const PROVIDERS = {
+        pollinations: { name: 'Pollinations AI', url: 'https://gen.pollinations.ai/v1/chat/completions', validateUrl: 'https://gen.pollinations.ai/v1/models', model: 'openai', placeholder: 'plln_sk_...', keyUrl: 'https://enter.pollinations.ai/authorize' },
+        free: { name: 'Red Descartes', url: 'https://node.proyectodescartes.org/api/ia/text', model: 'openai', free: true, placeholder: '', keyUrl: '' },
+        openrouter: { name: 'OpenRouter', url: 'https://openrouter.ai/api/v1/chat/completions', validateUrl: 'https://openrouter.ai/api/v1/models', model: 'google/gemini-2.5-flash', placeholder: 'sk-or-...', keyUrl: 'https://openrouter.ai/keys' },
+        google: { name: 'Google AI Studio', url: 'https://generativelanguage.googleapis.com/v1beta/models/', validateUrl: 'https://generativelanguage.googleapis.com/v1beta/models', model: 'gemini-3.8-flash', placeholder: 'AIzaSy...', keyUrl: 'https://aistudio.google.com/app/apikey' },
+        mistral: { name: 'Mistral AI', url: 'https://api.mistral.ai/v1/chat/completions', validateUrl: 'https://api.mistral.ai/v1/models', model: 'open-mistral-7b', placeholder: 'Clave Mistral API...', keyUrl: 'https://console.mistral.ai/api-keys/' },
+        cohere: { name: 'Cohere', url: 'https://api.cohere.com/v2/chat', validateUrl: 'https://api.cohere.com/v1/models', model: 'command-a-plus-05-2026', placeholder: 'Clave Cohere API...', keyUrl: 'https://dashboard.cohere.com/api-keys' },
+        groq: { name: 'Groq', url: 'https://api.groq.com/openai/v1/chat/completions', validateUrl: 'https://api.groq.com/openai/v1/models', model: 'llama-3.1-8b-instant', placeholder: 'gsk_...', keyUrl: 'https://console.groq.com/keys' },
+        deepseek: { name: 'DeepSeek', url: 'https://api.deepseek.com/chat/completions', validateUrl: 'https://api.deepseek.com/models', model: 'deepseek-flash', placeholder: 'sk-...', keyUrl: 'https://platform.deepseek.com/api_keys' },
+    };
+    const MODEL_OPTIONS = {
+        pollinations: [
+            'openai', 'openai/gpt-5.6-luna', 'moonshotai/kimi-k2.6', 'x-ai/grok-4.3', 'mistral-small-3.2', 'qwen-coder', 'gemini-fast',
+            'z-ai/glm-5.3-flash', 'openai/gpt-6-luna', 'minimax/minimax-m3', 'meta/llama-3.3-70b-instruct',
+            'google/gemini-3.8-flash', 'anthropic/claude-haiku-5.5', 'mistralai/mistral-large-4'
+        ],
+        free: ['openai', 'openai-fast', 'gemini-fast', 'gemini-search', 'mistral', 'nova-fast', 'perplexity-fast', 'deepseek'],
+        openrouter: ['google/gemini-2.5-flash', 'deepseek/deepseek-chat-v3-0324', 'openai/gpt-5-mini', 'moonshotai/kimi-k2.6', 'meta-llama/llama-3.3-70b-instruct', 'openrouter/free'],
+        google: ['gemini-3.8-flash', 'gemini-3.7-flash', 'gemini-3.6-flash', 'gemini-3.1-pro-preview'],
+        mistral: ['open-mistral-7b', 'open-mixtral-8x7b'],
+        cohere: ['command-a-plus-05-2026', 'command-a-03-2025', 'command-a-reasoning-08-2025', 'command-r7b-12-2024'],
+        groq: ['llama-3.1-8b-instant', 'llama-3.3-70b-versatile', 'openai/gpt-oss-120b', 'openai/gpt-oss-20b'],
+        deepseek: ['deepseek-flash', 'deepseek-v4-pro'],
+    };
+const store={get(k){try{return localStorage.getItem(k)||""}catch{return""}},set(k,v){try{v?localStorage.setItem(k,v):localStorage.removeItem(k)}catch{}}};
+$("prov").replaceChildren(...["free","pollinations","openrouter","google","mistral","cohere","groq","deepseek"].map(k=>new Option(PROVIDERS[k].name,k)));
+function prov(){
+ const p=$("prov").value,c=PROVIDERS[p];
+ $("model").replaceChildren(...MODEL_OPTIONS[p].map(m=>new Option(m,m)));$("model").value=c.model;
+ $("key").value=c.free?"":store.get(p+"_api_key");
+ $("key").disabled=!!c.free;$("key").placeholder=c.free?"No requiere llave":c.placeholder;
+}
+$("prov").onchange=prov;prov();
+$("key").onchange=()=>store.set($("prov").value+"_api_key",$("key").value.trim());
+$("copy").onclick=async()=>{
+ try{await navigator.clipboard.writeText($("prompt").textContent);$("copy").textContent="Prompt copiado"}
+ catch{getSelection().selectAllChildren($("prompt"));$("copy").textContent="Seleccionado: cópialo con Ctrl+C"}
+ setTimeout(()=>$("copy").textContent="Copiar prompt",2500);
+};
+$("send").onclick=async()=>{
+ const p=$("prov").value,c=PROVIDERS[p],model=$("model").value,key=$("key").value.trim(),prompt=$("prompt").textContent;
+ if(!c.free&&!key){$("out").textContent="Escribe tu llave API o elige Red Descartes.";return}
+ let url=c.url,body={model,messages:[{role:"user",content:prompt}]};
+ const headers={"Content-Type":"application/json"};
+ if(p=="free")body={prompt,model};
+ else if(p=="google"){url+=model+":generateContent";headers["x-goog-api-key"]=key;body={contents:[{role:"user",parts:[{text:prompt}]}]}}
+ else{headers.Authorization="Bearer "+key;if(p=="openrouter")headers["X-Title"]="Laboratorio de prompts"}
+ $("send").disabled=true;$("out").textContent="Consultando a la IA…";
+ try{
+  const r=await fetch(url,{method:"POST",headers,body:JSON.stringify(body)});
+  if(!r.ok)throw Error("código "+r.status);
+  const raw=await r.text();let d;try{d=JSON.parse(raw)}catch{d=raw}
+  const t=typeof d=="string"?d:p=="google"?d.candidates?.[0]?.content?.parts?.map(x=>x.text||"").join(""):p=="cohere"?d.message?.content?.map(x=>x.text||"").join(""):d.text||d.response||d.choices?.[0]?.message?.content;
+  if(!t)throw Error("respuesta vacía");
+  $("ans").value=t;check();
+ }catch(e){$("out").textContent=`No se pudo obtener la respuesta (${e.message}). Revisa la llave, el modelo y tu conexión.`}
+ $("send").disabled=false;
+};
+const OK=[10000,40,50,54,47,59,120000,80000,4,160,8,120,1.2,3,1,360,2000,20,1.5,5,7,9,6,2160];
+function check(){
+ const text=$("ans").value;if(!text.trim()){$("out").textContent="Primero pega o genera una respuesta.";return}
+ const esc=text.replace(/&/g,"&amp;").replace(/</g,"&lt;");
+ const ok=OK.filter(n=>n!=4);let bad=0;
+ const html=esc.replace(/^(\s*)\d+[.)](?=\s)|\d+(?:[.,]\d+)*/gm,(m,lead)=>{
+  if(lead!==undefined)return m;
+  const n=+m.replace(/[.,](?=\d{3}(?!\d))/g,"").replace(",",".");
+  if(ok.includes(n))return m;bad++;return`<mark>${m}</mark>`;
+ });
+ $("out").innerHTML=html+`\n\n<b>${bad?bad+" cifra(s) no salen de la ficha ni de los cálculos esperados. Verifícalas.":"No encontré cifras extrañas."}</b>\nEsta revisión solo compara números: una cifra conocida puede estar mal usada y una afirmación falsa puede no tener números.`;
+}
+$("check").onclick=check;
+$("demo").onclick=()=>{$("ans").value="La ganancia actual es de $200, un 8 %. La pérdida posible hasta el stop es de $120, el 1,2 % del capital. La relación beneficio/riesgo es de 4 a 1. Las ventas crecieron 35 % este trimestre, así que el precio seguramente llegará a $59.";check()};
+</script>
+</body>
+</html>

@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+	<meta http-equiv="content-type" content="text/html; charset=UTF-8">
+	<meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1">
+	<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,minimum-scale=1,user-scalable=yes,minimal-ui">
+	<meta name="mobile-web-app-capable" content="yes">
+	<meta name="apple-mobile-web-app-capable" content="yes">
+	<meta name="apple-mobile-web-app-status-bar-style" content="black">
+
+	<title>¿Cómo funciona la IA en el trading?</title>
+
+	<!-- se precarga la imagen utilizada para el cargador del libro, en caso de que se utilice -->
+	<link rel="preload" as="image" href="images/general/icartesilibri_logo.svg">
+
+	<!-- configuración del libro -->
+	<script>
+	window.book_config = {
+		// parámetro que indica si los capítulos, secciones y figura se auto numeran
+		// para que los capítulos se auto numeren deben utilizar la etiqueta <h1>
+		// para que las secciones se auto numeren deben utilizar la etiqueta <h2>
+		auto_numerate_sections_and_figures: true,
+		// parámetro para que los interactivos se muestren a pantalla completa al presionar el botón de la esquina superior derecha
+		open_interactives_fullscreen: true,
+		// parámetro para usar el id de las referencias bibliográficas en lugar de la autonumeración
+		bibitem_ref_id: false,
+	}
+	</script>
+
+  <!-- núcleo del libro interactivo -->
+  <link rel="stylesheet" href="css/style.css" type="text/css">
+  <script type="text/javascript" src="js/book.js" charset="utf-8"></script>
+  
+  <!-- personalización del usuario -->
+  <link rel="stylesheet" href="extra/fonts.css" type="text/css">
+  <link rel="stylesheet" href="extra/style.css" type="text/css">
+  <link rel="stylesheet" href="extra/mis-estilos.css" type="text/css">
+
+  <!-- inclusión de la biblioteca KaTex -->
+  <link rel="stylesheet" type="text/css" href="extra/katex/katex.min.css">
+  <script src="extra/katex/katex.min.js"></script>
+  <link rel="stylesheet" type="text/css" href="extra/katex/copy-tex.min.css">
+  <script src="extra/katex/copy-tex.min.js"></script>
+  <script src="extra/katex/auto-render.min.js"></script>
+
+  <!-- Opcional en caso de requerir formulas químicas -->
+  <script src="extra/katex/mhchem.min.js"></script>
+  
+
+  <script>
+  document.addEventListener("DOMContentLoaded", function() {
+    renderMathInElement(document.body, {
+      delimiters: [ {left: "$$", right: "$$", display: true}, {left: "$", right: "$", display: false}, {left: "\\[", right: "\\]", display: true}, {left: "\\(", right: "\\)", display: false} ]
+    });
+  });
+  </script>
+  
+  <style>
+        .flotad {
+            float: right;
+            margin-left: 20px; /* Espacio entre imagen y texto */
+            margin-bottom: 8px;
+            max-width: 50%; /* Tamaño máximo de la imagen */
+        }
+		
+		.flotai {
+            float: left;
+			margin-right: 20px; /* Espacio entre imagen y texto */
+            margin-bottom: 8px;
+            max-width: 50%; /* Tamaño máximo de la imagen */
+        }
+        
+    </style>
+</head>
+
+<body>
+	<div id="book_loader_container">
+		<!-- se utiliza un elemento para que funcione como cargador del libro -->
+		<div id="book_loader"></div>
+		<!-- y se indica la imagen a utilizar para personalizar el libro -->
+		<img src="images/general/icartesilibri_logo.svg" width="20%" style="padding-left:1em;">
+	</div>
+	
+	<div id="book_container">
+		<div id="btn_back_page"></div>
+		<div id="btn_next_page"></div>
+		<button id="go_to_table_of_content"></button>
+		
+		<button id="btn_config"></button>
+		<div id="config_options">
+			<div id="dark_light_mode"></div>
+		</div>
+
+		<!-- si este elemento no esta presente, el botón de la tabla de contenido lleva a la primera página con un elemento class="toc_link" -->
+	<div id="table_of_content"></div>
+
+	<div id="pages_container">
+	<!--  -->
+	<div class="page" style="background-color:transparent;"></div>
+
+	<!-- Portada -->
+	<div class="page invertcolor" style="margin:0; padding:0; background-size:contain; background-image:url(images/general/portada.svg);">
+				
+		<div class="invertcolor" style="position: absolute; width: 640px; height: 825px; left: 0px; top: 0px; background-image: url(&quot;images/cap1.jpg&quot;); background-size: 640px 825px; background-repeat: no-repeat;"></div>
+		<!-- Título del libro -->
+		
+		
+			
+		<!-- Nombre del autor del libro -->
+		<div style="position: absolute; bottom: 60px; left: 0px; width: 640px; font-size: 28px; color: #16eafa; text-align: center; text-shadow: rgb(0, 0, 0) 2px 1px 2px; white-space: pre-line;">Daniela Rivera García</div>
+		
+		<!-- Logo de la editorial o institución -->
+		
+	</div>
+
+	<!--  -->
+	<div class="page" style="display:flex; align-items:center; justify-content:center;">
+		<a style="width:50%" target="_blank" href="https://proyectodescartes.org/iCartesiLibri/"><img src="images/general/logo.png" width="100%"></a>
+	</div>
+
+	<!--  -->
+	<!-- init-page-num="true" es un parámetro que indica que a partir de esta página comienza la numeración -->
+	<!-- inicialmente los números de las páginas se numeran con numerales romanos -->
+	<!-- num="" es un parámetro que indica que esta página no lleva numeración visible -->
+	<!--  -->
+	<div class="page" style="text-align:center; font-size:120%;" init-page-num="true" num="">
+		<h1>¿Cómo funciona la IA en el trading?</h1>
+		<br><br><br><br>
+		<div style="margin-top: 100px;"><b style="white-space: pre-line; color: var(--h1-color); font-size: 24px">Daniela Rivera García</b>
+		<br>
+		</div>
+		<div align="center" style="position: absolute; bottom: 105px; left:0; right:0;"> Fondo Editorial RED Descartes<br><br>
+		<a target="_blank" href="https://proyectodescartes.org"> <img src="images/general/logo_descartes3.png" width="300px"></a></div>
+
+		<div align="center" style="position: absolute; bottom: 50px; left:0; right:0;">Medellín (Colombia)<br>
+		2027</div>
+	</div>
+	<!--  -->
+    <div class="page" num="">
+		<p>Título de la obra:<br>
+        ¿Cómo funciona la IA en el trading?</p>
+		<br>
+		<p>Autor: <br>Daniela Rivera García</p><br>
+      	  
+		<p>
+        Código JavaScript para el libro: <a href="https://github.com/jlongi/libro_interactivo" target="_blank">Joel Espinosa Longi</a>, <a href="https://www.matem.unam.mx/" target="_blank">IMATE</a>, UNAM. <br>
+        Recursos interactivos: <a href="http://descartes.matem.unam.mx/" target="_blank">DescartesJS</a> y simulaciones diseñadas con Claude Sonnet 5.5<br>
+        Fuentes: <a href="https://fonts.google.com/specimen/Lato" target="_blank">Lato</a> y <a href="https://fonts.google.com/specimen/Ubuntu+Mono" target="_blank">UbuntuMono</a><br>
+		</p><br><br>
+		<p>Red Educativa Digital Descartes<br>
+        Córdoba (España)<br>
+        <a href="mailto:descartes@proyectodescartes.org?Subject=Fondo editorial"> descartes@proyectodescartes.org</a><br>
+        <a href="https://proyectodescartes.org/descartescms/" target="_blank">https://proyectodescartes.org</a><br>
+        <br>
+        Proyecto iCartesiLibri<br>
+        <a href="https://proyectodescartes.org/iCartesiLibri/index.htm" target="_blank">https://proyectodescartes.org/iCartesiLibri/index.htm</a> <br>
+        <br>
+        ISBN: <br>
+		</p>
+		<p style="font-size:10px; position: absolute; bottom: 30px; left: 50px; right:0;"><a href="http://creativecommons.org/licenses/by-nc-sa/4.0" target="_blank"><img src="images/general/88x31.png" style="height:36px; width:99px"></a><br>
+        Esta obra está bajo una licencia Creative Commons 4.0 internacional: Reconocimiento-No Comercial-Compartir Igual.</p>
+    
+	</div>
+
+	<!-- Pag 4 -->
+	<div class="page">
+		<h2>Tabla de contenido</h2>
+
+		<!-- con esto se agrega una entrada en la tabla de contenido,href="#prefacio" indica una referencia a una elemento html con el parámetro id="prefacio", automáticamente se busca está referencia	y se agrega el título correspondiente y la página donde se encuentra -->
+			
+		<div class="toc_link" href="#prefacio"></div>
+		<div class="toc_link" href="#capitulo_1"></div>
+		<div class="toc_link" href="#capitulo_2"></div>
+		<div class="toc_link" href="#capitulo_3"></div>
+		<div class="toc_link" href="#capitulo_4"></div>
+		<div class="toc_link" href="#capitulo_5"></div>
+		<div class="toc_link" href="#capitulo_6"></div>
+		<div class="toc_link" href="#capitulo_7"></div>
+		<div class="toc_link" href="#capitulo_8"></div>
+		<div class="toc_link" href="#slides"></div>
+		<div class="toc_link" href="#quiz"></div>
+		
+	</div>
+
+	<!-- Pag 4 -->
+	<div class="page" num-type-arabic="true">
+		<h1 id="prefacio">Prefacio</h1>
+		<p>La Inteligencia Artificial (IA) ha revolucionado la forma en que abordamos los mercados financieros. Este libro se propone desentrañar cómo estas avanzadas tecnologías se aplican en el trading, desde el procesamiento de ingentes volúmenes de datos hasta la ejecución de operaciones. Aquí exploraremos los mecanismos que permiten a los algoritmos identificar patrones complejos, generar información valiosa y, en muchos casos, optimizar estrategias con una velocidad y eficiencia inalcanzables para el análisis humano tradicional.</p>
+		<p>Nuestro enfoque es eminentemente práctico, guiando al lector a través de los componentes clave de un sistema de trading con IA. Analizaremos la importancia crítica de la recopilación y el procesamiento de datos de alta calidad, el papel del análisis de mercado y el reconocimiento de patrones mediante el aprendizaje automático, y la fase esencial de validación de estrategias a través de backtesting realista. Asimismo, profundizaremos en cómo la IA genera análisis y señales de trading, y las distintas modalidades de toma de decisiones y ejecución que pueden ser manuales, supervisadas o completamente automatizadas. Cabe destacar que tanto los textos que componen este volumen como las imágenes que lo ilustran han sido desarrollados con la asistencia de inteligencia artificial.</p>
+		<p>La organización de este libro está diseñada para construir progresivamente el conocimiento del lector. Iniciaremos con una visión general de la IA en el trading, para luego adentrarnos en el funcionamiento de los datos, los modelos predictivos y el análisis de sentimiento, pilares fundamentales de cualquier sistema algorítmico. Posteriormente, exploraremos cómo los asistentes de IA y los bots de trading aplican estos conceptos en la operativa diaria, y la crucial etapa de validación y gestión de riesgos.</p>
+		
+	</div>
+
+	<!-- Pag 5 -->
+	<div class="page">
+		<p> Finalmente, abordaremos las consideraciones éticas y prácticas para un uso responsable de la IA en este ámbito.</p>
+		<p>A lo largo de estas páginas, descubrirá cómo la IA, a través del aprendizaje automático, puede analizar múltiples instrumentos financieros simultáneamente, identificar correlaciones ocultas y predecir movimientos futuros con mayor eficiencia. Verá cómo se entrenan modelos con datos históricos, se optimizan sus parámetros y se realizan validaciones rigurosas, como la crucial validación <em>walk-forward</em>, para asegurar la robustez de las estrategias. Este recorrido le permitirá comprender en profundidad las aplicaciones prácticas de la IA, desde el trading adaptativo hasta la automatización de tareas, sin olvidar los desafíos inherentes como el sobreajuste y la dependencia de datos de calidad.</p>
+		<p>Invitamos a los lectores, ya sean principiantes o expertos en el mundo financiero, a embarcarse en este fascinante viaje. Este libro no solo busca proporcionar una comprensión teórica, sino también ofrecer una visión clara de cómo la IA está redefiniendo el panorama del trading. Le animamos a explorar cada capítulo, a cuestionar, y a visualizar el potencial transformador de estas tecnologías en los mercados financieros.</p>
+		
+	</div>
+
+	<!-- Pag 6 -->
+	<div class="page">
+		<h1 id="capitulo_1">La inteligencia artificial en el trading</h1>
+		<figure class="flotai" data-capitulo="1">
+        <br><img loading="lazy" class="image_expand" onclick="openImage(this)" src="images/imagen_11.png" alt="Sci-fi cinematic scene: A sophisticated AI robot, a recurring character, stands at a holographic trading terminal, its translucent carbon-fiber skin revealing glowing blue internal circuits. It gestures with one hand, a specific finger pointing towards a dynamic 3D Bitcoin candlestick chart that floats in the air, showing extreme volatility with neon red and green candles and a golden trendline projecting a bullish forecast. Its facial expression is one of intense, calm analysis. The camera angle is a low-angle shot, looking up at the robot, emphasizing its dominance over the financial data. The background is a deep bokeh of a high-tech financial hub, with subtle hints of Spanish text on digital displays. Unreal Engine 5 style, volumetric fog, sharp focus. (textos en español). REQUIRED ART STYLE: sci-fi. Keep this exact visual style throughout the image. Include the character from the provided reference image as the same recurring character, preserving facial features, clothing, colors, proportions and identity, but NOT its pose: create a new, creative composition with a different gesture, hand positions, body posture, facial expression and camera angle that fit this specific scene. The character must be clearly visible in the scene." style="border-radius:15px;cursor:pointer;width:100%;">
+        <figcaption>La inteligencia artificial en el trading</figcaption></figure>
+		<p>La inteligencia artificial (IA) en el trading revoluciona la forma en que los mercados financieros son analizados y operados. Fundamentalmente, se trata del uso de algoritmos de IA para procesar ingentes volúmenes de datos del mercado, identificar patrones complejos, generar información valiosa y, en algunos casos, ejecutar operaciones de manera autónoma o asistida (<a target="_blank" href="https://www.axi.com/int">axi.com</a>). Su funcionamiento se basa en la capacidad de la IA para aprender de datos históricos y en tiempo real, incluyendo precios, volúmenes, noticias económicas y datos de sentimiento, transformando esta información en señales de trading accionables y optimizando estrategias (<a target="_blank" href="https://www.axi.com/int">axi.com</a>, <a target="_blank" href="https://obside.com/es">obside.com</a>).</p>
+		<p style="text-align-last: justify;">Los componentes principales de un sistema de trading con IA incluyen la <strong>recopilación y procesamiento de datos</strong>, donde la calidad y precisión de la información son cruciales; el <strong>análisis de mercado y reconocimiento de patrones</strong>, que utiliza algoritmos para detectar tendencias, correlaciones y configuraciones de trading; la <strong>validación de estrategias</strong> mediante backtesting realista para evaluar su desempeño histórico; la <strong>generación de análisis y señales de trading</strong>, </p>
+		
+	</div>
+	
+	<!-- Pag 7 -->	
+	<div class="page">
+		<p>que pueden variar desde resúmenes de mercado hasta puntos de entrada y salida específicos; y finalmente, la <strong>toma de decisiones y ejecución</strong>, que puede ser manual, supervisada (con aprobación del trader) o totalmente automatizada (<a target="_blank" href="https://www.axi.com/int">axi.com</a>). La IA puede aplicarse a diversos mercados, como divisas, acciones, materias primas y criptomonedas, potenciando estrategias tradicionales como el seguimiento de tendencias, el trading de rupturas, o el análisis de reversiones a la media (<a target="_blank" href="https://www.axi.com/int">axi.com</a>).</p>
+		<p>El principio de funcionamiento de la IA en trading se centra en la <strong>automatización de la generación de alfa</strong>, es decir, la búsqueda de estrategias que generen rendimientos superiores al mercado. Mediante el aprendizaje automático, que puede ser supervisado, no supervisado o por refuerzo, la IA puede analizar rápidamente múltiples instrumentos, identificar correlaciones ocultas y predecir movimientos futuros con mayor eficiencia que los métodos tradicionales (<a target="_blank" href="https://www.litefinance.org/">LiteFinance</a>). Los procesos internos de la IA implican el entrenamiento de modelos con datos históricos, la optimización de parámetros y la validación cruzada para asegurar la robustez de las estrategias. Una técnica clave es la <strong>validación walk-forward</strong>, que simula el trading en tiempo real dividiendo los datos en ventanas móviles para entrenar y probar secuencialmente, garantizando que el modelo no se sobreajuste a datos pasados (<a target="_blank" href="https://obside.com/es">obside.com</a>).</p>
+		<p>Las aplicaciones prácticas de la IA en el trading son vastas. Permite el <strong>trading adaptativo y de bajo impacto</strong>, donde las operaciones se ejecutan de manera inteligente para minimizar la volatilidad del mercado. Herramientas de IA pueden resumir y analizar noticias financieras y anuncios económicos, comparándolos con las expectativas del mercado para generar señales (<a target="_blank" href="https://www.axi.com/int">axi.com</a>).</p>
+		
+	</div>
+	
+	<!-- Pag 8 -->	
+	<div class="page">
+		<p>El desarrollo de estrategias de trading se beneficia enormemente, ya que la IA puede escribir código, elaborar reglas de trading y evaluar resultados históricos, aunque es fundamental recordar que un buen backtesting no garantiza beneficios futuros (<a target="_blank" href="https://www.axi.com/int">axi.com</a>).</p>
+		<div class="caja1" style="font-size:20px">Los beneficios de integrar IA en el trading son significativos: <strong>velocidad y eficiencia</strong> en el análisis de datos, capacidad para procesar volúmenes de información imposibles para un humano, <strong>identificación de patrones complejos</strong> y oportunidades de arbitraje, <strong>reducción del sesgo emocional</strong> en la toma de decisiones y la <strong>automatización de tareas repetitivas</strong> (<a target="_blank" href="https://www.axi.com/int">axi.com</a>).</div>
+		<br><p>Sin embargo, existen <strong>desafíos y limitaciones</strong> importantes. La dependencia de datos de alta calidad y actualizados es primordial; datos erróneos o incompletos pueden llevar a predicciones imprecisas o "alucinaciones" de la IA (<a target="_blank" href="https://www.ig.com/latam">IG.com</a>). El <strong>sobreajuste</strong> es otro riesgo, donde un modelo puede funcionar bien en datos históricos pero fallar en condiciones de mercado cambiantes. Además, la <strong>complejidad técnica</strong> de algunos modelos, la necesidad de <strong>mantenimiento constante</strong> y los <strong>riesgos inherentes a la automatización</strong>, como fallos técnicos o la ejecución de operaciones no deseadas, son consideraciones cruciales (<a target="_blank" href="https://www.axi.com/int">axi.com</a>).</p>
+		
+	</div>
+	
+	<!-- Pag 9 -->
+	<div class="page image_expand pagina-imagen-generada" onclick="openImage(this.dataset.imageUrl)" data-image-url="images/fondo_pagina_1.png" style="background-image: url(&quot;images/fondo_pagina_1.png&quot;); background-size: 640px 803.137px; background-position: 0px 10.9314px; background-repeat: no-repeat;">
+	
+	</div>
+	
+	<!-- pag 10 -->
+	<div class="page">
+		<div class="interactive" poster="posters/p10.png" width="540" height="695" src="interactivos/comparador_decisiones.html"></div>
+		<div style="color: var(--h1-color); text-align: center; margin-top:-10px">Haz clic en la esquina superior derecha, para abrir el simulador en una pantalla grande.</div>
+	
+	</div>
+	
+	<!-- Pag 11 -->
+	<div class="page">
+		<h1 id="capitulo_2">¿Cómo funcionan los datos?</h1>
+		<figure class="flotai" data-capitulo="2">
+        <br><img loading="lazy" class="image_expand" onclick="openImage(this)" src="images/imagen_12.png" alt="Sci-fi illustration: An AI robot with a determined expression, its metallic hand gesturing towards a complex holographic data visualization of stock market trends. Candlestick charts in vibrant green and red pulse with neon light, surrounded by intricate, glowing circuit patterns. The robots other hand holds a small, abstract data cube. The camera angle is low, looking up at the robot, emphasizing its dominance over the data flow. Some visible labels on the holographic display should be in Spanish. (textos en español). REQUIRED ART STYLE: sci-fi. Keep this exact visual style throughout the image. Include the character from the provided reference image as the same recurring character, preserving facial features, clothing, colors, proportions and identity, but NOT its pose: create a new, creative composition with a different gesture, hand positions, body posture, facial expression and camera angle that fit this specific scene. The character must be clearly visible in the scene." style="border-radius:15px;cursor:pointer;width:100%;">
+        <figcaption>¿Cómo funcionan los datos?</figcaption></figure>
+		<p>Los datos son la <strong>materia prima</strong> esencial para que la Inteligencia Artificial (IA) pueda operar en el mundo del trading. En su forma más básica, los datos financieros consisten en movimientos de precios históricos y otros indicadores relevantes del mercado, como volúmenes de negociación. Sin embargo, su utilidad va mucho más allá de simples números; son la base sobre la que la IA aprende a identificar patrones, hacer predicciones y tomar decisiones. El proceso de entrenar un modelo de IA implica mostrarle estos datos, junto con sus resultados conocidos, para que pueda replicar esa relación en el futuro. Por ejemplo, al alimentar un modelo con precios históricos de acciones y eventos económicos relevantes, se le enseña cómo estos eventos impactan en el precio, permitiéndole predecir movimientos futuros ante nuevas circunstancias.</p>
+		<p>Los componentes principales de este ecosistema son los <strong>datos</strong> en sí mismos, los <strong>algoritmos</strong> que procesan y aprenden de ellos, y los <strong>objetivos</strong> que se persiguen, como la clasificación, predicción o detección de anomalías. El principio de funcionamiento se basa en la capacidad del algoritmo para descubrir correlaciones y tendencias ocultas dentro de vastos conjuntos de datos. </p>
+		
+	</div>
+	
+	<!-- Pag 12 -->	
+	<div class="page">
+		<p>Los datos financieros pueden provenir de diversas fuentes como Bloomberg, Reuters, Yahoo Finance, APIs de brokers o bases de datos institucionales.</p>
+		<p>El <strong>principio de funcionamiento</strong> de la IA en el trading se centra en el aprendizaje automático. Los modelos supervisados, por ejemplo, aprenden de datos históricos donde se conocen tanto las entradas (datos del mercado) como las salidas deseadas (precios futuros, decisiones de compra/venta). Una vez entrenado, el modelo puede procesar nueva información y predecir resultados. Los datos financieros suelen ser confusos y requieren un cuidadoso <strong>preprocesamiento</strong> para corregir errores, manejar valores faltantes y estandarizar formatos. Luego, se realiza una <strong>selección de características</strong> para identificar las variables más relevantes, mejorando la eficiencia del modelo y reduciendo el sobreajuste.</p>
+		<p>Los <strong>procesos internos</strong> para entrenar un modelo de IA con datos financieros implican varias etapas críticas. Primero, la <strong>recolección de datos</strong> de fuentes confiables. Le sigue la <strong>limpieza y preprocesamiento</strong> para asegurar la calidad y consistencia. Después, la <strong>selección de características (features)</strong>, donde se identifican las variables predictivas más importantes, como rentabilidades pasadas, indicadores de volatilidad o volúmenes de negociación. Por ejemplo, una <em>feature</em> de rentabilidad podría calcularse como la variación porcentual del precio de cierre de una acción en los últimos 5 días,</p>
+		$$\text{Rentabilidad}_{5d} = \frac{\text{Precio}_{hoy} - \text{Precio}_{hace 5 días}}{\text{Precio}_{hace 5 días}} \times 100\%$$
+		<p style="text-align-last: justify;">Posteriormente, los datos se dividen en conjuntos de <strong>entrenamiento, validación y prueba</strong> para enseñar, ajustar y evaluar el modelo, respectivamente. Finalmente, el <strong>entrenamiento del modelo</strong> propiamente dicho ajusta los parámetros del algoritmo para minimizar </p>
+		
+	</div>
+	
+	<!-- Pag 13 -->	
+	<div class="page">
+		<p>errores, seguido de una rigurosa <strong>evaluación de desempeño</strong> y <strong>pruebas con datos reales</strong>.</p>
+		<p>Las <strong>aplicaciones prácticas</strong> son muy diversas. El <strong>aprendizaje supervisado</strong> se utiliza para predecir retornos de la próxima vela o la probabilidad de una ruptura. El <strong>aprendizaje no supervisado</strong> es útil para agrupar regímenes de mercado o detectar anomalías. El Procesamiento del Lenguaje Natural (PLN) y los Grandes Modelos de Lenguaje (LLMs) se aplican para puntuar noticias, transcripciones o sentimiento en redes sociales, impactando en estrategias basadas en eventos y sentimiento. El <strong>aprendizaje por refuerzo</strong> optimiza políticas de ejecución, cobertura o asignación de activos. Los <strong>beneficios y ventajas</strong> incluyen la capacidad de procesar volúmenes masivos de datos de forma más rápida y con menos sesgos que los humanos, automatizar la ejecución con controles de riesgo explícitos, y escalar estrategias a través de diferentes mercados y marcos temporales.</p>
+		<p>Sin embargo, el entrenamiento con datos financieros presenta <strong>desafíos y limitaciones</strong> significativos. La <strong>volatilidad</strong> intrínseca de los mercados implica que los patrones aprendidos pueden volverse obsoletos rápidamente. La <strong>no estacionariedad</strong> de los datos, donde sus propiedades estadísticas cambian con el tiempo, afecta la consistencia de los modelos. El <strong>riesgo de sobreajuste</strong> es una preocupación constante: un modelo puede memorizar datos pasados en lugar de aprender patrones generales. Además, los <strong>sesgos ocultos</strong> en los datos pueden llevar a decisiones injustas o inexactas, y la <strong>calidad del dato</strong> (incompleto, desactualizado, mal formateado) genera modelos débiles. Un ejemplo de un desafío es la <strong>volatilidad</strong>, donde un modelo entrenado para un mercado con baja volatilidad (ej. $&lt; 1\%$ de desviación estándar diaria) puede fallar drásticamente en un mercado de alta volatilidad (ej. $&gt; 5\%$ de desviación estándar diaria). Para mitigar estos riesgos, se emplean técnicas como la regularización, validación cruzada y pruebas de robustez.</p>
+		
+	</div>
+	
+	<!-- Pag 14 -->	
+	<div class="page image_expand pagina-imagen-generada" onclick="openImage(this.dataset.imageUrl)" data-image-url="images/fondo_pagina_2.png" style="background-image: url(&quot;images/fondo_pagina_2.png&quot;); background-size: 640px 803.137px; background-position: 0px 10.9314px; background-repeat: no-repeat;">
+	
+	</div>
+	
+	<!-- pag 15 -->
+	<div class="page">
+		<div class="interactive" poster="posters/p15.png" width="540" height="720" src="interactivos/detector_errores.html"></div>
+			
+	</div>
+
+	<!-- pag 16 -->				
+	<div class="page">
+		<h1 id="capitulo_3">¿Cómo funcionan los modelos <br>predictivos?</h1>
+		<figure class="flotai" data-capitulo="3">
+        <br><img loading="lazy" class="image_expand" onclick="openImage(this)" src="images/imagen_13.png" alt="Sci-fi illustration for How Predictive Models Work chapter in How AI Works in Trading. A female AI trader, mid-explanation, gestures with her left hand towards a complex, glowing holographic projection of interconnected neural networks and fluctuating Bitcoin charts. Her right hand subtly hovers over a data point, eyes sharp with focus. She wears a sleek, dark suit with subtle circuit-like neon accents. The holographic display emits a cool blue and green light that illuminates her determined expression. In the background, a blurred, futuristic trading floor with subtle Spanish financial labels visible on screens. Low-angle shot, cinematic lighting, hyper-realistic, detailed. (textos en español). REQUIRED ART STYLE: sci-fi. Keep this exact visual style throughout the image. Include the character from the provided reference image as the same recurring character, preserving facial features, clothing, colors, proportions and identity, but NOT its pose: create a new, creative composition with a different gesture, hand positions, body posture, facial expression and camera angle that fit this specific scene. The character must be clearly visible in the scene." style="border-radius:15px;cursor:pointer;width:100%;">
+        <figcaption>¿Cómo funcionan los modelos predictivos?</figcaption></figure>
+		<p>Los modelos predictivos, en el contexto de la Inteligencia Artificial (IA) aplicada al trading, son algoritmos diseñados para estimar valores futuros basándose en datos históricos. Su objetivo principal es identificar patrones y relaciones dentro de la información pasada para hacer pronósticos sobre eventos futuros, como el movimiento de precios de activos financieros, la volatilidad o la dirección del mercado. En esencia, funcionan aprendiendo una función que mapea las características de entrada (features) a una etiqueta de salida deseada (target). Por ejemplo, podríamos usar el volumen de operaciones, los promedios móviles y el sentimiento de noticias como características para predecir si el precio de una acción subirá o bajará.</p>
+		<p>Los componentes principales de un modelo predictivo incluyen los <strong>datos</strong> (tanto históricos como en tiempo real), las <strong>características</strong> (variables medibles que se utilizan para la predicción) y el <strong>algoritmo de aprendizaje</strong>. Los algoritmos pueden variar desde modelos lineales simples hasta redes neuronales complejas.</p>
+		
+	</div>
+	
+	<!-- pag 17 -->	
+	<div class="page">
+		<p> El principio fundamental detrás de su funcionamiento es el <strong>aprendizaje supervisado</strong>, donde el modelo se entrena con un conjunto de datos previamente etiquetado (donde se conocen las respuestas correctas) para que pueda generalizar y hacer predicciones sobre datos nuevos y no vistos. La métrica clave para evaluar un modelo es qué tan bien sus predicciones se alinean con los valores reales. Por ejemplo, en el trading, una métrica común podría ser la <strong>precisión direccional</strong>, que mide la proporción de veces que el modelo predice correctamente la dirección del movimiento del precio.</p>
+		<p>El proceso interno de un modelo predictivo implica varios pasos. Primero, los datos se <strong>preprocesan</strong> para limpiarlos, manejando valores faltantes y normalizando las características. Luego, se <strong>entrena</strong> el modelo, ajustando sus parámetros internos para minimizar la diferencia entre sus predicciones y las etiquetas reales en los datos de entrenamiento. Una técnica crucial aquí es el uso de <strong>pipelines</strong> en bibliotecas como scikit-learn. Estos pipelines agrupan pasos de preprocesamiento (como escalado) y el modelo predictivo en una única unidad. Esto asegura que las estadísticas de escalado, por ejemplo, se calculen únicamente a partir de los datos de entrenamiento y se apliquen de manera consistente a los datos de prueba, evitando la <strong>fuga de información</strong> (data leakage) donde el modelo aprende inadvertidamente información del conjunto de prueba.</p>
+		<p>Las aplicaciones prácticas de los modelos predictivos son vastas. Se utilizan para predecir precios de acciones, divisas y otros activos, para identificar patrones de trading, para gestionar el riesgo mediante la predicción de volatilidad, y para optimizar la ejecución de órdenes. Un caso de uso común es la <strong>regresión lineal</strong>, que intenta estimar un valor continuo, como el precio de venta de una casa basándose en sus características. La ecuación básica de un modelo lineal es:</p>
+		$$\hat{y} = w_1 x_1 + w_2 x_2 + \cdots + w_d x_d + b$$
+		
+	</div>
+	
+	<!-- pag 18 -->	
+	<div class="page image_expand pagina-imagen-generada" onclick="openImage(this.dataset.imageUrl)" data-image-url="images/doble1.jpg" style="background-image: url(&quot;images/doble1.jpg&quot;); background-size: 740px 825px; background-position: 540px 0px; background-repeat: no-repeat;">
+		<div style="width: 80%"><p>donde $\hat{y}$ es la predicción, $x_i$ son las características, $w_i$ son los pesos asociados a cada característica que indican su importancia, y $b$ es el término de sesgo (bias) o intercepto. La calidad de estas predicciones se mide a menudo utilizando una <strong>función de pérdida</strong>, como el error cuadrático medio:</p>
+		$$L(\mathbf{w}, b) = \frac{1}{n} \sum_{i=1}^n \frac{1}{2}\left(\mathbf{w}^T \mathbf{x}^{(i)} + b - y^{(i)}\right)^2$$
+		<p>donde $y^{(i)}$ es el valor real y $n$ es el número de observaciones.</p>
+		<p>Los beneficios de emplear modelos predictivos en trading incluyen la capacidad de automatizar decisiones, procesar grandes volúmenes de datos que serían inmanejables para un humano, y potencialmente obtener una ventaja competitiva al identificar oportunidades de mercado de manera más rápida y objetiva. Sin embargo, existen desafíos significativos. La <strong>naturaleza estocástica y a menudo ruidosa de los mercados financieros</strong> hace que las predicciones sean inherentemente inciertas. Un modelo que alcanza un 60% de precisión en los datos de prueba podría ser un indicio de sobreajuste (overfitting) o fuga de información, en lugar de un hallazgo genuino. Además, los modelos deben ser <strong>constantemente reevaluados y reentrenados</strong> a medida que cambian las condiciones del mercado. Es crucial comparar siempre el rendimiento de un modelo predictivo con <strong>referencias triviales</strong>, como predecir que el precio siempre subirá, para asegurarse de que la complejidad del modelo realmente aporta valor.</p>
+		
+		
+		</div>
+	</div>
+
+	<!-- pag 19 -->	
+	<div class="page image_expand pagina-imagen-generada" onclick="openImage(this.dataset.imageUrl)" data-image-url="images/doble1.jpg" style="background-image: url(&quot;images/doble1.jpg&quot;); background-size: 740px 825px; background-position: -100px 0px; background-repeat: no-repeat;">
+	
+	</div>
+	
+	<!-- pag 20 -->
+	<div class="page">
+		<p>Un ejemplo concreto de aplicación en trading se relaciona con las <strong>series temporales</strong>.</p>
+		<div class="caja3" style="font-size: 22px; width: 80%">
+		Al predecir el rendimiento de una señal de trading, es vital que la división de datos entre entrenamiento y prueba sea <strong>cronológica</strong>. El entrenamiento se realiza con datos pasados y la predicción se evalúa sobre datos futuros. El uso de `Pipeline`s de scikit-learn es fundamental aquí para evitar que la información del futuro (periodo de prueba) contamine el entrenamiento, lo que invalidaría por completo los resultados. La validación cruzada, utilizada</div>
+		<p>comúnmente en otros dominios, debe ser adaptada cuidadosamente para series temporales, a menudo utilizando submuestras de contraste conocidas como "periodos fuera de muestra" para evaluar el rendimiento de manera realista.</p>
+		<p>En la siguiente simulación educativa, se puede practicar entrenando un modelo.</p>
+		
+	</div>
+	
+	<!-- pag 21 -->
+	<div class="page">
+		<div class="interactive" poster="posters/p21.png" width="540" height="720" src="interactivos/entrenador_modelo.html"></div>
+			
+	</div>
+	
+	<!-- pag 22 -->	
+	<div class="page">
+		<h1 id="capitulo_4">¿Cómo funciona el análisis de <br>sentimiento?</h1>
+		<figure class="flotai" data-capitulo="4">
+        <br><img loading="lazy" class="image_expand" onclick="openImage(this)" src="images/imagen_14.png" alt="Sci-fi style, AI trading analysis, a female analyst with a focused expression, gesturing with her hands to explain a holographic display showing positive and negative sentiment bars in Spanish, with charts and neural network nodes in the background, medium shot, slightly low angle, dramatic lighting. (textos en español). REQUIRED ART STYLE: sci-fi. Keep this exact visual style throughout the image. Include the character from the provided reference image as the same recurring character, preserving facial features, clothing, colors, proportions and identity, but NOT its pose: create a new, creative composition with a different gesture, hand positions, body posture, facial expression and camera angle that fit this specific scene. The character must be clearly visible in the scene." style="border-radius:15px;cursor:pointer;width:100%;">
+        <figcaption>¿Cómo funciona el análisis de sentimiento?</figcaption></figure>
+		<p>El análisis de sentimiento, en el contexto del trading, se refiere a la práctica de evaluar las emociones y opiniones colectivas de los participantes del mercado (inversores, traders, analistas) sobre un activo financiero específico o sobre el mercado en general. El objetivo principal es determinar si el sentimiento predominante es <strong>positivo</strong> (alcista), <strong>negativo</strong> (bajista) o <strong>neutral</strong>. Esta información complementa el análisis técnico y fundamental al ofrecer una visión de la psicología del mercado, que a menudo impulsa movimientos de precios inesperados. Por ejemplo, si la mayoría de los traders sienten que un índice bursátil aumentará, es probable que actúen en consecuencia, lo que puede convertirse en una profecía autocumplida (<a target="_blank" href="https://es.octatrade.co/education/article/sentiment-analysis-what-it-is-and-how-it-works/">octatrade.co</a>).</p>
+		<p>Para lograr esto, el análisis de sentimiento se basa en <strong>técnicas de procesamiento del lenguaje natural (NLP)</strong> y <strong>aprendizaje automático (ML)</strong>. Los componentes principales incluyen:</p>
+		
+	</div>
+	
+	<!-- pag 23 -->	
+	<div class="page">
+		<p>*   <strong>Ingesta de texto:</strong> Recopilación de datos textuales de diversas fuentes como noticias financieras, redes sociales (Twitter, foros de inversión), informes de analistas y comunicados de prensa (<a target="_blank" href="https://www.elastic.co/es/what-is/sentiment-analysis">elastic.co</a>).</p>
+		<p>*   <strong>Preprocesamiento de texto:</strong> Limpieza y normalización de los datos. Esto implica la tokenización (dividir el texto en palabras o frases), la eliminación de palabras irrelevantes ("stop words"), la lematización (reducir palabras a su raíz) y el reconocimiento de entidades nombradas (identificar empresas, personas, etc.).</p>
+		<p>*   <strong>Extracción de características:</strong> Transformación del texto limpio en representaciones numéricas que los modelos de ML puedan entender. Se utilizan métodos como "Bolsa de Palabras" (Bag of Words - BoW) o TF-IDF, y embeddings de palabras (Word2Vec, GloVe, BERT) para capturar el significado contextual.</p>
+		<p>*   <strong>Clasificación de sentimientos:</strong> Aplicación de algoritmos (basados en reglas, ML tradicional como Naïve Bayes o SVM, o redes neuronales como LSTMs o Transformers) para categorizar el texto en positivo, negativo o neutral.</p>
+		<p style="text-align-last: justify;">El principio de funcionamiento se basa en la premisa de que el lenguaje utilizado por las personas refleja sus emociones y expectativas. Los modelos de análisis de sentimiento están entrenados para identificar palabras clave, frases y patrones sintácticos que indican una opinión particular. Por ejemplo, palabras como "fuerte", "crecimiento", "éxito" suelen denotar un sentimiento positivo, mientras que "caída", "pérdidas", "incertidumbre" sugieren un sentimiento negativo. Un modelo puede asignar una <strong>puntuación de sentimiento</strong> a cada pieza de texto, a menudo en un rango continuo (por ejemplo, de -1 a +1) o simplemente etiquetarlo como positivo, negativo o neutral (<a target="_blank" href="https://www.elastic.co/es/what-is/sentiment-analysis">elastic.co</a>).</p>
+		
+	</div>
+	
+	<!-- pag 24 -->		
+	<div class="page">
+		<p>En la práctica financiera, esta información sentimental se utiliza para alimentar modelos de pronóstico que predicen variables estocásticas como precios, volatilidad u otros indicadores. El proceso general incluye la creación y procesamiento de <strong>corpus textuales</strong> (conjuntos de textos relevantes para el análisis financiero), el cálculo del sentimiento para cada documento y la agregación de estos valores para construir indicadores de sentimiento. Es crucial gestionar adecuadamente el corpus, asegurándose de que los textos tengan identificadores únicos y marcas de tiempo, y que se identifiquen los sujetos de interés (empresas, materias primas) para poder agrupar la información. La selección de un léxico de sentimiento apropiado, a menudo específico para el ámbito financiero (como el compilado por Loughran y McDonald), es fundamental para el método no supervisado, donde se cuentan las apariciones de términos positivos y negativos (<a target="_blank" href="https://www.cs.upc.edu/~argimiro/mypapers/Journals/2021/ArratiaFUNCAS2021.pdf">Arratia</a>).</p>
+		<p>A pesar de sus beneficios, el análisis de sentimiento presenta desafíos. Los traders minoristas pueden ser propensos a emociones excesivas, llevando a conclusiones erróneas. Eventos súbitos e imprevistos pueden alterar drásticamente el sentimiento del mercado, haciendo que las predicciones basadas en análisis previos se vuelvan inútiles. Además, la ambigüedad del lenguaje humano, el uso de sarcasmo o la expresión de significados opuestos con palabras positivas pueden complicar la clasificación automática.</p>
+		<div class="caja2">La información del sentimiento puede tardar en reflejarse en el mercado, o los datos de sentimiento pueden requerir una gran cantidad de información histórica para ser fiables. Sin embargo, cuando el sentimiento analizado coincide con la predicción del modelo y las condiciones del mercado, puede ser utilizado para ejecutar operaciones de trading automatizadas (<a target="_blank" href="https://www.mql5.com/es/articles/15225">MQL5</a>).</div>
+		
+	</div>
+	
+	<!-- pag 25 -->
+	<div class="page">
+		<div class="interactive" poster="posters/p25.png" width="540" height="720" src="interactivos/clasificador_titulares.html"></div>
+			
+	</div>
+	
+	<!-- pag 26 -->		
+	<div class="page">
+		<h1 id="capitulo_5">¿Cómo funcion el asistente de IA?</h1>
+		<figure class="flotai" data-capitulo="5">
+        <br><img loading="lazy" class="image_expand" onclick="openImage(this)" src="images/imagen_15.png" alt="Sci-fi style, an AI assistant with a friendly, focused expression, is in a holographic trading room, one hand gesturing towards a complex, glowing Spanish candlestick chart on a floating screen, the other holding a transparent data cube. Low-angle shot, medium close-up. (textos en español). REQUIRED ART STYLE: sci-fi. Keep this exact visual style throughout the image. Include the character from the provided reference image as the same recurring character, preserving facial features, clothing, colors, proportions and identity, but NOT its pose: create a new, creative composition with a different gesture, hand positions, body posture, facial expression and camera angle that fit this specific scene. The character must be clearly visible in the scene." style="border-radius:15px;cursor:pointer;width:100%;">
+        <figcaption>¿Cómo funcion el asistente de IA?</figcaption>
+        </figure>
+		<p>El asistente de IA en el trading actúa como un copiloto inteligente, diseñado para <strong>amplificar las capacidades del trader humano</strong> en lugar de reemplazarlo por completo. En su núcleo, un asistente de IA procesa vastas cantidades de datos del mercado —incluyendo precios históricos y en tiempo real, volúmenes de negociación, noticias financieras y datos económicos— para identificar patrones, tendencias y potenciales oportunidades de trading que podrían pasar desapercibidas para un ojo humano. Su función principal es transformar datos brutos en información procesable, permitiendo al trader tomar decisiones más informadas y eficientes.</p>
+		<p class="caja3">Los <strong>componentes principales</strong> de un asistente de IA de trading suelen incluir módulos de recopilación y procesamiento de datos, motores de análisis de mercado y reconocimiento de patrones, y, dependiendo de la sofisticación, herramientas de validación de estrategias y generación de señales de trading.</p>
+		
+	</div>
+	
+	<!-- pag 27 -->		
+	<div class="page">
+		<p> La <strong>recopilación y procesamiento de datos</strong> son fundamentales, ya que la calidad y actualidad de la información impactan directamente en la fiabilidad de los análisis. Posteriormente, el <strong>análisis de mercado y reconocimiento de patrones</strong> utilizan algoritmos para detectar relaciones y tendencias, como las que impulsan el seguimiento de tendencias o el trading de rupturas. La <strong>validación de estrategias</strong> a través de backtesting y la generación de <strong>análisis y señales de trading</strong> son etapas cruciales donde la IA sugiere posibles movimientos o niveles de entrada/salida.</p>
+		<p>El <strong>principio de funcionamiento</strong> se basa en la capacidad de la inteligencia artificial para aprender de los datos y adaptarse. A través de técnicas como el aprendizaje automático, la IA puede identificar correlaciones complejas entre diversos factores de mercado. Por ejemplo, un modelo de IA podría analizar cómo las fluctuaciones en los precios del petróleo y las publicaciones de datos económicos impactan en el rendimiento de las acciones de un sector específico. Los <strong>procesos internos</strong> implican la ejecución de estos algoritmos, donde el modelo evalúa continuamente las nuevas entradas de datos, las compara con su conocimiento previo y actualiza sus predicciones o recomendaciones.</p>
+		<p>Las <strong>aplicaciones prácticas</strong> de los asistentes de IA son diversas. Pueden ayudar a los traders a <strong>realizar un seguimiento de múltiples instrumentos</strong> simultáneamente, detectar tendencias emergentes en diferentes mercados (forex, acciones, criptomonedas) y reaccionar a noticias financieras resumiendo anuncios de bancos centrales o informes de resultados empresariales en tiempo real. Un <strong>beneficio clave</strong> es la mejora de la eficiencia, permitiendo a los traders procesar más información en menos tiempo y automatizar tareas repetitivas, liberando así tiempo para la supervisión estratégica y la toma de decisiones finales.</p>
+		
+	</div>
+
+	<!-- pag 28 -->		
+	<div class="page">
+		<p>Sin embargo, los asistentes de IA no están exentos de <strong>desafíos y limitaciones</strong>.</p>
+		<p class="caja1" style="font-size:22px">Uno de los riesgos más significativos es la posibilidad de <strong>sobreajuste (overfitting)</strong>, donde un modelo se vuelve demasiado específico para los datos históricos y falla en mercados cambiantes. La <strong>información inexacta o "alucinaciones"</strong> de los modelos de lenguaje también representan un riesgo, requiriendo que los traders verifiquen siempre los datos cruciales. La <strong>complejidad técnica</strong> de algunos modelos avanzados y la dependencia excesiva de la herramienta pueden llevar a los traders a pasar por alto eventos de mercado importantes o a ejecutar operaciones sin la debida diligencia.</p>
+		<p>En <strong>casos reales</strong>, herramientas como Axi MCP integran asistentes de IA que pueden analizar condiciones de mercado, evaluar resultados de operaciones y preparar gráficos, pero siempre <strong>requieren la aprobación del trader</strong> antes de ejecutar cualquier operación. Esta supervisión es vital, ya que la IA, aunque potente, no puede predecir el futuro con certeza ni eliminar todos los riesgos inherentes al trading.</p>
+		
+	</div>
+	
+	<!-- pag 29 -->	
+	<div class="page image_expand pagina-imagen-generada" onclick="openImage(this.dataset.imageUrl)" data-image-url="images/fondo_pagina_4.png" style="background-image: url(&quot;images/fondo_pagina_4.png&quot;); background-size: 640px 803.137px; background-position: 0px 10.9314px; background-repeat: no-repeat;">
+	
+	</div>
+
+	<!-- pag 30 -->
+	<div class="page">
+		<div class="interactive" poster="posters/p30.png" width="540" height="720" src="interactivos/laboratorio_prompts.html"></div>
+			
+	</div>	
+		
+	<!-- pag 31 -->			
+	<div class="page">
+		<h1 id="capitulo_6">¿Cómo funcionan los bots de trading?</h1>
+		<figure class="flotai" data-capitulo="6">
+        <br><img loading="lazy" class="image_expand" onclick="openImage(this)" src="images/imagen_16.png" alt="Sci-fi illustration of a friendly, slightly transparent AI bot with a subtle blue glow, standing beside a holographic trading chart displaying dynamic green and red candlesticks. The bot, with a curious but confident expression, is using its glowing hands to point at a specific upward trend on the chart, as if explaining a trading strategy. The background is a blurred, high-tech trading room with subtle Spanish text labels on digital displays. Dutch angle, medium shot, focusing on the interaction between the bot and the chart. (textos en español). REQUIRED ART STYLE: sci-fi. Keep this exact visual style throughout the image. Include the character from the provided reference image as the same recurring character, preserving facial features, clothing, colors, proportions and identity, but NOT its pose: create a new, creative composition with a different gesture, hand positions, body posture, facial expression and camera angle that fit this specific scene. The character must be clearly visible in the scene." style="border-radius:15px;cursor:pointer;width:100%;">
+        <figcaption>¿Cómo funcionan los bots de trading?</figcaption></figure>
+		<p>Un <strong>bot de trading con inteligencia artificial (IA)</strong> es un software sofisticado diseñado para analizar datos del mercado, generar señales de trading y ejecutar operaciones de forma autónoma. A diferencia de los sistemas de trading basados en reglas fijas, los bots de IA emplean <strong>aprendizaje automático (ML)</strong> para identificar patrones complejos, adaptarse a las condiciones cambiantes del mercado y tomar decisiones probabilísticas. Estos sistemas ingieren vastas cantidades de datos, los transforman en características significativas, estiman la probabilidad de rentabilidad de una operación y, finalmente, deciden si comprar, vender o mantener una posición dentro de un marco de riesgo predefinido. Su capacidad para aprender de la experiencia y actualizar sus parámetros los hace herramientas potentes para operar en diversos mercados como acciones, futuros, forex y criptomonedas, abarcando desde operaciones de alta frecuencia hasta estrategias a largo plazo.</p>
+		<p style="text-align-last: justify;">Los componentes principales de un bot de trading con IA suelen incluir: <strong>un pipeline de datos</strong> e ingeniería de características, que se encarga de recopilar, limpiar y transformar datos brutos (como precios, </p>
+		
+	</div>
+	
+	<!-- pag 32 -->		
+	<div class="page">
+		<p>volúmenes, indicadores técnicos, datos de sentimiento y calendarios macroeconómicos) en información útil;  <strong>un motor de generación de señales basado en ML</strong>, que utiliza modelos (como aprendizaje supervisado, modelos de secuencia, aprendizaje por refuerzo o modelos de lenguaje grandes - LLM) para predecir movimientos del mercado o identificar oportunidades de trading; <strong>un módulo de gestión de riesgo y construcción de cartera</strong>, que define la exposición máxima, establece stops de pérdida y toma de ganancias, y optimiza el tamaño de las posiciones; y finalmente, <strong>una capa de ejecución de órdenes</strong>, responsable de enviar las operaciones al mercado de forma eficiente y con la menor latencia posible.</p>
+		<p>El principio fundamental de funcionamiento de estos bots radica en su capacidad de <strong>aprendizaje continuo</strong>. Los datos de mercado actúan como el "combustible" para los algoritmos de IA. Estos datos se procesan para crear características relevantes, que luego son analizadas por modelos de ML. La salida de estos modelos, a menudo una puntuación o probabilidad, se utiliza para generar señales de trading. Estas señales se combinan con rigurosas reglas de gestión de riesgo para determinar la acción a tomar. El ciclo se completa con la ejecución de la orden en el mercado. La efectividad del bot depende en gran medida de la <strong>calidad de los datos</strong> y de la <strong>ingeniería de características</strong>, ya que "basura entra, basura sale" (<em>garbage in, garbage out</em>).</p>
+		<p>Los procesos internos de un bot de IA implican varias etapas críticas. Primero, la <strong>ingesta de datos</strong> a través de APIs o conexiones directas a plataformas de trading, asegurando la sincronización temporal y la limpieza de datos, incluyendo el manejo de valores faltantes y sesgos. Segundo, la <strong>ingeniería de características</strong>, donde se crean variables predictivas a partir de datos brutos, como retornos en múltiples ventanas, indicadores de volatilidad o fuerza de tendencia.</p>
+		
+	</div>
+	
+	<!-- pag 33 -->		
+	<div class="page">
+		<p> Tercero, la <strong>generación de señales</strong> mediante modelos de ML, que pueden predecir retornos esperados, la probabilidad de éxito de una operación, o incluso determinar la acción óptima a tomar en tiempo real.  Cuarto, la <strong>gestión de riesgo</strong>, que es crucial para la supervivencia del bot, incluyendo la definición de stops, límites de pérdidas y la optimización del tamaño de las posiciones. Finalmente, la <strong>ejecución de órdenes</strong>, donde se busca minimizar el impacto en el mercado y la latencia.</p>
+		<p>Las aplicaciones prácticas de los bots de trading con IA son diversas. Pueden utilizarse para estrategias de alta frecuencia que aprovechan pequeñas ineficiencias del mercado en milisegundos, estrategias de swing trading que identifican tendencias a corto o medio plazo, o incluso para la gestión de carteras complejas. El procesamiento del lenguaje natural (PLN) se aplica para analizar noticias financieras y redes sociales, extrayendo el <strong>sentimiento del mercado</strong> como una característica adicional. Además, pueden operar de forma continua (24/7) en mercados globales.</p>
+		<p>Los <strong>beneficios y ventajas</strong> de utilizar bots de trading con IA son significativos. Permiten una <strong>velocidad de operación</strong> sin precedentes, <strong>escalabilidad</strong> para operar en múltiples mercados simultáneamente, y una <strong>disciplina consistente</strong> al eliminar el sesgo emocional humano. La capacidad de fusionar señales de múltiples fuentes y adaptarse a dinámicas de mercado complejas amplifica la potencial ventaja del operador. La automatización libera tiempo y permite enfocarse en la estrategia y el desarrollo del modelo.</p>
+		<p>Sin embargo, también existen <strong>desafíos y limitaciones</strong>. La <strong>calidad y coherencia de los datos</strong> son fundamentales; un modelo puede sobreajustarse a datos históricos ruidosos y fallar en producción. El <strong>slippage</strong> (la diferencia entre el precio esperado y el precio ejecutado) y los <strong>costes de transacción</strong> pueden erosionar las ganancias.</p>
+	
+	</div>
+	
+	<!-- pag 34 -->		
+	<div class="page">
+		<p class="caja1" style="font-size: 22px"> La <strong>transparencia</strong> de los modelos de IA, especialmente los de aprendizaje profundo, puede ser limitada, dificultando la comprensión de por qué se tomó una decisión particular. Además, los <strong>gastos de cómputo y datos</strong> pueden ser considerables.</p>
+		<p>En cuanto a <strong>casos reales o ejemplos</strong>, aunque los detalles específicos suelen ser confidenciales, se sabe que fondos de cobertura y empresas de trading de alta frecuencia emplean sofisticados bots de IA para ejecutar estrategias complejas.</p>
+		<p class="caja3" style="font-size: 20px">Por ejemplo, un bot podría ser entrenado para detectar patrones en el libro de órdenes que preceden a movimientos de precios significativos en un activo específico, o para capitalizar la divergencia de precios entre activos correlacionados.</p>
+		<p>Un ejemplo práctico de su arquitectura podría involucrar un modelo de aprendizaje por refuerzo que aprende a ejecutar operaciones para maximizar una recompensa a largo plazo, considerando el riesgo y los costos de transacción como penalizaciones.</p>
+	
+	</div>
+	
+	<!-- pag 35 -->		
+	<div class="page image_expand pagina-imagen-generada" onclick="openImage(this.dataset.imageUrl)" data-image-url="images/fondo_pagina_5.png" style="background-image: url(&quot;images/fondo_pagina_5.png&quot;); background-size: 640px 803.137px; background-position: 0px 10.9314px; background-repeat: no-repeat;">
+	
+	</div>	
+	
+	<!-- pag 36 -->
+	<div class="page">
+		<div class="interactive" poster="posters/p36.png" width="540" height="720" src="interactivos/constructor_bots.html"></div>
+			
+	</div>
+	
+	<!-- pag 37 -->		
+	<div class="page">
+		<h1 id="capitulo_7">¿Cómo funciona la validación y el riesgo?</h1>
+		<figure class="flotai" data-capitulo="7">
+        <br><img loading="lazy" class="image_expand" onclick="openImage(this)" src="images/imagen_17.png" alt="Sci-fi style, an advanced android with an analytical expression, its metallic fingers precisely manipulating a holographic interface displaying fluctuating red and green candlestick charts and risk metrics. The android is mid-explanation, its left hand gesturing towards a specific data point on the projection, while its right hand hovers over a glowing button labeled VALIDAR RIESGO. The scene is set in a dimly lit, futuristic trading room with neon blue accents and subtle Spanish text labels on secondary displays, viewed from a low-angle Dutch tilt to emphasize the dynamic and complex nature of AI-driven trading validation. (textos en español). REQUIRED ART STYLE: sci-fi. Keep this exact visual style throughout the image. Include the character from the provided reference image as the same recurring character, preserving facial features, clothing, colors, proportions and identity, but NOT its pose: create a new, creative composition with a different gesture, hand positions, body posture, facial expression and camera angle that fit this specific scene. The character must be clearly visible in the scene." style="border-radius:15px;cursor:pointer;width:100%;">
+        <figcaption>¿Cómo funciona la validación y el riesgo?</figcaption></figure>
+		<p>La validación en el trading con IA es crucial para asegurar que los modelos no solo funcionan en teoría, sino que también son <strong>robustos y rentables en</strong></p>
+		<p><strong>condiciones de mercado reales</strong>. Se trata de un proceso riguroso para <strong>medir el rendimiento histórico de una estrategia</strong> de trading algorítmico y evaluar su <strong>fiabilidad ante diferentes escenarios</strong>. Sin una validación adecuada, una estrategia podría parecer prometedora en datos pasados pero fracasar estrepitosamente al ser desplegada en vivo, llevando a pérdidas significativas. El <strong>riesgo</strong> inherente en este proceso se manifiesta de diversas formas, desde errores en la implementación hasta cambios imprevistos en la dinámica del mercado.</p>
+		<p>Los componentes principales de la validación y la gestión del riesgo incluyen la <strong>calidad de los datos</strong>, la <strong>metodología de backtesting</strong> y la <strong>evaluación fuera de muestra (Out-of-Sample, OOS)</strong>. La calidad de los datos es primordial; si los datos de entrada son incorrectos, incompletos, sesgados o corruptos (riesgo de datos), los resultados del backtest carecerán de valor. </p>
+		
+	</div>
+	
+	<!-- pag 38 -->	
+	<div class="page">
+		<p>La metodología de backtesting debe <strong>simular de forma realista las condiciones del mercado</strong>, incorporando costes como comisiones, spreads, slippage (la diferencia entre el precio esperado y el precio ejecutado), latencia (el retraso en la ejecución de órdenes) y el impacto en la liquidez. La validación OOS, a través de técnicas como la <strong>validación cruzada temporal</strong> o <strong>walk-forward</strong>, ayuda a confirmar que el modelo generaliza bien a datos que no se utilizaron durante el entrenamiento o la optimización.</p>
+		<p>El principio de funcionamiento de la validación se basa en <strong>reproducir la estrategia de trading sobre datos históricos</strong> para estimar su comportamiento futuro. Esto implica definir un conjunto de datos de entrenamiento y otro de prueba. Durante el proceso de validación, se aplican las reglas de la estrategia a los datos históricos, registrando cada operación, su rentabilidad y los riesgos asociados. El <strong>riesgo de modelo</strong> surge cuando las suposiciones subyacentes del modelo no se cumplen en el contexto de los datos, o si el modelo está mal implementado, lo que puede llevar a resultados inesperados incluso con datos correctos.</p>
+		<p>Los procesos internos de validación implican varias etapas críticas. Primero, se <strong>limpian y preparan los datos históricos</strong>, asegurando la coherencia temporal y la precisión de las series de precios y volúmenes. Luego, se <strong>ejecuta el backtest</strong>, simulando la toma de decisiones (compra/venta) basada en las predicciones del modelo y aplicando las reglas de ejecución y los costes operativos. Es fundamental <strong>comparar diferentes implementaciones</strong> de las reglas de decisión para detectar discrepancias, como se menciona en (<a target="_blank" href="https://www.quanticeagle.com/es/research/disenar-sistemas-trading-ia/">QUANTIC EAGLE</a>), donde se señala que incluso con las mismas predicciones, las reglas de decisión distintas pueden llevar a resultados económicos diferentes. Finalmente, se evalúan las <strong>métricas de rendimiento</strong> como el retorno anualizado, el drawdown máximo, el ratio de Sharpe y el de Sortino.</p>
+		
+	</div>
+	
+	<!-- pag 39 -->	
+	<div class="page image_expand pagina-imagen-generada" onclick="openImage(this.dataset.imageUrl)" data-image-url="images/fondo_pagina_6.png" style="background-image: url(&quot;images/fondo_pagina_6.png&quot;); background-size: 640px 825px; background-position: 0px 0px; background-repeat: no-repeat;"></div>
+
+	<!-- pag 40 -->		
+	<div class="page">
+		<p>Las aplicaciones prácticas de la validación son extensas y se aplican en cada fase del desarrollo de una estrategia de IA. Desde la <strong>ideación y definición de hipótesis</strong> hasta la <strong>optimización y mejora continua</strong>, la validación sirve como un filtro esencial. Por ejemplo, una vez que se han seleccionado los datos y características, se procede al modelado y, posteriormente, al backtesting. La validación fuera de muestra, como la <strong>purga y embargo (Purged/Embargo K-Fold)</strong> y el <strong>walk-forward</strong>, se utiliza para obtener una visión más fiable del rendimiento futuro. En la fase de ejecución, la monitorización continua y la detección de drift son formas de validación en tiempo real, comparando el rendimiento actual con el esperado en el backtest para identificar desviaciones significativas.</p>
+		<p>Los beneficios de una validación rigurosa son numerosos. Permite <strong>identificar y mitigar el riesgo de overfitting</strong> (cuando un modelo se ajusta demasiado a los datos históricos y no generaliza bien), el <strong>riesgo de data-snooping residual</strong> (sesgos introducidos por la exploración repetida de datos) y la <strong>fragilidad de la estrategia ante cambios estructurales del mercado</strong>. Al simular costes realistas y realizar pruebas de estrés (por ejemplo, aumentando los costes esperados en un 25-50% o eliminando las operaciones ganadoras de mayor impacto), se puede determinar si una estrategia es verdaderamente robusta. La validación también es clave para el <strong>despliegue seguro</strong>, comenzando con paper trading y estableciendo límites de riesgo explícitos antes de pasar a capital real.</p>
+		<p>Sin embargo, la validación no está exenta de desafíos. El <strong>riesgo tecnológico</strong>, relacionado con el funcionamiento de la infraestructura de software y hardware, puede afectar la precisión de las simulaciones, como se describe en el (<a target="_blank" href="https://www.bankofengland.co.uk/-/media/boe/files/working-paper/2021/software-validation-and-artificial-intelligence-in-finance-a-primer.pdf">Bakkar et al.</a>). Además, los <strong>cambios estructurales del mercado</strong> y los cambios de régimen (por ejemplo, pasar de baja a alta volatilidad) pueden hacer que un modelo que funcionó bien en el pasado falle en el futuro.</p>
+		
+	</div>
+
+	<!-- pag 41 -->		
+	<div class="page">
+		<p> La validación debe ser lo suficientemente dinámica para detectar estas transiciones y adaptarse a ellas, a menudo requiriendo reentrenamientos periódicos o disparados por la detección de drift en el rendimiento. La <strong>calidad de la ejecución</strong>, especialmente en mercados rápidos, y la <strong>monitorización constante</strong> son desafíos continuos que requieren atención.</p>
+		<figure><img loading="lazy" class="image_expand" onclick="openImage(this)" src="images/risk.jpg" width="98%">
+		<figcaption>Validación rigurosa.</figcaption></figure>
+		
+	</div>
+	
+	<!-- pag 42 -->
+	<div class="page">
+		<div class="interactive" poster="posters/p42.png" width="540" height="720" src="interactivos/auditoria_bot.html"></div>
+			
+	</div>
+	
+	<!-- pag 43 -->	
+	<div class="page">
+		<h1 id="capitulo_8">¿Cómo funciona el uso responsable de la IA?</h1>
+		<figure class="flotai" data-capitulo="8">
+        <br><img loading="lazy" class="image_expand" onclick="openImage(this)" src="images/imagen_18.png" alt="Sci-fi illustration, a sophisticated AI robot with glowing blue optical sensors, gesturing with one hand towards a complex holographic display showing a branching decision tree labeled Uso Responsable de IA with Spanish text, while the other hand firmly grips a stylized stock ticker symbolizing trading. The robots metallic face exhibits a focused, slightly furrowed brow. Camera angle is a low-angle shot, looking up at the robot against a backdrop of blurred, futuristic trading terminals. (textos en español). REQUIRED ART STYLE: sci-fi. Keep this exact visual style throughout the image. Include the character from the provided reference image as the same recurring character, preserving facial features, clothing, colors, proportions and identity, but NOT its pose: create a new, creative composition with a different gesture, hand positions, body posture, facial expression and camera angle that fit this specific scene. The character must be clearly visible in the scene." style="border-radius:15px;cursor:pointer;width:100%;">
+        <figcaption>¿Cómo funciona el uso responsable de la IA?</figcaption></figure>
+		<p>El uso responsable de la Inteligencia Artificial (IA) en el trading se centra en la integración de estas tecnologías de manera que se maximicen sus beneficios mientras se mitigan los riesgos inherentes. En esencia, se trata de emplear la IA para analizar vastas cantidades de datos del mercado, identificar patrones complejos y generar información valiosa que asista, y en algunos casos ejecute, operaciones financieras. Las herramientas impulsadas por IA son capaces de interpretar datos de mercado en tiempo real y datos históricos, evaluar la exposición al riesgo y refinar estrategias de trading, todo ello con una velocidad y escala que superan las capacidades humanas [axi.com].</p>
+		<p>Los componentes principales de un sistema de IA en trading incluyen la <strong>recopilación y procesamiento de datos</strong>, que abarca desde precios históricos y volúmenes de negociación hasta noticias financieras y publicaciones económicas. Le sigue el <strong>análisis de mercado y reconocimiento de patrones</strong>, donde la IA busca tendencias y relaciones.</p>
+		
+	</div>
+	
+	<!-- pag 44 -->	
+	<div class="page">
+		<p> La <strong>validación de estrategias</strong> utiliza datos históricos para probar y evaluar la efectividad de los enfoques de trading. Finalmente, la <strong>generación de análisis y señales de trading</strong> produce resúmenes de mercado, previsiones o posibles puntos de entrada y salida, que pueden culminar en la <strong>toma de decisiones y ejecución</strong>, ya sea asistida por el trader o de forma completamente automatizada (<a target="https://www.axi.com/int">axi.com.</a>).</p>
+		<p>El principio fundamental del uso responsable de la IA en trading radica en la <strong>supervisión humana activa</strong> y la comprensión de que la IA es una herramienta de apoyo, no un sustituto de la experiencia y el juicio del operador. Si bien la IA puede automatizar tareas y procesar información a gran escala, la toma de decisiones finales y la gestión de riesgos suelen requerir intervención humana. Las decisiones predictivas pueden y deben ser auditadas para garantizar la rendición de cuentas, especialmente en lo que respecta a los usuarios finales o inversores.</p>
+		<p>Los procesos internos implican que la IA, al analizar datos, puede identificar patrones que los humanos podrían pasar por alto. Por ejemplo, en el seguimiento de tendencias, la IA analiza múltiples instrumentos para detectar movimientos emergentes. En el trading basado en noticias, resume anuncios clave y los compara con las expectativas del mercado (<a target="https://www.axi.com/int">axi.com.</a>). Sin embargo, es crucial ser consciente de las limitaciones. Los datos desactualizados o inexactos pueden llevar a resultados erróneos, y los patrones del pasado no siempre se repiten ante cambios en las condiciones del mercado. El sobreajuste es otro desafío, donde un modelo parece exitoso con datos históricos pero falla en condiciones reales.</p>
+		<p>Las aplicaciones prácticas del uso responsable de la IA en trading abarcan diversas estrategias. La IA puede mejorar el <strong>seguimiento de tendencias y el trading de momentum</strong> analizando rápidamente múltiples instrumentos.</p>
+		
+	</div>
+	
+	<!-- pag 45 -->		
+	<div class="page">
+		<p> En el <strong>trading de rupturas</strong>, evalúa la volatilidad y el volumen para predecir la continuidad del movimiento. Para el <strong>trading en rangos y reversión a la media</strong>, identifica desviaciones y evalúa posibles reversiones. Además, en el <strong>trading basado en noticias y eventos</strong>, resume y compara información crucial de bancos centrales o informes empresariales con las expectativas del mercado (<a target="https://www.axi.com/int">axi.com.</a>). Un ejemplo real es el uso de IA por parte de bancos globales como UBS para optimizar la ejecución de operaciones de divisas (FX), impulsando el volumen negociado electrónicamente y mejorando los ingresos.</p>
+		<p>Los beneficios y ventajas de un enfoque responsable incluyen una mayor eficiencia en el procesamiento de información, la identificación de oportunidades de trading más complejas y la automatización de tareas repetitivas, liberando tiempo para que los traders se centren en la estrategia y la gestión de riesgos. La IA también puede ayudar a reducir el riesgo de inestabilidad financiera si se adopta de manera responsable (<a target="https://www.fsb.org/">FSB</a>). No obstante, los desafíos persisten. </p>
+		<p class="caja2" style="font-size: 20px">La IA puede amplificar riesgos si no se gestiona adecuadamente, y los modelos avanzados pueden aumentar la velocidad y escala de ciberataques.</p>
+		<p>La complejidad técnica de algunos modelos, la posibilidad de obtener información inexacta o "alucinaciones" de la IA, y los riesgos operativos asociados con la automatización de la ejecución, requieren una vigilancia constante y la implementación de marcos de control robustos. Es fundamental monitorear los resultados de los modelos y contar con controles independientes proporcionales al riesgo que presentan sus salidas.</p>
+		
+	</div>
+	
+	<!-- pag 46 -->
+	<div class="page">
+		<div class="interactive" poster="posters/p46.png" width="540" height="720" src="interactivos/cazador_promesas.html"></div>
+			
+	</div>
+	
+	<!-- pag 47 -->
+	<div class="page">
+		<h1 id="slides">Presentación de diapositivas</h1>
+		<div class="interactive" poster="posters/p47.png" width="520" height="640" src="interactivos/presentacion_slides.html"></div>
+			
+	</div>
+	
+	<!-- pag 48 -->
+	<div class="page">
+		<h1 id="quiz">Cuestionario</h1>
+		<div class="interactive" poster="posters/p48.png" width="520" height="640" src="interactivos/quiz.html"></div>
+			
+	</div>
+	
+	<!-- pag 49 -->	
+	<div class="page" num="">
+		<div class="invertcolor" style="position: absolute; width: 640px; height: 1025px; left: 0px; top: 0px; background-image: url('images/fin.jpg' ); background-size: 640px 825px"></div>
+	
+	</div>
+	
+	<!--  -->
+	<div class="page invertcolor" num="" style="background-image: radial-gradient(white, #ecf0f1, #e3e5e7); display:flex; align-items:center; justify-content:center;">
+			<a style="width:50%" target="_blank" href="https://descartes.matem.unam.mx/"><img loading="lazy" src="images/general/logo_descartes.svg" width="100%"></a>
+	</div>
+	
+	<!-- [cierra] pages_container -->
+	</div>
+
+	<!-- [cierra] book_container -->
+	</div>
+
+
+</body></html>

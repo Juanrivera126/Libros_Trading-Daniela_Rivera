@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Humano, regla o modelo</title>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#eef0ff;--card:#fff;--ink:#1c1b4b;--soft:#5d5c85;--h:#d92d68;--r:#087f70;--m:#6342e8;--px:#b97d00}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#15142f;--card:#211f45;--ink:#f0efff;--soft:#b4b2dc;--h:#ff6b9d;--r:#3fd6c0;--m:#a98fff;--px:#ffc23d}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 "Bricolage Grotesque",system-ui,sans-serif;padding:16px}
+main{max-width:860px;margin:auto}
+h1{font-size:clamp(1.8rem,6vw,3rem);font-weight:800;line-height:1;margin:6px 0}
+p{margin:6px 0;color:var(--soft)}
+.bar{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0;align-items:center}
+button,select{font-family:inherit;font-weight:600;font-size:.95rem;border:2px solid var(--ink);background:var(--card);color:var(--ink);border-radius:99px;padding:8px 16px;cursor:pointer}
+button.main{background:var(--ink);color:var(--bg)}
+button:focus-visible,select:focus-visible{outline:3px solid var(--px);outline-offset:2px}
+canvas{width:100%;display:block;background:var(--card);border-radius:18px}
+#news{min-height:3em;font-weight:600;color:var(--ink)}
+.lanes{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px}
+.lane{background:var(--card);border-radius:18px;padding:14px;border-top:8px solid var(--c);transition:transform .3s}
+.lane.lead{transform:translateY(-6px)}
+.lane h2{margin:0;font-size:1.05rem;color:var(--c)}
+.money{font-size:2rem;font-weight:800;font-variant-numeric:tabular-nums}
+.state{font-weight:600}
+.lane p{font-size:.88rem;min-height:4.2em}
+#buy{width:100%;background:var(--h);border-color:var(--h);color:var(--card);padding:12px}
+#end{display:none;background:var(--card);border-radius:18px;padding:16px;margin-top:12px}
+table{width:100%;border-collapse:collapse}td,th{text-align:right;padding:5px}td:first-child,th:first-child{text-align:left}
+</style>
+</head>
+<body>
+<main>
+<h1>Humano, regla o modelo</h1>
+<p>Tres formas de decidir sobre el mismo mercado simulado durante 60 días. Cada una empieza con $10 000 y en cada día está dentro (tiene el activo) o fuera (tiene efectivo).</p>
+<div class="bar">
+<select id="sc" aria-label="Escenario">
+<option value="same">Mercado parecido al del pasado</option>
+<option value="side">Mercado que rebota sin rumbo</option>
+<option value="crash">Caída repentina</option>
+</select>
+<button class="main" id="go">Iniciar</button>
+<button id="step">Avanzar un día</button>
+<button id="new">Nuevo mercado</button>
+<select id="speed" aria-label="Velocidad"><option value="1100">Lento</option><option value="650" selected>Normal</option><option value="250">Rápido</option></select>
+</div>
+<canvas id="cv" height="300" aria-label="Gráfico del precio y del capital de cada participante"></canvas>
+<p id="news" aria-live="polite"></p>
+<div class="lanes">
+<section class="lane" style="--c:var(--h)"><h2>Tú (decisión humana)</h2><div class="money" id="m0"></div><div class="state" id="s0"></div><p id="w0"></p><button id="buy"></button></section>
+<section class="lane" style="--c:var(--r)"><h2>Regla fija</h2><div class="money" id="m1"></div><div class="state" id="s1"></div><p id="w1"></p><small>Dentro si el promedio de 5 días supera al de 15.</small></section>
+<section class="lane" style="--c:var(--m)"><h2>Modelo que aprende</h2><div class="money" id="m2"></div><div class="state" id="s2"></div><p id="w2"></p><small>Aprendió con 600 días pasados. No sigue aprendiendo.</small></section>
+</div>
+<div id="end" aria-live="polite"></div>
+<p><small>Simulación educativa con datos inventados. Cada compra o venta cuesta 0,2 %. No es una recomendación de inversión.</small></p>
+</main>
+<script>
+const $=id=>document.getElementById(id),N=60,H=30,FEE=.002;
+let px,day,pos,cap,ops,hist,peak,dd,W,timer=null,prob;
+const gauss=()=>Math.sqrt(-2*Math.log(1-Math.random()))*Math.cos(6.283*Math.random());
+const avg=(a,i,n)=>a.slice(i-n+1,i+1).reduce((s,v)=>s+v,0)/n;
+function series(len,type,start){
+ let p=[100],last=0,drift=.002;
+ for(let i=1;i<len;i++){
+  if(i%25==0)drift=(Math.random()-.47)*.009;
+  let r=type=="side"?-.45*last+(100-p[i-1])*.0008+gauss()*.014:drift+.3*last+gauss()*.011;
+  if(type=="crash"&&i>=start&&i<start+8)r=-.035+gauss()*.012;
+  last=r;p.push(p[i-1]*(1+r));
+ }
+ return p;
+}
+const feats=(p,i)=>[1,(p[i]/p[i-1]-1)*60,(p[i]/p[i-3]-1)*30,(p[i]/p[i-10]-1)*15,(p[i]/avg(p,i,15)-1)*25];
+const predict=x=>1/(1+Math.exp(-x.reduce((s,v,k)=>s+v*W[k],0)));
+function train(){
+ const p=series(615,"same");W=[0,0,0,0,0];
+ for(let e=0;e<120;e++)for(let i=15;i<614;i++){
+  const x=feats(p,i),err=(p[i+1]>p[i]?1:0)-predict(x);
+  W=W.map((w,k)=>w+.004*(err*x[k]-.01*w));
+ }
+}
+function reset(){
+ stop();train();
+ px=series(H+N+1,$("sc").value,H+25);day=0;pos=[0,0,0];cap=[1e4,1e4,1e4];ops=[0,0,0];peak=[...cap];dd=[0,0,0];hist=[[1e4],[1e4],[1e4]];
+ $("end").style.display="none";$("news").textContent="Decide si quieres entrar antes de iniciar.";
+ machines();render();
+}
+function set(k,v){if(pos[k]!=v){pos[k]=v;cap[k]*=1-FEE;ops[k]++}}
+function machines(){
+ const i=H+day,a=avg(px,i,5),b=avg(px,i,15);
+ set(1,a>b?1:0);
+ $("w1").textContent=`Promedio de 5 días: ${a.toFixed(1)}. Promedio de 15 días: ${b.toFixed(1)}. ${a>b?"El corto va arriba.":"El corto va abajo."}`;
+ prob=predict(feats(px,i));
+ if(prob>.52)set(2,1);else if(prob<.48)set(2,0);
+ $("w2").textContent=`Calcula ${Math.round(prob*100)} % de probabilidad de que mañana suba. ${prob>.52?"Decide estar dentro.":prob<.48?"Decide estar fuera.":"Hay duda: mantiene su posición."}`;
+}
+const NEWS=["📣 “¡Todos están comprando! No te quedes por fuera.”","😨 “Expertos anónimos anuncian un desplome.”","🚀 “Este activo puede duplicarse pronto.”","📰 “Jornada sin novedades relevantes.”","🔥 “Última oportunidad para entrar.”"];
+function tick(){
+ if(day>=N)return;
+ const r=px[H+day+1]/px[H+day]-1;day++;
+ cap=cap.map((c,k)=>pos[k]?c*(1+r):c);
+ cap.forEach((c,k)=>{hist[k].push(c);peak[k]=Math.max(peak[k],c);dd[k]=Math.max(dd[k],1-c/peak[k])});
+ if(day%6==0)$("news").textContent=NEWS[Math.random()*NEWS.length|0];
+ else $("news").textContent=`Día ${day}: el precio ${r>=0?"subió":"bajó"} ${Math.abs(r*100).toFixed(1)} %.`;
+ if(day<N)machines();else finish();
+ render();
+}
+const money=v=>"$"+Math.round(v).toLocaleString("es-CO");
+function render(){
+ const best=Math.max(...cap);
+ cap.forEach((c,k)=>{
+  $("m"+k).textContent=money(c);
+  $("s"+k).textContent=(pos[k]?"● Dentro":"○ Fuera")+`, ${ops[k]} operaciones`;
+  $("m"+k).parentNode.classList.toggle("lead",day>0&&c==best);
+ });
+ $("buy").textContent=pos[0]?"Vender (barra espaciadora)":"Comprar (barra espaciadora)";
+ $("buy").disabled=day>=N;
+ $("w0").textContent=day?`Peor caída de tu capital: ${(dd[0]*100).toFixed(1)} %.`:"Tú decides con el gráfico, las noticias y tu intuición.";
+ draw();
+}
+function draw(){
+ const c=$("cv"),w=c.clientWidth,h=300,q=devicePixelRatio||1,g=c.getContext("2d");
+ c.width=w*q;c.height=h*q;c.style.height=h+"px";g.scale(q,q);
+ const col=n=>getComputedStyle(document.documentElement).getPropertyValue(n);
+ function line(data,color,top,height,offset,lo,hi,width){
+  g.strokeStyle=color;g.lineWidth=width;g.lineJoin="round";g.beginPath();
+  data.forEach((v,i)=>g.lineTo(12+(i+offset)/(H+N)*(w-24),top+height-(v-lo)/(hi-lo||1)*height));g.stroke();
+ }
+ const p=px.slice(0,H+day+1);
+ g.font="600 13px sans-serif";g.fillStyle=col("--soft");g.fillText("Precio del activo",12,18);g.fillText("Capital de cada participante",12,172);
+ line(p,col("--px"),28,115,0,Math.min(...p)*.99,Math.max(...p)*1.01,3);
+ const all=hist.flat(),lo=Math.min(...all,9500),hi=Math.max(...all,10500);
+ ["--h","--r","--m"].forEach((n,k)=>line(hist[k],col(n),182,106,H,lo,hi,3.5-k*.5));
+ g.setLineDash([4,4]);g.strokeStyle=col("--soft");g.lineWidth=1;g.beginPath();const x=12+H/(H+N)*(w-24);g.moveTo(x,25);g.lineTo(x,290);g.stroke();g.setLineDash([]);
+ g.fillText("Inicio del juego",x+6,18+(w<420?18:0));
+}
+function finish(){
+ stop();
+ const hold=1e4*(1-FEE)*px[H+N]/px[H],names=["Tú","Regla fija","Modelo"];
+ const why={same:"El mercado se parece a los datos de entrenamiento. ¿El modelo aprovechó esa ventaja o el azar pesó más?",side:"El mercado cambió: ahora rebota. La regla y el modelo vienen de un mundo con tendencias y pueden fallar sin “darse cuenta”.",crash:"Ante una caída repentina, mira quién tardó en salir y quién salió por miedo y no volvió."}[$("sc").value];
+ $("end").innerHTML=`<h2>Resultado de los 60 días</h2><table><tr><th>Participante</th><th>Capital</th><th>Peor caída</th><th>Operaciones</th></tr>${names.map((n,k)=>`<tr><td>${n}</td><td>${money(cap[k])}</td><td>${(dd[k]*100).toFixed(1)} %</td><td>${ops[k]}</td></tr>`).join("")}<tr><td>Comprar y no hacer nada</td><td>${money(hold)}</td><td></td><td>1</td></tr></table><p>${why}</p><p><b>Para pensar:</b> ¿alguna noticia cambió tu decisión? Repite con otros mercados antes de concluir quién decide mejor: una sola partida no lo demuestra.</p>`;
+ $("end").style.display="block";
+}
+function stop(){clearInterval(timer);timer=null;$("go").textContent="Iniciar"}
+function play(){timer=setInterval(tick,+$("speed").value);$("go").textContent="Pausar"}
+$("go").onclick=()=>{if(timer)stop();else{if(day>=N)reset();play()}};
+$("step").onclick=()=>{stop();tick()};
+$("new").onclick=$("sc").onchange=reset;
+$("speed").onchange=()=>{if(timer){stop();play()}};
+function human(){if(day<N){set(0,1-pos[0]);render()}}
+$("buy").onclick=human;
+addEventListener("keydown",e=>{if(e.code=="Space"&&!/BUTTON|SELECT/.test(e.target.tagName)){e.preventDefault();human()}});
+addEventListener("resize",draw);
+reset();
+</script>
+</body>
+</html>
