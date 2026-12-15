@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Carrera de latencia</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#060b12;--card:#0e1824;--ink:#d8ecff;--mut:#7f98b3;--a:#39f0c0;--b:#ff4f81;--c:#ffd166;--line:#d8ecff26}
+@media(prefers-color-scheme:light){:root{color-scheme:light;--bg:#eef3f8;--card:#fff;--ink:#0b1f33;--mut:#586f86;--a:#007f66;--b:#c2185b;--c:#9a6a00;--line:#0b1f3326}}
+*{box-sizing:border-box}
+body{margin:0;padding:14px;background:var(--bg);color:var(--ink);font:15px/1.5 'Space Mono',monospace}
+main{max-width:860px;margin:auto}h1{font-size:1.6rem;margin:0;color:var(--a)}h2{font-size:1.1rem;margin:0 0 8px;color:var(--c)}p{margin:6px 0}
+section{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:14px;margin:14px 0}
+#pad{display:grid;place-content:center;height:150px;border:2px solid var(--mut);border-radius:6px;font-size:1.2rem;text-align:center;cursor:pointer;user-select:none;touch-action:manipulation}
+#pad.go{background:var(--a);color:#001;border-color:var(--a)}#pad.bad{border-color:var(--b);color:var(--b)}
+.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:10px 0}
+label{font-size:13px;color:var(--mut)}select,input{display:block;width:100%;padding:6px;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--mut);border-radius:4px}
+input[type=range]{padding:0;accent-color:var(--a)}
+button{font:700 15px 'Space Mono',monospace;padding:10px;color:var(--bg);background:var(--a);border:0;border-radius:4px;cursor:pointer}
+canvas{display:block;width:100%;background:var(--bg);border:1px solid var(--line);border-radius:4px}
+table{width:100%;border-collapse:collapse;font-size:13px}td,th{text-align:right;padding:4px 6px;border-bottom:1px solid var(--line)}th:first-child,td:first-child{text-align:left}
+.big{font-size:1.5rem;color:var(--a)}
+</style>
+</head>
+<body>
+<main>
+<h1>Carrera de latencia</h1>
+<p>En alta frecuencia gana quien llega primero. Mide tu velocidad y compárala con la de un algoritmo. Mercado ficticio.</p>
+
+<section>
+<h2>1. Tu tiempo de reacción</h2>
+<div id="pad" role="button" tabindex="0">Toca para empezar</div>
+<p>Cuando la pantalla se ponga verde, toca lo más rápido que puedas. Intentos: <b id="tries">0 de 3</b>. Promedio: <span class="big" id="avg">—</span></p>
+</section>
+
+<section>
+<h2>2. La carrera por una oportunidad</h2>
+<p>Un mismo activo cotiza más caro en un mercado que en otro durante un instante. El primero en comprar barato y vender caro se lleva el beneficio.</p>
+<div class="g">
+<label>La diferencia de precio dura<select id="win"><option value="1">1 ms</option><option value="5" selected>5 ms</option><option value="50">50 ms</option><option value="500">500 ms</option></select></label>
+<label>Ventaja con la que partes (ms)<input id="bonus" type="number" value="0" min="0" max="500"></label>
+<button id="race">Simular 1.000 oportunidades</button>
+</div>
+<canvas id="axis" height="190" aria-label="Escala logarítmica de latencias de cada participante"></canvas>
+<table><thead><tr><th>Participante</th><th>Latencia típica</th><th>Oportunidades capturadas</th></tr></thead><tbody id="tb"></tbody></table>
+<p id="r1" role="status"></p>
+</section>
+
+<section>
+<h2>3. La media no basta: p95, p99 y jitter</h2>
+<p>Dos conexiones con latencia en milisegundos. La B parece más rápida, pero a veces se traba.</p>
+<div class="g">
+<label>Media de A (ms)<input id="ma" type="range" min=".3" max="3" step=".1" value="1"></label>
+<label>Media de B (ms)<input id="mb" type="range" min=".3" max="3" step=".1" value=".7"></label>
+<label>Frecuencia de trabas en B (%)<input id="sp" type="range" min="0" max="10" step=".5" value="2"></label>
+</div>
+<canvas id="hist" height="170" aria-label="Distribución de latencias de A y B"></canvas>
+<table><thead><tr><th></th><th>Media</th><th>p95</th><th>p99</th></tr></thead><tbody id="st"></tbody></table>
+<p id="r2" role="status"></p>
+</section>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const rn=()=>Math.sqrt(-2*Math.log(1-Math.random()))*Math.cos(2*Math.PI*Math.random());
+const fmt=ms=>ms<1?(ms*1000).toFixed(0)+' µs':ms<1000?ms.toFixed(ms<10?1:0)+' ms':(ms/1000).toFixed(1)+' s';
+let rt=[],phase='idle',t0,timer;
+const pad=$('pad');
+function ready(){phase='wait';pad.className='';pad.textContent='Espera el verde…';timer=setTimeout(()=>{phase='go';pad.className='go';pad.textContent='¡YA!';t0=performance.now()},1000+Math.random()*2000)}
+function tap(){
+ if(phase=='idle'||phase=='done'){if(phase=='done')rt=[];phase='x';$('tries').textContent=rt.length+' de 3';return ready()}
+ if(phase=='wait'){clearTimeout(timer);phase='idle';pad.className='bad';pad.textContent='Demasiado pronto. Toca para reintentar.';return}
+ if(phase=='go'){
+  const d=performance.now()-t0;rt.push(d);$('tries').textContent=rt.length+' de 3';
+  const avg=rt.reduce((a,b)=>a+b)/rt.length;$('avg').textContent=avg.toFixed(0)+' ms';
+  pad.className='';pad.textContent=`${d.toFixed(0)} ms. `+(rt.length<3?'Toca para el siguiente intento.':'Listo. Toca para repetir.');
+  phase=rt.length<3?'idle':'done';table();
+ }
+}
+pad.onpointerdown=tap;pad.onkeydown=e=>{if(e.key==' '||e.key=='Enter'){e.preventDefault();tap()}};
+const human=()=>rt.length?rt.reduce((a,b)=>a+b)/rt.length:250;
+const players=()=>[
+ {n:'HFT con co-location',base:.05,j:.25,c:'--a'},
+ {n:'HFT con red estándar',base:1,j:.35,c:'--c'},
+ {n:'Algoritmo en la nube',base:40,j:.4,c:'--mut'},
+ {n:'Tú (reacción + red)',base:human()+30-(+$('bonus').value||0)>1?human()+30-(+$('bonus').value||0):1,j:.25,c:'--b'}
+];
+function table(){
+ $('tb').innerHTML=players().map(p=>`<tr><td>${p.n}</td><td>${fmt(p.base)}</td><td>—</td></tr>`).join('');axis()
+}
+function axis(wins){
+ const cv=$('axis'),d=devicePixelRatio||1,W=cv.clientWidth,H=cv.height;cv.width=W*d;cv.height=H*d;cv.style.height=H+'px';
+ const g=cv.getContext('2d');g.scale(d,d);const css=n=>getComputedStyle(document.body).getPropertyValue(n);
+ const lo=Math.log10(.01),hi=Math.log10(1000),x=v=>40+(Math.log10(v)-lo)/(hi-lo)*(W-60),ps=players(),w=+$('win').value;
+ g.font='11px "Space Mono"';g.fillStyle=css('--mut');g.strokeStyle=css('--line');
+ [.01,.1,1,10,100,1000].forEach(v=>{g.beginPath();g.moveTo(x(v),8);g.lineTo(x(v),H-22);g.stroke();g.fillText(fmt(v),x(v)-14,H-6)});
+ g.fillStyle='rgba(255,209,102,.18)';g.fillRect(x(.01),8,x(w)-x(.01),H-30);
+ g.fillStyle=css('--c');g.fillText('Ventana de oportunidad: '+fmt(w),x(.01)+6,20);
+ ps.forEach((p,i)=>{const y=40+i*34;g.fillStyle=css(p.c);g.beginPath();g.arc(x(p.base),y,7,0,7);g.fill();g.fillText(p.n+' · '+fmt(p.base),Math.min(x(p.base)+12,W-190),y+4)});
+}
+function race(){
+ const ps=players(),w=+$('win').value,wins=ps.map(()=>0);let none=0;
+ for(let i=0;i<1000;i++){
+  const l=ps.map(p=>p.base*Math.exp(p.j*rn())),m=Math.min(...l);
+  if(m>w)none++;else wins[l.indexOf(m)]++;
+ }
+ $('tb').innerHTML=ps.map((p,i)=>`<tr><td>${p.n}</td><td>${fmt(p.base)}</td><td>${wins[i]}</td></tr>`).join('')+`<tr><td>Nadie a tiempo</td><td></td><td>${none}</td></tr>`;
+ const me=wins[3];
+ $('r1').textContent=me?`Capturaste ${me} de 1.000 oportunidades. Con una ventana tan amplia hasta una reacción humana puede llegar primero a veces, aunque los algoritmos suelen ganar la mayoría.`
+  :`Capturaste 0 de 1.000. Tu latencia es ${(ps[3].base/ps[0].base).toFixed(0)} veces la del HFT con co-location: por eso estos sistemas colocan sus servidores junto a la bolsa.`;
+ axis();
+}
+$('race').onclick=race;$('win').onchange=()=>{table()};$('bonus').onchange=table;
+function pctl(a,q){return a[Math.min(a.length-1,Math.floor(q*a.length))]}
+function lat(){
+ const A=[],B=[],ma=+$('ma').value,mb=+$('mb').value,sp=+$('sp').value/100;
+ for(let i=0;i<2000;i++){A.push(Math.max(.05,ma*Math.exp(.12*rn())));B.push(Math.max(.05,mb*Math.exp(.12*rn())*(Math.random()<sp?6:1)))}
+ return[A,B]
+}
+function stats(){
+ const [A,B]=lat(),S=[A,B].map(a=>{const s=[...a].sort((x,y)=>x-y);return{m:a.reduce((x,y)=>x+y)/a.length,p95:pctl(s,.95),p99:pctl(s,.99)}});
+ $('st').innerHTML=[['A (estable)',S[0],'--a'],['B (con trabas)',S[1],'--b']].map(([n,s])=>`<tr><td>${n}</td><td>${fmt(s.m)}</td><td>${fmt(s.p95)}</td><td>${fmt(s.p99)}</td></tr>`).join('');
+ const cv=$('hist'),d=devicePixelRatio||1,W=cv.clientWidth,H=170;cv.width=W*d;cv.height=H*d;cv.style.height=H+'px';
+ const g=cv.getContext('2d');g.scale(d,d);const css=n=>getComputedStyle(document.body).getPropertyValue(n),M=8,nb=48;
+ const bins=[A,B].map(a=>{const b=Array(nb).fill(0);a.forEach(v=>b[Math.min(nb-1,Math.floor(v/M*nb))]++);return b}),mx=Math.max(...bins.flat());
+ [[0,'--a'],[1,'--b']].forEach(([k,c])=>{g.fillStyle=css(c);g.globalAlpha=.65;bins[k].forEach((v,i)=>{const h=v/mx*(H-26);g.fillRect(10+i*(W-20)/nb,H-18-h,(W-20)/nb-1,h)})});
+ g.globalAlpha=1;g.fillStyle=css('--mut');g.font='11px "Space Mono"';[0,2,4,6,8].forEach(v=>g.fillText(v+' ms',10+v/M*(W-20)-8,H-4));
+ $('r2').textContent=S[1].m<S[0].m&&S[1].p99>S[0].p99?`B tiene mejor media (${fmt(S[1].m)} frente a ${fmt(S[0].m)}), pero en 1 de cada 100 órdenes tarda más de ${fmt(S[1].p99)}. En HFT esas colas pesan más que el promedio.`:'Mueve los controles hasta que B tenga mejor media pero peor p99.';
+}
+['ma','mb','sp'].forEach(i=>$(i).oninput=stats);
+addEventListener('resize',()=>{table();stats()});
+table();stats();
+</script>
+</body>
+</html>

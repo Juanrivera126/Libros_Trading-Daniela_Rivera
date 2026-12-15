@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+	<meta http-equiv="content-type" content="text/html; charset=UTF-8">
+	<meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1">
+	<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,minimum-scale=1,user-scalable=yes,minimal-ui">
+	<meta name="mobile-web-app-capable" content="yes">
+	<meta name="apple-mobile-web-app-capable" content="yes">
+	<meta name="apple-mobile-web-app-status-bar-style" content="black">
+
+	<title>¿Cómo funcionan las modalidades de trading?</title>
+
+	<!-- se precarga la imagen utilizada para el cargador del libro, en caso de que se utilice -->
+	<link rel="preload" as="image" href="images/general/icartesilibri_logo.svg">
+
+	<!-- configuración del libro -->
+	<script>
+	window.book_config = {
+		// parámetro que indica si los capítulos, secciones y figura se auto numeran
+		// para que los capítulos se auto numeren deben utilizar la etiqueta <h1>
+		// para que las secciones se auto numeren deben utilizar la etiqueta <h2>
+		auto_numerate_sections_and_figures: true,
+		// parámetro para que los interactivos se muestren a pantalla completa al presionar el botón de la esquina superior derecha
+		open_interactives_fullscreen: true,
+		// parámetro para usar el id de las referencias bibliográficas en lugar de la autonumeración
+		bibitem_ref_id: false,
+	}
+	</script>
+
+  <!-- núcleo del libro interactivo -->
+  <link rel="stylesheet" href="css/style.css" type="text/css">
+  <script type="text/javascript" src="js/book.js" charset="utf-8"></script>
+  
+  <!-- personalización del usuario -->
+  <link rel="stylesheet" href="extra/fonts.css" type="text/css">
+  <link rel="stylesheet" href="extra/style.css" type="text/css">
+  <link rel="stylesheet" href="extra/mis-estilos.css" type="text/css">
+
+  <!-- inclusión de la biblioteca KaTex -->
+  <link rel="stylesheet" type="text/css" href="extra/katex/katex.min.css">
+  <script src="extra/katex/katex.min.js"></script>
+  <link rel="stylesheet" type="text/css" href="extra/katex/copy-tex.min.css">
+  <script src="extra/katex/copy-tex.min.js"></script>
+  <script src="extra/katex/auto-render.min.js"></script>
+
+  <!-- Opcional en caso de requerir formulas químicas -->
+  <script src="extra/katex/mhchem.min.js"></script>
+  
+
+  <script>
+  document.addEventListener("DOMContentLoaded", function() {
+    renderMathInElement(document.body, {
+      delimiters: [ {left: "$$", right: "$$", display: true}, {left: "$", right: "$", display: false}, {left: "\\[", right: "\\]", display: true}, {left: "\\(", right: "\\)", display: false} ]
+    });
+  });
+  </script>
+  
+  <style>
+        .flotad {
+            float: right;
+            margin-left: 20px; /* Espacio entre imagen y texto */
+            margin-bottom: 8px;
+            max-width: 50%; /* Tamaño máximo de la imagen */
+        }
+		
+		.flotai {
+            float: left;
+			margin-right: 20px; /* Espacio entre imagen y texto */
+            margin-bottom: 8px;
+            max-width: 50%; /* Tamaño máximo de la imagen */
+        }
+        
+    </style>
+</head>
+
+<body>
+	<div id="book_loader_container">
+		<!-- se utiliza un elemento para que funcione como cargador del libro -->
+		<div id="book_loader"></div>
+		<!-- y se indica la imagen a utilizar para personalizar el libro -->
+		<img src="images/general/icartesilibri_logo.svg" width="20%" style="padding-left:1em;">
+	</div>
+	
+	<div id="book_container">
+		<div id="btn_back_page"></div>
+		<div id="btn_next_page"></div>
+		<button id="go_to_table_of_content"></button>
+		
+		<button id="btn_config"></button>
+		<div id="config_options">
+			<div id="dark_light_mode"></div>
+		</div>
+
+		<!-- si este elemento no esta presente, el botón de la tabla de contenido lleva a la primera página con un elemento class="toc_link" -->
+	<div id="table_of_content"></div>
+
+	<div id="pages_container">
+	<!--  -->
+	<div class="page" style="background-color:transparent;"></div>
+
+	<!-- Portada -->
+	<div class="page invertcolor" style="margin:0; padding:0; background-size:contain; background-image:url(images/general/portada.svg);">
+				
+		<div class="invertcolor" style="position: absolute; width: 640px; height: 825px; left: 0px; top: 0px; background-image: url(&quot;images/cap1.jpg&quot;); background-size: 640px 825px; background-repeat: no-repeat;"></div>
+		<!-- Título del libro -->
+		
+		
+			
+		<!-- Nombre del autor del libro -->
+		<div style="position: absolute; bottom: 44px; left: 0px; width: 640px; font-size: 28px; color: #3d4e3e; text-align: center; text-shadow: rgb(50,50,50) 2px 1px 2px; white-space: pre-line;">Daniela Rivera García</div>
+		
+		<!-- Logo de la editorial o institución -->
+		
+	</div>
+
+	<!--  -->
+	<div class="page" style="display:flex; align-items:center; justify-content:center;">
+		<a style="width:50%" target="_blank" href="https://proyectodescartes.org/iCartesiLibri/"><img src="images/general/logo.png" width="100%"></a>
+	</div>
+
+	<!--  -->
+	<!-- init-page-num="true" es un parámetro que indica que a partir de esta página comienza la numeración -->
+	<!-- inicialmente los números de las páginas se numeran con numerales romanos -->
+	<!-- num="" es un parámetro que indica que esta página no lleva numeración visible -->
+	<!--  -->
+	<div class="page" style="text-align:center; font-size:120%;" init-page-num="true" num="">
+		<h1>¿Cómo funcionan las modalidades de trading?</h1>
+<br><br><br><br>
+		<div style="margin-top: 100px;"><b style="white-space: pre-line; color: var(--h1-color); font-size: 24px">Daniela Rivera García</b>
+		<br>
+		</div>
+		<div align="center" style="position: absolute; bottom: 105px; left:0; right:0;"> Fondo Editorial RED Descartes<br><br>
+		<a target="_blank" href="https://proyectodescartes.org"> <img src="images/general/logo_descartes3.png" width="300px"></a></div>
+
+		<div align="center" style="position: absolute; bottom: 50px; left:0; right:0;">Medellín (Colombia)<br>
+		2027</div>
+	</div>
+	<!--  -->
+    <div class="page" num="">
+		<p>Título de la obra:<br>
+        ¿Cómo funcionan las modalidades de trading?</p>
+		<br>
+		<p>Autor: <br>Daniela Rivera García</p><br>
+      	  
+		<p>
+        Código JavaScript para el libro: <a href="https://github.com/jlongi/libro_interactivo" target="_blank">Joel Espinosa Longi</a>, <a href="https://www.matem.unam.mx/" target="_blank">IMATE</a>, UNAM. <br>
+        Recursos interactivos: <a href="http://descartes.matem.unam.mx/" target="_blank">DescartesJS</a> y simulaciones diseñadas con Claude Sonnet 5.5<br>
+        Fuentes: <a href="https://fonts.google.com/specimen/Lato" target="_blank">Lato</a> y <a href="https://fonts.google.com/specimen/Ubuntu+Mono" target="_blank">UbuntuMono</a><br>
+		</p><br><br>
+		<p>Red Educativa Digital Descartes<br>
+        Córdoba (España)<br>
+        <a href="mailto:descartes@proyectodescartes.org?Subject=Fondo editorial"> descartes@proyectodescartes.org</a><br>
+        <a href="https://proyectodescartes.org/descartescms/" target="_blank">https://proyectodescartes.org</a><br>
+        <br>
+        Proyecto iCartesiLibri<br>
+        <a href="https://proyectodescartes.org/iCartesiLibri/index.htm" target="_blank">https://proyectodescartes.org/iCartesiLibri/index.htm</a> <br>
+        <br>
+        ISBN: <br>
+		</p>
+		<p style="font-size:10px; position: absolute; bottom: 30px; left: 50px; right:0;"><a href="http://creativecommons.org/licenses/by-nc-sa/4.0" target="_blank"><img src="images/general/88x31.png" style="height:36px; width:99px"></a><br>
+        Esta obra está bajo una licencia Creative Commons 4.0 internacional: Reconocimiento-No Comercial-Compartir Igual.</p>
+    
+	</div>
+
+	<!--  -->
+	<div class="page">
+		<h2>Tabla de contenido</h2>
+
+		<!-- con esto se agrega una entrada en la tabla de contenido,
+		href="#prefacio" indica una referencia a una elemento html con 
+		el parámetro id="prefacio", automáticamente se busca está referencia
+		y se agrega el título correspondiente y la página donde se encuentra -->
+			
+		<div class="toc_link" href="#prefacio"></div>
+		<div class="toc_link" href="#capitulo_1"></div>
+		<div class="toc_link" href="#quiz1"></div>
+		<div class="toc_link" href="#capitulo_2"></div>
+		<div class="toc_link" href="#quiz2"></div>
+		<div class="toc_link" href="#capitulo_3"></div>
+		<div class="toc_link" href="#quiz3"></div>
+		<div class="toc_link" href="#capitulo_4"></div>
+		<div class="toc_link" href="#quiz4"></div>
+		<div class="toc_link" href="#capitulo_5"></div>
+		<div class="toc_link" href="#quiz5"></div>
+		<div class="toc_link" href="#capitulo_6"></div>
+		<div class="toc_link" href="#quiz6"></div>
+		<div class="toc_link" href="#capitulo_7"></div>
+		<div class="toc_link" href="#quiz7"></div>
+		<div class="toc_link" href="#capitulo_8"></div>
+		<div class="toc_link" href="#quiz8"></div>
+		
+	</div>
+
+	<!-- Pag 4 -->
+	<div class="page" num-type-arabic="true">
+		<h1 id="prefacio">Prefacio</h1>
+		<p>Este libro ha sido concebido como una guía introductoria a las diversas modalidades de trading que operan en los mercados financieros. Nuestro propósito es ofrecerle una visión clara y concisa de cómo funcionan diferentes enfoques, desde las estrategias de corto plazo más dinámicas hasta aquellas que buscan capitalizar tendencias a largo plazo. A lo largo de estas páginas, exploraremos las mecánicas, los principios fundamentales, los componentes clave y las aplicaciones prácticas de cada tipo de trading, siempre basándonos en el contenido de los textos y visuales proporcionados. Es importante señalar que tanto los textos como las imágenes que encontrará en esta obra han sido generados con la asistencia de inteligencia artificial, buscando ofrecer una presentación clara y detallada de cada tema.</p>
+		<p>Nos adentraremos en el mundo del <strong>day trading</strong>, donde el objetivo es beneficiarse de las fluctuaciones de precios a corto plazo dentro de la misma jornada de negociación, explotando la volatilidad y la liquidez de los activos. Luego, pasaremos al <strong>swing trading</strong>, una estrategia que busca capitalizar movimientos de precios que se desarrollan a lo largo de varios días o semanas, requiriendo un análisis técnico más pausado y una gestión del riesgo que considere las exposiciones nocturnas. Continuaremos con el <strong>scalping</strong>, una modalidad de trading intradía que se distingue por un gran número de operaciones con objetivos de ganancia mínimos, ejecutadas en marcos temporales extremadamente cortos, donde la alta liquidez y los diferenciales estrechos son primordiales.</p>
+		<p>La organización del libro le permitirá transitar desde las estrategias de mayor frecuencia hasta aquellas que demandan paciencia y una visión a largo plazo.</p>
+		
+	</div>
+
+	<!-- Pag 5  -->
+	<div class="page">
+		<p> Así, abordaremos el <strong>position trading</strong>, centrado en capturar tendencias sostenibles durante semanas, meses o incluso años, ignorando el ruido diario del mercado. Posteriormente, exploraremos el <strong>trading algorítmico</strong> y el <strong>trading automático</strong>, modalidades que emplean software y reglas predefinidas para ejecutar operaciones de forma automatizada, eliminando la intervención humana directa y el componente emocional. Finalmente, examinaremos el <strong>copy trading</strong>, una herramienta innovadora que permite a los inversores replicar automáticamente las operaciones de traders experimentados, democratizando así el acceso a estrategias probadas.</p><p>Cada capítulo ha sido diseñado para proporcionarle una comprensión integral de los mecanismos subyacentes, los componentes esenciales y los principios operativos de cada modalidad de trading. Al finalizar este recorrido, usted estará en una mejor posición para comprender las diferencias fundamentales entre cada enfoque y cómo se aplican en la práctica, sin necesidad de un resumen exhaustivo de cada sección o la inclusión de datos externos a los textos proporcionados. Le invitamos a embarcarse en este viaje educativo, explorando las complejidades y las oportunidades que ofrece el fascinante mundo del trading.</p></div>
+
+	<!-- Pag 6 -->
+	<div class="page">
+		<h1 id="capitulo_1">¿Cómo funciona el day trading?</h1>
+		<figure class="flotai" data-capitulo="1">
+        <br><img loading="lazy" class="image_expand" onclick="openImage(this)" src="images/imagen_11.jpg" alt="Art Nouveau illustration of a dynamic male day trader, mid-action, pointing with a confident hand towards a glowing, intricate candlestick chart on a swirling digital screen. His expression is one of focused intensity, eyebrows slightly raised. The scene is framed by elegant, organic lines typical of Art Nouveau, with subtle Spanish financial terms like compra and venta integrated into the background patterns. Close-up, Dutch angle, vibrant gold and deep emerald palette. (textos en español). REQUIRED ART STYLE: art nouveau. Keep this exact visual style throughout the image. Include the character from the provided reference image as the same recurring character, preserving facial features, clothing, colors, proportions and identity, but NOT its pose: create a new, creative composition with a different gesture, hand positions, body posture, facial expression and camera angle that fit this specific scene. The character must be clearly visible in the scene." style="border-radius:15px;cursor:pointer;width:100%;">
+        <figcaption>¿Cómo funciona el day trading?</figcaption></figure>
+		<p>El <strong>day trading</strong>, también conocido como trading intradía, es la práctica de comprar y vender instrumentos financieros dentro del mismo día de negociación. El objetivo principal de un day trader es beneficiarse de las <strong>fluctuaciones de precios a corto plazo</strong> que ocurren en un mercado o activo específico. A diferencia de la inversión tradicional a largo plazo, donde se espera que un activo aumente de valor con el tiempo, el day trading se centra en capturar movimientos de precios más pequeños y frecuentes, buscando acumular ganancias a través de la <strong>repetición de operaciones</strong>.</p><p style="text-align-last: justify;">Los <strong>componentes principales</strong> de una operación de day trading giran en torno a la <strong>volatilidad</strong> y la <strong>liquidez</strong> de los activos. La volatilidad se refiere al grado de fluctuación del precio de un activo; un mayor movimiento de precios, aunque conlleva mayor riesgo, presenta más oportunidades para obtener ganancias rápidas. La liquidez, por otro lado, asegura que un trader pueda comprar y vender un activo fácilmente sin afectar significativamente su precio. Los day traders a menudo operan con derivados como los CFDs (Contratos por Diferencia), que permiten especular sobre los movimientos de precios sin</p>
+		
+	</div>
+	
+	<!-- Pag 7 -->	
+	<div class="page">
+		<p> poseer el activo subyacente y facilitan operaciones en corto (vender a la espera de que el precio baje) y el uso de apalancamiento, que puede amplificar tanto las ganancias como las pérdidas.</p>
+		<p>El <strong>principio de funcionamiento</strong> del day trading se basa en la <strong>identificación y explotación de patrones de precios intradía</strong>. Los traders utilizan una combinación de <strong>análisis técnico</strong> (estudio de gráficos, indicadores como el RSI o MACD) y, en ocasiones, <strong>análisis fundamental</strong> (reacción a noticias económicas o corporativas) para predecir la dirección probable de los precios en el corto plazo. Las <strong>estrategias comunes</strong> incluyen el trading de rango (comprar en soportes y vender en resistencias), el breakout trading (operar cuando el precio rompe niveles clave) y el trading de noticias (reaccionar a eventos económicos).</p>
+		<p>Los <strong>procesos internos</strong> de una operación de day trading implican una ejecución rápida y disciplinada. Un trader puede abrir una posición, esperar que el precio se mueva a su favor y cerrarla para asegurar una ganancia, o puede establecer una orden de "stop-loss" para limitar las pérdidas si el mercado se mueve en su contra. Es fundamental tener <strong>salidas predefinidas</strong> (stop-loss y objetivos de ganancias) antes de iniciar una operación. La <strong>gestión del riesgo</strong> es primordial; los traders suelen limitar el porcentaje de capital arriesgado por operación (a menudo entre el 0.25% y el 1% del capital total) y establecer un <strong>tope diario de pérdidas</strong> para evitar operaciones emocionales y costosas después de varias pérdidas consecutivas.</p>
+		<p>Las <strong>aplicaciones prácticas</strong> del day trading se observan en la especulación sobre diversos mercados, desde acciones y divisas (forex) hasta índices y materias primas.</p>
+		
+	</div>
+	
+	<!-- Pag 8 -->	
+	<div class="page">
+		<p>Por ejemplo, un day trader podría comprar acciones de una empresa que espera que suban debido a un informe de ganancias positivo, vendiéndolas más tarde en el mismo día si el precio alcanza su objetivo. La <strong>alta frecuencia de operaciones</strong>, que puede variar desde unas pocas hasta más de 50 al día, es una característica distintiva.</p>
+		<p class="caja2" style="font-size: 20px">Los <strong>beneficios y ventajas</strong> del day trading incluyen la posibilidad de obtener ganancias rápidas y la flexibilidad de no mantener posiciones expuestas a riesgos durante la noche. Sin embargo, los <strong>desafíos o limitaciones</strong> son significativos. El day trading es una actividad de <strong>alto riesgo</strong>, que exige una disciplina emocional férrea, una ejecución rápida y una comprensión profunda de los mercados. Los <strong>costos de transacción</strong> (spreads, comisiones) pueden erosionar las pequeñas ganancias, y el uso de apalancamiento puede magnificar las pérdidas.</p>
+		<p>Un <strong>ejemplo real</strong> podría ser un trader que identifica que las acciones de una compañía tecnológica han estado cotizando dentro de un rango estrecho durante la mañana. Si el precio rompe la resistencia superior con un volumen creciente, el trader podría entrar en una posición larga, esperando una continuación de la tendencia alcista, y cerrar la posición unas horas después con una ganancia.</p>
+		
+	</div>
+	
+	<!-- Pag 9 -->	
+	<div class="page image_expand pagina-imagen-generada" onclick="openImage(this.dataset.imageUrl)" data-image-url="images/fondo_pagina_1.png" style="background-image: url(&quot;images/fondo_pagina_1.png&quot;); background-size: 618.75px 825px; background-position: 10.625px 0px; background-repeat: no-repeat;">
+	
+	</div>
+	
+	<!-- pag 10 -->
+	<div class="page">
+		<div class="interactive" poster="posters/p10.png" width="540" height="695" src="interactivos/jornada_day_trading.html"></div>
+		<div style="color: var(--h1-color); text-align: center; margin-top:-10px">Haz clic en la esquina superior derecha, para abrir el simulador en una pantalla grande.</div>
+	
+	</div>
+	
+	<!-- pag 11 -->
+	<div class="page">
+		<h1 id="quiz1">Cuestionario capítulo 1</h1>
+		<div class="interactive" style="margin-top:-10px" poster="posters/p11.png" width="540" height="690" src="interactivos/cuestionario_01_day_trading.html"></div>
+	
+	</div>
+	
+	<!-- Pag 12 -->		
+	<div class="page">
+		<h1 id="capitulo_2">¿Cómo funciona el swing trading?</h1>
+		<figure class="flotai" data-capitulo="2">
+        <br><img loading="lazy" class="image_expand" onclick="openImage(this)" src="images/imagen_12.png" alt="A figure in Art Nouveau style, mid-explanation, gestures towards a flowing chart on a parchment scroll unfurled on a desk, their hand clearly indicating an upward trend marked by stylized candlestick patterns. The character has a focused yet serene expression, looking slightly off-camera. The camera angle is a low-angle shot, emphasizing the dynamic upward movement of the chart. Visible text elements on the scroll should be in Spanish. (textos en español). REQUIRED ART STYLE: art nouveau. Keep this exact visual style throughout the image. Include the character from the provided reference image as the same recurring character, preserving facial features, clothing, colors, proportions and identity, but NOT its pose: create a new, creative composition with a different gesture, hand positions, body posture, facial expression and camera angle that fit this specific scene. The character must be clearly visible in the scene." style="border-radius:15px;cursor:pointer;width:100%;">
+        <figcaption>¿Cómo funciona el swing trading?</figcaption>
+        </figure>
+		<p>El swing trading es una estrategia de inversión en los mercados financieros que busca capitalizar movimientos de precios, conocidos como "swings" o oscilaciones, que típicamente se desarrollan a lo largo de varios días o semanas. A diferencia del day trading, donde las operaciones se cierran dentro de la misma jornada, el swing trader mantiene posiciones abiertas durante la noche e incluso los fines de semana. El objetivo principal es entrar en una operación cuando se identifica el inicio de un movimiento de precio y salir antes de que la tendencia se revierta significativamente, sin pretender capturar el mínimo o máximo exacto. Esta modalidad requiere menos atención constante a las pantallas en comparación con el trading intradía, pero sí una supervisión más activa que la de una cartera de inversión a largo plazo, siendo ideal para quienes buscan operar con cierta frecuencia pero disponen de tiempo limitado.</p>
+		<p style="text-align-last: justify;">Los componentes principales del swing trading se centran en el análisis técnico y la gestión del riesgo. Los <strong>gráficos de precios</strong>, particularmente los <strong>diarios y de</strong> <strong>cuatro horas</strong>, son herramientas fundamentales para identificar tendencias, niveles de soporte y resistencia, y</p>
+		
+	</div>
+	
+	<!-- Pag 13 -->	
+	<div class="page">
+		<p> patrones de velas que sugieran puntos de entrada o salida. </p>
+		<p>La <strong>temporalidad</strong> de las operaciones, que oscila entre unos pocos días y varias semanas, define la perspectiva del trader. Crucialmente, la <strong>gestión del riesgo</strong> implica definir un <strong>stop-loss</strong> (precio de salida en caso de pérdida) y un <strong>objetivo de beneficio</strong> antes de abrir una posición, además de calcular el <strong>tamaño de la posición</strong> para que la pérdida máxima aceptable en una operación sea una proporción pequeña y controlada del capital total. El swing trader también debe estar atento al <strong>calendario económico</strong> y a los anuncios de resultados empresariales, ya que estos eventos pueden provocar movimientos bruscos en los precios, especialmente fuera del horario de mercado.</p>
+		<p>El principio de funcionamiento del swing trading se basa en la premisa de que los mercados rara vez se mueven en línea recta, sino que experimentan ciclos de avance y retroceso. El swing trader intenta identificar y aprovechar uno de estos "swings" o movimientos de impulso dentro de una tendencia más amplia. Las estrategias comunes incluyen el seguimiento de tendencias (comprar en una tendencia alcista o vender en una bajista), la compra en retrocesos (esperar una corrección de precio dentro de una tendencia para entrar más barato), el trading de rupturas (entrar cuando el precio supera un nivel clave de resistencia o soporte) y el trading en rangos (comprar cerca del soporte y vender cerca de la resistencia en un mercado lateral). Cada una de estas estrategias se apoya en el análisis de la estructura del mercado y en la creencia de que ciertos patrones de precios tienden a repetirse.</p>
+		<p>Los procesos internos de una operación de swing trading implican una preparación metódica. Primero, se <strong>identifica la tendencia</strong> predominante en temporalidades superiores (como el gráfico semanal). Luego, se espera un <strong>retroceso</strong> del precio hacia un nivel técnico relevante (como una media móvil, un soporte previo o un nivel de Fibonacci).</p>
+		
+	</div>
+	
+	<!-- Pag 14 -->		
+	<div class="page">
+		<p> El punto de entrada se define cuando el precio muestra <strong>señales de reversión</strong> en ese nivel de retroceso, a menudo a través de patrones de velas específicas. Simultáneamente, se establece un <strong>stop-loss</strong> por debajo del mínimo del retroceso para limitar las pérdidas si la operación sale mal. Se fija un <strong>objetivo de beneficio</strong>, usualmente en el máximo anterior o en la siguiente zona de resistencia. Finalmente, se <strong>calcula el tamaño de la posición</strong> para que la pérdida potencial sea manejable. Las órdenes se programan en la plataforma del bróker para una ejecución automática.</p>
+		<p>Las aplicaciones prácticas del swing trading son amplias y abarcan diversos mercados financieros, como <strong>acciones, índices bursátiles, divisas (Forex), materias primas y criptomonedas</strong>. Un ejemplo común sería identificar una tendencia alcista en una acción, esperar a que el precio corrija hasta un nivel de soporte importante y, al observar una vela de reversión alcista en ese nivel, abrir una posición larga con un stop-loss por debajo del mínimo reciente. El objetivo sería capturar el siguiente movimiento alcista, que podría durar desde unos días hasta varias semanas. Otro caso sería operar en contra de una tendencia a corto plazo si se identifica un posible cambio de tendencia en un gráfico diario, buscando un movimiento significativo antes de que la tendencia principal se reanude.</p>
+		<p class="caja2">Los beneficios y ventajas del swing trading radican en su <strong>flexibilidad temporal</strong>, requiriendo menos dedicación diaria que el day trading, lo que lo hace accesible para personas con trabajos a tiempo completo. Permite capturar movimientos de precios significativos que el day trading podría pasar por alto.</p>
+		
+	</div>
+	
+	<!-- Pag 15 -->
+	<div class="page">
+		<p> Además, al tener operaciones más espaciadas y objetivos más amplios, los <strong>costes de transacción</strong> (spreads y comisiones) suelen ser menores en proporción. Sin embargo, el swing trading presenta <strong>desafíos y limitaciones</strong> importantes. El principal es la exposición al <strong>riesgo nocturno (gaps)</strong>, donde noticias o eventos ocurridos mientras la posición está cerrada pueden hacer que el precio de apertura se sitúe muy por encima o por debajo del stop-loss, resultando en pérdidas mayores a las previstas.</p>
+		<p class="caja1" style="font-size:22px; width:75%">Las posiciones apalancadas también pueden incurrir en <strong>costes de financiación</strong> (swaps o intereses) por cada noche que se mantienen abiertas. Otro desafío es que, al usar stops más amplios para evitar ser sacado prematuramente por el ruido del mercado, el tamaño de la posición debe ser menor para mantener el mismo nivel de riesgo por operación, lo que puede reducir las ganancias potenciales si la operación es muy exitosa.</p>
+
+
+	</div>
+	
+	<!-- Pag 16 -->
+	<div class="page image_expand pagina-imagen-generada" onclick="openImage(this.dataset.imageUrl)" data-image-url="images/fondo_pagina_2.png" style="background-image: url(&quot;images/fondo_pagina_2.png&quot;); background-size: 618.75px 825px; background-position: 10.625px 0px; background-repeat: no-repeat;" num="">
+	
+	</div>
+	
+	<!-- pag 17 -->
+	<div class="page">
+		<div class="interactive" poster="posters/p17.png" width="540" height="695" src="interactivos/gap_nocturno.html"></div>
+		<div style="color: var(--h1-color); text-align: center; margin-top:-10px">Haz clic en la esquina superior derecha, para abrir el simulador en una pantalla grande.</div>
+	
+	</div>
+	
+	<!-- pag 18 -->
+	<div class="page">
+		<h1 id="quiz2">Cuestionario capítulo 2</h1>
+		<div class="interactive" style="margin-top:-10px" poster="posters/p18.png" width="540" height="690" src="interactivos/cuestionario_02_swing_trading.html"></div>
+	
+	</div>
+	
+	<!-- Pag 19 -->	
+	<div class="page">
+		
+		<h1 id="capitulo_3">¿Cómo funciona el scalping?</h1>
+		<figure data-capitulo="3">
+        <br><img loading="lazy" class="image_expand" onclick="openImage(this)" src="images/imagen_13.jpg" alt="Art Nouveau illustration depicting a dynamic scalping trader in mid-action, surrounded by a swirling vortex of rapid price charts and financial symbols. The trader, with a sharp, focused expression and a subtle smirk, uses their hands to illustrate the concept of quick buying and selling; one hand points decisively at a rapidly fluctuating line graph while the other grasps a small, stylized hourglass, symbolizing the fleeting nature of trades. The camera angle is a low, Dutch tilt, emphasizing the frenetic energy of the market. Visible text elements such as Compra Rápida and Venta Veloz appear organically integrated into the flowing, organic lines of the Art Nouveau style. (textos en español). REQUIRED ART STYLE: art nouveau. Keep this exact visual style throughout the image. Include the character from the provided reference image as the same recurring character, preserving facial features, clothing, colors, proportions and identity, but NOT its pose: create a new, creative composition with a different gesture, hand positions, body posture, facial expression and camera angle that fit this specific scene. The character must be clearly visible in the scene." style="border-radius:15px;cursor:pointer;width:100%;">
+        <figcaption>¿Cómo funciona el scalping?</figcaption>
+        </figure>
+		<p class="caja3">El scalping es una estrategia de trading intradía que se centra en capturar pequeños movimientos de precios.</p>
+		<p>Su principio fundamental reside en la ejecución de un gran número de operaciones a lo largo del día, buscando acumular ganancias mínimas en cada una de ellas. Los scalpers no esperan a que se desarrollen grandes tendencias ni mantienen posiciones abiertas de un día para otro. Su lógica se basa en la premisa de que los movimientos de precios pequeños ocurren con mucha mayor frecuencia que los grandes, intentando beneficiarse de esta dinámica para sumar pequeñas rentabilidades de  manera constante. </p>
+		
+	</div>
+	
+	<!-- Pag 20 -->	
+	<div class="page">
+		<p>Esto contrasta con el day trading, donde las posiciones se mantienen por minutos u horas buscando márgenes de ganancia mayores por operación, o con el swing trading, que mantiene posiciones por días o semanas para capturar tendencias más amplias. Los scalpers operan en marcos temporales extremadamente cortos, que van desde segundos hasta unos pocos minutos, y pueden realizar decenas o incluso cientos de operaciones diarias.</p>
+		<p>Los componentes principales que permiten el funcionamiento del scalping son la <strong>alta liquidez</strong> del mercado, los <strong>diferenciales de compra-venta (bid-ask spread) muy estrechos</strong> y una <strong>ejecución de órdenes ultrarrápida</strong>. La alta liquidez es crucial porque permite a los operadores entrar y salir de posiciones rápidamente sin afectar significativamente el precio del activo. Los diferenciales estrechos son vitales, ya que un diferencial amplio puede consumir rápidamente las pequeñas ganancias objetivo. Si el diferencial es de $\$0.05$ y el objetivo de ganancia es de $\$0.01$, el scalper ya está operando en pérdida desde el inicio. Por lo tanto, los scalpers buscan activamente mercados con diferenciales mínimos. Finalmente, la velocidad de ejecución es esencial; para ello, a menudo se recurre a software especializado que identifica oportunidades y ejecuta operaciones de forma casi instantánea.</p>
+		<p style="text-align-last: justify;">El principio de funcionamiento del scalping se basa en explotar los <strong>micro-movimientos de precios</strong>, que son las fluctuaciones más pequeñas en el valor de un activo. Un scalper identifica una oportunidad basándose en análisis técnico o en desequilibrios a corto plazo en el flujo de órdenes. Por ejemplo, un scalper podría comprar una acción a $\$10.01$ (precio ask) y venderla inmediatamente a $\$10.02$ (precio bid), obteniendo una ganancia de $\$0.01$ por acción. Para que esta operación sea rentable, el diferencial debe ser inferior a la ganancia buscada. Si el objetivo es una ganancia de $\$0.01$ por acción, el diferencial de compra-venta debe ser menor o igual a ese valor, o el scalper</p>
+		
+	</div>
+	
+	<!-- Pag 21 -->	
+	<div class="page">
+		<p> deberá mantener la posición el tiempo suficiente para que el precio se mueva a su favor antes de cerrar. Este proceso se repite múltiples veces a lo largo de la jornada.</p>
+		<p>Los procesos internos en el scalping implican una <strong>monitorización constante del mercado</strong> y una toma de decisiones extremadamente rápida. Los traders utilizan marcos temporales muy cortos, como gráficos de 1 minuto, 5 minutos o gráficos de ticks, que registran cada transacción individual. Se apoyan fuertemente en el análisis técnico para identificar patrones y puntos de entrada/salida. El objetivo de ganancia por operación es deliberadamente pequeño, lo que a menudo requiere el uso de <strong>tamaños de posición mayores</strong> para que las ganancias acumuladas sean significativas. Sin embargo, esto también magnifica las pérdidas potenciales, haciendo que los <strong>controles de riesgo estrictos y la disciplina en el tamaño de la posición</strong> sean no negociables. Si la posición se mueve en contra del operador, la operación se cierra inmediatamente para asumir una pequeña pérdida y preservar el capital.</p>
+		<p>Las aplicaciones prácticas del scalping se encuentran en mercados con alta liquidez y bajos costos de transacción, como el mercado de divisas (Forex), los futuros de alta liquidez y, en ocasiones, acciones con mucho volumen de negociación. Un ejemplo típico sería un scalper en el mercado Forex que busca obtener 5 pips de ganancia en una operación. Si el par EUR/USD cotiza a $\$1.1000/\$1.1001$ (bid/ask), el scalper podría comprar euros a $\$1.1001$ y venderlos a $\$1.1006$ (si el precio se mueve a su favor), logrando así su objetivo de 5 pips. Este proceso se repite una y otra vez, acumulando ganancias.</p>
+		<p>Los beneficios y ventajas del scalping incluyen la <strong>minimización del riesgo nocturno</strong>, ya que todas las posiciones se cierran al final del día, evitando la exposición a eventos inesperados que puedan causar grandes brechas de precios. </p>
+		
+	</div>
+	
+	<!-- Pag 22 -->		
+	<div class="page image_expand pagina-imagen-generada" onclick="openImage(this.dataset.imageUrl)" data-image-url="images/fondo_pagina_3.png" style="background-image: url(&quot;images/fondo_pagina_3.png&quot;); background-size: 618.75px 825px; background-position: 10.625px 0px; background-repeat: no-repeat;">
+	
+	</div>
+
+	<!-- Pag 23 -->		
+	<div class="page">
+		<p><strong>También proporciona un ciclo de retroalimentación rápido</strong>, permitiendo a los operadores aprender y refinar sus estrategias de manera ágil.</p>
+		<p class="caja3" style="font-size: 20px">En mercados líquidos y con diferenciales ajustados, el scalping puede generar una capitalización compuesta gradual y constante</strong> si las pérdidas se gestionan adecuadamente.</p>
+		<p>Sin embargo, el scalping presenta desafíos significativos. El <strong>alto riesgo de pérdida</strong> es inherente debido a la volatilidad de los movimientos de precios a corto plazo. Requiere una <strong>atención constante y una alta concentración</strong>, lo que puede ser mentalmente agotador.</p>
+		<p class="caja1" style="font-size: 20px; width:82%">El <strong>estrés</strong> asociado a la toma de decisiones rápidas bajo presión es considerable. Los <strong>costos de operación</strong> se acumulan rápidamente debido al gran número de transacciones (comisiones y diferenciales), lo que puede erosionar las ganancias. Además, la competencia con <strong>bots de trading de alta frecuencia</strong> hace que sea difícil para los traders manuales obtener beneficios. El uso de <strong>apalancamiento</strong> puede amplificar tanto las ganancias como las pérdidas, incrementando el riesgo de reducciones de capital (drawdowns).</p>
+				
+	</div>
+	
+	<!-- pag 24 -->
+	<div class="page">
+		<div class="interactive" poster="posters/p24.png" width="540" height="720" src="interactivos/libro_ordenes.html"></div>
+			
+	</div>
+	
+	<!-- pag 25 -->
+	<div class="page">
+		<h1 id="quiz3">Cuestionario capítulo 3</h1>
+		<div class="interactive" style="margin-top:-10px" poster="posters/p25.png" width="540" height="690" src="interactivos/cuestionario_03_scalping.html"></div>
+	
+	</div>
+	
+	<!-- Pag 26 -->		
+	<div class="page">
+		<h1 id="capitulo_4">¿Cómo funciona el position trading?</h1>
+		<figure class="flotai" data-capitulo="4">
+        <br><img loading="lazy" class="image_expand" onclick="openImage(this)" src="images/imagen_14.png" alt="Art Nouveau illustration, a patient figure with a serene expression, eyes gazing into the distance, standing before a vast, stylized landscape representing the global economy, holding a long, unfurling scroll depicting broad market trends and fundamental analysis indicators; one hand gently points towards a distant, monumental structure symbolizing long-term stability, while the other rests on a small, intricate astrolabe representing technical analysis. The composition uses flowing organic lines, muted earth tones with gold accents, and a shallow depth of field to emphasize the figure and the scroll. Decorative typography at the bottom reads Análisis Fundamental and Análisis Técnico in an Art Nouveau typeface. (textos en español). REQUIRED ART STYLE: art nouveau. Keep this exact visual style throughout the image. Include the character from the provided reference image as the same recurring character, preserving facial features, clothing, colors, proportions and identity, but NOT its pose: create a new, creative composition with a different gesture, hand positions, body posture, facial expression and camera angle that fit this specific scene. The character must be clearly visible in the scene." style="border-radius:15px;cursor:pointer;width:100%;">
+        <figcaption>¿Cómo funciona el position trading?</figcaption></figure>
+		<p>El <strong>position trading</strong> es una estrategia de trading que se enfoca en capitalizar las tendencias del mercado a largo plazo, manteniendo posiciones abiertas durante periodos prolongados, que pueden variar desde varias semanas hasta meses, e incluso años. A diferencia de otras modalidades de trading que buscan obtener beneficios de movimientos de precios a corto plazo, el position trader ignora deliberadamente el "ruido" del mercado diario para concentrarse en la dirección general de la tendencia principal. El análisis se realiza típicamente en gráficos semanales o mensuales, buscando identificar y operar en la dirección de la tendencia más fuerte.</p>
+		<p>Los componentes principales de esta estrategia incluyen la <strong>identificación de tendencias a largo plazo</strong>, que a menudo se basa en un análisis fundamental sólido (políticas de bancos centrales, datos macroeconómicos, eventos geopolíticos) complementado con análisis técnico en gráficos de alto marco temporal (mensual y semanal). Los <strong>stops de pérdida (stop-loss)</strong> son significativamente amplios, colocados más allá de puntos estructurales clave para evitar ser sacados de una operación por fluctuaciones normales del mercado.
+		
+	</div>
+	
+	<!-- Pag 27 -->	
+	<div class="page">
+		<p> Esto implica que el <strong>tamaño de la posición</strong> debe reducirse para gestionar el riesgo, ya que un stop amplio puede representar una gran cantidad de pips. Los <strong>objetivos de beneficio</strong> se miden en múltiplos de ese stop amplio, lo que significa que una operación exitosa puede tardar meses en alcanzar su meta.</p>
+		<p>El principio de funcionamiento del position trading se basa en la premisa de que las tendencias importantes y sostenibles persisten durante largos horizontes temporales. El trader busca "subirse a la ola" de una tendencia ya establecida y mantenerse en ella el mayor tiempo posible. Esto requiere paciencia y disciplina, ya que la operación puede experimentar retrocesos significativos sin que la tendencia principal se vea comprometida. Se prioriza operar en la dirección de la tendencia principal y entrar en los retrocesos, en lugar de perseguir movimientos extendidos, para optimizar la relación riesgo-beneficio.</p>
+		<p>Los procesos internos implican una profunda investigación y análisis para construir una <strong>tesis de inversión</strong> sólida que justifique la apertura y mantenimiento de una posición durante un período prolongado. Esto incluye prever cómo los factores macroeconómicos o eventos específicos podrían influir en el precio del activo. Además, es crucial establecer expectativas temporales para la operación y estar preparado para la posibilidad de que la tesis no se materialice en el plazo previsto, incluso si el stop de pérdida no se ha activado. La gestión de la posición puede incluir el <strong>escalado</strong> de la misma (añadir a posiciones ganadoras), pero bajo reglas estrictas y definidas de antemano.</p>
+		<p>En cuanto a las aplicaciones prácticas, el position trading es ideal para traders que tienen un conocimiento profundo de los mercados, paciencia y poco tiempo para monitorear las operaciones constantemente.</p>
+		
+	</div>
+	
+	<!-- Pag 28 -->	
+	<div class="page">
+		<p> Es una estrategia que se alinea bien con aquellos que tienen un empleo a tiempo completo o responsabilidades que limitan el tiempo frente a la pantalla. Las <strong>ventajas</strong> incluyen la minimización del impacto de los spreads y comisiones debido a la baja frecuencia de operaciones, la eliminación del estrés asociado con el trading de alta frecuencia y la posibilidad de obtener beneficios sustanciales si la tendencia principal se desarrolla como se espera.</p>
+		<p class="caja2">Sin embargo, el position trading presenta <strong>desafíos y limitaciones</strong> importantes. La <strong>exposición a gaps nocturnos y de fin de semana</strong> puede ser considerable, ya que un stop-loss no protege contra movimientos de precios que ocurren cuando el mercado está cerrado. El <strong>costo de financiación</strong> (swap) por mantener posiciones apalancadas abiertas durante meses puede acumularse y erosionar las ganancias. Además, el <strong>costo de oportunidad</strong> es un factor relevante, ya que el capital inmovilizado en una operación a largo plazo no puede ser utilizado para aprovechar otras oportunidades en el mercado.</p>
+		<p>Finalmente, el <strong>drawdown psicológico</strong> puede ser intenso, ya que los traders deben soportar grandes pérdidas no realizadas sin entrar en pánico y cerrar la posición prematuramente.</p>
+		<p>Un ejemplo de aplicación práctica podría ser identificar una fuerte tendencia alcista en el precio del oro debido a preocupaciones inflacionarias globales y mantener esa posición comprada durante varios meses, ajustando el stop-loss dinámicamente a medida que la tendencia avanza.</p>		
+	
+	</div>
+	
+	<!-- Pag 29 -->		
+	<div class="page image_expand pagina-imagen-generada" onclick="openImage(this.dataset.imageUrl)" data-image-url="images/fondo_pagina_4.png" style="background-image: url(&quot;images/fondo_pagina_4.png&quot;); background-size: 618.75px 825px; background-position: 10.625px 0px; background-repeat: no-repeat;">
+	
+	</div>
+	
+	<!-- pag 30 -->
+	<div class="page">
+		<div class="interactive" poster="posters/p30.png" width="540" height="720" src="interactivos/maquina_tendencias.html"></div>
+			
+	</div>
+	
+	<!-- pag 31 -->
+	<div class="page">
+		<h1 id="quiz4">Cuestionario capítulo 4</h1>
+		<div class="interactive" style="margin-top:-10px" poster="posters/p31.png" width="540" height="690" src="interactivos/cuestionario_04_position_trading.html"></div>
+	
+	</div>
+	
+	<!-- Pag 32 -->		
+	<div class="page">
+		<h1 id="capitulo_5">¿Cómo funciona el trading algorítmico?</h1>
+		<figure class="flotai" data-capitulo="5">
+        <br><img loading="lazy" class="image_expand" onclick="openImage(this)" src="images/imagen_15.png" alt="Art Nouveau illustration for How Algorithmic Trading Works: a female trader with a determined expression, her eyes focused on a holographic display showing dynamic candlestick charts that morph into flowing floral patterns. Her left hand, adorned with subtle metallic filigree, points towards a specific upward-trending buy signal visualized as a blooming digital lotus. Her right hand gently cups a small, glowing orb representing data flow. The background is a stylized Parisian street scene at dusk, with elegant gas lamps and ornate building facades. Text elements, if present, must be in Spanish. --style raw --ar 16:9 (textos en español). REQUIRED ART STYLE: art nouveau. Keep this exact visual style throughout the image. Include the character from the provided reference image as the same recurring character, preserving facial features, clothing, colors, proportions and identity, but NOT its pose: create a new, creative composition with a different gesture, hand positions, body posture, facial expression and camera angle that fit this specific scene. The character must be clearly visible in the scene." style="border-radius:15px;cursor:pointer;width:100%;">
+        <figcaption>¿Cómo funciona el trading algorítmico?</figcaption></figure>
+		<p>El trading algorítmico, en su esencia, es la <strong>automatización de decisiones de trading mediante código</strong> (<a target="https://tradingwyckoff.com/">Trading Wyckoff</a>). Un algoritmo convierte datos de mercado en acciones concretas, como la compra o venta de un activo, siguiendo un conjunto de instrucciones predefinidas. No requiere inteligencia artificial per se, sino reglas exactas y sin ambigüedades que dictan cuándo, qué, a qué precio y en qué cantidad operar (<a target="https://finclaro.app/es">FinClaro</a>). Este proceso permite una <strong>ejecución sin emociones</strong>, donde cada operación se realiza exactamente como fue programada, independientemente de las pérdidas o ganancias previas, lo que fomenta una disciplina mental crucial.</p>
+		<p>La estructura de un sistema de trading algorítmico se basa en un bucle de cuatro etapas principales: <strong>datos del mercado</strong>, <strong>lógica de la señal</strong>, <strong>puerta de riesgo</strong> y <strong>gestor de órdenes</strong> (<a target="https://www.tabtrade.com/">TABTRADE</a>). Los datos del mercado, que incluyen precios, volúmenes, y a veces datos fundamentales, son el punto de partida. La lógica de la señal analiza estos datos para identificar condiciones que desencadenen una operación, como cruces de medias móviles o umbrales de indicadores técnicos (<a target="https://quantdemy.com/">Quantdemy</a>).</p>
+		
+	</div>
+	
+	<!-- Pag 33 -->		
+	<div class="page" style="font-size: 98%">
+		<p> La puerta de riesgo actúa como un filtro, comprobando si la operación propuesta cumple con límites de tamaño, exposición y otros criterios antes de ser enviada. Finalmente, el gestor de órdenes se encarga de traducir la decisión en una orden ejecutable, manejando aspectos como órdenes parciales o rechazos, y actualiza la posición tras la ejecución (<a target="https://www.tabtrade.com/">TABTRADE</a>).</p>
+		<p>El principio de funcionamiento se centra en la <strong>conversión de información en acción de forma determinista y repetible</strong>. Un sistema serio debe, además de generar una señal, definir el tamaño de la posición, imponer límites de riesgo, modelar los costos de ejecución, y tener mecanismos de monitoreo y seguridad para detenerse de forma segura ante fallos en los datos o la infraestructura. El proceso interno se puede visualizar como un flujo completo de decisión: <strong>Datos → Señal → Cartera y riesgo → Órdenes → Ejecución → Monitoreo</strong>. Cada fase debe funcionar en perfecta sincronización; la calidad de los datos, por ejemplo, es fundamental, ya que un sistema no puede construirse sobre datos erróneos o incompletos.</p>
+		<p>Las aplicaciones prácticas del trading algorítmico son vastas, abarcando desde estrategias de alta frecuencia hasta enfoques de inversión a largo plazo. Un componente clave en su desarrollo es el <strong>backtesting riguroso</strong>, que permite probar la estrategia con años de datos históricos para determinar si tiene mérito estadístico antes de arriesgar capital real (<a target="https://tradingwyckoff.com/">Trading Wyckoff</a>). Este proceso, sin embargo, no garantiza la rentabilidad futura, sino que ayuda a descartar ideas débiles y a entender la conducta histórica del algoritmo. Los beneficios de esta modalidad incluyen la <strong>consistencia mejorada</strong> y la capacidad de <strong>medir el rendimiento de forma objetiva</strong>. A pesar de sus ventajas, los desafíos residen en la necesidad de una <strong>formalización rigurosa de las reglas</strong>, la complejidad de los procesos de optimización para evitar el sobreajuste (overfitting), y la importancia de la simulación prospectiva y el trading real con capital reducido para validar la robustez del sistema en condiciones de mercado vivas.</p>
+		
+	</div>
+	
+	<!-- Pag 34 -->		
+	<div class="page image_expand pagina-imagen-generada" onclick="openImage(this.dataset.imageUrl)" data-image-url="images/fondo_pagina_5.png" style="background-image: url(&quot;images/fondo_pagina_5.png&quot;); background-size: 618.75px 825px; background-position: 10.625px 0px; background-repeat: no-repeat;">
+	
+	</div>
+	
+	<!-- pag 35 -->
+	<div class="page">
+		<div class="interactive" poster="posters/p35.png" width="540" height="720" src="interactivos/flujo_algoritmo.html"></div>
+			
+	</div>
+	
+	<!-- pag 36 -->
+	<div class="page">
+		<h1 id="quiz5">Cuestionario capítulo 5</h1>
+		<div class="interactive" style="margin-top:-10px" poster="posters/p36.png" width="540" height="690" src="interactivos/cuestionario_05_trading_algoritmico.html"></div>
+	
+	</div>
+	
+	<!-- Pag 37 -->		
+	<div class="page">
+		<h1 id="capitulo_6">¿Cómo funciona el copy trading?</h1>
+		<figure class="flotai" data-capitulo="6">
+        <br><img loading="lazy" class="image_expand" onclick="openImage(this)" src="images/imagen_16.png" alt="Art Nouveau illustration, a seasoned trader with a determined expression, one hand holding a shimmering golden coin and the other pointing towards a complex yet elegant flowchart depicting money flowing between simplified icons of different traders, a subtle upward arrow indicating growth, all set against a background of swirling, organic patterns; camera angle low, looking up at the trader, emphasizing their expertise, legible text in Spanish. (textos en español). REQUIRED ART STYLE: art nouveau. Keep this exact visual style throughout the image. Include the character from the provided reference image as the same recurring character, preserving facial features, clothing, colors, proportions and identity, but NOT its pose: create a new, creative composition with a different gesture, hand positions, body posture, facial expression and camera angle that fit this specific scene. The character must be clearly visible in the scene." style="border-radius:15px;cursor:pointer;width:100%;">
+        <figcaption>¿Cómo funciona el copy trading?</figcaption>
+        </figure>
+		<p>El copy trading, también conocido como "trading de copia", es una modalidad innovadora que democratiza el acceso a los mercados financieros al permitir a los inversores replicar automáticamente las operaciones de traders más experimentados. Su funcionamiento se basa en un principio de duplicación de estrategias: un trader experto, denominado "proveedor" o "líder", ejecuta operaciones en su cuenta, y un "seguidor" o "copiador" vincula su propia cuenta para que estas mismas operaciones se realicen en ella de forma sincronizada. Este sistema es posible gracias a la intervención de un "motor de copia", un software especializado que monitoriza la cuenta del proveedor y transmite las instrucciones de operación a las cuentas de los seguidores, ajustando el tamaño de la operación según la configuración definida por el seguidor.</p>
+		<p>Los componentes esenciales de cualquier sistema de copy trading son la <strong>cuenta del proveedor</strong> (donde se originan las operaciones), la <strong>cuenta del seguidor</strong> (tu cuenta, que replica las operaciones), el <strong>motor de copia</strong> (el software que ejecuta la replicación) y los <strong>ajustes de riesgo y tamaño</strong> que tú configuras. </p>
+		
+	</div>
+	
+	<!-- Pag 38 -->		
+	<div class="page">
+		<p>El principio fundamental radica en que, al suscribirte a un proveedor, el motor de copia vigila cada movimiento que este realiza (apertura, modificación o cierre de posiciones) y lo reproduce en tu cuenta. Es crucial entender que, si bien las operaciones son idénticas, el resultado final (ganancias o pérdidas) en tu cuenta dependerá de factores como el capital que hayas asignado, el modo de dimensionamiento de las operaciones y la diferencia de precios de ejecución.</p>
+		<p>El funcionamiento interno del copy trading se desglosa en varios pasos. Inicialmente, vinculas tu cuenta a la del proveedor, ya sea a través de la plataforma del broker, una terminal como MetaTrader o un servicio independiente. Durante este proceso, es vital definir tus <strong>ajustes de riesgo</strong>. El <strong>modo de tamaño</strong> es uno de los más importantes:</p>
+		<p>*   <strong>Proporcional (relación de capital):</strong> Las operaciones se escalan según la proporción entre tu capital asignado y el capital del proveedor. Si asignas el 10% de tu capital al copy trading y el proveedor abre una operación con el 1% de su cuenta, tu operación también será del 1% de tu capital asignado.</p>
+		<p style="text-align-last: justify;">*   <strong>Lote fijo:</strong> Tú defines un tamaño de lote específico para todas las operaciones copiadas, independientemente del tamaño que use el proveedor.</p>
+		<p>*   <strong>Multiplicador:</strong> Estableces un factor multiplicador para el tamaño de las operaciones del proveedor. Por ejemplo, un multiplicador de 0.5 replicará las operaciones del proveedor a la mitad de su tamaño.</p>
+		<p>*   <strong>Riesgo fijo o monto por operación:</strong> Algunas plataformas ajustan el tamaño de la operación basándose en el stop loss definido por el proveedor, asegurando que cada operación arriesgue una cantidad fija de tu capital.</p>
+		
+	</div>
+	
+	<!-- Pag 39 -->		
+	<div class="page" style="font-size: 99%">
+		<p>Una vez configurado, cuando el proveedor realiza una operación, el motor de copia la detecta y envía la instrucción a tu cuenta. Esto incluye la apertura de una nueva posición, la modificación de niveles de stop loss o take profit, el cierre parcial o el cierre total de la operación. Es importante tener en cuenta que <strong>tus ejecuciones pueden diferir ligeramente</strong> de las del proveedor debido a factores como el <strong>momento de la ejecución</strong> (hay un pequeño retraso entre la orden del proveedor y la tuya), el <strong>slippage</strong> (deslizamiento del precio en mercados volátiles), la <strong>diferencia de brokers</strong> (si usan plataformas distintas, los spreads y precios pueden variar), y el <strong>redondeo</strong> de los tamaños de lote según las especificaciones del broker. Por ello, las asignaciones de capital más grandes tienden a replicarse con mayor precisión.</p>
+		<p>Además de la ejecución de operaciones, el copy trading ofrece <strong>aplicaciones prácticas</strong> para una amplia gama de inversores. Los principiantes pueden aprender observando las estrategias de traders experimentados, diversificar su cartera replicando a varios proveedores e incluso participar en los mercados sin necesidad de tener un conocimiento profundo inmediato. Los beneficios incluyen el acceso a estrategias probadas, la posibilidad de gestionar el riesgo a través de herramientas como el <strong>Copy Stop-Loss (CSL)</strong> que te permite definir un porcentaje máximo de pérdida para detener la copia, y el ahorro de tiempo al no tener que monitorear constantemente el mercado. Sin embargo, existen <strong>desafíos</strong>: la responsabilidad de las pérdidas sigue recayendo en el seguidor, la dependencia de la habilidad del proveedor, y la necesidad de una gestión rigurosa del margen y apalancamiento para evitar llamadas de margen. Por ejemplo, si un proveedor tiene posiciones abiertas cuando te unes, algunos sistemas copian solo operaciones nuevas, mientras que otros abren las posiciones existentes a precio de mercado actual, lo que podría generar resultados diferentes. Es fundamental realizar un seguimiento regular de las cuentas copiadas y estar atento a cualquier cambio en el comportamiento del proveedor.</p>
+		
+	</div>
+	
+	<!-- Pag 40 -->		
+	<div class="page image_expand pagina-imagen-generada" onclick="openImage(this.dataset.imageUrl)" data-image-url="images/fondo_pagina_6.png" style="background-image: url(&quot;images/fondo_pagina_6.png&quot;); background-size: 618.75px 825px; background-position: 10.625px 0px; background-repeat: no-repeat;">
+	
+	</div>
+	
+	<!-- pag 41 -->
+	<div class="page">
+		<div class="interactive" poster="posters/p41.png" width="540" height="720" src="interactivos/proveedor_seguidor.html"></div>
+			
+	</div>
+	
+	<!-- pag 42 -->
+	<div class="page">
+		<h1 id="quiz6">Cuestionario capítulo 6</h1>
+		<div class="interactive" style="margin-top:-10px" poster="posters/p42.png" width="540" height="690" src="interactivos/cuestionario_06_copy_trading.html"></div>
+	
+	</div>
+	
+	<!-- Pag 43 -->		
+	<div class="page">
+		<h1 id="capitulo_7">¿Cómo funciona el trading de alta <br>frecuencia?</h1>
+		<figure class="flotai" data-capitulo="7">
+        <br><img loading="lazy" class="image_expand" onclick="openImage(this)" src="images/imagen_17.png" alt="A stylized Art Nouveau illustration depicting high-frequency trading. A wise, elderly figure with a knowing smile, his hands gesturing with subtle elegance to explain a complex holographic display of glowing, interconnected financial data streams. The camera is positioned at a low angle, looking up at the figure and the vibrant, organic patterns of the data, with ornate, flowing lines characteristic of Art Nouveau framing the scene. Spanish labels accent the data visualization. (textos en español). REQUIRED ART STYLE: art nouveau. Keep this exact visual style throughout the image. Include the character from the provided reference image as the same recurring character, preserving facial features, clothing, colors, proportions and identity, but NOT its pose: create a new, creative composition with a different gesture, hand positions, body posture, facial expression and camera angle that fit this specific scene. The character must be clearly visible in the scene." style="border-radius:15px;cursor:pointer;width:100%;">
+        <figcaption>¿Cómo funciona el trading de alta frecuencia?</figcaption></figure>
+		<p>El trading de alta frecuencia (HFT, por sus siglas en inglés, <em>High-Frequency Trading</em>) es una modalidad de negociación automatizada que se distingue por su <strong>velocidad extrema</strong>, períodos de tenencia de posiciones muy cortos y un <strong>altísimo volumen de órdenes</strong> ejecutadas en fracciones de segundo. Los sistemas de HFT emplean potentes ordenadores y algoritmos complejos para identificar y explotar ineficiencias de mercado efímeras, operando a velocidades que se miden en microsegundos o incluso nanosegundos, mucho más rápido que la capacidad de reacción humana. El objetivo principal es monetizar <strong>pequeños desequilibrios de precios</strong>, compensando el escaso margen por operación con un volumen masivo de transacciones.</p>
+		<p>Los componentes clave de una operación de HFT incluyen <strong>infraestructura tecnológica avanzada</strong> (hardware, software y redes de baja latencia), <strong>algoritmos sofisticados</strong> para el análisis de datos y la toma de decisiones, y <strong>acceso directo a los mercados</strong> o a las bolsas para minimizar los tiempos de transmisión de órdenes.</p>
+		
+	</div>
+	
+	<!-- Pag 44 -->		
+	<div class="page">
+		<p> La arquitectura de velocidad se basa en principios como la <strong>colocación (co-location)</strong>, que consiste en ubicar los servidores lo más cerca posible de los motores de casación de las bolsas para reducir la latencia.</p>
+		<p>Además, se presta especial atención a la <strong>estabilidad de la latencia</strong> (no solo la media, sino también los valores p95/p99 y el jitter), los <strong>modelos microestructurales y estadísticos</strong> para predecir movimientos a nivel de tick, y los <strong>sistemas de enrutamiento de órdenes (SOR)</strong> que distribuyen las operaciones de manera óptima entre diferentes mercados.</p>
+		<p>El principio de funcionamiento del HFT se centra en la <strong>reacción instantánea a las señales del mercado</strong>. El ciclo de operación es rapidísimo: los sistemas reciben y analizan flujos de datos en tiempo real (cotizaciones, libros de órdenes, eventos), estiman la probabilidad de micro-movimientos y el margen potencial, y transmiten órdenes (limitadas, de mercado, IOC/FOK, post-only) que se actualizan o cancelan decenas de veces por segundo. Una vez ejecutada una operación, la posición se cierra o se cubre según una lógica predefinida, y los parámetros del algoritmo se autoajustan a la microestructura y carga actuales del mercado. Todo este proceso se completa en un lapso de tiempo inferior al parpadeo de un ojo humano.</p>
+		<p>Las aplicaciones prácticas del HFT abarcan diversas estrategias. La <strong>creación de mercado (market making)</strong> es fundamental, donde los participantes cotizan continuamente precios de compra y venta, proporcionando liquidez y beneficiándose del diferencial (spread) entre la oferta y la demanda. El <strong>arbitraje estadístico</strong> explota las discrepancias temporales de precios entre activos relacionados, comprando el infravalorado y vendiendo el sobrevalorado con la expectativa de que sus precios converjan. Otro tipo es el <strong>arbitraje de latencia</strong>, que aprovecha los retrasos en la propagación de precios entre mercados o instrumentos interrelacionados.</p>
+		
+	</div>
+	
+	<!-- Pag 45 -->		
+	<div class="page">
+		<p class="caja1" style="font-size:21px">Los beneficios del HFT para el mercado en general incluyen la <strong>compresión de spreads</strong> (reducción de la diferencia entre precios de compra y venta) y una <strong>mayor liquidez</strong>, especialmente en periodos de calma. Esto contribuye a una <strong>actualización más rápida del precio justo</strong> y a menores costos de transacción para otros participantes.</p>
+		<p>Sin embargo, el HFT también presenta desafíos significativos. Existe un <strong>acceso desigual a la velocidad y a los mercados</strong>, lo que puede desfavorecer a los inversores minoristas. Los <strong>riesgos tecnológicos</strong>, como los efectos de "flash crash" y la dependencia de una infraestructura robusta, son inherentes. Además, la rápida erosión de las ventajas competitivas debido a la carrera armamentística tecnológica y el riesgo de manipulación bajo prácticas deshonestas son limitaciones importantes.</p>
+		<p class="caja3" style="font-size:22px">La <strong>dependencia de la infraestructura</strong> y los proveedores de canales, así como los riesgos legales si se infringen las reglas del mercado, son aspectos críticos a considerar.</p>
+		
+		</div>
+
+	<!-- Pag 46 -->			
+	<div class="page image_expand pagina-imagen-generada" onclick="openImage(this.dataset.imageUrl)" data-image-url="images/fondo_pagina_7.png" style="background-image: url(&quot;images/fondo_pagina_7.png&quot;); background-size: 618.75px 825px; background-position: 10.625px 0px; background-repeat: no-repeat;">
+	
+	</div>
+	
+	<!-- pag 47 -->
+	<div class="page">
+		<div class="interactive" poster="posters/p47.png" width="540" height="720" src="interactivos/carrera_latencia.html"></div>
+			
+	</div>
+	
+	<!-- pag 48 -->
+	<div class="page">
+		<h1 id="quiz7">Cuestionario capítulo 7</h1>
+		<div class="interactive" style="margin-top:-10px" poster="posters/p48.png" width="540" height="690" src="interactivos/cuestionario_07_trading_de_alta_frecuencia.html"></div>
+	
+	</div>
+	
+	<!-- Pag 49 -->		
+	<div class="page">
+		<h1 id="capitulo_8">¿Cómo funciona el trading automático?</h1>
+		<figure class="flotai" data-capitulo="8">
+        <br><img loading="lazy" class="image_expand" onclick="openImage(this)" src="images/imagen_18.png" alt="Art nouveau illustration, a wise-looking woman with flowing, organic lines in her attire and hair, standing amidst a stylized, intricate network of glowing lines representing data flow. She is holding a delicate, transparent orb showcasing miniature 3D candlestick charts in vibrant greens and reds, her finger gently pointing towards a specific upward trend within the orb. Her expression is one of focused understanding and subtle excitement. The camera angle is a low-angle shot, looking up at her, making the network of data lines appear grand and encompassing. Spanish labels for Tendencia Alcista (Bullish Trend) and Tendencia Bajista (Bearish Trend) are subtly integrated into the glowing network. (textos en español). REQUIRED ART STYLE: art nouveau. Keep this exact visual style throughout the image. Include the character from the provided reference image as the same recurring character, preserving facial features, clothing, colors, proportions and identity, but NOT its pose: create a new, creative composition with a different gesture, hand positions, body posture, facial expression and camera angle that fit this specific scene. The character must be clearly visible in the scene." style="border-radius:15px;cursor:pointer;width:100%;">
+        <figcaption>¿Cómo funciona el trading automático?</figcaption></figure>
+		<p>El trading automático, también conocido como trading algorítmico, es un método que emplea software y reglas predefinidas para ejecutar operaciones en los mercados financieros sin intervención manual directa. En esencia, tú diseñas la lógica y las condiciones que activan las operaciones, y un sistema informático se encarga de llevarlas a cabo cuando se cumplen dichos criterios. Esto puede variar desde un sistema que te alerta para que realices la operación manualmente, hasta una estrategia completamente autónoma que abre, gestiona y cierra posiciones en múltiples mercados de forma continua. La principal meta es ejecutar operaciones de manera más rápida y eficiente que un humano, aprovechando oportunidades específicas que se presentan en el mercado (<a target="https://www.ig.com/latam">IG</a>).</p>
+		<p>Un sistema de trading automático se compone de varios bloques interconectados. En primer lugar, el <strong>módulo de datos</strong> recopila información crucial del mercado, como precios, volúmenes, datos fundamentales, noticias y eventos macroeconómicos. </p>
+		
+	</div>
+	
+	<!-- Pag 50 -->		
+	<div class="page">
+		<p>A continuación, la <strong>lógica de señales</strong> utiliza estas datos para aplicar reglas preestablecidas y determinar cuándo comprar o vender. Estas reglas, o señales, pueden basarse en indicadores técnicos como medias móviles o el Índice de Fuerza Relativa (RSI), o incluso en eventos noticiosos. La <strong>ejecución</strong> es el bloque encargado de traducir las señales en órdenes reales, definiendo el tipo de orden, el tamaño de la posición y el enrutamiento hacia el mercado. Finalmente, el <strong>control de riesgo</strong> establece parámetros como los stop-loss, el dimensionamiento de las posiciones y los límites de pérdida diarios para proteger el capital (<a target="https://obside.com/es/trading-algorithmic-trading/automated-trading">obside.com</a>).</p>
+		<p>El principio de funcionamiento de estos sistemas se basa en un ciclo continuo de vigilancia y acción.</p>
+		<p class="caja2">El software monitoriza constantemente los mercados y, al detectar que las condiciones previamente definidas se cumplen, ejecuta automáticamente las órdenes correspondientes.</p>
+		<p>Por ejemplo, una estrategia podría estar programada para comprar una acción si su media móvil de 50 días cruza por encima de su media de 200 días, y venderla cuando ocurra lo contrario. La clave está en que el algoritmo aplica estos criterios de forma imparcial y a la velocidad que el mercado requiera, eliminando el componente emocional y las posibles demoras en la toma de decisiones humanas (<a target="https://www.ig.com/latam">IG</a>). El proceso interno implica que la señal generada por la lógica se somete a la puerta de riesgo para verificar parámetros como el tamaño de la posición y la exposición máxima. Si todo es correcto, el gestor de pedidos se encarga de enviar la orden al mercado, y tras la ejecución, la posición se actualiza, estableciendo puntos de stop-loss y take-profit, retroalimentando el sistema para la siguiente operación.</p>
+		
+		</div>
+		
+	<!-- Pag 51 -->		
+	<div class="page">
+		<p>Las aplicaciones prácticas del trading automático son vastas, abarcando desde estrategias de alta frecuencia que buscan beneficiarse de movimientos minúsculos del mercado hasta enfoques de medio o largo plazo que siguen tendencias. Permite la ejecución simultánea de múltiples operaciones en tiempo real, algo difícil de lograr manualmente. Además, al estar basado en reglas, puede adaptarse al horario del trader, operando de día o de noche. Una ventaja significativa es la reducción del impacto de las emociones y las reacciones instintivas, ya que las operaciones se rigen por una estrategia planificada. Un ejemplo práctico sería diseñar un algoritmo que capitalice la volatilidad generada por anuncios de resultados empresariales, ejecutando operaciones de compra y venta en periodos muy cortos para capturar movimientos rápidos.</p>
+		<p>A pesar de sus ventajas, el trading automático presenta desafíos. El diseño de una estrategia que sea rentable no solo en teoría (backtesting) sino también en la práctica (live trading) es complejo. La precisión de la información en tiempo real y la robustez de las señales son fundamentales; una señal ambigua puede llevar a decisiones erróneas. Además, la calidad de la ejecución es crucial; el <em>slippage</em> (diferencia entre el precio esperado y el precio real de ejecución) y los costes de transacción (comisiones, tarifas) pueden mermar significativamente los beneficios, especialmente en estrategias de alta frecuencia.</p>
+		<p class="caja3">Es vital que los sistemas de gestión de riesgo sean sólidos, ya que un número elevado de operaciones rápidas puede amplificar las pérdidas si no se controlan adecuadamente.</p>
+		
+	</div>
+	
+	<!-- Pag 52 -->	
+	<div class="page image_expand pagina-imagen-generada" onclick="openImage(this.dataset.imageUrl)" data-image-url="images/fondo_pagina_8.png" style="background-image: url(&quot;images/fondo_pagina_8.png&quot;); background-size: 640px 825px; background-position: 0px 0px; background-repeat: no-repeat;">
+	
+	</div>
+	
+	<!-- pag 53 -->
+	<div class="page">
+		<div class="interactive" poster="posters/p53.png" width="540" height="720" src="interactivos/robot_fallas.html"></div>
+			
+	</div>
+	
+	<!-- pag 54 -->
+	<div class="page">
+		<h1 id="quiz8">Cuestionario capítulo 8</h1>
+		<div class="interactive" style="margin-top:-10px" poster="posters/p54.png" width="540" height="690" src="interactivos/cuestionario_08_trading_automatico.html"></div>
+	
+	</div>
+	
+	<!-- pag 55 -->	
+	<div class="page" num="">
+		<div class="invertcolor" style="position: absolute; width: 640px; height: 1025px; left: 0px; top: 0px; background-image: url('images/fin.jpg' ); background-size: 640px 825px"></div>
+	
+	</div>
+	
+	<!--  -->
+	<div class="page invertcolor" num="" style="background-image: radial-gradient(white, #ecf0f1, #e3e5e7); display:flex; align-items:center; justify-content:center;">
+			<a style="width:50%" target="_blank" href="https://descartes.matem.unam.mx/"><img loading="lazy" src="images/general/logo_descartes.svg" width="100%"></a>
+	</div>
+	
+	<!-- [cierra] pages_container -->
+	</div>
+
+	<!-- [cierra] book_container -->
+	</div>
+
+
+</body></html>

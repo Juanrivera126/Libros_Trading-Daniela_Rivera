@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Constructor del flujo de un algoritmo</title>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#fff;--ink:#17171c;--mute:#62626e;--box:#f2f2f5;--line:#f2b705;--ok:#0a8f5b;--no:#d0342c}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#16161b;--ink:#f1f1f4;--mute:#a7a7b4;--box:#23232b;--ok:#4cd49b;--no:#ff7b72}}
+*{box-sizing:border-box}
+body{margin:0;padding:14px;background:var(--bg);color:var(--ink);font:14px/1.45 Sora,sans-serif}
+main{max-width:860px;margin:auto}h1{font-size:1.6rem;margin:0}h2{font-size:1.05rem;margin:0 0 6px}p{margin:6px 0}
+ol{list-style:none;margin:14px 0;padding:0 0 0 30px;border-left:10px solid var(--line);margin-left:14px}
+li{position:relative;background:var(--box);border-radius:12px;padding:12px;margin-bottom:10px}
+li::before{content:"";position:absolute;left:-47px;top:14px;width:24px;height:24px;border-radius:50%;background:var(--bg);border:6px solid var(--ink)}
+li.ok::before{background:var(--ok);border-color:var(--ok)}li.no::before{background:var(--no);border-color:var(--no)}
+.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}
+label{font-size:12px;color:var(--mute)}
+input,select{display:block;width:100%;padding:6px;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--mute);border-radius:6px}
+.st{font-weight:700;margin-top:8px;min-height:21px}.ok .st{color:var(--ok)}.no .st{color:var(--no)}
+button{font:700 14px Sora,sans-serif;padding:11px;border:0;border-radius:30px;background:var(--ink);color:var(--bg);cursor:pointer}
+#next{background:var(--line);color:#17171c}button:disabled{opacity:.35}
+canvas{display:block;width:100%;height:220px;background:var(--box);border-radius:12px;margin:10px 0}
+#sum{border:3px solid var(--line);border-radius:12px;padding:10px}
+</style>
+</head>
+<body>
+<main>
+<h1>Arma tu algoritmo</h1>
+<p>Configura las cuatro etapas y sigue cada señal para ver si llega al mercado o dónde se detiene. Precios ficticios.</p>
+<ol>
+<li id="s0"><h2>Datos del mercado</h2><div class="g">
+<label>Datos erróneos (%)<input id="bad" type="number" value="3" min="0" max="20"></label>
+<label>Filtro de calidad<select id="filter"><option value="1">Activado</option><option value="0">Desactivado</option></select></label>
+</div><div class="st"></div></li>
+<li id="s1"><h2>Lógica de la señal</h2><div class="g">
+<label>Regla<select id="rule"><option value="ma">Cruce de medias</option><option value="rsi">RSI 30 / 70</option></select></label>
+<label>Media rápida o período RSI<input id="fast" type="number" value="8" min="2" max="30"></label>
+<label>Media lenta<input id="slow" type="number" value="21" min="5" max="80"></label>
+</div><div class="st"></div></li>
+<li id="s2"><h2>Puerta de riesgo</h2><div class="g">
+<label>Acciones que pide cada compra<input id="qty" type="number" value="50" min="1" max="1000"></label>
+<label>Máximo por orden<input id="maxq" type="number" value="100" min="1" max="1000"></label>
+<label>Exposición máxima (USD)<input id="maxe" type="number" value="8000" min="100" max="100000" step="500"></label>
+<label>Pérdida máxima (USD)<input id="maxl" type="number" value="200" min="10" max="10000" step="50"></label>
+</div><div class="st"></div></li>
+<li id="s3"><h2>Gestor de órdenes</h2><div class="g">
+<label>Órdenes rechazadas (%)<input id="rej" type="number" value="5" min="0" max="50"></label>
+<label>Ejecuciones parciales (%)<input id="part" type="number" value="15" min="0" max="100"></label>
+<label>Comisión (USD)<input id="com" type="number" value="1" min="0" max="20" step="0.5"></label>
+</div><div class="st"></div></li>
+</ol>
+<div class="g"><button id="next">Seguir la siguiente señal</button><button id="all">Ejecutar todas</button><button id="redo">Reiniciar recorrido</button><button id="new">Otro mercado</button></div>
+<canvas id="cv" aria-label="Precio con las señales ejecutadas y rechazadas"></canvas>
+<p id="sum" role="status"></p>
+</main>
+<script>
+const $=id=>document.getElementById(id), N=240;
+const val=id=>Math.max(+$(id).min,Math.min(+$(id).max,+$(id).value||0));
+const usd=v=>(v<0?'−':'')+'$'+Math.abs(v).toFixed(2);
+let seed=Date.now(),price=[],ev=[],k=0;
+const rng=a=>()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+function market(){
+ const r=rng(seed);price=[];let p=100,d=0;
+ for(let i=0;i<N;i++){if(i%30==0)d=(r()-.5)*.5;p=Math.max(40,p+d+(r()-.5)*1.6);price.push(p)}
+}
+const avg=(a,i,n)=>{let s=0;for(let j=i-n+1;j<=i;j++)s+=a[j];return s/n};
+function rsi(a,i,n){let u=0,d=0;for(let j=i-n+1;j<=i;j++){const x=a[j]-a[j-1];x>0?u+=x:d-=x}return u+d?100*u/(u+d):50}
+function compute(){
+ const rb=rng(seed+1),ro=rng(seed+2),seen=[],dirty=[];ev=[];
+ const rule=$('rule').value,f=val('fast'),s=Math.max(val('slow'),f+1),start=rule=='ma'?s+1:f+2;
+ let pos=0,cash=0,discard=0;
+ price.forEach((p,i)=>{
+  const broken=rb()<val('bad')/100,spike=rb()<.5?1.3:.7;
+  if(broken&&+$('filter').value){discard++;seen.push(i?seen[i-1]:p);dirty.push(false)}
+  else{seen.push(broken?p*spike:p);dirty.push(broken)}
+  if(i<start)return;
+  let side=0;
+  if(rule=='ma'){const a=avg(seen,i,f)-avg(seen,i,s),b=avg(seen,i-1,f)-avg(seen,i-1,s);if(a>0&&b<=0)side=1;if(a<0&&b>=0)side=-1}
+  else{const a=rsi(seen,i,f),b=rsi(seen,i-1,f);if(a<30&&b>=30)side=1;if(a>70&&b<=70)side=-1}
+  if(!side)return;
+  const e={i,side,dirty:dirty.slice(Math.max(0,i-(rule=='ma'?s:f)),i+1).some(Boolean),stop:0,why:'',q:0};
+  const want=side>0?val('qty'):pos, eq=cash+pos*p;
+  if(side<0&&!pos)e.why='No hay posición que vender';
+  else if(side>0&&want>val('maxq'))e.why=`${want} acciones superan el máximo por orden`;
+  else if(side>0&&(pos+want)*p>val('maxe'))e.why='Superaría la exposición máxima';
+  else if(side>0&&eq<=-val('maxl'))e.why='Límite de pérdida alcanzado: compras bloqueadas';
+  if(e.why)e.stop=2;
+  else if(ro()<val('rej')/100){e.stop=3;e.why='El bróker rechazó la orden'}
+  else{e.q=ro()<val('part')/100?Math.ceil(want/2):want;e.partial=e.q<want;pos+=side*e.q;cash-=side*e.q*p+val('com')}
+  e.pos=pos;e.eq=cash+pos*p;ev.push(e);
+ });
+ ev.discard=discard;ev.final=cash+pos*price[N-1];ev.pos=pos;
+}
+function station(n,cls,t){const li=$('s'+n);li.className=cls;li.querySelector('.st').textContent=t}
+function show(){
+ const e=ev[k-1];
+ if(!e){for(let n=0;n<4;n++)station(n,'','En espera');station(0,'',`${N} precios recibidos, ${ev.discard} descartados por el filtro`)}
+ else{
+  station(0,e.dirty?'no':'ok',e.dirty?'Pasó un dato erróneo: la señal puede ser falsa':`Precio ${usd(price[e.i])} en el instante ${e.i}`);
+  station(1,'ok',e.side>0?'Señal de compra':'Señal de venta');
+  station(2,e.stop==2?'no':'ok',e.stop==2?e.why:'Cumple los límites');
+  station(3,e.stop==3?'no':e.stop?'':'ok',e.stop==3?e.why:e.stop?'No recibe la orden':`${e.side>0?'Compradas':'Vendidas'} ${e.q} acciones${e.partial?' (ejecución parcial)':''}. Posición: ${e.pos}`);
+ }
+ const seen=ev.slice(0,k),c=x=>seen.filter(x).length,done=k>=ev.length;
+ $('sum').textContent=`Señales revisadas: ${k} de ${ev.length}. Ejecutadas: ${c(x=>!x.stop)}. Frenadas por riesgo: ${c(x=>x.stop==2)}. Rechazadas por el bróker: ${c(x=>x.stop==3)}. Con datos erróneos: ${c(x=>x.dirty)}. `+(done?`Resultado final: ${usd(ev.final)}${ev.pos?` con ${ev.pos} acciones aún abiertas`:''}.`:e?`Resultado hasta aquí: ${usd(e.eq)}.`:'');
+ $('next').disabled=$('all').disabled=done;draw();
+}
+function draw(){
+ const cv=$('cv'),d=devicePixelRatio||1,W=cv.clientWidth,H=cv.clientHeight;cv.width=W*d;cv.height=H*d;
+ const g=cv.getContext('2d');g.scale(d,d);
+ const hi=Math.max(...price),lo=Math.min(...price),x=i=>8+i/(N-1)*(W-16),y=v=>12+(hi-v)/(hi-lo)*(H-24);
+ const css=n=>getComputedStyle(document.body).getPropertyValue(n);
+ g.strokeStyle=css('--mute');g.lineWidth=1.5;g.beginPath();price.forEach((p,i)=>g[i?'lineTo':'moveTo'](x(i),y(p)));g.stroke();
+ ev.slice(0,k).forEach((e,j)=>{
+  const X=x(e.i),Y=y(price[e.i]),s=j==k-1?9:6;
+  g.fillStyle=css(e.stop?'--no':'--ok');g.beginPath();g.moveTo(X,Y-e.side*s);g.lineTo(X-s,Y+e.side*s);g.lineTo(X+s,Y+e.side*s);g.fill();
+ });
+}
+function reset(){compute();k=0;show()}
+$('next').onclick=()=>{k++;show()};$('all').onclick=()=>{k=ev.length;show()};$('redo').onclick=reset;
+$('new').onclick=()=>{seed+=97;market();reset()};
+document.querySelectorAll('input,select').forEach(el=>el.onchange=reset);
+addEventListener('resize',draw);
+market();reset();
+</script>
+</body>
+</html>

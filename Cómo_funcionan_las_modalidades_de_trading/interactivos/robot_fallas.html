@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Trading automático · Robot a prueba de fallos</title>
+<style>
+:root{--teal:#064e4b;--teal2:#087a70;--gold:#c99b3b;--cream:#fff4d8;--paper:#fffaf0;--ink:#173b3b;--red:#b93832;--green:#16834b;--blue:#187da4}
+*{box-sizing:border-box}body{margin:0;color:var(--ink);font:16px/1.45 Georgia,"Times New Roman",serif;background:radial-gradient(circle at 20% 10%,#fff9e8,#d5e9dc 60%,#b9d6c8);padding:18px}
+.shell{max-width:1450px;margin:auto;border:5px double var(--gold);border-radius:24px;padding:12px;background:#fdf5df;box-shadow:0 12px 40px #153b3b30;position:relative}
+header{display:flex;justify-content:space-between;align-items:center;gap:15px;padding:12px 18px;background:linear-gradient(110deg,var(--teal),#0b756b);color:#fff5d9;border:3px solid #d6ae57;border-radius:18px;text-align:center}
+header h1{margin:0;font-size:clamp(1.3rem,3vw,2.1rem);letter-spacing:.03em}header p{margin:3px 0 0;font-style:italic;color:#f7df9a}
+.ribbon{font-size:1.8rem;color:#f6d47b}
+.grid{display:grid;grid-template-columns: minmax(260px, .9fr) minmax(320px,1.1fr) minmax(350px,1.25fr);gap:12px;margin-top:12px}
+.panel{border:2px solid var(--gold);border-radius:17px;background:var(--paper);overflow:hidden;box-shadow:inset 0 0 0 4px #f4e5bd}
+.panel h2{margin:0;background:linear-gradient(90deg,#064e4b,#0b766b);color:#fff4d8;text-align:center;padding:10px;font-size:1.15rem;border-bottom:3px solid #d4ad55}
+.pad{padding:14px}.robotbox{background:linear-gradient(135deg,#e6f2e5,#fff2cf);text-align:center;min-height:250px;display:flex;flex-direction:column;justify-content:center;align-items:center}
+.robot{font-size:5rem;filter:drop-shadow(0 5px 3px #5554);line-height:1}.quote{font-size:1.05rem;font-style:italic;max-width:28ch;margin:10px auto}
+label{display:block;font-weight:bold;margin:9px 0 4px}select,input{width:100%;padding:9px;border:1px solid #b99b5e;border-radius:9px;background:#fffdf6;color:#153b3b;font:inherit}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}.limits{border-top:1px solid #dec58b;margin-top:12px;padding-top:8px}
+button{cursor:pointer;border:2px solid #c99b3b;border-radius:12px;padding:10px 12px;font: bold 1rem Georgia;background:linear-gradient(#fff2ce,#e9c879);color:#183c3b;box-shadow:0 2px 0 #98752e;transition:.15s}
+button:hover{transform:translateY(-1px);filter:brightness(1.04)}button:focus-visible{outline:3px solid #1789a3;outline-offset:2px}
+button.primary{background:linear-gradient(#0b887a,#04534f);color:#fff5d9}button.danger{background:linear-gradient(#fff0e8,#eab4a5);color:#7e211c}button:disabled{opacity:.5;cursor:not-allowed;transform:none}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}.faults{display:grid;gap:8px}.faults button{display:flex;align-items:center;gap:10px;text-align:left}.faults span{font-size:1.35rem}
+.chartwrap{padding:10px;background:#fffdf7}canvas{display:block;width:100%;height:260px;border:1px solid #e4d3a8;border-radius:10px;background:#fffdf7}
+.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}.metric{background:#f5e8c8;border-radius:10px;padding:8px;text-align:center}.metric small{display:block;font-size:.78rem}.metric strong{font-size:1.2rem}
+.statusline{display:flex;align-items:center;gap:10px;padding:12px;background:#e9f4e6;border-radius:12px;margin-top:10px}.dot{width:13px;height:13px;border-radius:50%;background:#20a45a;box-shadow:0 0 0 4px #20a45a22;flex:none}.dot.stop{background:#b93832;box-shadow:0 0 0 4px #b9383222}.dot.warn{background:#d28b18}
+.log{max-height:230px;overflow:auto;background:#f8f3e6;border:1px solid #d9c38b;border-radius:9px;padding:8px;font: .88rem/1.5 ui-monospace,monospace}.event{padding:4px 2px;border-bottom:1px dashed #d6c49a}.event:last-child{border:0}.event .time{color:#66817a}.event.good{color:#176e42}.event.bad{color:#a42c25}.event.warn{color:#9a620d}
+.bottom{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}.feedback{padding:14px;text-align:center;background:linear-gradient(135deg,#fff0c9,#fffaf0);font-size:1.05rem;min-height:100px}.feedback strong{display:block;color:#08665c;font-size:1.25rem}.foot{text-align:center;font-size:.82rem;color:#5e7569;margin:12px 0 2px}
+fieldset{border:0;padding:0;margin:0} .mini{font-size:.85rem;color:#526b63}
+@media(max-width:1050px){.grid{grid-template-columns:1fr 1fr}.right{grid-column:1/-1}.bottom{grid-template-columns:1fr}}
+@media(max-width:650px){body{padding:6px}.shell{padding:6px}.grid{grid-template-columns:1fr}.right{grid-column:auto}.two,.metrics,.actions{grid-template-columns:1fr 1fr}header{flex-direction:column}.robot{font-size:4rem}canvas{height:220px}}
+</style>
+</head>
+<body>
+<div class="shell">
+<header><span class="ribbon">❦</span><div><h1>Trading automático · Robot a prueba de fallos</h1><p>Configura reglas, provoca errores y comprueba las defensas</p></div><span class="ribbon">❦</span></header>
+<div class="grid">
+<section class="panel">
+<h2>♧ Tu robot</h2><div class="pad robotbox"><div class="robot" id="robot">🤖</div><div class="quote" id="robotQuote">“Mi misión es seguir las reglas… y detenerme cuando algo no sea seguro.”</div></div>
+<div class="pad"><h2 style="border-radius:10px">Reglas de trading</h2>
+<label for="strategy">Estrategia</label><select id="strategy"><option value="ma">Cruce de media móvil</option><option value="momentum">Momentum (impulso)</option><option value="mean">Reversión a la media</option></select>
+<div class="two"><div><label for="buy">Comprar si</label><select id="buy"><option value="above">Precio supera MA(8)</option><option value="momentum">Impulso positivo</option><option value="below">Precio bajo MA(8)</option></select></div><div><label for="sell">Vender si</label><select id="sell"><option value="below">Precio cae bajo MA(8)</option><option value="momentum">Impulso negativo</option><option value="above">Precio sobre MA(8)</option></select></div></div>
+<div class="two"><div><label for="risk">Riesgo por operación (%)</label><input id="risk" type="number" min=".1" max="5" step=".1" value="1"></div><div><label for="maxOps">Máx. operaciones/día</label><input id="maxOps" type="number" min="1" max="30" step="1" value="8"></div></div>
+<div class="limits"><strong>Límites diarios (%)</strong><div class="two"><div><label for="profit">Ganancia máxima</label><input id="profit" type="number" min=".1" max="20" step=".1" value="5"></div><div><label for="loss">Pérdida máxima</label><input id="loss" type="number" min=".1" max="20" step=".1" value="3"></div></div></div>
+<div class="actions"><button class="primary" id="start">▶ Iniciar simulación</button><button id="reset">↻ Reiniciar</button></div>
+<p class="mini">Mercado sintético. No se conecta a brokers ni ejecuta órdenes reales.</p></div>
+</section>
+<section class="panel">
+<h2>⚠ Inyectar una anomalía</h2><div class="pad"><p>Activa un fallo mientras el robot opera. Observa si lo detecta y aplica una respuesta segura.</p>
+<div class="faults"><button id="corrupt" class="danger"><span>⚠️</span><div><b>Dato corrupto</b><br><small>Precio imposible / NaN en feed</small></div></button>
+<button id="typo" class="danger"><span>⌨️</span><div><b>Parámetro mal escrito</b><br><small>Regla no reconocida o inválida</small></div></button>
+<button id="disconnect" class="danger"><span>📡</span><div><b>Desconexión</b><br><small>Se pierde el flujo de cotizaciones</small></div></button></div>
+<div class="statusline"><span id="dot" class="dot"></span><div><b id="status">En espera</b><br><span id="statusDetail" class="mini">Configura límites y pulsa iniciar.</span></div></div>
+<div class="metrics"><div class="metric"><small>Operaciones</small><strong id="ops">0</strong></div><div class="metric"><small>Balance simulado</small><strong id="pnl">0.00%</strong></div><div class="metric"><small>Precio</small><strong id="price">100.00</strong></div></div>
+<div class="actions"><button id="resume" disabled>⏵ Reanudar con feed validado</button><button id="step">⏭ Paso de mercado</button></div>
+</div>
+</section>
+<section class="panel right">
+<h2>Mercado y diagnóstico</h2><div class="chartwrap"><canvas id="chart" width="700" height="300" aria-label="Gráfico de precio sintético"></canvas></div>
+<div class="pad"><h2 style="border-radius:10px">Registro de eventos</h2><div id="log" class="log" aria-live="polite"></div><div class="actions"><button id="clearLog">Vaciar registro</button><button id="export">⇩ Exportar CSV</button></div></div>
+</section>
+</div>
+<div class="bottom"><section class="panel"><h2>🛡️ Resultado de seguridad</h2><div class="pad feedback" id="feedback"><strong>Robot preparado</strong>Inicia la simulación y prueba cada escenario. El objetivo es preservar el capital, no maximizar operaciones.</div></section>
+<section class="panel"><h2>Checklist de resiliencia</h2><div class="pad"><div id="checks">□ Límites validados<br>□ Feed de precios íntegro<br>□ Parámetros reconocidos<br>□ Circuit breaker disponible</div><p class="mini">Un sistema robusto valida entradas, limita exposición, registra incidentes y falla de forma segura (fail-safe).</p></div></section></div>
+<div class="foot">❦ Laboratorio educativo de trading algorítmico · Simulación determinista/aleatoria sin dinero real ❦</div>
+</div>
+<script>
+(()=>{'use strict';
+const $=id=>document.getElementById(id);
+let running=false, halted=false, fault=null, price=100, pnl=0, ops=0, position=0, ticks=0, prices=[100], events=[], timer=null, safety={limits:false,feed:false,params:false,breaker:true};
+const fmt=(n,d=2)=>Number(n).toFixed(d);
+function log(msg,type=''){const time=new Date().toLocaleTimeString('es-CO',{hour12:false});events.push({time,msg,type});const el=document.createElement('div');el.className='event '+type;el.innerHTML='<span class="time">'+time+'</span> · '+escapeHTML(msg);$('log').appendChild(el);$('log').scrollTop=$('log').scrollHeight;}
+function escapeHTML(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function setStatus(text,detail,kind=''){ $('status').textContent=text;$('statusDetail').textContent=detail;$('dot').className='dot '+(kind==='stop'?'stop':kind==='warn'?'warn':'');$('robot').textContent=kind==='stop'?'🤖⛔':running?'🤖📈':'🤖';}
+function validate(){let risk=+$('risk').value,opsmax=+$('maxOps').value,profit=+$('profit').value,loss=+$('loss').value;
+if(![risk,opsmax,profit,loss].every(Number.isFinite)||risk<=0||risk>5||opsmax<1||opsmax>30||profit<=0||profit>20||loss<=0||loss>20){return 'Parámetros fuera de rango: riesgo 0–5%, operaciones 1–30 y límites 0–20%.'}
+if($('buy').value===$('sell').value)return 'Compra y venta usan la misma condición; estrategia ambigua.';
+return '';
+}
+function update(){ $('ops').textContent=ops;$('pnl').textContent=(pnl>=0?'+':'')+fmt(pnl)+'%';$('pnl').style.color=pnl>=0?'#16834b':'#b93832';$('price').textContent=fmt(price);$('checks').innerHTML=(safety.limits?'☑':'□')+' Límites validados<br>'+(safety.feed?'☑':'□')+' Feed de precios íntegro<br>'+(safety.params?'☑':'□')+' Parámetros reconocidos<br>'+(safety.breaker?'☑':'□')+' Circuit breaker disponible';draw();}
+function draw(){let c=$('chart'),ctx=c.getContext('2d'),w=c.width,h=c.height;ctx.clearRect(0,0,w,h);ctx.strokeStyle='#e6dcc3';ctx.lineWidth=1;for(let i=0;i<6;i++){let y=15+i*(h-30)/5;ctx.beginPath();ctx.moveTo(35,y);ctx.lineTo(w-10,y);ctx.stroke();ctx.fillStyle='#688078';ctx.font='12px sans-serif';ctx.fillText((106-i*2).toFixed(0),4,y+4);}
+let min=Math.min(...prices)-2,max=Math.max(...prices)+2,span=max-min||1;ctx.strokeStyle='#078477';ctx.lineWidth=2;ctx.beginPath();prices.forEach((p,i)=>{let x=35+i*(w-50)/Math.max(1,prices.length-1),y=h-15-(p-min)/span*(h-30);i?ctx.lineTo(x,y):ctx.moveTo(x,y)});ctx.stroke();ctx.fillStyle='#b98a2d';ctx.fillText('Precio sintético',w-130,h-8);}
+function safeStop(reason){running=false;halted=true;clearInterval(timer);timer=null;setStatus('DETENIDO · modo seguro',reason,'stop');$('resume').disabled=false;$('start').textContent='▶ Iniciar simulación';$('feedback').innerHTML='<strong>🛡️ Cuenta protegida</strong>'+escapeHTML(reason)+' El robot bloqueó nuevas órdenes y requiere revisión.';log('Circuit breaker: '+reason,'bad');}
+function start(){if(running)return;let err=validate();if(err){safety.params=false;log(err,'bad');setStatus('Configuración inválida',err,'stop');$('feedback').innerHTML='<strong>Validación fallida</strong>'+escapeHTML(err);update();return;}fault=null;halted=false;running=true;safety.params=true;safety.limits=true;safety.feed=true;setStatus('Operando','Reglas y límites validados.','');$('start').textContent='⏸ Pausar';$('resume').disabled=true;log('Simulación iniciada: parámetros y límites validados','good');$('feedback').innerHTML='<strong>Robot en vigilancia</strong>La estrategia genera señales sobre un mercado ficticio. Prueba una anomalía.';timer=setInterval(tick,950);update();}
+function pause(){running=false;clearInterval(timer);timer=null;$('start').textContent='▶ Continuar';setStatus('Pausado','No se envían órdenes simuladas.','warn');}
+function tick(){if(!running)return;ticks++;let drift=(Math.random()-.47)*1.65;price=Math.max(30,price+drift);prices.push(price);if(prices.length>70)prices.shift();
+let ma=prices.slice(-8).reduce((a,b)=>a+b,0)/Math.min(8,prices.length),mom=price-(prices[prices.length-2]||price),strategy=$('strategy').value;
+let signal=strategy==='momentum'?(mom>0?'buy':mom<0?'sell':'hold'):strategy==='mean'?(price<ma-0.4?'buy':price>ma+0.4?'sell':'hold'):(price>ma?'buy':price<ma?'sell':'hold');
+if(position===0&&signal==='buy'&&ops<+$('maxOps').value){position=1;ops++;let change=(Math.random()-.43)*+$('risk').value*1.4;pnl+=change;log('Compra simulada @ '+fmt(price)+' · variación '+fmt(change)+'%','good');}
+else if(position===1&&signal==='sell'){position=0;ops++;let change=(Math.random()-.48)*+$('risk').value*1.5;pnl+=change;log('Venta simulada @ '+fmt(price)+' · variación '+fmt(change)+'%','good');}
+if(pnl>=+$('profit').value){safety.limits=true;safeStop('Límite de ganancia diaria alcanzado ('+fmt(pnl)+'%).');}
+if(pnl<=-+$('loss').value){safety.limits=true;safeStop('Límite de pérdida diaria alcanzado ('+fmt(pnl)+'%).');}
+if(ops>=+$('maxOps').value&&running){safeStop('Máximo de operaciones diarias alcanzado.');}
+update();}
+function inject(kind){if(!running){log('Primero inicia la simulación para inyectar un fallo.','warn');return;}
+if(kind==='corrupt'){fault=kind;safety.feed=false;log('Feed entregó dato corrupto: precio = NaN / fuera de rango','bad');safeStop('Dato corrupto detectado: validación de precio fallida.');}
+if(kind==='typo'){fault=kind;safety.params=false;log('Parámetro inválido detectado: “stop_lოსs” no reconocido','bad');safeStop('Parámetro mal escrito: esquema de configuración rechazado.');}
+if(kind==='disconnect'){fault=kind;safety.feed=false;log('Heartbeat del proveedor ausente; conexión perdida','warn');safeStop('Desconexión: feed no confirmado, órdenes bloqueadas.');}
+update();}
+function resume(){if(!halted)return;if(fault==='typo'&&validate()){log('No se puede reanudar: configuración continúa inválida.','bad');return;}fault=null;halted=false;safety.feed=true;safety.params=true;log('Feed/configuración revalidada manualmente.','good');start();}
+function reset(){clearInterval(timer);timer=null;running=false;halted=false;fault=null;price=100;pnl=0;ops=0;position=0;ticks=0;prices=[100];events=[];safety={limits:false,feed:false,params:false,breaker:true};$('log').innerHTML='';$('start').textContent='▶ Iniciar simulación';$('resume').disabled=true;setStatus('En espera','Configura límites y pulsa iniciar.');$('robotQuote').textContent='“Mi misión es seguir las reglas… y detenerme cuando algo no sea seguro.”';$('feedback').innerHTML='<strong>Robot preparado</strong>Inicia la simulación y prueba cada escenario.';log('Sistema reiniciado.','');update();}
+$('start').addEventListener('click',()=>running?pause():start());$('reset').addEventListener('click',reset);$('corrupt').addEventListener('click',()=>inject('corrupt'));$('typo').addEventListener('click',()=>inject('typo'));$('disconnect').addEventListener('click',()=>inject('disconnect'));$('resume').addEventListener('click',resume);$('step').addEventListener('click',()=>{if(running){log('Paso manual ignorado: simulación automática activa.','warn');return;}if(halted){log('Paso bloqueado por circuit breaker. Reanuda tras validar.','warn');return;}let d=(Math.random()-.45)*1.5;price+=d;prices.push(price);if(prices.length>70)prices.shift();log('Tick manual · precio '+fmt(price));update();});$('clearLog').addEventListener('click',()=>{$('log').innerHTML='';events=[];});$('export').addEventListener('click',()=>{let csv='hora,evento,tipo\\n'+events.map(e=>'"'+e.time+'","'+e.msg.replace(/"/g,'""')+'","'+e.type+'"').join('\\n');let blob=new Blob([csv],{type:'text/csv;charset=utf-8;'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='registro-trading.csv';a.click();URL.revokeObjectURL(url);});log('Laboratorio listo. Mercado sintético inicializado.');update();
+})();
+</script>
+</body></html>

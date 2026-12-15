@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>¿Qué modalidad se ajusta a tu perfil?</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Karla:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#eaf1f4;--card:#fff;--ink:#12324a;--acc:#e0a100;--line:#12324a2e;--warn:#a9321f}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#0c1b27;--card:#142a3b;--ink:#e8f1f7;--acc:#ffc53d;--line:#e8f1f72e;--warn:#ff8d7a}}
+*{box-sizing:border-box}
+body{margin:0;padding:14px;background:var(--bg);color:var(--ink);font:16px/1.45 Karla,sans-serif}
+main{max-width:860px;margin:auto}h1{font:700 2rem/1.15 'Playfair Display',serif;margin:0}h2{font:700 1.35rem 'Playfair Display',serif;margin:22px 0 8px}p{margin:6px 0}
+fieldset{border:0;background:var(--card);border-radius:14px;padding:12px;margin:10px 0}
+legend{float:left;width:100%;font-weight:700;margin-bottom:8px}
+.o{clear:both;display:flex;flex-wrap:wrap;gap:8px}
+.o label{cursor:pointer}.o input{position:absolute;opacity:0}
+.o span{display:block;border:2px solid var(--line);border-radius:30px;padding:7px 14px}
+.o input:checked+span{background:var(--acc);border-color:var(--acc);color:#14202b;font-weight:700}
+.o input:focus-visible+span{outline:3px solid var(--ink)}
+button{font:700 16px Karla,sans-serif;padding:12px 20px;border:0;border-radius:30px;background:var(--ink);color:var(--bg);cursor:pointer}
+.res{background:var(--card);border-radius:14px;padding:14px;margin:10px 0;border-left:8px solid var(--acc)}
+.bar{height:10px;background:var(--line);border-radius:6px}.bar i{display:block;height:100%;background:var(--acc);border-radius:6px}
+.warn{color:var(--warn);font-weight:700}
+.t{overflow-x:auto;background:var(--card);border-radius:14px}
+table{border-collapse:collapse;width:100%;font-size:14px;min-width:620px}th,td{text-align:left;padding:8px;border-bottom:1px solid var(--line);vertical-align:top}
+tr.top{background:#e0a1002e}
+</style>
+</head>
+<body>
+<main>
+<h1>¿Qué modalidad se ajusta a tu perfil?</h1>
+<p>Responde siete preguntas. El resultado orienta tu estudio y no es asesoría financiera.</p>
+<div id="q"></div>
+<button id="go">Ver mi perfil</button>
+<div id="out" role="status"></div>
+<h2>Las ocho modalidades frente a frente</h2>
+<div class="t"><table><thead><tr><th>Modalidad</th><th>Horizonte</th><th>Dedicación</th><th>Riesgo principal</th></tr></thead><tbody id="tb"></tbody></table></div>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const Q=[
+ ['time','¿Cuánto tiempo puedes dedicar al mercado?',['Unas horas al mes','Menos de 1 hora al día','1 a 3 horas al día','Casi toda la jornada']],
+ ['pace','¿Qué ritmo de decisiones toleras?',['Muy pausado','Moderado','Rápido','Muy rápido y bajo presión']],
+ ['night','¿Dormirías tranquilo con una posición abierta?',['No','Sí']],
+ ['know','¿Cuánto sabes de mercados?',['Estoy empezando','Conozco lo básico','Tengo experiencia']],
+ ['code','¿Programas o quieres aprender?',['No','Un poco','Sí']],
+ ['ctrl','¿Quién prefieres que decida cada operación?',['Yo','Reglas que yo defina','Otra persona']],
+ ['loss','Si perdieras el dinero que vas a usar, ¿afectaría tus gastos básicos?',['Sí','No']]
+];
+// tiempo, ritmo, noche, conocimiento, código, control
+const M=[
+ ['Day trading','Minutos u horas','Alta',[3,2,0,2,0,0],'Apalancamiento, costos y decisiones impulsivas'],
+ ['Swing trading','Días o semanas','Media',[1,1,1,1,0,0],'Gaps nocturnos y de fin de semana'],
+ ['Scalping','Segundos o minutos','Muy alta',[3,3,0,2,0,0],'Spread y comisiones acumuladas, estrés'],
+ ['Position trading','Semanas a años','Baja',[0,0,1,1,0,0],'Retrocesos grandes, swap y capital inmovilizado'],
+ ['Trading algorítmico','Según la estrategia','Media a alta',[2,1,1,2,2,1],'Sobreajuste y errores de programación'],
+ ['Copy trading','Según el proveedor','Baja',[0,0,1,0,0,2],'Depender del proveedor; copia distinta al original'],
+ ['Alta frecuencia (HFT)','Microsegundos','Infraestructura propia',null,'Fallos tecnológicos; requiere medios institucionales'],
+ ['Trading automático','Según las reglas','Baja a media',[1,1,1,1,1,1],'Parámetros mal definidos y fallos sin supervisión']
+];
+$('q').innerHTML=Q.map(([id,t,o])=>`<fieldset><legend>${t}</legend><div class="o">${o.map((x,i)=>`<label><input type="radio" name="${id}" value="${i}"><span>${x}</span></label>`).join('')}</div></fieldset>`).join('');
+function table(top){$('tb').innerHTML=M.map(([n,h,d,,r])=>`<tr class="${top.includes(n)?'top':''}"><th>${n}</th><td>${h}</td><td>${d}</td><td>${r}</td></tr>`).join('')}
+const NAMES=['tiempo disponible','ritmo de decisión','posiciones de noche','conocimiento','programación','forma de decidir'];
+function score(u,m){
+ let pen=0;const bad=[],good=[];
+ m.forEach((need,i)=>{
+  let d=0;
+  if(i==0||i==3||i==4)d=Math.max(0,need-u[i])*(i==0?14:12)+Math.max(0,u[i]-need)*(i==0?4:1);
+  else if(i==1)d=Math.abs(need-u[i])*9;
+  else if(i==2)d=need&&!u[i]?22:0;
+  else d=need==u[i]?0:(need==2||u[i]==2?24:14);
+  pen+=d;if(d>=12)bad.push(NAMES[i]);else if(!d&&(i!=4||need))good.push(NAMES[i]);
+ });
+ return{s:Math.max(0,100-pen),bad,good};
+}
+$('go').onclick=()=>{
+ const a=Q.map(([id])=>document.querySelector(`input[name=${id}]:checked`));
+ const missing=a.filter(x=>!x).length;
+ if(missing){$('out').innerHTML=`<p class="warn">Faltan ${missing} preguntas por responder.</p>`;return}
+ const u=a.map(x=>+x.value),[, , ,know,, ,loss]=u;
+ const rank=M.filter(m=>m[3]).map(m=>({m,...score(u,m[3])})).sort((x,y)=>y.s-x.s).slice(0,3);
+ let head='<h2>Las tres más afines</h2>';
+ if(!loss)head='<h2>Antes de elegir, no arriesgues ese dinero</h2><p class="warn">No conviene operar con dinero que necesitas para vivir. Estudia y practica en una cuenta demo. Lo siguiente es solo una guía para saber qué estudiar.</p>';
+ else if(!know)head+='<p>Como estás empezando, practica primero en una cuenta demo, sea cual sea el resultado.</p>';
+ $('out').innerHTML=head+rank.map(r=>`<div class="res"><b>${r.m[0]}</b>: afinidad ${r.s} de 100<div class="bar"><i style="width:${r.s}%"></i></div>
+ <p>${r.good.length?'Encaja en: '+r.good.join(', ')+'.':''}</p><p>${r.bad.length?'Te exigiría ajustar: '+r.bad.join(', ')+'.':''}</p><p>Vigila: ${r.m[4].toLowerCase()}.</p></div>`).join('')
+ +(rank[0].m[0]=='Copy trading'?'<p>Copiar no traslada la responsabilidad: las pérdidas siguen siendo tuyas.</p>':'')
+ +'<p>El HFT no entra en la clasificación porque no está al alcance de un operador individual.</p>';
+ table(rank.map(r=>r.m[0]));$('out').scrollIntoView({behavior:'smooth'});
+};
+table([]);
+</script>
+</body>
+</html>

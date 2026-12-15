@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Máquina del tiempo de tendencias</title>
+<link href="https://fonts.googleapis.com/css2?family=Federo&family=EB+Garamond:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#d9c99a;--paper:#f8f0d8;--ink:#1f3d2f;--gold:#a67c2e;--sage:#6f8f6a;--wine:#8c2f2a;--leaf:#2f7a55}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#0d1f18;--paper:#17302465;--ink:#f0e4be;--gold:#d4ae5a;--sage:#8fb089;--wine:#e2786b;--leaf:#6cc795}}
+*{box-sizing:border-box}
+body{margin:0;padding:14px;background:var(--bg);color:var(--ink);font:17px/1.4 'EB Garamond',serif}
+main{max-width:880px;margin:auto;background:var(--paper);padding:16px;border:3px double var(--gold);border-radius:50% 50% 18px 18px/130px 130px 18px 18px}
+header{text-align:center;padding-top:26px}header svg{width:min(100%,460px);height:60px;color:var(--gold)}
+h1{font:400 clamp(1.6rem,5.5vw,2.5rem)/1.1 Federo,serif;margin:0;color:var(--ink)}p{margin:6px 0}
+.frame{border:2px solid var(--gold);outline:1px solid var(--sage);outline-offset:4px;border-radius:60px 8px 60px 8px;padding:8px;margin:14px 4px}
+canvas{display:block;width:100%;height:340px}
+.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:9px;margin:10px 0}
+label{font-size:15px}input,select{display:block;width:100%;padding:6px;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--gold);border-radius:14px 3px}
+button{font:400 16px Federo,serif;padding:11px;color:var(--ink);background:transparent;border:2px solid var(--gold);border-radius:22px 4px;cursor:pointer}
+button.main{background:var(--gold);color:var(--bg)}button:disabled{opacity:.35;cursor:default}
+button:focus-visible{outline:3px solid var(--sage)}
+.k{text-align:center;border-top:2px solid var(--gold);border-radius:50%/14px 14px 0 0;padding:8px 4px}.k b{display:block;font:400 1.4rem Federo,serif}
+#msg{text-align:center;font-style:italic;min-height:74px;border-block:1px solid var(--gold);padding:8px}
+</style>
+</head>
+<body>
+<main>
+<header>
+<svg viewBox="0 0 460 60" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+<path id="v" d="M10 50C70 55 90 10 150 22S200 55 212 32c6-14-12-18-12-6M168 26c-4-18 12-22 22-18"/>
+<use href="#v" transform="translate(460) scale(-1 1)"/>
+<path d="M230 48V30M230 30C214 26 212 10 214 4c10 4 14 12 16 26c2-14 6-22 16-26c2 6 0 22-16 26M230 30c-5-12-3-20 0-26c3 6 5 14 0 26"/>
+</svg>
+<h1>La máquina del tiempo de las tendencias</h1>
+<p>Compra oro, resiste los retrocesos y deja que pasen las semanas. Precios y noticias ficticios.</p>
+</header>
+<div class="frame"><canvas id="cv" aria-label="Precio del oro, entrada y stop dinámico"></canvas></div>
+<p id="msg" role="status"></p>
+<div class="g">
+<button id="buy" class="main">Comprar oro</button><button id="close">Cerrar posición</button>
+<button id="w1">Avanzar 1 semana</button><button id="w4">Avanzar 1 mes</button><button id="w13">Avanzar 3 meses</button><button id="new">Otra época</button>
+</div>
+<div class="g">
+<label>Lente del gráfico<select id="lens"><option value="1">Semanal</option><option value="4">Mensual</option></select></label>
+<label>Capital (USD)<input id="cap" type="number" value="10000" min="1000" max="1000000" step="1000"></label>
+<label>Riesgo (%)<input id="risk" type="number" value="2" min="0.5" max="10" step="0.5"></label>
+<label>Stop-loss (% bajo el precio)<input id="sl" type="number" value="10" min="2" max="30"></label>
+<label>Stop dinámico<select id="trail"><option value="1">Sube con el precio</option><option value="0">Fijo</option></select></label>
+<label>Swap anual (%)<input id="swap" type="number" value="6" min="0" max="20" step="0.5"></label>
+</div>
+<div class="g">
+<div class="k">Tiempo en la operación<b id="time"></b></div><div class="k">Precio por onza<b id="price"></b></div>
+<div class="k">Stop actual<b id="stp"></b></div><div class="k">Retroceso desde el máximo<b id="dd"></b></div>
+<div class="k">Swap acumulado<b id="fin"></b></div><div class="k">Resultado neto<b id="net"></b></div>
+</div>
+</main>
+<script>
+const $=id=>document.getElementById(id), HIST=26, N=130;
+const val=id=>Math.max(+$(id).min,Math.min(+$(id).max,+$(id).value||0));
+const usd=v=>(v<0?'−':'')+'$'+Math.abs(v).toFixed(0);
+const rnd=()=>Math.sqrt(-2*Math.log(1-Math.random()))*Math.cos(2*Math.PI*Math.random());
+let c,i,pos,done,story;
+const NEWS={1:['Sube el temor a la inflación.','Varios bancos centrales compran oro.','Crece la tensión geopolítica.'],'-1':['Un banco central anuncia tasas más altas.','Se fortalece el dólar.','Baja la inflación esperada.']};
+function era(){
+ const type=Math.floor(Math.random()*3),turn=65+Math.floor(Math.random()*30);
+ story=['una tendencia alcista sostenida','una tendencia alcista que terminó girando','un mercado lateral, sin tendencia clara'][type];
+ c=[];let p=4000;
+ for(let k=0;k<N;k++){
+  let d=type==2?(4000-p)/p*.04:.006;
+  if(type==1&&k>turn)d=-.009;
+  if(k%23>17)d-=.012;
+  const o=p*(1+rnd()*.004),cl=o*(1+d+rnd()*.017);
+  c.push({o,c:cl,h:Math.max(o,cl)*(1+Math.random()*.009),l:Math.min(o,cl)*(1-Math.random()*.009)});p=cl;
+ }
+ i=HIST-1;pos=null;done=false;
+ say('Observa los últimos seis meses. Cambia entre la lente semanal y la mensual para separar el ruido de la tendencia.');draw();
+}
+const say=t=>$('msg').textContent=t;
+const price=()=>c[i].c;
+const net=()=>pos?(pos.exit??price())*pos.q-pos.entry*pos.q-pos.fin:0;
+function buy(){
+ if(pos||done)return;
+ const e=price(),dist=val('sl')/100,q=Math.min(val('cap')*val('risk')/100/(e*dist),val('cap')*5/e);
+ pos={q,entry:e,dist,stop:e*(1-dist),peak:e,fin:0,start:i,trail:[[i,e*(1-dist)]],trails:+$('trail').value,swap:val('swap')/100};
+ say(`Compraste ${q.toFixed(2)} onzas a ${usd(e)}. Arriesgas cerca de ${usd((e-pos.stop)*q)}, salvo que haya un gap. Ahora, paciencia.`);draw();
+}
+function close(at,why){
+ pos.exit=at;pos.end=i;done=true;
+ const n=net(),hold=(c[N-1].c-pos.entry)*pos.q-pos.fin;
+ say(`${why} en ${usd(at)} tras ${i-pos.start} semanas. Resultado neto: ${usd(n)}, con ${usd(pos.fin)} de swap. Fue ${story}. Sin stop y aguantando hasta el final, el resultado habría sido cercano a ${usd(hold)} antes del swap adicional.`);
+}
+function advance(weeks){
+ let note='';
+ for(let w=0;w<weeks&&i<N-1&&!(pos&&done);w++){
+  i++;const k=c[i];
+  if(i%9==0)note=NEWS[k.c>c[i-4].c?1:-1][Math.floor(Math.random()*3)];
+  if(!pos)continue;
+  pos.fin+=pos.q*k.o*pos.swap/52;
+  if(k.l<=pos.stop){close(Math.min(k.o,pos.stop),'Se ejecutó el stop');break}
+  pos.peak=Math.max(pos.peak,k.c);
+  if(pos.trails)pos.stop=Math.max(pos.stop,pos.peak*(1-pos.dist));
+  pos.trail.push([i,pos.stop]);
+ }
+ if(i>=N-1&&!done){if(pos)close(price(),'Terminó la época y cerraste');else{done=true;say(`Terminó la época sin comprar. Fue ${story}.`)}}
+ else if(!done){const back=pos?(1-price()/pos.peak)*100:0;say((note||'Pasa el tiempo.')+(back>4?` Tu posición ha retrocedido ${back.toFixed(1)} % desde su máximo. ¿Cambió la tendencia o es ruido?`:''))}
+ draw();
+}
+function draw(){
+ const cv=$('cv'),d=devicePixelRatio||1,W=cv.clientWidth,H=cv.clientHeight;cv.width=W*d;cv.height=H*d;
+ const g=cv.getContext('2d');g.scale(d,d);
+ const css=n=>getComputedStyle(document.body).getPropertyValue(n),n=+$('lens').value;
+ const vis=c.slice(0,i+1),extra=pos?[pos.entry,...pos.trail.map(t=>t[1])]:[];
+ const hi=Math.max(...vis.map(k=>k.h),...extra)*1.02,lo=Math.min(...vis.map(k=>k.l),...extra)*.98;
+ const len=Math.max(52,i+8),w=(W-52)/len,x=j=>6+j*w,y=v=>10+(hi-v)/(hi-lo)*(H-20);
+ g.font='13px "EB Garamond"';g.lineWidth=1;
+ for(let j=1;j<5;j++){const v=lo+(hi-lo)*j/5;g.fillStyle=css('--sage');g.fillText(usd(v),W-44,y(v)+4);g.globalAlpha=.25;g.fillRect(6,y(v),W-56,1);g.globalAlpha=1}
+ for(let j=0;j<=i;j+=n){
+  const s=c.slice(j,Math.min(j+n,i+1)),o=s[0].o,cl=s[s.length-1].c,X=x(j),bw=w*s.length;
+  g.fillStyle=g.strokeStyle=css(cl>=o?'--leaf':'--wine');
+  g.beginPath();g.moveTo(X+bw/2,y(Math.max(...s.map(k=>k.h))));g.lineTo(X+bw/2,y(Math.min(...s.map(k=>k.l))));g.stroke();
+  g.beginPath();g.roundRect(X+bw*.12,Math.min(y(o),y(cl)),Math.max(1,bw*.76),Math.max(2,Math.abs(y(o)-y(cl))),Math.min(3,bw/3));g.fill();
+ }
+ if(pos){
+  g.lineWidth=2.5;g.strokeStyle=css('--gold');g.beginPath();pos.trail.forEach(([j,v],t)=>g[t?'lineTo':'moveTo'](x(j)+w/2,y(v)));g.stroke();
+  g.setLineDash([3,5]);g.strokeStyle=css('--ink');g.beginPath();g.moveTo(x(pos.start),y(pos.entry));g.lineTo(W-52,y(pos.entry));g.stroke();g.setLineDash([]);
+ }
+ const end=pos?.end??i;
+ $('time').textContent=pos?`${end-pos.start} semanas`:'Sin posición';$('price').textContent=usd(price());
+ $('stp').textContent=pos?usd(pos.stop):'Sin stop';
+ $('dd').textContent=pos?((1-(pos.exit??price())/pos.peak)*100).toFixed(1)+' %':'0 %';
+ $('fin').textContent=usd(pos?pos.fin:0);$('net').textContent=usd(net());
+ $('buy').disabled=!!pos||done;$('close').disabled=!pos||done;
+ ['w1','w4','w13'].forEach(b=>$(b).disabled=done);
+}
+$('buy').onclick=buy;$('close').onclick=()=>{close(price(),'Cerraste la posición');draw()};
+$('w1').onclick=()=>advance(1);$('w4').onclick=()=>advance(4);$('w13').onclick=()=>advance(13);
+$('new').onclick=era;$('lens').onchange=draw;
+addEventListener('resize',draw);era();
+</script>
+</body>
+</html>

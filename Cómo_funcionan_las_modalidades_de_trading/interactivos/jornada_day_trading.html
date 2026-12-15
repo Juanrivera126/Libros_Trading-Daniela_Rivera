@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Una jornada de day trading</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@700&family=Lato:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#efe3c0;--card:#fbf5e2;--ink:#173a2c;--gold:#b08a3e;--up:#2f9466;--down:#c4472f;--chart:#113327}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#0c2119;--card:#153328;--ink:#f1e6c4;--gold:#d2ad5c;--chart:#08170f}}
+*{box-sizing:border-box}
+body{margin:0;padding:12px;background:var(--bg);color:var(--ink);font:15px/1.45 Lato,sans-serif}
+main{max-width:880px;margin:auto;background:var(--card);border:2px solid var(--gold);outline:1px solid var(--gold);outline-offset:4px;border-radius:120px 120px 14px 14px/44px 44px 14px 14px;padding:18px}
+h1{font:700 2rem/1.1 'Cormorant Garamond',serif;text-align:center;margin:4px 0}
+p{margin:6px 0}.c{text-align:center}
+canvas{display:block;width:100%;height:340px;background:var(--chart);border:3px double var(--gold);border-radius:10px}
+.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:8px;margin:10px 0}
+label{font-size:13px;display:block}
+input,select{width:100%;padding:6px;font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--gold);border-radius:6px}
+button{font:700 15px Lato,sans-serif;padding:10px;border:1px solid var(--gold);border-radius:20px;background:var(--ink);color:var(--card);cursor:pointer}
+button.buy{background:var(--up);color:#fff}button.sell{background:var(--down);color:#fff}
+button:disabled{opacity:.35;cursor:default}
+.k b{display:block;font:700 1.5rem 'Cormorant Garamond',serif}
+#msg{border-left:4px solid var(--gold);padding:8px 12px;min-height:58px}
+.t{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:13px}td,th{padding:5px;border-bottom:1px solid var(--gold);text-align:right;white-space:nowrap}
+</style>
+</head>
+<body>
+<main>
+<h1>Una jornada de day trading</h1>
+<p class="c">Abre y cierra tus operaciones antes de que termine el día. El mercado es ficticio.</p>
+<canvas id="cv" aria-label="Gráfico de velas de 5 minutos con volumen"></canvas>
+<div class="g k">
+<div>Hora<b id="hora"></b></div><div>Precio<b id="precio"></b></div>
+<div>Operación abierta<b id="abierta"></b></div><div>Resultado neto del día<b id="neto"></b></div>
+</div>
+<div class="g">
+<button id="play">Iniciar jornada</button>
+<button id="buy" class="buy">Comprar (largo)</button>
+<button id="sell" class="sell">Vender (corto)</button>
+<button id="close">Cerrar operación</button>
+<button id="new">Nueva jornada</button>
+</div>
+<p id="msg" role="status"></p>
+<div class="g">
+<label>Capital (USD)<input id="cap" type="number" value="10000" min="500" step="500"></label>
+<label>Riesgo por operación (%)<input id="risk" type="number" value="0.5" min="0.25" max="5" step="0.25"></label>
+<label>Distancia del stop-loss (USD)<input id="stop" type="number" value="0.60" min="0.10" step="0.10"></label>
+<label>Objetivo (veces el stop)<input id="rr" type="number" value="2" min="0.5" step="0.5"></label>
+<label>Spread (USD)<input id="spr" type="number" value="0.04" min="0" step="0.01"></label>
+<label>Comisión por orden (USD)<input id="com" type="number" value="1" min="0" step="0.5"></label>
+<label>Apalancamiento máximo<select id="lev"><option value="1">1:1</option><option value="4" selected>1:4</option><option value="10">1:10</option></select></label>
+<label>Velocidad<select id="vel"><option value="900">Lenta</option><option value="450" selected>Normal</option><option value="150">Rápida</option></select></label>
+</div>
+<div class="t"><table><thead><tr><th>Tipo</th><th>Acciones</th><th>Entrada</th><th>Salida</th><th>Motivo</th><th>Costos</th><th>Neto</th></tr></thead><tbody id="log"></tbody></table></div>
+<p><small>Regla de protección: si pierdes el 2 % del capital en el día, no podrás abrir más operaciones. Si una misma vela toca el stop y el objetivo, se toma el stop.</small></p>
+</main>
+<script>
+const $=id=>document.getElementById(id), N=78, OPEN=24;
+const num=id=>Math.max(+$(id).min||0,+$(id).value||0);
+const usd=v=>(v<0?'−':'')+'$'+Math.abs(v).toFixed(2);
+let day,i,pos,trades,timer,halted;
+
+function market(){
+  const c=[];let p=50;
+  const good=Math.random()<.55, dir=Math.random()<.5?1:-1;
+  for(let k=0;k<N;k++){
+    let drift=0,vol=.22,v=30+Math.random()*30;
+    if(k<OPEN){drift=(50-p)*.25}
+    else if(k<OPEN+6){drift=dir*.28;v+=50+(k-OPEN)*6}
+    else if(k<55){drift=good?dir*.1:-dir*.22;v+=good?35:5}
+    else drift=(Math.random()-.5)*.12;
+    const o=p, cl=o+drift+(Math.random()-.5)*vol*2;
+    c.push({o,c:cl,h:Math.max(o,cl)+Math.random()*vol,l:Math.min(o,cl)-Math.random()*vol,v});
+    p=cl;
+  }
+  const r=c.slice(0,OPEN);
+  return{c,good,res:Math.max(...r.map(x=>x.h)),sup:Math.min(...r.map(x=>x.l))};
+}
+const hhmm=k=>{const m=570+(k+1)*5;return String(m/60|0).padStart(2,'0')+':'+String(m%60).padStart(2,'0')};
+const price=()=>day.c[i].c;
+const net=()=>trades.reduce((s,t)=>s+t.net,0);
+const say=t=>$('msg').textContent=t;
+
+function open(side){
+  if(pos||halted||i>=N-1)return;
+  const half=num('spr')/2, entry=price()+side*half, st=num('stop'), cap=num('cap');
+  const byRisk=cap*num('risk')/100/st, byLev=cap*+$('lev').value/entry;
+  const q=Math.floor(Math.min(byRisk,byLev));
+  if(q<1)return say('Con estos datos no alcanza para una acción. Sube el capital o acerca el stop.');
+  pos={side,q,entry,half,com:num('com'),stop:entry-side*st,goal:entry+side*st*num('rr')};
+  say(`${side>0?'Compraste':'Vendiste en corto'} ${q} acciones a ${usd(entry)}. Arriesgas cerca de ${usd(q*st+2*pos.com)}.`+(byLev<byRisk?' El apalancamiento máximo limitó el tamaño.':''));
+  draw();
+}
+function close(mid,why){
+  const {side,q,entry,half,com}=pos, exit=mid-side*half;
+  const n=side*(exit-entry)*q-2*com, cost=2*half*q+2*com;
+  trades.push({side,q,entry,exit,why,cost,net:n});pos=null;
+  $('log').insertAdjacentHTML('beforeend',`<tr><td>${side>0?'Largo':'Corto'}</td><td>${q}</td><td>${usd(entry)}</td><td>${usd(exit)}</td><td>${why}</td><td>${usd(cost)}</td><td>${usd(n)}</td></tr>`);
+  say(`Operación cerrada (${why.toLowerCase()}): ${usd(n)} netos, con ${usd(cost)} en costos.`);
+  if(net()<=-num('cap')*.02){halted=true;say('Alcanzaste el límite diario de pérdida (2 %). Por hoy no puedes abrir más operaciones.')}
+  draw();
+}
+function step(){
+  i++;
+  if(pos){
+    const k=day.c[i], s=pos.side, x=s*pos.half;
+    const bad=(s>0?k.l:k.h)-x, fine=(s>0?k.h:k.l)-x;
+    if(s*(bad-pos.stop)<=0){const o=k.o-x;close((s*(o-pos.stop)<0?o:pos.stop)+x,'Stop-loss')}
+    else if(s*(fine-pos.goal)>=0)close(pos.goal+x,'Objetivo');
+  }
+  if(i>=N-1)finish();
+  draw();
+}
+function finish(){
+  pause();
+  if(pos)close(price(),'Fin del día');
+  const cost=trades.reduce((s,t)=>s+t.cost,0), n=net();
+  say(trades.length?`Cierre: ${trades.length} operaciones. Resultado antes de costos ${usd(n+cost)}, costos ${usd(cost)}, neto ${usd(n)}. La ruptura de hoy ${day.good?'tuvo continuación':'fue falsa: el precio se devolvió'}.`
+    :`Cierre sin operaciones. La ruptura de hoy ${day.good?'tuvo continuación':'fue falsa'}. No operar también es una decisión.`);
+}
+function pause(){clearInterval(timer);timer=null;$('play').textContent=i>=N-1?'Jornada terminada':'Continuar'}
+function play(){
+  if(timer)return pause();
+  timer=setInterval(step,+$('vel').value);$('play').textContent='Pausar';
+}
+function reset(){
+  clearInterval(timer);timer=null;day=market();i=OPEN-1;pos=null;trades=[];halted=false;
+  $('log').innerHTML='';$('play').textContent='Iniciar jornada';
+  say('La mañana se movió en un rango estrecho (líneas punteadas). Observa si el precio lo rompe y si el volumen lo acompaña.');
+  draw();
+}
+function draw(){
+  const cv=$('cv'),d=devicePixelRatio||1,W=cv.clientWidth,H=cv.clientHeight;
+  cv.width=W*d;cv.height=H*d;const g=cv.getContext('2d');g.scale(d,d);
+  const vis=day.c.slice(0,i+1), lv=[day.res,day.sup].concat(pos?[pos.stop,pos.goal]:[]);
+  const hi=Math.max(...vis.map(k=>k.h),...lv)+.2, lo=Math.min(...vis.map(k=>k.l),...lv)-.2;
+  const ph=H-80, y=v=>10+(hi-v)/(hi-lo)*ph, w=(W-52)/N;
+  const vm=Math.max(...day.c.map(k=>k.v));
+  vis.forEach((k,j)=>{
+    const x=4+j*w, col=k.c>=k.o?'#49b985':'#e2654b';
+    g.fillStyle=g.strokeStyle=col;
+    g.beginPath();g.moveTo(x+w/2,y(k.h));g.lineTo(x+w/2,y(k.l));g.stroke();
+    g.fillRect(x+1,Math.min(y(k.o),y(k.c)),Math.max(w-2,1),Math.max(Math.abs(y(k.o)-y(k.c)),1));
+    g.globalAlpha=.5;const h=k.v/vm*50;g.fillRect(x+1,H-4-h,Math.max(w-2,1),h);g.globalAlpha=1;
+  });
+  const line=(v,col,t)=>{g.strokeStyle=g.fillStyle=col;g.setLineDash([5,4]);g.beginPath();g.moveTo(4,y(v));g.lineTo(W-48,y(v));g.stroke();g.setLineDash([]);g.font='11px Lato';g.fillText(v.toFixed(2),W-44,y(v)+4);g.fillText(t,8,y(v)-4)};
+  line(day.res,'#e0bd6a','Resistencia');line(day.sup,'#e0bd6a','Soporte');
+  if(pos){line(pos.entry,'#fff','Entrada');line(pos.stop,'#ff8a70','Stop-loss');line(pos.goal,'#7fe0ae','Objetivo')}
+  $('hora').textContent=hhmm(i);$('precio').textContent=usd(price());
+  const fl=pos?pos.side*(price()-pos.side*pos.half-pos.entry)*pos.q-2*pos.com:0;
+  $('abierta').textContent=pos?usd(fl):'Ninguna';
+  $('neto').textContent=usd(net());
+  const end=i>=N-1;
+  $('buy').disabled=$('sell').disabled=!!pos||halted||end;
+  $('close').disabled=!pos;$('play').disabled=end;
+  if(end)$('play').textContent='Jornada terminada';
+}
+$('play').onclick=play;$('new').onclick=reset;
+$('buy').onclick=()=>open(1);$('sell').onclick=()=>open(-1);
+$('close').onclick=()=>close(price(),'Manual');
+$('vel').onchange=()=>{if(timer){pause();play()}};
+addEventListener('resize',draw);
+reset();
+</script>
+</body>
+</html>

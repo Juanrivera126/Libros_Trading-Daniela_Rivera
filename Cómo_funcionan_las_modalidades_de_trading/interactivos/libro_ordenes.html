@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Libro de órdenes bid/ask</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Condensed:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#f3f7f8;--ink:#10262d;--line:#10262d33;--ask:#d9485f;--bid:#087f8c;--askb:#d9485f26;--bidb:#087f8c26;--card:#fff}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#0b171b;--ink:#e3f1f3;--line:#e3f1f333;--ask:#ff7a8e;--bid:#35c3d1;--askb:#ff7a8e2b;--bidb:#35c3d12b;--card:#12242a}}
+*{box-sizing:border-box}
+body{margin:0;padding:14px;background:var(--bg);color:var(--ink);font:16px/1.4 'IBM Plex Sans Condensed',sans-serif}
+main{max-width:880px;margin:auto}h1{font-size:1.9rem;margin:0}h2{font-size:1.2rem;margin:18px 0 6px}p{margin:6px 0}
+.top{display:flex;flex-wrap:wrap;gap:14px;margin-top:10px}.top>div{flex:1 1 300px;min-width:0}
+.row{display:grid;grid-template-columns:1fr 1fr 1fr;padding:3px 10px;font-variant-numeric:tabular-nums;background:linear-gradient(to left,var(--b) var(--w),transparent var(--w))}
+.row span:nth-child(2){text-align:center;font-weight:600}.row span:last-child{text-align:right}
+.a{--b:var(--askb);color:var(--ask)}.b{--b:var(--bidb);color:var(--bid)}
+#book{background-color:var(--card);border:1px solid var(--line);padding:6px 0}
+.sp{text-align:center;border-block:2px dashed var(--line);margin:4px 0;padding:4px}
+.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin:8px 0}
+label{font-size:14px}input{display:block;width:100%;padding:6px;font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line)}
+button{font:600 16px 'IBM Plex Sans Condensed',sans-serif;padding:11px;border:0;background:var(--ink);color:var(--bg);cursor:pointer}
+#buy{background:var(--ask);color:var(--card)}#sell{background:var(--bid);color:var(--card)}button:disabled{opacity:.35;cursor:default}
+#msg{border-left:4px solid var(--bid);padding:6px 10px;min-height:52px}
+dl{display:grid;grid-template-columns:1fr auto;gap:4px 12px;margin:0}dt,dd{margin:0;border-bottom:1px solid var(--line)}dd{text-align:right;font-weight:600}
+svg{display:block;width:100%;height:150px;background:var(--card);border:1px solid var(--line)}
+</style>
+</head>
+<body>
+<main>
+<h1>Scalping en el libro de órdenes</h1>
+<p>Compras al precio <b>ask</b> y vendes al precio <b>bid</b>. La diferencia es el spread, y lo pagas en cada operación. Par EUR/USD con datos ficticios.</p>
+<div class="g">
+<label>Tamaño (lotes)<input id="lots" type="number" value="1" min="0.01" max="20" step="0.1"></label>
+<label>Spread (pips)<input id="spread" type="number" value="1" min="0.1" max="3" step="0.1"></label>
+<label>Comisión por lote y orden (USD)<input id="com" type="number" value="3.5" min="0" max="20" step="0.5"></label>
+<label>Objetivo (pips)<input id="tp" type="number" value="5" min="1" max="50"></label>
+<label>Stop-loss (pips)<input id="sl" type="number" value="5" min="4" max="50"></label>
+</div>
+<div class="top">
+<div><div id="book" aria-label="Libro de órdenes: lotes, precio y lado"></div></div>
+<div>
+<div class="g"><button id="buy">Comprar al ask</button><button id="sell">Vender al bid</button><button id="close">Cerrar posición</button><button id="run">Pausar mercado</button></div>
+<p id="msg" role="status">Envía una orden a mercado. Se cerrará sola al llegar al objetivo o al stop.</p>
+<dl>
+<dt>Posición abierta (pips)</dt><dd id="open"></dd>
+<dt>Operaciones cerradas</dt><dd id="n"></dd>
+<dt>Resultado si no hubiera costos</dt><dd id="gross"></dd>
+<dt>Pagado en spread y deslizamiento</dt><dd id="sc"></dd>
+<dt>Pagado en comisiones</dt><dd id="cc"></dd>
+<dt>Resultado neto</dt><dd id="net"></dd>
+</dl>
+</div>
+</div>
+<h2>¿Y si repites 100 veces?</h2>
+<p>El precio se mueve al azar, sin ventaja para ti, con el objetivo, el stop y los costos que elegiste.</p>
+<div class="g"><button id="sim">Simular 100 operaciones</button></div>
+<svg id="eq" viewBox="0 0 600 150" preserveAspectRatio="none" aria-label="Curva del resultado neto acumulado"></svg>
+<p id="simout" role="status"></p>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const val=id=>Math.max(+$(id).min,Math.min(+$(id).max,+$(id).value||0));
+const usd=v=>(v<0?'−':'')+'$'+Math.abs(v).toFixed(2);
+const px=u=>(u/1e5).toFixed(5);
+let bid=110000,asks=[],bids=[],pos=null,n=0,gross=0,sc=0,cc=0,on=true;
+const size=()=>1+Math.random()*7;
+function levels(){asks=Array.from({length:5},size);bids=Array.from({length:5},size)}
+const ask=()=>bid+Math.round(val('spread')*10);
+const mid=()=>(bid+ask())/2;
+function fill(side,lots){
+ const q=side>0?asks:bids;let left=lots,sum=0;
+ for(let i=0;i<5&&left>1e-9;i++){const t=Math.min(left,q[i]);sum+=t*((side>0?ask():bid)+side*i*10);left-=t}
+ return left>1e-9?null:sum/lots;
+}
+function open(side){
+ if(pos)return;const lots=val('lots'),p=fill(side,lots);
+ if(p===null)return say('No hay liquidez suficiente en los cinco niveles para ese tamaño.');
+ pos={side,lots,p,mid:mid(),tp:val('tp'),sl:val('sl'),com:val('com')};
+ const slip=side*(p-(side>0?ask():bid))/10;
+ say(`${side>0?'Compraste':'Vendiste'} ${lots} lotes a ${px(p)}.`+(slip>.05?` Tu orden consumió varios niveles: ${slip.toFixed(1)} pips de deslizamiento.`:''));draw();
+}
+function close(why){
+ const {side,lots}=pos,exit=fill(-side,lots);
+ if(exit===null)return say('No hay liquidez para cerrar todo en este instante.');
+ const pv=lots*10, ideal=side*(mid()-pos.mid)/10*pv, real=side*(exit-pos.p)/10*pv, com=2*pos.com*lots;
+ n++;gross+=ideal;sc+=ideal-real;cc+=com;pos=null;
+ say(`${why}: ${(real/pv).toFixed(1)} pips, ${usd(real-com)} netos.`);draw();
+}
+function say(t){$('msg').textContent=t}
+function pips(){return pos?pos.side*((pos.side>0?bid:ask())-pos.p)/10:0}
+function tick(){
+ bid+=Math.round((Math.random()-.5)*8);
+ if(Math.random()<.4)levels();
+ if(pos){if(pips()>=pos.tp)close('Objetivo alcanzado');else if(pips()<=-pos.sl)close('Stop-loss')}
+ draw();
+}
+function row(cls,q,price,tag){return`<div class="row ${cls}" style="--w:${q/8*100}%"><span>${q.toFixed(1)} lotes</span><span>${px(price)}</span><span>${tag}</span></div>`}
+function draw(){
+ $('book').innerHTML=[4,3,2,1,0].map(i=>row('a',asks[i],ask()+i*10,i?'':'Mejor ask')).join('')
+  +`<div class="sp">Spread: ${val('spread').toFixed(1)} pips</div>`
+  +bids.map((q,i)=>row('b',q,bid-i*10,i?'':'Mejor bid')).join('');
+ $('open').textContent=pos?pips().toFixed(1):'Ninguna';$('n').textContent=n;
+ $('gross').textContent=usd(gross);$('sc').textContent=usd(sc);$('cc').textContent=usd(cc);$('net').textContent=usd(gross-sc-cc);
+ $('buy').disabled=$('sell').disabled=!!pos;$('close').disabled=!pos;
+}
+function simulate(){
+ const tp=val('tp'),sl=val('sl'),s=val('spread'),lots=val('lots'),com=2*val('com')*lots,pv=lots*10;
+ const p=Math.max(0,sl-s)/(tp+sl), be=(sl*pv+com)/((tp+sl)*pv);
+ let acc=0,wins=0;const pts=[0];
+ for(let i=0;i<100;i++){const w=Math.random()<p;wins+=w;acc+=(w?tp:-sl)*pv-com;pts.push(acc)}
+ const m=Math.max(1,...pts.map(Math.abs)),ink='stroke="currentColor" vector-effect="non-scaling-stroke"';
+ $('eq').innerHTML=`<line x1="0" x2="600" y1="75" y2="75" ${ink} stroke-dasharray="4 4" opacity=".4"/><polyline fill="none" ${ink} stroke-width="2" points="${pts.map((v,i)=>i*6+','+(75-v/m*68)).join(' ')}"/>`;
+ $('simout').textContent=`Ganaste ${wins} de 100. Resultado neto: ${usd(acc)}. Los costos sumaron cerca de ${usd(100*(s*pv+com))} (spread y comisiones). Con estos valores necesitas acertar ${(be*100).toFixed(0)} % de las veces para no perder, y al azar aciertas cerca de ${(p*100).toFixed(0)} %.`;
+}
+$('buy').onclick=()=>open(1);$('sell').onclick=()=>open(-1);$('close').onclick=()=>close('Cierre manual');
+$('run').onclick=()=>{on=!on;$('run').textContent=on?'Pausar mercado':'Reanudar mercado'};
+$('sim').onclick=simulate;$('spread').onchange=draw;
+levels();draw();setInterval(()=>on&&tick(),700);
+</script>
+</body>
+</html>

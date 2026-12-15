@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Simulador de gap nocturno</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Nunito+Sans:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#e8e9f6;--card:#fff;--ink:#232752;--soft:#5b608c;--sun:#f2a93b;--btn:#353b7a}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#0f1130;--card:#1b1e48;--ink:#eef0ff;--soft:#a9aedb;--btn:#4b53a8}}
+*{box-sizing:border-box}
+body{margin:0;padding:12px;background:var(--bg);color:var(--ink);font:15px/1.45 'Nunito Sans',sans-serif}
+main{max-width:880px;margin:auto}
+h1{font:600 2rem/1.1 Fraunces,serif;margin:4px 0}p{margin:6px 0}
+.sky{position:relative;border-radius:18px;overflow:hidden;background:linear-gradient(#10133a,#3d3470 65%,#a85d6b)}
+canvas{display:block;width:100%;height:330px}
+#news{background:var(--card);border-radius:14px;padding:12px 14px;margin:10px 0;border:2px solid var(--sun);min-height:70px}
+.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:8px;margin:10px 0}
+label{font-size:13px;color:var(--soft)}
+input,select{display:block;width:100%;padding:6px;font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--soft);border-radius:8px}
+button{font:700 15px 'Nunito Sans',sans-serif;padding:11px;border:0;border-radius:10px;background:var(--btn);color:#fff;cursor:pointer}
+#night{background:var(--sun);color:#1c1d3d}button:disabled{opacity:.35;cursor:default}
+.k{background:var(--card);border-radius:14px;padding:12px}
+.k span{font-size:13px;color:var(--soft)}.k b{display:block;font:600 1.45rem Fraunces,serif}
+</style>
+</head>
+<body>
+<main>
+<h1>¿Qué pasa mientras duermes?</h1>
+<p>En swing trading la posición queda abierta de noche. Un stop-loss no puede ejecutarse con el mercado cerrado. Empresa y precios ficticios.</p>
+<div class="g">
+<label>Posición<select id="side"><option value="1">Larga (compra)</option><option value="-1">Corta (venta)</option></select></label>
+<label>Capital (USD)<input id="cap" type="number" value="10000" min="500" step="500"></label>
+<label>Riesgo planeado (%)<input id="risk" type="number" value="1" min="0.25" max="10" step="0.25"></label>
+<label>Stop-loss a (% de la entrada)<input id="sl" type="number" value="4" min="1" max="20" step="0.5"></label>
+<label>Apalancamiento máximo<select id="lev"><option value="1">1:1</option><option value="2" selected>1:2</option><option value="5">1:5</option></select></label>
+</div>
+<div class="sky"><canvas id="cv" aria-label="Gráfico diario del precio con los gaps de apertura resaltados"></canvas></div>
+<div id="news" role="status"></div>
+<div class="g">
+<button id="night">Pasar la noche</button>
+<button id="half">Reducir a la mitad</button>
+<button id="close">Cerrar hoy</button>
+<button id="new">Nueva operación</button>
+</div>
+<div class="g">
+<div class="k"><span>Acciones abiertas</span><b id="qty"></b></div>
+<div class="k"><span>Pérdida planeada si salta el stop</span><b id="plan"></b></div>
+<div class="k"><span>Resultado de la operación</span><b id="pnl"></b></div>
+<div class="k"><span>Costo de financiación</span><b id="swap"></b></div>
+</div>
+<button id="mc">Probar 1.000 noches como esta</button>
+<p id="mcout" role="status"></p>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const usd=v=>(v<0?'−':'')+'$'+Math.abs(v).toFixed(2);
+const val=id=>Math.max(+$(id).min,Math.min(+$(id).max||1e9,+$(id).value||0));
+const rnd=()=>Math.sqrt(-2*Math.log(1-Math.random()))*Math.cos(2*Math.PI*Math.random());
+const EV={
+ normal:{sd:.007,t:'Noche sin anuncios. Aun así, el precio puede abrir algo distinto del cierre.'},
+ weekend:{sd:.018,t:'Es viernes. El mercado estará cerrado todo el fin de semana y pueden acumularse noticias.'},
+ results:{sd:.065,t:'La empresa publica resultados hoy después del cierre. El salto puede ser muy grande, a favor o en contra.'},
+ macro:{sd:.025,t:'Esta noche hay una decisión de tasas de interés en otro huso horario.'}
+};
+let c,s,q,entry,stop,goal,night,real,fin,done,ev,plan;
+
+const gapOf=e=>{let g=rnd()*EV[e].sd;if(Math.random()<.03)g*=3;return Math.max(-.4,Math.min(.4,g))};
+function candle(o){const cl=o*(1+rnd()*.011);return{o,c:cl,h:Math.max(o,cl)*(1+Math.random()*.008),l:Math.min(o,cl)*(1-Math.random()*.008),gap:0}}
+function nextEvent(){
+ if(night%5===4)return'weekend';
+ const r=Math.random();return night===2||r<.1?'results':r<.25?'macro':'normal';
+}
+function reset(){
+ let p=96;c=[];
+ for(let i=0;i<8;i++){const k=candle(p);c.push(k);p=k.c}
+ const f=100/p;c.forEach(k=>['o','c','h','l'].forEach(x=>k[x]*=f));
+ s=+$('side').value;entry=100;stop=100*(1-s*val('sl')/100);goal=100*(1+s*val('sl')*2/100);
+ q=Math.floor(Math.min(val('cap')*val('risk')/100/Math.abs(entry-stop),val('cap')*+$('lev').value/entry));
+ plan=q*Math.abs(entry-stop);night=0;real=0;fin=0;done=q<1;ev=nextEvent();
+ $('mcout').textContent='';
+ say(done?'Con estos datos no alcanza para una acción. Sube el capital o el riesgo.':`Abriste ${q} acciones a $100. Stop-loss en ${usd(stop)} y objetivo en ${usd(goal)}. ${EV[ev].t}`);
+ draw();
+}
+const say=t=>$('news').textContent=t;
+function sell(n,price){real+=s*(price-entry)*n;q-=n}
+function end(t){
+ done=true;const total=real-fin;
+ let m=`${t} Resultado final: ${usd(total)}.`;
+ if(total<0&&-total>plan*1.05)m+=` Perdiste ${(-total/plan).toFixed(1)} veces lo planeado.`;
+ say(m);draw();
+}
+function pass(){
+ const prev=c[c.length-1].c, g=gapOf(ev), o=prev*(1+g), k=candle(o);k.gap=g;c.push(k);night++;
+ const f=Math.max(0,q*prev-val('cap'))*.0003*(ev==='weekend'?3:1);fin+=f;
+ const head=`Apertura en ${usd(o)} (${g>=0?'+':''}${(g*100).toFixed(1)} % frente al cierre).`;
+ if(s*(o-stop)<=0){const n=q;sell(n,o);return end(`${head} El precio saltó tu stop de ${usd(stop)}: la orden se ejecutó en ${usd(o)}.`)}
+ if(s*(o-goal)>=0){sell(q,o);return end(`${head} El gap te favoreció y se superó el objetivo.`)}
+ if(s*((s>0?k.l:k.h)-stop)<=0){sell(q,stop);return end(`${head} Durante la sesión se tocó el stop y se ejecutó en ${usd(stop)}.`)}
+ if(s*((s>0?k.h:k.l)-goal)>=0){sell(q,goal);return end(`${head} Durante la sesión se alcanzó el objetivo.`)}
+ if(night>=10){sell(q,k.c);return end(`${head} Pasaron dos semanas y cerraste al último precio.`)}
+ ev=nextEvent();say(`${head} Cierre del día: ${usd(k.c)}. ${EV[ev].t}`);draw();
+}
+function draw(){
+ const cv=$('cv'),d=devicePixelRatio||1,W=cv.clientWidth,H=cv.clientHeight;cv.width=W*d;cv.height=H*d;
+ const x=cv.getContext('2d');x.scale(d,d);
+ const hi=Math.max(goal,stop,...c.map(k=>k.h))+1,lo=Math.min(goal,stop,...c.map(k=>k.l))-1;
+ const y=v=>12+(hi-v)/(hi-lo)*(H-24),w=(W-56)/18;
+ x.font='11px "Nunito Sans"';
+ [[entry,'#fff','Entrada'],[stop,'#ff9a8b','Stop-loss'],[goal,'#8ee6c0','Objetivo']].forEach(([v,col,t])=>{
+  x.strokeStyle=x.fillStyle=col;x.setLineDash([4,5]);x.beginPath();x.moveTo(0,y(v));x.lineTo(W-48,y(v));x.stroke();x.setLineDash([]);
+  x.fillText(v.toFixed(2),W-42,y(v)+4);x.fillText(t,6,y(v)-4)});
+ c.forEach((k,i)=>{
+  const X=6+i*w;
+  if(Math.abs(k.gap)>.012){const p=c[i-1].c;x.fillStyle='rgba(242,169,59,.45)';x.fillRect(X-w*.4,Math.min(y(p),y(k.o)),w,Math.abs(y(p)-y(k.o)));x.fillStyle='#ffd489';x.fillText('gap',X,Math.min(y(p),y(k.o))-3)}
+  x.fillStyle=x.strokeStyle=k.c>=k.o?'#5fd6a2':'#ff7b72';
+  x.beginPath();x.moveTo(X+w*.35,y(k.h));x.lineTo(X+w*.35,y(k.l));x.stroke();
+  x.fillRect(X,Math.min(y(k.o),y(k.c)),w*.7,Math.max(1,Math.abs(y(k.o)-y(k.c))));
+ });
+ $('qty').textContent=q;$('plan').textContent=usd(-plan);
+ $('pnl').textContent=usd(real+s*(c[c.length-1].c-entry)*q-fin);$('swap').textContent=usd(fin);
+ $('night').disabled=$('close').disabled=$('mc').disabled=done;$('half').disabled=done||q<2;
+}
+$('night').onclick=()=>{$('mcout').textContent='';pass()};
+$('half').onclick=()=>{const n=Math.floor(q/2),p=c[c.length-1].c;sell(n,p);say(`Vendiste o recompraste ${n} acciones a ${usd(p)}. Ahora expones ${q}. ${EV[ev].t}`);draw()};
+$('close').onclick=()=>{sell(q,c[c.length-1].c);end(`Cerraste en la noche ${night+1}, antes de exponerte al siguiente gap.`)};
+$('mc').onclick=()=>{
+ const p=c[c.length-1].c;let over=0,worst=0;
+ for(let i=0;i<1000;i++){const o=p*(1+gapOf(ev));if(s*(o-stop)<0){over++;worst=Math.min(worst,real+s*(o-entry)*q-fin)}}
+ $('mcout').textContent=over?`En ${over} de 1.000 noches el precio abrió más allá del stop. La peor pérdida fue ${usd(worst)}, frente a ${usd(-plan)} planeados. Es un modelo simplificado, no una estadística real.`:'En las 1.000 noches el precio no saltó el stop. Eso no garantiza que no pueda pasar.';
+};
+$('new').onclick=reset;
+['side','cap','risk','sl','lev'].forEach(i=>$(i).onchange=reset);
+addEventListener('resize',draw);
+reset();
+</script>
+</body>
+</html>
