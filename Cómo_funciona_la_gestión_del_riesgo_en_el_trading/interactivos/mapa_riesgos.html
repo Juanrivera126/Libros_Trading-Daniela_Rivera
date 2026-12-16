@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mapa de riesgos</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bangers&family=Comic+Neue:wght@400;700&display=swap">
+<style>
+:root{--ink:#1B1B2F;--yellow:#FFD93D;--cyan:#35C4E8;--deep:#12A4C6;--pink:#F72585;--orange:#FFB000;--green:#2BB673;--paper:#FFFBE6;
+  --comic:"Bangers","Impact","Comic Sans MS",cursive,sans-serif;--body:"Comic Neue","Trebuchet MS","Segoe UI",system-ui,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);font-family:var(--body);font-size:1.02rem;line-height:1.45;
+  background-color:var(--paper);background-image:radial-gradient(#BFE9F5 1.6px,transparent 1.8px);background-size:14px 14px}
+.wrap{max-width:1080px;margin:0 auto;padding:22px 16px 34px}
+.tag{display:inline-block;background:var(--pink);color:#fff;font-family:var(--comic);letter-spacing:1.5px;font-size:1.1rem;padding:2px 14px;border:3px solid var(--ink);transform:rotate(-2deg);box-shadow:3px 3px 0 var(--ink)}
+h1{font-family:var(--comic);font-weight:400;font-size:clamp(2.2rem,6vw,3.6rem);letter-spacing:1.5px;line-height:1;margin:12px 0 10px;text-shadow:3px 3px 0 var(--yellow)}
+h2{font-family:var(--comic);font-weight:400;letter-spacing:1px;font-size:1.5rem;margin:0 0 8px}
+.narr{display:inline-block;background:var(--yellow);border:3px solid var(--ink);box-shadow:5px 5px 0 var(--ink);padding:8px 14px;margin:0 0 22px;max-width:66ch;font-weight:700}
+.panel{background:#fff;border:4px solid var(--ink);box-shadow:7px 7px 0 var(--ink);border-radius:6px;padding:16px;margin-bottom:26px}
+.build{background:var(--yellow)}
+.hint{font-size:.95rem;margin:0 0 10px}
+.btn{font-family:var(--comic);letter-spacing:1px;font-size:1.05rem;background:var(--pink);color:#fff;border:3px solid var(--ink);box-shadow:3px 3px 0 var(--ink);padding:5px 14px;border-radius:4px;cursor:pointer}
+.btn.alt{background:#fff;color:var(--ink)}
+.btn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.hero{display:grid;grid-template-columns:1fr auto;gap:14px;align-items:center;background:#CFF1FA}
+.bubble{position:relative;background:#fff;border:3px solid var(--ink);border-radius:18px;padding:10px 14px;font-weight:700;min-height:64px}
+.bubble::before{content:"";position:absolute;left:-17px;top:24px;border:9px solid transparent;border-right:14px solid var(--ink);border-left:0}
+.bubble::after{content:"";position:absolute;left:-11px;top:26px;border:7px solid transparent;border-right:11px solid #fff;border-left:0}
+.bubble.ok{background:#DDF5E9}.bubble.no{background:#FFE3EE}
+.num{font-family:var(--comic);font-size:clamp(2.4rem,6vw,3.4rem);letter-spacing:2px;line-height:1;text-align:center;min-width:150px}
+.num small{display:block;font-family:var(--body);font-weight:700;font-size:.9rem;letter-spacing:0}
+.pool{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px;min-height:56px}
+.card{background:#fff;border:3px solid var(--ink);border-radius:6px;box-shadow:4px 4px 0 var(--ink);padding:10px 12px;font-weight:700;cursor:grab;user-select:none;line-height:1.3}
+.card.sel{background:var(--yellow);transform:rotate(-1.5deg)}
+.card.ok{background:#CFF5E3;cursor:default}
+.card.no{background:#FFD3E5;cursor:pointer}
+.bins{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.bin{border:3px dashed var(--ink);border-radius:6px;padding:10px;background:#fff;min-height:170px;cursor:pointer;transition:background .15s}
+.bin.over{background:#FFF3B0;border-style:solid}
+.bin h3{font-family:var(--comic);font-weight:400;letter-spacing:1px;font-size:1.25rem;margin:0}
+.bin .d{font-size:.88rem;margin:2px 0 4px}
+.drop{display:flex;flex-direction:column;gap:8px}
+.drop .card{font-size:.92rem;padding:6px 8px;box-shadow:2px 2px 0 var(--ink);cursor:pointer}
+.drop .card.ok{cursor:default}
+.result{display:none;background:#DDF5FA}
+.result.show{display:block}
+.big{font-family:var(--comic);font-size:2.2rem;letter-spacing:1px;margin:0 0 10px}
+.row{display:grid;grid-template-columns:150px 1fr 90px;gap:10px;align-items:center;margin:6px 0;font-weight:700}
+.bar{height:18px;border:3px solid var(--ink);background:#fff;border-radius:4px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--green)}
+.row b{font-variant-numeric:tabular-nums;text-align:right}
+ul.fails{padding-left:20px;margin:10px 0}
+ul.fails li{margin-bottom:6px}
+.saved{font-weight:700;background:var(--yellow);border:3px solid var(--ink);padding:6px 10px;display:inline-block;margin:8px 0 0}
+.actions{margin-top:12px}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <span class="tag">MISIÓN: RIESGO</span>
+  <h1>Mapa de riesgos</h1>
+  <p class="narr">Cada situación tiene un riesgo principal. Descúbrelo y colócala en su casilla: ¿el precio, el apalancamiento, la liquidez, un error operativo, tu cabeza o tu concentración?</p>
+
+  <section class="hero panel" aria-label="Progreso">
+    <div class="bubble" id="fb" aria-live="polite">Empieza con cualquier tarjeta. Piensa qué es lo que más puede hacerte perder aquí.</div>
+    <div class="num" id="num">0/10<small>clasificadas bien</small></div>
+  </section>
+
+  <section class="panel build" aria-label="Situaciones">
+    <h2>1. Situaciones reales</h2>
+    <p class="hint">Toca una tarjeta y luego la casilla donde va, o arrástrala. Si te equivocas, toca la tarjeta dentro de la casilla para devolverla y probar otra vez.</p>
+    <div class="pool" id="pool"></div>
+  </section>
+
+  <section class="panel" aria-label="Casillas del mapa">
+    <h2>2. Tu mapa de riesgos</h2>
+    <div class="bins" id="bins"></div>
+  </section>
+
+  <section class="panel result" id="result" aria-live="polite"></section>
+</main>
+
+<script>
+(function(){
+  const $=s=>document.querySelector(s);
+  const CATS=[
+    {k:'merc',n:'Mercado',d:'El precio se mueve en contra: noticias, gaps, volatilidad.'},
+    {k:'apal',n:'Apalancamiento',d:'Tamaño o deuda que amplifica cada movimiento.'},
+    {k:'liq',n:'Liquidez',d:'No hay quien compre o venda al precio que necesitas.'},
+    {k:'oper',n:'Operativo',d:'Errores de ejecución, de la plataforma o de conexión.'},
+    {k:'psi',n:'Psicológico',d:'Decisiones guiadas por miedo, venganza, euforia o presión social.'},
+    {k:'conc',n:'Concentración',d:'Varias posiciones que en realidad apuestan a lo mismo.'}
+  ];
+  const CN=Object.fromEntries(CATS.map(c=>[c.k,c]));
+  const SIT=[
+    {t:'Dejé la operación abierta durante el fin de semana.',c:'merc',why:'El mercado puede abrir el lunes muy lejos de tu stop (un gap). El riesgo viene del precio, aunque tengas stop.'},
+    {t:'Subí el apalancamiento a 20x porque "el stop me protege".',c:'apal',why:'Un stop no garantiza el precio de salida, y con 20x un movimiento pequeño basta para borrar tu cuenta.'},
+    {t:'Después de perder, doblé el tamaño para recuperar hoy.',c:'psi',why:'La decisión nace de la urgencia por recuperar, no de tu plan. Así se pierden cuentas enteras.'},
+    {t:'Tengo cuatro criptomonedas distintas que casi siempre suben y bajan juntas.',c:'conc',why:'Son cuatro nombres, pero una sola apuesta: si cae el apetito por riesgo, caen todas a la vez.'},
+    {t:'Quise salir de una acción de baja bolsa y no había compradores.',c:'liq',why:'Sin contrapartes, el precio tiene que caer mucho para encontrar comprador. Ese deslizamiento es riesgo de liquidez.'},
+    {t:'Escribí 10 en vez de 1 en la orden de compra.',c:'oper',why:'Es un error de ejecución: la orden salió con diez veces el tamaño que querías.'},
+    {t:'La empresa publicó resultados peores de lo esperado y abrió 15 % abajo.',c:'merc',why:'Es riesgo de mercado por un evento: el precio cambió antes de que pudieras salir.'},
+    {t:'El broker se cayó una hora y no pude cerrar la operación.',c:'oper',why:'Riesgo operativo: poder actuar dependió de un sistema que falló.'},
+    {t:'Entré porque todo el grupo de mensajes estaba ganando.',c:'psi',why:'La presión social reemplaza tu análisis, y no sabes el riesgo que asume quien te lo cuenta.'},
+    {t:'Mis cinco posiciones dependen de que los bancos centrales bajen la tasa.',c:'conc',why:'Cinco nombres, una sola idea. La concentración también es riesgo.'}
+  ];
+  const KEY='mapa_riesgos_resultado';
+  let placed={}, first={}, sel=null;
+
+  const card=(i,cls)=>`<div class="card ${cls}${sel===i?' sel':''}" ${cls?'':'draggable="true"'} tabindex="0" data-i="${i}">${SIT[i].t}</div>`;
+
+  function render(){
+    const free=SIT.map((s,i)=>i).filter(i=>!placed[i]);
+    $('#pool').innerHTML=free.length?free.map(i=>card(i,'')).join(''):'<p class="hint">Todas las tarjetas están en el mapa.</p>';
+    $('#bins').innerHTML=CATS.map(c=>{
+      const items=SIT.map((s,i)=>i).filter(i=>placed[i]&&placed[i].k===c.k);
+      return `<section class="bin" data-k="${c.k}" aria-label="${c.n}"><h3>${c.n}</h3><p class="d">${c.d}</p><div class="drop">${items.map(i=>card(i,placed[i].ok?'ok':'no')).join('')}</div></section>`;
+    }).join('');
+    const good=SIT.filter((s,i)=>placed[i]&&placed[i].ok).length;
+    $('#num').innerHTML=good+'/'+SIT.length+'<small>clasificadas bien</small>';
+  }
+
+  function msg(html,cls){
+    const el=$('#fb'); el.className='bubble'+(cls?' '+cls:''); el.innerHTML=html;
+  }
+
+  function place(i,k){
+    if(placed[i]&&placed[i].ok) return;
+    const s=SIT[i], ok=k===s.c;
+    if(!(i in first)) first[i]={k,ok};
+    placed[i]={k,ok}; sel=null;
+    msg(ok?`¡Acierto! Es riesgo <b>${CN[k].n}</b>. ${s.why}`
+          :`Casi. Esto es riesgo <b>${CN[s.c].n}</b>, no ${CN[k].n}. ${s.why} Toca la tarjeta dentro de la casilla para devolverla.`,
+        ok?'ok':'no');
+    render();
+    if(SIT.every((x,j)=>placed[j]&&placed[j].ok)) finish();
+  }
+
+  function finish(){
+    const total=SIT.length;
+    const fallos=SIT.map((s,i)=>({s,f:first[i]})).filter(x=>x.f&&!x.f.ok);
+    const aciertos=total-fallos.length;
+    const porCat=CATS.map(c=>{
+      const vistos=SIT.filter(s=>s.c===c.k).length;
+      const falla=fallos.filter(x=>x.s.c===c.k).length;
+      return {c,vistos,falla};
+    });
+    localStorage.setItem(KEY,JSON.stringify({
+      fecha:new Date().toISOString(), aciertos, total,
+      fallos:fallos.map(x=>({situacion:x.s.t,elegida:CN[x.f.k].n,correcta:CN[x.s.c].n})),
+      porCategoria:Object.fromEntries(porCat.map(x=>[x.c.n,{situaciones:x.vistos,falladasAPrimera:x.falla}]))
+    }));
+    msg(`¡Mapa completo! Acertaste ${aciertos} de ${total} a la primera.`,aciertos===total?'ok':'');
+    const box=$('#result');
+    box.innerHTML=`<h2>Lo que dice tu mapa</h2>
+      <p class="big">${aciertos} de ${total} a la primera</p>
+      ${porCat.map(x=>{const ok=x.vistos-x.falla;return `<div class="row"><span>${x.c.n}</span><div class="bar"><i style="width:${ok/x.vistos*100}%"></i></div><b>${ok}/${x.vistos}</b></div>`}).join('')}
+      ${fallos.length?`<h3 style="font-family:var(--comic);font-weight:400;letter-spacing:1px;font-size:1.25rem;margin:14px 0 0">Donde te confundiste</h3><ul class="fails">${fallos.map(x=>`<li><b>${x.s.t}</b> Elegiste ${CN[x.f.k].n}; el riesgo principal era <b>${CN[x.s.c].n}</b>.</li>`).join('')}</ul>`:'<p class="hint">Sin fallos a la primera. Buen ojo.</p>'}
+      <p class="saved">Tu resultado quedó guardado: el generador de plan de riesgo lo usará.</p>
+      <div class="actions"><button class="btn" id="again" type="button">Jugar otra vez</button></div>`;
+    box.classList.add('show');
+    $('#again').addEventListener('click',reset);
+    box.scrollIntoView({behavior:'smooth',block:'start'});
+  }
+
+  function reset(){
+    placed={}; first={}; sel=null;
+    $('#result').classList.remove('show'); $('#result').innerHTML='';
+    msg('Empieza con cualquier tarjeta. Piensa qué es lo que más puede hacerte perder aquí.');
+    render();
+  }
+
+  document.addEventListener('click',e=>{
+    const c=e.target.closest('.card');
+    if(c){
+      const i=+c.dataset.i;
+      if(c.closest('.bin')){
+        if(placed[i]&&!placed[i].ok){delete placed[i];sel=null;msg('Devuelta al tablero. Piensa otra vez cuál es el riesgo principal.');render();}
+        return;
+      }
+      sel=sel===i?null:i; render(); return;
+    }
+    const b=e.target.closest('.bin');
+    if(b&&sel!==null) place(sel,b.dataset.k);
+  });
+  document.addEventListener('keydown',e=>{
+    if((e.key==='Enter'||e.key===' ')&&e.target.classList&&e.target.classList.contains('card')){e.preventDefault();e.target.click();}
+  });
+  document.addEventListener('dragstart',e=>{
+    const c=e.target.closest&&e.target.closest('.card');
+    if(!c||c.closest('.bin')) return;
+    e.dataTransfer.setData('text/plain',c.dataset.i); e.dataTransfer.effectAllowed='move'; sel=null;
+  });
+  document.addEventListener('dragover',e=>{
+    const b=e.target.closest&&e.target.closest('.bin');
+    if(!b) return;
+    e.preventDefault(); document.querySelectorAll('.bin.over').forEach(x=>x!==b&&x.classList.remove('over')); b.classList.add('over');
+  });
+  document.addEventListener('dragleave',e=>{
+    const b=e.target.closest&&e.target.closest('.bin');
+    if(b&&!b.contains(e.relatedTarget)) b.classList.remove('over');
+  });
+  document.addEventListener('dragend',()=>document.querySelectorAll('.bin.over').forEach(x=>x.classList.remove('over')));
+  document.addEventListener('drop',e=>{
+    const b=e.target.closest&&e.target.closest('.bin');
+    if(!b) return;
+    e.preventDefault(); b.classList.remove('over');
+    const i=+e.dataTransfer.getData('text/plain');
+    if(!isNaN(i)) place(i,b.dataset.k);
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>

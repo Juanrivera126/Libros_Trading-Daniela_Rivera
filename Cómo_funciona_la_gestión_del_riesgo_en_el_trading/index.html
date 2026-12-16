@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+	<meta http-equiv="content-type" content="text/html; charset=UTF-8">
+	<meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1">
+	<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,minimum-scale=1,user-scalable=yes,minimal-ui">
+	<meta name="mobile-web-app-capable" content="yes">
+	<meta name="apple-mobile-web-app-capable" content="yes">
+	<meta name="apple-mobile-web-app-status-bar-style" content="black">
+
+	<title>¿Cómo funciona la gestión del riesgo en el trading?</title>
+
+	<!-- se precarga la imagen utilizada para el cargador del libro, en caso de que se utilice -->
+	<link rel="preload" as="image" href="images/general/icartesilibri_logo.svg">
+
+	<!-- configuración del libro -->
+	<script>
+	window.book_config = {
+		// parámetro que indica si los capítulos, secciones y figura se auto numeran
+		// para que los capítulos se auto numeren deben utilizar la etiqueta <h1>
+		// para que las secciones se auto numeren deben utilizar la etiqueta <h2>
+		auto_numerate_sections_and_figures: true,
+		// parámetro para que los interactivos se muestren a pantalla completa al presionar el botón de la esquina superior derecha
+		open_interactives_fullscreen: true,
+		// parámetro para usar el id de las referencias bibliográficas en lugar de la autonumeración
+		bibitem_ref_id: false,
+	}
+	</script>
+
+  <!-- núcleo del libro interactivo -->
+  <link rel="stylesheet" href="css/style.css" type="text/css">
+  <script type="text/javascript" src="js/book.js" charset="utf-8"></script>
+  
+  <!-- personalización del usuario -->
+  <link rel="stylesheet" href="extra/fonts.css" type="text/css">
+  <link rel="stylesheet" href="extra/style.css" type="text/css">
+  <link rel="stylesheet" href="extra/mis-estilos.css" type="text/css">
+
+  <!-- inclusión de la biblioteca KaTex -->
+  <link rel="stylesheet" type="text/css" href="extra/katex/katex.min.css">
+  <script src="extra/katex/katex.min.js"></script>
+  <link rel="stylesheet" type="text/css" href="extra/katex/copy-tex.min.css">
+  <script src="extra/katex/copy-tex.min.js"></script>
+  <script src="extra/katex/auto-render.min.js"></script>
+
+  <!-- Opcional en caso de requerir formulas químicas -->
+  <script src="extra/katex/mhchem.min.js"></script>
+  
+
+  <script>
+  document.addEventListener("DOMContentLoaded", function() {
+    renderMathInElement(document.body, {
+      delimiters: [ {left: "$$", right: "$$", display: true}, {left: "$", right: "$", display: false}, {left: "\\[", right: "\\]", display: true}, {left: "\\(", right: "\\)", display: false} ]
+    });
+  });
+  </script>
+  
+  <style>
+        .flotad {
+            float: right;
+            margin-left: 20px; /* Espacio entre imagen y texto */
+            margin-bottom: 8px;
+            max-width: 50%; /* Tamaño máximo de la imagen */
+        }
+		
+		.flotai {
+            float: left;
+			margin-right: 20px; /* Espacio entre imagen y texto */
+            margin-bottom: 8px;
+            max-width: 50%; /* Tamaño máximo de la imagen */
+        }
+        
+    </style>
+</head>
+
+<body>
+	<div id="book_loader_container">
+		<!-- se utiliza un elemento para que funcione como cargador del libro -->
+		<div id="book_loader"></div>
+		<!-- y se indica la imagen a utilizar para personalizar el libro -->
+		<img src="images/general/icartesilibri_logo.svg" width="20%" style="padding-left:1em;">
+	</div>
+	
+	<div id="book_container">
+		<div id="btn_back_page"></div>
+		<div id="btn_next_page"></div>
+		<button id="go_to_table_of_content"></button>
+		
+		<button id="btn_config"></button>
+		<div id="config_options">
+			<div id="dark_light_mode"></div>
+		</div>
+
+		<!-- si este elemento no esta presente, el botón de la tabla de contenido lleva a la primera página con un elemento class="toc_link" -->
+	<div id="table_of_content"></div>
+
+	<div id="pages_container">
+	<!--  -->
+	<div class="page" style="background-color:transparent;"></div>
+
+	<!-- Portada -->
+	<div class="page invertcolor" style="margin:0; padding:0; background-size:contain; background-image:url(images/general/portada.svg);">
+				
+		<div class="invertcolor" style="position: absolute; width: 640px; height: 825px; left: 0px; top: 0px; background-image: url(&quot;images/cap1.jpg&quot;); background-size: 640px 825px; background-repeat: no-repeat;"></div>
+		<!-- Título del libro -->
+		
+		
+			
+		<!-- Nombre del autor del libro -->
+		<div style="position: absolute; bottom: 42px; left: 0px; width: 640px; font-size: 34px; color: #d12e33; text-align: center; text-shadow: rgb(30, 30, 30) 1px 1px 4px; white-space: pre-line;">Daniela Rivera García</div>
+		
+		<!-- Logo de la editorial o institución -->
+		
+	</div>
+
+	<!--  -->
+	<div class="page" style="display:flex; align-items:center; justify-content:center;">
+		<a style="width:50%" target="_blank" href="https://proyectodescartes.org/iCartesiLibri/"><img src="images/general/logo.png" width="100%"></a>
+	</div>
+
+	<!--  -->
+	<!-- init-page-num="true" es un parámetro que indica que a partir de esta página comienza la numeración -->
+	<!-- inicialmente los números de las páginas se numeran con numerales romanos -->
+	<!-- num="" es un parámetro que indica que esta página no lleva numeración visible -->
+	<!--  -->
+	<div class="page" style="text-align:center; font-size:120%;" init-page-num="true" num="">
+		<h1>¿Cómo funciona la gestión del riesgo en el trading?</h1>
+		<br><br><br><br>
+		<div style="margin-top: 100px;"><b style="white-space: pre-line; color: var(--h1-color); font-size: 24px">Daniela Rivera García</b>
+		<br>
+		</div>
+		<div align="center" style="position: absolute; bottom: 105px; left:0; right:0;"> Fondo Editorial RED Descartes<br><br>
+		<a target="_blank" href="https://proyectodescartes.org"> <img src="images/general/logo_descartes3.png" width="300px"></a></div>
+
+		<div align="center" style="position: absolute; bottom: 50px; left:0; right:0;">Medellín (Colombia)<br>
+		2027</div>
+	</div>
+	<!--  -->
+    <div class="page" num="">
+		<p>Título de la obra:<br>
+        ¿Cómo funciona la gestión del riesgo en el trading?</p>
+		<br>
+		<p>Autores: <br>Daniela Rivera García</p><br>
+      	  
+		<p>
+        Código JavaScript para el libro: <a href="https://github.com/jlongi/libro_interactivo" target="_blank">Joel Espinosa Longi</a>, <a href="https://www.matem.unam.mx/" target="_blank">IMATE</a>, UNAM. <br>
+        Recursos interactivos: <a href="http://descartes.matem.unam.mx/" target="_blank">DescartesJS</a>, WebSim, Phet Colorado, GeoGebra, ... <br>
+        Fuentes: <a href="https://fonts.google.com/specimen/Lato" target="_blank">Lato</a> y <a href="https://fonts.google.com/specimen/Ubuntu+Mono" target="_blank">UbuntuMono</a><br>
+		Imagen de portada: ilustración generada por <a href="https://ideogram.ai/g/gM499E9RSBivOecxKJPU4Q/1" target="_blank">Ideogram AI</a> </p><br><br>
+		<p>Red Educativa Digital Descartes<br>
+        Córdoba (España)<br>
+        <a href="mailto:descartes@proyectodescartes.org?Subject=Fondo editorial"> descartes@proyectodescartes.org</a><br>
+        <a href="https://proyectodescartes.org/descartescms/" target="_blank">https://proyectodescartes.org</a><br>
+        <br>
+        Proyecto iCartesiLibri<br>
+        <a href="https://proyectodescartes.org/iCartesiLibri/index.htm" target="_blank">https://proyectodescartes.org/iCartesiLibri/index.htm</a> <br>
+        <br>
+        ISBN: <br>
+		</p>
+		<p style="font-size:10px; position: absolute; bottom: 30px; left: 50px; right:0;"><a href="http://creativecommons.org/licenses/by-nc-sa/4.0" target="_blank"><img src="images/general/88x31.png" style="height:36px; width:99px"></a><br>
+        Esta obra está bajo una licencia Creative Commons 4.0 internacional: Reconocimiento-No Comercial-Compartir Igual.</p>
+    
+	</div>
+
+	<!--  -->
+	<div class="page">
+		<h2>Tabla de contenido</h2>
+
+		<!-- con esto se agrega una entrada en la tabla de contenido,
+		href="#prefacio" indica una referencia a una elemento html con 
+		el parámetro id="prefacio", automáticamente se busca está referencia
+		y se agrega el título correspondiente y la página donde se encuentra -->
+			
+		<div class="toc_link" href="#prefacio"></div>
+		<div class="toc_link" href="#capitulo_1"></div>
+		<div class="toc_link" href="#capitulo_2"></div>
+		<div class="toc_link" href="#capitulo_3"></div>
+		<div class="toc_link" href="#capitulo_4"></div>
+		<div class="toc_link" href="#capitulo_5"></div>
+		<div class="toc_link" href="#capitulo_6"></div>
+		<div class="toc_link" href="#capitulo_7"></div>
+		<div class="toc_link" href="#capitulo_8"></div>
+		
+	</div>
+
+	<!-- Pag 4  -->
+	<div class="page" num-type-arabic="true">
+		<h1 id="prefacio">Prefacio</h1>
+		<p>En el mundo del trading, la gestión del riesgo no es una opción, sino un pilar fundamental para la supervivencia y el éxito a largo plazo. Este libro se adentra en los intrincados mecanismos que protegen el capital y definen la resiliencia de un trader frente a la volatilidad inherente de los mercados financieros. Nuestro propósito es desglosar el concepto de riesgo, no como algo a evitar por completo, sino como una variable a gestionar activamente, transformando la incertidumbre en una estrategia controlada.</p>
+		<p>A lo largo de estas páginas, exploraremos las múltiples facetas del riesgo en el trading, desde el <strong>riesgo de mercado</strong>, influenciado por factores económicos y geopolíticos incontrolables, hasta el <strong>riesgo del operador</strong>, enteramente bajo tu dominio. Nos detendremos en la importancia crítica de definir cuánto capital arriesgar en cada operación, un cálculo que va más allá de la simple intuición y se cimienta en principios matemáticos para asegurar la viabilidad de tu cuenta. Se enfatiza que la cantidad arriesgada en cada operación no es una decisión arbitraria, sino un componente esencial para evitar la aniquilación de capital en rachas de pérdidas, algo estadísticamente inevitable.</p>
+		<p style="text-align-last: justify;">El libro te guiará a través de herramientas y técnicas probadas, como el <strong>stop loss</strong>, no solo como un punto de salida, sino como la invalidación de una tesis de inversión, y el <strong>tamaño de la posición</strong>, cuya correcta determinación es la clave para mantener el control de la exposición. Profundizaremos en la <strong>relación riesgo/beneficio</strong> y la <strong>expectativa matemática</strong>, herramientas que transforman las decisiones de trading de especulativas a calculadas, permitiendo evaluar la rentabilidad esperada de cualquier estrategia. Asimismo, se abordarán conceptos como el <strong>apalancamiento y el margen</strong>, desmitificando su</p>
+		
+	</div>
+
+	<!-- Pag 5 -->
+	<div class="page">
+		<p> funcionamiento y los riesgos asociados, y la <strong>diversificación y correlación</strong>, esenciales para una gestión de riesgo agregada eficaz.</p><p>Finalmente, abordaremos el <strong>drawdown</strong> y la <strong>recuperación</strong>, no como eventualidades negativas, sino como aspectos planificados dentro de una estrategia integral. Verás cómo establecer límites claros y mecanismos de parada puede salvaguardar tu capital, incluso en las condiciones más adversas. Es importante que sepas que tanto los textos como las imágenes que acompañan a esta obra han sido generados con la asistencia de inteligencia artificial, lo que nos ha permitido explorar y presentar estos complejos temas de manera exhaustiva y visualmente detallada.</p><p>Te invitamos a embarcarte en este recorrido por la gestión del riesgo en el trading. Este libro no busca ofrecer atajos ni promesas de ganancias rápidas, sino proporcionar un marco sólido y disciplinado para operar en los mercados financieros. Al comprender y aplicar los principios aquí expuestos, estarás mejor equipado para proteger tu capital, gestionar tus emociones y, en última instancia, aumentar tus probabilidades de éxito en el desafiante pero gratificante mundo del trading.</p></div>
+
+	<!-- Pag 6 -->
+	<div class="page">
+		<h1 id="capitulo_1">¿Qué es el riesgo en el trading?</h1><figure class="flotai" data-capitulo="1">
+        <br><img loading="lazy" class="image_expand" onclick="openImage(this)" src="images/imagen_11.png" alt="A 2D cartoon illustration for a book chapter titled What is Risk in Trading?. A recurring cartoon man, with wide, worried eyes and furrowed brows, is actively pointing with both index fingers at two separate, descending red stock market graphs on a transparent screen floating in front of him. He is mid-explanation, with his mouth open as if speaking. His body is angled slightly towards the viewer, with a clear caution expression. The camera angle is low, looking up at the man and the graphs, emphasizing the precariousness of the falling lines. Spanish words Riesgo and Pérdida are visible on the graphs. White background, flat colors, clean linework. (textos en español). REQUIRED ART STYLE: cartoon. Keep this exact visual style throughout the image. Include the character from the provided reference image as the same recurring character, preserving facial features, clothing, colors, proportions and identity, but NOT its pose: create a new, creative composition with a different gesture, hand positions, body posture, facial expression and camera angle that fit this specific scene. The character must be clearly visible in the scene." style="border-radius:15px;cursor:pointer;width:100%;">
+        <figcaption>¿Qué es el riesgo en el trading?</figcaption>
+        </figure>
+		<p>El <strong>riesgo en el trading</strong> se refiere a la posibilidad de que las decisiones de inversión no produzcan el resultado esperado, lo que podría derivar en pérdidas financieras. No se trata de evitar las pérdidas por completo, ya que estas son un coste inherente a la participación en los mercados financieros, sino de <strong>controlar las pérdidas potenciales</strong> para que se mantengan dentro de límites asumibles tanto a nivel financiero como psicológico (<a target="_blank" href="https://pipcy.com/">Pipcy.com</a>). En esencia, es la respuesta continua a la pregunta: "¿Qué podría salir mal aquí y cómo he limitado el daño?" (<a target="_blank" href="https://pipcy.com/">Pipcy.com</a>).</p>
+		<p>Los componentes principales del riesgo en el trading se pueden categorizar en dos grandes grupos: el <strong>riesgo de mercado</strong> y el <strong>riesgo del operador</strong>. El primero, también conocido como riesgo sistémico, abarca fuerzas incontrolables como las fluctuaciones de precios, los anuncios de datos económicos o los eventos geopolíticos que afectan a todos los participantes del mercado (<a target="_blank" href="https://capital.com/es-int">capital.com</a>, <a target="_blank" href="https://pepperstone.com/es-co">pepperstone.com</a>). El segundo, en cambio, es totalmente controlable y se relaciona con las decisiones y acciones del propio trader, incluyendo el tamaño de sus posiciones, el uso de stops, el apalancamiento y la disciplina emocional (<a target="_blank" href="https://pipcy.com/">Pipcy.com</a>).</p>
+		
+	</div>
+	
+	<!-- Pag 7 -->	
+	<div class="page">
+		<p>El principio fundamental de la gestión del riesgo es reconocer que no se puede controlar el mercado, pero sí <strong>controlar la exposición a él</strong> [pipcy.com]. Esto implica cuantificar la pérdida potencial antes de entrar en una operación y asegurarse de que sea asumible. La gestión del riesgo opera en varios niveles: la operación individual (cuánto se puede perder en una posición específica), la cartera (cuánto pueden perder todas las posiciones abiertas en conjunto) y la cuenta en su totalidad (el "drawdown" máximo aceptable antes de reevaluar la estrategia).</p>
+		<p>Los procesos internos de la gestión del riesgo implican la implementación de <strong>herramientas y técnicas específicas</strong> antes y durante la operativa. Entre las más destacadas se encuentran el <strong>dimensionamiento de la posición</strong>, que determina cuántas unidades de un activo comprar o vender basándose en el capital en riesgo y la distancia al stop-loss; las <strong>órdenes stop-loss</strong>, que establecen un precio predeterminado al que se cerrará una operación si la idea inicial resulta errónea; la <strong>diversificación</strong> para distribuir la exposición entre activos con comportamientos diferentes; y el establecimiento de <strong>límites de pérdida</strong> diarios o semanales para evitar que una mala racha se convierta en un desastre catastrófico (<a target="_blank" href="https://capital.com/es-int">capital.com</a>).</p>
+		<p style="text-align-last: justify;">Las aplicaciones prácticas de la gestión del riesgo son vastas y se extienden a todas las clases de activos. Por ejemplo, en el trading de divisas, un trader podría decidir arriesgar solo el 1% de su cuenta en una operación individual. Si su cuenta tiene $\$10,000$ y su stop-loss está a 50 pips de distancia, el tamaño de su posición se calcularía para que una pérdida de 50 pips no supere los $\$100$ (1% de $\$10,000$). Este cálculo asegura que, incluso en una racha de pérdidas, el impacto en la cuenta sea manejable. Un trader que arriesga el 1% por operación puede perder diez seguidas y conservar aproximadamente el 90% de su cuenta, mientras que uno que arriesga el 10% por operación vería</p>
+		
+	</div>
+	
+	<!-- Pag 8 -->		
+	<div class="page">
+		<p> su cuenta reducida a aproximadamente el 35% en el mismo escenario.</p>
+		<p class="caja1" style="font-size: 22px">Los beneficios de una gestión de riesgo eficaz son significativos, permitiendo a los operadores <strong>sobrevivir en el mercado a largo plazo</strong>. Al limitar las pérdidas, se preserva el capital, lo que es crucial para poder seguir operando y aprovechar oportunidades futuras.</p>
+		<p>Además, una gestión de riesgo disciplinada reduce el estrés y la carga psicológica, permitiendo tomar decisiones más racionales y menos impulsivas. El desafío principal reside en la disciplina para adherirse a las reglas establecidas, especialmente en momentos de estrés o ante pérdidas inesperadas.</p>
+		<p class="caja2"  style="font-size: 22px">La tentación de ampliar stops, eliminar pérdidas o aumentar el tamaño de la posición después de una operación perdedora son limitaciones psicológicas comunes que deben ser superadas (<a target="_blank" href="https://pipcy.com/">Pipcy.com</a>).</p>
+		
+	</div>
+	
+	<!-- Pag 9 -->	
+	<div class="page image_expand pagina-imagen-generada" onclick="openImage(this.dataset.imageUrl)" data-image-url="images/fondo_pagina_1.png" style="background-image: url(&quot;images/fondo_pagina_1.png&quot;); background-size: 640px 803.137px; background-position: 0px 10.9314px; background-repeat: no-repeat;"></div>
+	
+	<!-- pag 10 -->
+	<div class="page">
+		<div class="interactive" poster="posters/p10.png" width="540" height="695" src="interactivos/mapa_riesgos.html"></div>
+		<div style="color: var(--h1-color); text-align: center; margin-top:-10px">Haz clic en la esquina superior derecha, para abrir el simulador en una pantalla grande.</div>
+	
+	</div>
+	
+	<!-- Pag 11 -->	
+	<div class="page">
+		<h1 id="capitulo_2">¿Cuánto arriesgar en cada operación?</h1>
+		<figure class="flotai" data-capitulo="2">
+        <br><img loading="lazy" class="image_expand" onclick="openImage(this)" src="images/imagen_12.png" alt="A young South Asian woman, dressed in a bright yellow and black outfit, stands atop a vibrant, stylized price chart line. She holds a golden telescope in one hand, peering through it with a determined, focused expression. With her other hand, she points energetically towards a small, stylized diagram to her left, illustrating a risk-to-reward ratio of 1:3 with Spanish labels. The camera angle is low, looking up at her, emphasizing her confident stance against the backdrop of fluctuating market data rendered in a playful cartoon style. (textos en español). REQUIRED ART STYLE: cartoon. Keep this exact visual style throughout the image. Include the character from the provided reference image as the same recurring character, preserving facial features, clothing, colors, proportions and identity, but NOT its pose: create a new, creative composition with a different gesture, hand positions, body posture, facial expression and camera angle that fit this specific scene. The character must be clearly visible in the scene." style="border-radius:15px;cursor:pointer;width:100%;">
+        <figcaption>¿Cuánto arriesgar en cada operación?</figcaption></figure>
+		<p>El interrogante fundamental en la gestión del riesgo para cualquier trader es determinar cuánto capital arriesgar en cada operación individual. Esto no es una decisión arbitraria, sino un pilar para la supervivencia y el crecimiento de una cuenta de trading. En esencia, el <strong>riesgo por operación</strong> se define como el porcentaje del capital total que un trader está dispuesto a perder en una única transacción (<a target="_blank" href="https://www.enbolsa.net/">enbolsa.net</a>). Establecer este límite de forma consciente y disciplinada es crucial para evitar la aniquilación de la cuenta en una racha de operaciones perdedoras.</p>
+		<p style="text-align-last: justify;">Los componentes principales para definir este riesgo giran en torno a dos conceptos: el <strong>porcentaje del capital a arriesgar</strong> y la <strong>distancia del stop-loss</strong>. La regla general más extendida y recomendada es la del <strong>1% al 2% del saldo de la cuenta</strong> por operación (<a target="_blank" href="https://www.enbolsa.net/">enbolsa.net</a>). Por ejemplo, en una cuenta de $\$10.000$, arriesgar el 1% implica tener un límite de pérdida de $\$100$ por operación. Esta aproximación protege al trader, ya que incluso con diez pérdidas consecutivas, el capital restante sería de aproximadamente $\$9.040$, una suma considerablemente recuperable (<a target="_blank" href="https://emergeprofit.com/">EmergeProfit</a>). Sin embargo, esta regla debe adaptarse en cuentas de evaluación o fondeo, donde los límites de drawdown</p>
+		
+	</div>
+	
+	<!-- Pag 12 -->		
+	<div class="page">
+		<p> máximo (pérdida máxima permitida) son más estrictos, pudiendo requerir que el riesgo por operación sea un porcentaje menor del límite diario o del drawdown máximo total (<a target="_blank" href="https://emergeprofit.com/">EmergeProfit</a>).</p>
+		<p>El principio de funcionamiento se basa en la protección del capital. Al limitar la pérdida de cada operación a un pequeño porcentaje del total, se crea un colchón que permite al trader recuperarse de las inevitablemente malas operaciones. La fórmula básica para calcular el tamaño de la posición, que es la cantidad de activo a operar, se deriva de este presupuesto de riesgo. Se calcula dividiendo el <strong>riesgo en dinero</strong> (capital de la cuenta multiplicado por el porcentaje de riesgo elegido) entre la <strong>distancia al stop-loss</strong> en valor absoluto (<a target="_blank" href="https://tradingvital.com/">TradingVital</a>).</p>
+		$$\text{Tamaño de la Posición} = \frac{\text{Riesgo en Dinero}}{\text{Distancia al Stop-loss}}$$
+		<p>Donde:</p>
+		$$\text{Riesgo en Dinero} = \text{Capital de la Cuenta} \times \text{Porcentaje de Riesgo}$$
+		<p>y la distancia al stop-loss se mide en la unidad del activo negociado. Por ejemplo, si tu capital es de $\$10.000$, el riesgo es del 1% ($\$100$), y tu stop-loss está a $\$10$ del precio de entrada por acción, el tamaño de la posición sería de $\$100 / \$10 = 10$ acciones.</p>
+		<p>Los procesos internos para aplicar esto implican, primero, tener un <strong>presupuesto de riesgo</strong> definido, ya sea un porcentaje fijo o una cantidad monetaria fija por operación (<a target="_blank" href="https://www.bybit.com/es-ES/">BYBIT</a>). Segundo, es fundamental determinar el <strong>punto de invalidación</strong> de la operación (el precio donde se colocará el stop-loss) antes de entrar. Este nivel debe basarse en la lógica del mercado, no en la conveniencia de la pérdida deseada. </p>
+		
+	</div>
+	
+	<!-- Pag 13 -->	
+	<div class="page">
+		<p>Finalmente, se calcula la pérdida potencial por unidad y se divide el presupuesto de riesgo por esta pérdida para obtener el tamaño de la posición. Es vital <strong>redondear hacia abajo</strong> el tamaño de la posición para asegurar que no se exceda el presupuesto de riesgo planeado, especialmente al considerar costes adicionales como comisiones y deslizamientos</p>
+		<p>Las aplicaciones prácticas son directas: cada operación debe tener un stop-loss predefinido, y a partir de ahí, se calcula el tamaño de la posición que, si se activa el stop, resultará en la pérdida porcentual preestablecida. Por ejemplo, si un trader decide arriesgar el 0.5% de su cuenta de $\$20.000$ (lo que equivale a $\$100$), y el stop-loss para una operación de compra de acciones se sitúa $\$5$ por debajo del precio de entrada, entonces el tamaño de la posición será $\$100 / \$5 = 20$ acciones. El beneficio de esta metodología radica en que la <strong>pérdida monetaria será la misma</strong> independientemente del precio de entrada o de la volatilidad del activo, siempre y cuando la distancia al stop-loss se mantenga constante en términos de precio. Esto proporciona consistencia y control.</p>
+		<p>Los beneficios de una gestión de riesgo estricta en cuanto al tamaño de la posición incluyen la <strong>preservación del capital</strong>, la <strong>reducción del estrés emocional</strong> (al saber que ninguna operación puede devastar la cuenta) y la <strong>capacidad de recuperarse</strong> de las pérdidas. Permite al trader seguir operando y aprovechando oportunidades incluso después de una racha de pérdidas. Sin embargo, un desafío importante es la <strong>tentación de no respetar el stop-loss</strong> o de aumentar el tamaño de la posición para "recuperar" pérdidas rápidamente, lo cual es una estrategia peligrosa. Además, la inclusión de costos como comisiones y deslizamientos puede hacer que la pérdida real sea mayor de lo calculado si no se tiene en cuenta en el dimensionamiento de la posición.</p>
+		
+	</div>
+	
+	<!-- Pag 14 -->		
+	<div class="page image_expand pagina-imagen-generada" onclick="openImage(this.dataset.imageUrl)" data-image-url="images/fondo_pagina_2.png" style="background-image: url(&quot;images/fondo_pagina_2.png&quot;); background-size: 640px 803.137px; background-position: 0px 10.9314px; background-repeat: no-repeat;" num="">
+	
+	</div>
+	
+	<!-- pag 15 -->
+	<div class="page">
+		<div class="interactive" poster="posters/p15.png" width="540" height="720" src="interactivos/simulador_ruina.html"></div>
+			
+	</div>	
+
+	<!-- pag 16 -->	
+	<div class="page">
+		<h1 id="capitulo_3">El stop loss: dónde salir cuando me <br>equivoco</h1>
+		<figure class="flotai" data-capitulo="3">
+        <br><img loading="lazy" class="image_expand" onclick="openImage(this)" src="images/imagen_13.png" alt="Cartoon style, a young trader character with wide, slightly panicked eyes, wearing a graduation cap tilted precariously, is on his knees. He is pointing with one hand at a rapidly descending red bar graph on a laptop screen placed on the floor before him. The other hand is raised defensively, palm outward, as if trying to stop the fall. The laptop screen displays the Spanish words STOP LOSS clearly visible. Camera angle is low, looking up at the character and the chart. (textos en español). REQUIRED ART STYLE: cartoon. Keep this exact visual style throughout the image. Include the character from the provided reference image as the same recurring character, preserving facial features, clothing, colors, proportions and identity, but NOT its pose: create a new, creative composition with a different gesture, hand positions, body posture, facial expression and camera angle that fit this specific scene. The character must be clearly visible in the scene." style="border-radius:15px;cursor:pointer;width:100%;">
+        <figcaption>El stop loss: dónde salir cuando me equivoco</figcaption></figure>
+		<p>El stop loss es una herramienta fundamental en la gestión del riesgo en el trading, diseñada para limitar las pérdidas potenciales en una operación. Su concepto principal radica en ser una orden preestablecida que se activa automáticamente cuando el precio de un activo alcanza un nivel determinado, inferior al precio de entrada para una posición larga, o superior para una posición corta. Al ejecutarse, esta orden cierra la posición, salvaguardando así una parte del capital y evitando pérdidas mayores de las previstas. Es crucial entender que un stop loss no es un punto de salida arbitrario, sino el precio al cual la lógica o la tesis de inversión original deja de ser válida.</p>
+		<p style="text-align-last: justify;">Los componentes principales para establecer un stop loss efectivo son tres: el <strong>nivel de invalidación</strong>, la <strong>distancia</strong> y el <strong>tamaño de la posición</strong>. El nivel de invalidación es el precio específico que, al ser alcanzado, indica que la operación ya no es favorable según el análisis inicial. La distancia se refiere a cuánto se separa este nivel del precio de entrada, y debe ser determinada por factores como la <strong>estructura del mercado</strong> (niveles de soporte y resistencia), la <strong>volatilidad</strong> (medida por</p>
+		
+	</div>
+	
+	<!-- pag 17 -->	
+	<div class="page">
+		<p> indicadores como el <i>Average True Range</i> o ATR) y el <strong>coste de la operación</strong> (spread).  Finalmente, el tamaño de la posición se calcula para asegurar que la pérdida monetaria total, si el stop loss se activa, se mantenga dentro de los límites de riesgo predefinidos por el trader, usualmente un porcentaje pequeño del capital total de la cuenta.</p>
+		<p>El principio de funcionamiento de un stop loss se basa en la <strong>anticipación y limitación de pérdidas</strong>. En lugar de esperar a que una operación se mueva significativamente en contra, el trader define de antemano el punto en el que admitirá un error y saldrá de la posición. Este nivel se determina analizando el gráfico en busca de <strong>niveles clave de soporte o resistencia</strong>, o <strong>máximos y mínimos de swing</strong> que, si son superados, invalidarían la tesis de la operación. Por ejemplo, si se compra un activo en un nivel de soporte, el stop loss se colocaría por debajo de dicho soporte, reconociendo que su quiebre invalidaría la razón de la compra. La volatilidad es otro factor crucial; un stop loss debe ser lo suficientemente amplio para evitar ser activado por el "ruido" normal del mercado, pero no tanto como para comprometer una parte excesiva del capital.</p>
+		<p>Los procesos internos para aplicar un stop loss implican un análisis previo a la entrada en la operación. Primero, se debe definir el <strong>riesgo máximo por operación</strong>, comúnmente entre el 1% y el 2% del capital total. Luego, se identifica el nivel técnico que invalida la operación (el punto de stop). Con estos dos datos, se calcula el <strong>tamaño de la posición</strong> utilizando la fórmula:</p>
+		$$\small{\text{Tamaño de la Posición} = \frac{\text{Riesgo Máximo de Efectivo}}{\text{Distancia del Stop} \times \text{Valor por Pip o Punto}}}$$
+		<p style="text-align-last: justify;">Donde el Riesgo Máximo de Efectivo es el monto monetario definido en el primer paso, y la Distancia del Stop se mide en pips o puntos. Si el cálculo resulta en un tamaño de posición que, al activarse el stop,</p>
+		
+	</div>
+	
+	<!-- pag 18 -->		
+	<div class="page">
+		<p> excede el riesgo máximo permitido, entonces esa operación específica no es viable con ese stop loss, y se debe buscar otro setup o ajustar la distancia (si es lógicamente posible sin comprometer la validez de la operación).</p>
+		<p>Las aplicaciones prácticas del stop loss son diversas y se adaptan a distintos estilos de trading. Los <strong>stops basados en estructura</strong> son ideales para principiantes, colocándolos justo por debajo de un soporte (en posiciones largas) o por encima de una resistencia (en posiciones cortas), o detrás de mínimos/máximos de swing significativos. Los <strong>stops basados en volatilidad</strong> utilizan indicadores como el ATR para determinar una distancia que se ajuste al movimiento típico del activo; un stop a 1.5 o 2 veces el valor del ATR reciente es un punto de partida común. También existen <strong>stops basados en tiempo</strong>, donde se sale de la operación si no progresa favorablemente en un periodo definido, útiles en el trading intradía. Es fundamental recordar que un stop loss debe ajustarse a la <strong>tesis de la operación</strong>, al <strong>ruido normal del mercado</strong> y al <strong>riesgo máximo por operación</strong>.</p>
+		<p>Los beneficios de utilizar un stop loss son numerosos. Proporciona <strong>disciplina y control emocional</strong>, al establecer límites claros para las pérdidas y evitar decisiones impulsivas basadas en el miedo o la esperanza. <strong>Protege el capital</strong>, que es el activo más valioso de un trader, permitiendo que la cuenta sobreviva a operaciones perdedoras. Además, un stop loss bien definido puede <strong>mejorar la calidad de las operaciones</strong>, ya que obliga al trader a buscar configuraciones con una relación riesgo-recompensa favorable. Al invertir el proceso de cálculo (del riesgo al tamaño de la posición, en lugar del tamaño de la posición al riesgo), se asegura que cada operación esté alineada con la estrategia de gestión de riesgo.</p>
+		<p style="text-align-last: justify;">Sin embargo, el stop loss también presenta desafíos y limitaciones. Una de las principales limitaciones es que <strong>no garantiza un precio de</strong></p>
+		
+	</div>
+	
+	<!-- pag 19 -->		
+	<div class="page">
+		<p><strong> ejecución específico</strong>, especialmente en mercados con baja liquidez o durante eventos de alta volatilidad. El precio de ejecución real podría ser peor que el nivel del stop loss debido a los <strong>gaps</strong> (saltos en el precio) o a la rápida velocidad a la que se mueven los mercados. Además, colocar un stop loss demasiado ajustado puede resultar en ser <strong>"barrido" por el ruido del mercado</strong>, activando la orden prematuramente y perdiendo una operación que, de otro modo, habría sido ganadora. La elección del método de stop y su ajuste a las condiciones del mercado y al setup específico requiere práctica y experiencia.</p>
+		<p>Consideremos un caso real. Un trader decide comprar acciones de la empresa "XYZ" a $\$50$ por acción, basándose en que el precio ha rebotado en un nivel de soporte clave en $\$48$. Su tesis es que el precio subirá desde este nivel. Define su riesgo máximo por operación en $\$100$. Si el soporte en $\$48$ falla, su tesis se invalida. El stop loss se colocaría por debajo de este soporte, digamos a $\$47.50$. La distancia del stop sería de $\$0.50$ por acción ($\$48 - \$47.50$). Usando la fórmula de tamaño de posición:</p>
+		$$\begin{split}
+		\text{Tamaño de la Posición} = &\frac{\$100}{0.50 \text{ USD/acción} \times 1 \text{ (para 1 acción)}}\\
+		& = 200 \text{ acciones}
+		\end{split}
+		$$
+		<p>Si el precio cae a $\$47.50$, la pérdida sería de 200 acciones $\$0.50/\text{acción} = \$100$, cumpliendo así con el riesgo máximo predefinido. Si el mercado experimenta un gap a la baja y las acciones abren a $\$47$, la pérdida real sería mayor ($\$300$), ilustrando la limitación de los gaps.</p>
+		
+	</div>
+	
+	<!-- pag 20 -->		
+	<div class="page image_expand pagina-imagen-generada" onclick="openImage(this.dataset.imageUrl)" data-image-url="images/fondo_pagina_3.png" style="background-image: url(&quot;images/fondo_pagina_3.png&quot;); background-size: 640px 803.137px; background-position: 0px 10.9314px; background-repeat: no-repeat;" num="">
+	
+	</div>
+	
+	<!-- pag 21 -->
+	<div class="page">
+		<div class="interactive" poster="posters/p21.png" width="540" height="720" src="interactivos/colocador_stops.html"></div>
+			
+	</div>
+	
+	<!-- pag 22 -->
+	<div class="page">
+		<h1 id="capitulo_4">Tamaño de la posición</h1>
+		<figure class="flotai" data-capitulo="4">
+        <br><img loading="lazy" class="image_expand" onclick="openImage(this)" src="images/imagen_14.png" alt="A 2D cartoon, flat colors, no shadows, white background, a cartoon man with a serious but approachable expression, standing next to a wall of stacked boxes of varying sizes, clearly labeled Riesgo Bajo, Riesgo Medio, and Riesgo Alto. He is holding a small, neatly organized box labeled Posición Pequeña in his left hand and gesturing with his right hand towards the larger Riesgo Alto boxes, as if explaining the concept. The camera is a medium shot, slightly angled from below, emphasizing the man and the visual metaphor of the stacked boxes. Educational YouTube explainer cartoon style. Spanish labels only. (textos en español). REQUIRED ART STYLE: cartoon. Keep this exact visual style throughout the image. Include the character from the provided reference image as the same recurring character, preserving facial features, clothing, colors, proportions and identity, but NOT its pose: create a new, creative composition with a different gesture, hand positions, body posture, facial expression and camera angle that fit this specific scene. The character must be clearly visible in the scene." style="border-radius:15px;cursor:pointer;width:100%;">
+        <figcaption>Tamaño de la posición</figcaption></figure>
+		<p>El tamaño de la posición es un componente crucial de la gestión del riesgo en el trading, ya que determina la cantidad de capital que se arriesga en una operación individual. En esencia, se trata de calcular cuántas unidades de un activo comprar o vender para que, si el precio alcanza nuestro nivel de Stop Loss, la pérdida no supere un porcentaje predeterminado de nuestra cuenta. No se trata de cuánto se quiere ganar, sino de cuánto se está dispuesto a perder. Esto asegura que una racha de operaciones perdedoras no aniquile nuestro capital, permitiendo así la supervivencia a largo plazo en los mercados.</p>
+		<p style="text-align-last: justify;">Para comprender el tamaño de la posición, debemos considerar sus componentes principales: el <strong>capital de la cuenta</strong>, el <strong>porcentaje de riesgo por operación</strong> y la <strong>distancia al Stop Loss</strong>. El capital de la cuenta es el total de fondos disponibles para operar. El porcentaje de riesgo es la porción de ese capital que estamos dispuestos a arriesgar en una sola operación; una convención común es entre el 0.5% y el 2%. Finalmente, la distancia al Stop Loss se refiere a la diferencia de precio entre nuestro punto de entrada y el nivel donde nuestra idea de trading deja de ser válida. La correcta definición del Stop Loss es</p>
+		
+	</div>
+	
+	<!-- pag 23 -->	
+	<div class="page">
+		<p> fundamental, ya que marca el punto de invalidación de la operación, y no debe modificarse para acomodar un tamaño de posición deseado.</p>
+		<p>El principio de funcionamiento se basa en una simple división: el dinero que estamos dispuestos a arriesgar se divide por la pérdida potencial por unidad de tamaño. La fórmula general para calcular el tamaño de la posición es:</p>
+		<div style="color: var(--h1-color)">
+		$\text{Tamaño de posición}$<br><br>
+		$$=\small{\frac{\text{Dinero en riesgo}}{\text{Distancia al Stop Loss} \times \text{Valor de la distancia por unidad de tamaño}}}$$</div>
+		<p>Donde "Dinero en riesgo" es el capital de la cuenta multiplicado por el porcentaje de riesgo (ej: $\$10,000 \times 0.01 = \$100$). La "Distancia al Stop Loss" se mide en pips, dólares, puntos, etc., dependiendo del activo. El "Valor de la distancia por unidad de tamaño" es el valor monetario de esa distancia para una unidad del activo (por ejemplo, el valor de un pip en Forex, el valor de un dólar de movimiento en acciones o criptomonedas). Es vital conocer el tamaño del contrato o lote de tu bróker para este cálculo.</p>
+		<p>Los procesos internos implican una secuencia lógica. Primero, se establece el <strong>dinero en riesgo</strong> basándose en el capital total y el porcentaje de riesgo elegido, por ejemplo, arriesgar $\$100$ en una cuenta de $\$10,000$. Segundo, se coloca el <strong>Stop Loss</strong> en un nivel donde la lógica de la operación queda invalidada. Tercero, se mide la <strong>distancia del Stop Loss</strong> desde el punto de entrada. Cuarto, se determina el <strong>valor monetario de esa distancia por unidad de tamaño</strong> en el mercado específico, considerando el tamaño del lote o contrato y la divisa de la cuenta. Finalmente, se divide el dinero en riesgo entre el valor monetario de la distancia por unidad, y el resultado se redondea a la baja para ajustarse a los múltiplos mínimos de operación permitidos por el bróker.</p>
+		
+	</div>
+	
+	<!-- pag 24 -->		
+	<div class="page">
+		<p>En la práctica, las aplicaciones del tamaño de la posición son diversas. En Forex, por ejemplo, si arriesgamos $\$100$ y nuestro Stop Loss está a 25 pips en EURUSD (con un valor de $\$10$ por pip por lote estándar), el cálculo sería: $\$100 / (25 \text{ pips} \times \$10/\text{pip}) = 0.4$ lotes. En el caso del oro (XAUUSD), si arriesgamos $\$100$ y nuestro Stop Loss está a $\$8$ del precio de entrada, y el tamaño del contrato es de 100 onzas (con un valor de $\$100$ por dólar de movimiento), el cálculo sería:$\$100 / (8 \times \$100) = 0.125$ lotes, redondeado a 0.12 lotes para no exceder el riesgo. Estos cálculos previenen pérdidas catastróficas y permiten una progresión constante.</p>
+		<p class="caja1" style="font-size: 20px">Los beneficios de una correcta gestión del tamaño de la posición son significativos. Permite <strong>controlar la exposición al riesgo</strong> en cada operación, asegurando que ninguna operación individual pueda comprometer seriamente el capital. Ayuda a mantener la <strong>disciplina</strong>, ya que las decisiones se basan en reglas preestablecidas en lugar de emociones. Además, facilita la <strong>recuperación de pérdidas</strong>, ya que al arriesgar un pequeño porcentaje, se minimiza el impacto de las rachas negativas. Un riesgo del 1% por operación, por ejemplo, significa que se necesitarían muchas más operaciones perdedoras consecutivas para agotar el capital en comparación con arriesgar un 5% o 10%.</p>		
+		
+	</div>
+	
+	<!-- pag 25 -->		
+	<div class="page">
+		<p>No obstante, existen desafíos y limitaciones.</p>
+		<p class="caja2" style="font-size: 19px">El <strong>coste de las comisiones y el spread</strong> pueden afectar la pérdida real, por lo que es prudente incluirlos en el cálculo del dinero en riesgo. El <strong>deslizamiento</strong> y los <strong>gaps</strong> en los precios pueden hacer que un Stop Loss se ejecute a un precio peor del esperado, incrementando la pérdida real más allá de lo calculado. Además, el <strong>apalancamiento</strong>, si bien no cambia el tamaño de la posición calculado, puede tentar a los traders a abrir posiciones más grandes de lo que su estrategia de tamaño de posición permite, aumentando desproporcionadamente el riesgo. La <strong>correlación entre activos</strong> también es un factor; operar varios activos correlacionados puede equivaler a una única posición sobredimensionada.</p>
+		<p>Consideremos un trader con una cuenta de $\$20,000$ que decide arriesgar el 1% por operación ($\$200$). Si este trader identifica una operación en BTCUSD con un Stop Loss a $\$1,000$ de distancia, y el valor por unidad de tamaño (1 BTC) es de $\$1,000$ por cada $\$1,000$ de movimiento, el tamaño de la posición sería:$\$200 / (\$1,000 \times \$1,000/\text{BTC}) = 0.2$ BTC. Si este mismo trader tuviera una idea de trading con un Stop Loss más ajustado, digamos a $\$200$ de distancia, el tamaño de la posición para el mismo riesgo sería:$\$200 / (\$200 \times \$1,000/\text{BTC}) = 1$ BTC. Esto ilustra cómo la distancia del Stop Loss ajusta el tamaño de la posición, asegurando que el riesgo monetario permanezca constante.</p>
+	
+	</div>
+	
+	<!-- pag 26 -->		
+	<div class="page image_expand pagina-imagen-generada" onclick="openImage(this.dataset.imageUrl)" data-image-url="images/fondo_pagina_4.png" style="background-image: url(&quot;images/fondo_pagina_4.png&quot;); background-size: 640px 803.137px; background-position: 0px 10.9314px; background-repeat: no-repeat;">
+	
+	</div>
+	
+	<!-- pag 27 -->
+	<div class="page">
+		<div class="interactive" poster="posters/p27.png" width="540" height="720" src="interactivos/calculadora_posicion.html"></div>
+			
+	</div>
+
+	<!-- pag 28 -->		
+	<div class="page">
+		<h1 id="capitulo_5">Relación riesgo/beneficio y expectativa <br>matemática</h1>
+		<figure class="flotai" data-capitulo="5">
+        <br><img loading="lazy" class="image_expand" onclick="openImage(this)" src="images/imagen_15.png" alt="2D cartoon style, clean linework, flat colors, no shadows, white background: A cartoon man with wide, determined eyes and a slight frown stands on a precarious tightrope labeled Riesgo (Risk). He is using his hands to balance a large, golden bag labeled Beneficio (Reward) on his outstretched palm, while with his other hand, he points down to a chalkboard displaying the formula for Expected Value (EV). The camera is low-angle, looking up at the man, emphasizing the height and danger of his position. Educational YouTube explainer cartoon style. (textos en español). REQUIRED ART STYLE: cartoon. Keep this exact visual style throughout the image. Include the character from the provided reference image as the same recurring character, preserving facial features, clothing, colors, proportions and identity, but NOT its pose: create a new, creative composition with a different gesture, hand positions, body posture, facial expression and camera angle that fit this specific scene. The character must be clearly visible in the scene." style="border-radius:15px;cursor:pointer;width:100%;">
+        <figcaption>Relación riesgo/beneficio y expectativa matemática</figcaption></figure>
+		<p style="text-align-last: justify;">En el trading, comprender la relación riesgo/beneficio y la expectativa matemática es crucial para desarrollar una estrategia rentable y sostenible. La <strong>relación riesgo/beneficio (RR)</strong> compara la ganancia potencial de una operación con la pérdida potencial. Se define como el ratio entre la ganancia media de las operaciones ganadoras ($Z$) y la pérdida media de las operaciones perdedoras ($S$), ambas expresadas en la misma unidad, como la "unidad de riesgo" ($R$) o la moneda de la cuenta. Por ejemplo, una relación de 1:2 significa que, en promedio, por cada unidad de riesgo asumida, se espera obtener dos unidades de beneficio. Esta relación se suele expresar como $RR = Z/S$, donde un valor mayor a 1 indica que la ganancia media es superior a la pérdida media. Es importante notar la convención utilizada: en algunos materiales, se expresa como "riesgo:recompensa" (ej: 1:2), mientras que en otros se invierte el orden.</p>
+		<p style="text-align: center; color: var(--h1-color)"><b>En este contexto, adoptamos la convención donde la relación riesgo/beneficio es $RR = Z/S$.</b></p>
+		
+		</div>
+
+	<!-- pag 29 -->		
+	<div class="page">		
+		<p>Los <strong>componentes principales</strong> para calcular la expectativa matemática son la relación riesgo/beneficio y la tasa de acierto. La <strong>tasa de acierto ($p$)</strong> representa la proporción de operaciones que resultan ganadoras sobre el total de operaciones cerradas. Se calcula como el número de operaciones ganadoras dividido por el número total de operaciones. Es fundamental distinguir entre una tasa de acierto bruta y una neta, considerando si se incluyen o excluyen los costes de transacción. Para operar, se deben definir tres precios clave antes de entrar en una operación: el precio de <strong>entrada</strong>, el precio de <strong>stop-loss</strong> (la salida protectora si la operación va en contra) y el <strong>objetivo</strong> de beneficios. La unidad de riesgo ($R$) se define como el importe que se perdería si el precio alcanza el stop-loss.</p>
+		<p>El <strong>principio de funcionamiento</strong> de la gestión del riesgo se basa en que ninguna estrategia de trading tiene una tasa de acierto del 100%. Por lo tanto, es indispensable que las ganancias obtenidas de las operaciones ganadoras superen las pérdidas de las operaciones perdedoras en conjunto. La <strong>expectativa matemática ($E$)</strong> cuantifica el resultado promedio esperado por operación. Se calcula utilizando la siguiente fórmula, expresada en unidades de riesgo ($R$):</p>
+		$$E_R = p \times RR - (1 - p)$$
+		<p>Donde $p$ es la tasa de acierto y $RR$ es la relación riesgo/beneficio. Si se quiere expresar en la moneda de la cuenta, se utilizaría la ganancia media ($Z$) y la pérdida media ($S$):</p>
+		$$E_{\text{bruta}} = p \times Z - (1 - p) \times S$$
+		<p>Esta fórmula considera las magnitudes brutas, es decir, antes de deducir los costes de ejecución.</p>
+		
+	</div>
+	
+	<!-- pag 30 -->		
+	<div class="page">
+		<p>Los <strong>procesos internos</strong> para determinar la expectativa matemática implican un seguimiento riguroso de cada operación. Cada operación cerrada debe registrarse para calcular las medias de ganancia y pérdida. La unidad de riesgo ($R$) se determina en función del tamaño de la posición y la distancia al stop-loss, calculado sobre el valor neto de la cuenta antes de abrir la posición. Es crucial entender que la relación riesgo/beneficio y la tasa de acierto que se usan en la fórmula de la expectativa son las <strong>realizadas</strong>, es decir, las que se obtienen de operaciones ya cerradas, y no las planificadas al momento de la entrada, ya que la gestión de la posición abierta puede modificar estos valores. Los costes de ejecución ($K_t$), como comisiones y spreads, se deducen por separado para obtener la expectativa neta:</p>
+		$$E_{\text{neta}} = E_{\text{bruta}} - K_t$$
+		<p>Donde $K_t$ representa el coste medio por operación, incluyendo diferencial, comisiones y posibles swaps.</p>
+		<p>Las <strong>aplicaciones prácticas</strong> de estos conceptos son fundamentales para cualquier trader. Permiten evaluar la viabilidad de una estrategia de trading antes de arriesgar capital real. Por ejemplo, una estrategia con una alta relación riesgo/beneficio (ej: 1:3) podría ser rentable incluso con una tasa de acierto baja (ej: 30%), ya que las ganancias de las pocas operaciones ganadoras compensarían las pérdidas. Por el contrario, una estrategia con una baja relación riesgo/beneficio (ej: 1:0.5) requeriría una tasa de acierto muy elevada para ser rentable.</p>
+		<div class="caja3">La expectativa matemática en unidades de riesgo ($R$) permite comparar la rentabilidad esperada de operaciones de distinto tamaño o incluso de estrategias diferentes, ofreciendo una métrica estandarizada.</div>
+		
+	</div>
+	
+	<!-- pag 31 -->		
+	<div class="page">
+		<p>Los <strong>beneficios y ventajas</strong> de utilizar la relación riesgo/beneficio y la expectativa matemática incluyen una toma de decisiones más informada y objetiva, la identificación de estrategias potencialmente rentables y la gestión del riesgo de manera proactiva. Ayudan a evitar la tentación de perseguir operaciones basadas únicamente en la intuición o en un único resultado positivo. Por ejemplo, si una estrategia tiene una expectativa matemática positiva, significa que, a largo plazo, se espera obtener beneficios. Si la expectativa es negativa, la estrategia, tal como está configurada, es probable que genere pérdidas.</p>
+		<p>Los <strong>desafíos o limitaciones</strong> radican en la dificultad de obtener datos precisos y consistentes para el cálculo, especialmente en mercados volátiles.</p>
+		<div class="caja3">La tasa de acierto y la relación riesgo/beneficio pueden fluctuar, y los costes de transacción, incluyendo el deslizamiento, pueden impactar significativamente la expectativa neta. Además, la <strong>esperanza matemática</strong> no predice el resultado de una operación individual; es una media estadística a largo plazo. Una estrategia con alta expectativa puede tener una racha de pérdidas significativas antes de que la media se materialice.</div>
+		<p>Un <strong>caso real o ejemplo</strong> práctico sería el siguiente: Un trader opera con una estrategia que tiene una relación riesgo/beneficio de 1:2 (es decir, $RR = 2$). A lo largo de 100 operaciones, registra 40 operaciones ganadoras y 60 perdedoras. La ganancia media por operación ganadora fue de $\$300$, y la pérdida media por operación perdedora fue de $\$150$.</p>
+		
+	</div>
+	
+	<!-- pag 32 -->		
+	<div class="page">
+		<p>Primero, calculamos la tasa de acierto: $p = 40 / 100 = 0.40$ (o 40%).</p>
+		<p>La relación riesgo/beneficio, expresada en unidades monetarias, sería $Z = 300$ y $S = 150$, por lo que $RR = Z/S = 300/150 = 2$.</p>
+		<p>Ahora, calculamos la expectativa matemática bruta en moneda de la cuenta:</p>
+		<div class="math-block">$E_{\text{bruta}} = p \times Z - (1 - p) \times S$</div>
+		<div class="math-block">$E_{\text{bruta}} = 0.40 \times 300 - (1 - 0.40) \times 150$</div>
+		<div class="math-block">$E_{\text{bruta}} = 0.40 \times 300 - 0.60 \times 150$</div>
+		<div class="math-block">$E_{\text{bruta}} = 120 - 90 = \$30$</div><br>
+		<p>Esto significa que, en promedio, cada operación de esta estrategia genera una ganancia bruta de $\$30$. Si los costes medios por operación ($K_t$) fueran de $\$10$, la expectativa neta sería $E_{\text{neta}} = 30 - 10 = \$20$. Si la pérdida media fuera de 1R, es decir, $S=1R$, y la ganancia media fuera de $2R$, entonces $RR=2$. La expectativa en unidades de riesgo sería:</p>
+		$$\begin{split}
+		E_R &= p \times RR - (1 - p)\\
+		&= 0.40 \times 2 - (1 - 0.40)\\
+		&= 0.80 - 0.60\\
+		&= 0.20 R
+		\end{split}$$
+		<p>Esto indica que, en promedio, cada operación genera una ganancia de 0.20 unidades de riesgo.</p>
+		
+	</div>
+	
+	<!-- pag 33 -->		
+	<div class="page image_expand pagina-imagen-generada" onclick="openImage(this.dataset.imageUrl)" data-image-url="images/fondo_pagina_5.png" style="background-image: url(&quot;images/fondo_pagina_5.png&quot;); background-size: 640px 803.137px; background-position: 0px 10.9314px; background-repeat: no-repeat;">
+	
+	</div>
+		
+	<!-- pag 34 -->
+	<div class="page">
+		<div class="interactive" poster="posters/p34.png" width="540" height="720" src="interactivos/simulador_expectativa.html"></div>
+			
+	</div>
+	
+	<!-- pag 35 -->		
+	<div class="page">
+		<h1 id="capitulo_6">Apalancamiento y margen</h1>
+		<figure class="flotai" data-capitulo="6">
+        <br><img loading="lazy" class="image_expand" onclick="openImage(this)" src="images/imagen_16.png" alt="A 2D cartoon illustration of a confident, determined man with a thought bubble above him containing the Spanish words ¡Apalancamiento con Prudencia! He is standing on a precarious stack of oversized coins, holding a magnifying glass up to a tiny stop-loss sign, with a comically large, green lever labeled Margen behind him. His expression is focused, and he is gesturing with one hand towards the magnifying glass. The camera is slightly low-angle, looking up at him. (textos en español). REQUIRED ART STYLE: cartoon. Keep this exact visual style throughout the image. Include the character from the provided reference image as the same recurring character, preserving facial features, clothing, colors, proportions and identity, but NOT its pose: create a new, creative composition with a different gesture, hand positions, body posture, facial expression and camera angle that fit this specific scene. The character must be clearly visible in the scene." style="border-radius:15px;cursor:pointer;width:100%;">
+        <figcaption>Apalancamiento y margen</figcaption>
+        </figure>
+		<p>El apalancamiento y el margen son conceptos fundamentales para entender la gestión del riesgo en el trading, especialmente cuando se operan productos derivados como los Contratos por Diferencia (CFDs). El apalancamiento, en esencia, te permite <strong>controlar una posición de trading de un valor considerablemente mayor al capital que depositas inicialmente</strong>. Esto se logra porque tu bróker financia la mayor parte del capital de la operación. Por ejemplo, con un margen del 20%, podrías abrir una posición por valor de 1000€ depositando solo 200€. Tu bróker aportaría los 800€ restantes, multiplicando tu capital inicial por cinco. Si bien esto magnifica las ganancias potenciales sobre tu inversión, también incrementa proporcionalmente las pérdidas, haciendo crucial una gestión de riesgo adecuada.</p>
+		<p>El margen es la <strong>garantía requerida para abrir y mantener una posición apalancada</strong>. Se expresa como un porcentaje del tamaño total de la operación. El apalancamiento, por su parte, se expresa como una proporción (ratio). Si tu margen es del 10%, significa que tienes un apalancamiento de 10:1, es decir, tu depósito te da exposición a una posición 10 veces mayor que tu desembolso inicial.</p>
+		
+	</div>
+	
+	<!-- pag 36 -->		
+	<div class="page">
+		<p> Por ejemplo, un margen de 200€ para una operación de 1000€ se traduce en un ratio de apalancamiento de 5:1, o un margen del 20%. Es vital comprender que tanto tus beneficios como tus pérdidas se calculan sobre el tamaño total de la posición, no solo sobre el importe de tu margen.</p>
+		<p>La operativa con apalancamiento funciona liberando una fracción del capital total de la operación. Aunque solo aportas un pequeño porcentaje del valor total, <strong>el beneficio o la pérdida se basan en el valor completo de la posición</strong>. Consideremos la compra de 1000 acciones a 1€ cada una. Una operación tradicional requeriría 1000€ para una exposición de 1000€. Si el precio sube 0.2€ por acción, tu ganancia sería de 200€. Sin embargo, si abres la misma posición con un bróker de trading con apalancamiento y un requisito de margen del 20% (200€), y el precio de la acción sube a 1.2€, tu ganancia sigue siendo de 200€, pero tu inversión inicial fue mucho menor. La contrapartida es que una caída de 0.4€ por acción (un movimiento de 400€ sobre la posición total) resultaría en una pérdida de 400€, el doble de tu depósito inicial, ilustrando el alto riesgo asociado.</p>
+		<p class="caja3">Los beneficios de utilizar el apalancamiento residen principalmente en la <strong>posibilidad de obtener ganancias amplificadas</strong> con un capital inicial menor. Esto permite a los traders acceder a mercados o tomar posiciones que de otro modo serían inalcanzables.</p>
+		<p>No obstante, los desafíos y limitaciones son significativos. El principal riesgo es el de <strong>pérdidas aumentadas</strong>, que pueden superar rápidamente el capital invertido. Cuando operas con productos de riesgo no limitado, es esencial mantener fondos suficientes en tu cuenta para cubrir tu margen y cualquier pérdida en curso.</p>
+		
+	</div>
+	
+	<!-- pag 37 -->		
+	<div class="page">
+		<p> Un <strong>margin call</strong> (llamada de margen) se activa cuando el nivel de margen cae por debajo del umbral mínimo exigido por el bróker, indicando la necesidad de depositar fondos adicionales o cerrar posiciones para liberar capital.</p>
+		<p>Para mitigar estos riesgos, existen varias herramientas de gestión del riesgo.</p>
+		<p class="caja2">Las <strong>órdenes stop-loss</strong> limitan las pérdidas si el precio se mueve en tu contra, aunque no están garantizadas y pueden no ejecutarse al precio fijado en mercados volátiles. Los <strong>stops garantizados</strong> ofrecen una ejecución exacta al nivel establecido a cambio de una pequeña prima. Los <strong>productos de riesgo limitado</strong> restringen tu pérdida máxima a tu depósito inicial.</p>
+		<p>Además, la protección contra el saldo negativo, como la implementada en la UE, asegura que no pierdas más de lo que tienes en tu cuenta.</p>
+		<p class="caja3">Los traders profesionales a menudo establecen límites máximos de pérdida diarios, semanales o de drawdown de la cuenta, deteniendo la operativa al alcanzarlos para proteger su capital y su psicología.</p>
+	
+	</div>
+	
+	<!-- pag 38 -->		
+	<div class="page image_expand pagina-imagen-generada" onclick="openImage(this.dataset.imageUrl)" data-image-url="images/fondo_pagina_6.png" style="background-image: url(&quot;images/fondo_pagina_6.png&quot;); background-size: 640px 803.137px; background-position: 0px 10.9314px; background-repeat: no-repeat;" num="">
+		
+	</div>
+	
+	<!-- pag 39 -->
+	<div class="page">
+		<div class="interactive" poster="posters/p39.png" width="540" height="725" src="interactivos/simulador_apalancamiento.html"></div>
+			
+	</div>
+	
+	<!-- pag 40 -->	
+	<div class="page">
+		<h1 id="capitulo_7">Diversificación, correlación y exposición total</h1>
+		<figure class="flotai" data-capitulo="7">
+        <br><img loading="lazy" class="image_expand" onclick="openImage(this)" src="images/imagen_17.png" alt="Cartoon style, a consistent character with a friendly expression and raised eyebrows is holding a small, colorful umbrella labeled Diversificación over a pile of diverse investment baskets (stocks, bonds, real estate, gold). In the background, a large, chaotic storm cloud labeled Riesgo is raining down jagged red lines, but they are deflected by the umbrella. The character is using their free hand to point towards the investment baskets, emphasizing their protective nature. The camera angle is a slightly low-angle shot, making the character and umbrella appear heroic. Spanish text labels are used for the umbrella and baskets. (textos en español). REQUIRED ART STYLE: cartoon. Keep this exact visual style throughout the image. Include the character from the provided reference image as the same recurring character, preserving facial features, clothing, colors, proportions and identity, but NOT its pose: create a new, creative composition with a different gesture, hand positions, body posture, facial expression and camera angle that fit this specific scene. The character must be clearly visible in the scene." style="border-radius:15px;cursor:pointer;width:100%;">
+        <figcaption>Diversificación, correlación y exposición total</figcaption></figure>
+		<p>El trading, por su naturaleza, implica la gestión de la incertidumbre. Una estrategia crucial para navegar este terreno es la <strong>diversificación</strong>, que consiste en distribuir las inversiones entre distintos activos, emisores, sectores o monedas. El objetivo principal de la diversificación es evitar que un único evento desfavorable afecte de manera desproporcionada a la totalidad de la cartera. Esto se logra al asegurar que los componentes de la cartera no reaccionen de manera idéntica ante los movimientos del mercado. Sin embargo, es importante entender que la diversificación no garantiza ganancias ni previene todas las pérdidas; su fortaleza reside en la reducción del riesgo específico, aquel asociado a eventos particulares de un emisor o proyecto.</p>
+		<p>La efectividad de la diversificación se fundamenta en la <strong>correlación</strong> entre los activos. La correlación mide la intensidad y dirección de la relación lineal entre los rendimientos de dos activos, con valores que oscilan entre -1 y 1. Una correlación de +1 indica que los activos se mueven en perfecta sincronía, mientras que una correlación de -1 sugiere que se mueven en direcciones opuestas.</p>
+		
+	</div>
+	
+	<!-- pag 41 -->		
+	<div class="page">
+		<p> Una correlación cercana a 0 implica poca relación lineal observable.</p>
+		<p>Es vital comprender que la correlación no implica causalidad y puede variar con el tiempo, la frecuencia de los datos y las condiciones del mercado. Una correlación histórica baja no asegura independencia futura, especialmente en periodos de crisis.</p>
+		<p>Considerando la correlación, el concepto de <strong>exposición total</strong> o riesgo agregado se vuelve fundamental. Si posees múltiples posiciones correlacionadas, tu riesgo global puede ser significativamente mayor de lo que aparenta al analizar cada operación de forma aislada. Por ejemplo, tener varias posiciones largas en activos tecnológicos puede exponer tu cartera a un riesgo común en caso de que el sector tecnológico sufra una caída. En lugar de evaluar el riesgo operación por operación, es crucial sumar los riesgos de las posiciones que responden a los mismos "motores de mercado" subyacentes, como el apetito por el riesgo global, la política monetaria o la fuerza de una divisa principal.</p>
+		<p>La <strong>gestión del riesgo agregado</strong> implica identificar y cuantificar las exposiciones que se mueven juntas. Un método práctico es preguntarse: si un escenario macroeconómico adverso ocurriera mañana, ¿cuántas de mis posiciones perderían valor simultáneamente? Todas las posiciones que respondan afirmativamente a esta pregunta son, a efectos de riesgo, la misma exposición. El riesgo total en ese escenario no es la suma de los riesgos individuales permitidos por operación, sino la suma de los riesgos de estas posiciones correlacionadas. Esto permite establecer un techo de riesgo por escenario, no solo por operación, asegurando que el capital total expuesto a un único motor de mercado no supere un umbral predefinido, por ejemplo, el 2% de la cuenta.</p>
+		
+	</div>
+	
+	<!-- pag 42 -->		
+	<div class="page">
+		<p>Los <strong>beneficios</strong> de una correcta gestión de la diversificación y la correlación son sustanciales. Permite optimizar la relación riesgo-retorno al reducir la volatilidad de la cartera sin sacrificar necesariamente el potencial de ganancias. Al entender qué factores mueven a los diferentes activos y cómo se relacionan entre sí, los inversores pueden construir carteras más resilientes a las fluctuaciones del mercado. Por ejemplo, la covarianza entre dos activos, que combina la correlación con sus respectivas volatilidades, se utiliza directamente en el cálculo de la varianza de una cartera: $cov(A,B) = \rho_{A,B} \times \sigma_A \times \sigma_B$, donde $\rho$ es la correlación y $\sigma$ es la volatilidad. La volatilidad de una cartera de dos activos se puede expresar como:</p>
+		$$\sigma_{cartera}^2 = w_1^2 \sigma_1^2 + w_2^2 \sigma_2^2 + 2w_1w_2 cov(1,2)$$
+		<p>Donde $w_i$ es el peso del activo $i$ y $\sigma_i^2$ es su varianza. El término cruzado ($2w_1w_2 cov(1,2)$) es crucial: una correlación menor que 1 reduce este término, disminuyendo la volatilidad total de la cartera.</p>
+		<p>Sin embargo, existen <strong>desafíos y limitaciones</strong>. La diversificación "real" puede ser difícil de lograr, especialmente con cuentas pequeñas o en marcos temporales cortos, donde muchos activos tienden a responder a los mismos motores de mercado. La concentración, la otra cara de la diversificación, puede ser visible (un activo con gran peso) o oculta (múltiples activos expuestos al mismo sector). Identificar estas exposiciones ocultas requiere un análisis profundo de los factores que mueven cada posición. Además, las correlaciones históricas pueden ser poco fiables, rompiéndose en momentos de estrés del mercado, lo que puede llevar a subestimar el riesgo total. Por ello, la práctica de poner las posiciones correlacionadas bajo el mismo "paraguas de riesgo" y ajustar el tamaño de las nuevas posiciones en función de las ya existentes es una aplicación práctica indispensable.</p>
+		
+	</div>
+	
+	<!-- pag 43 -->		
+	<div class="page image_expand pagina-imagen-generada" onclick="openImage(this.dataset.imageUrl)" data-image-url="images/fondo_pagina_7.png" style="background-image: url(&quot;images/fondo_pagina_7.png&quot;); background-size: 640px 803.137px; background-position: 0px 10.9314px; background-repeat: no-repeat;">
+	
+	</div>
+	
+	<!-- pag 44 -->
+	<div class="page">
+		<div class="interactive" poster="posters/p44.png" width="540" height="725" src="interactivos/medidor_exposicion.html"></div>
+			
+	</div>
+	
+	<!-- pag 45 -->		
+	<div class="page">
+		<h1 id="capitulo_8">Drawdown, recuperación y plan de gestión del riesgo</h1>
+		<figure class="flotai" data-capitulo="8">
+        <br><img loading="lazy" class="image_expand" onclick="openImage(this)" src="images/imagen_18.png" alt="Cartoon style, a determined South Asian woman trader with a furrowed brow and a firm grip on a large, oversized STOP LOSS sign, is actively climbing a precarious ladder labeled RECOVERY made of stacked coins. Below her, a red, jagged line representing a DRAWDOWN descends into a pit, but she is resolutely moving upwards. Her free hand points forward with a confident gesture, as if explaining her upward trajectory. The background features a whiteboard with scribbled notes in Spanish, including Plan de Riesgo and Recuperación. Medium shot, slightly low angle, emphasizing her upward movement. (textos en español). REQUIRED ART STYLE: cartoon. Keep this exact visual style throughout the image. Include the character from the provided reference image as the same recurring character, preserving facial features, clothing, colors, proportions and identity, but NOT its pose: create a new, creative composition with a different gesture, hand positions, body posture, facial expression and camera angle that fit this specific scene. The character must be clearly visible in the scene." style="border-radius:15px;cursor:pointer;width:100%;">
+        <figcaption>Drawdown, recuperación y plan de gestión del riesgo</figcaption></figure>
+		<p>El <strong>drawdown</strong> en trading se refiere a la disminución del valor de una cuenta de trading desde su punto máximo (pico) hasta su punto más bajo (valle) actual, antes de que se alcance un nuevo pico. Es una medida crucial para entender la resiliencia de una estrategia y la salud financiera de una cuenta. Comprender el drawdown es fundamental porque el camino de vuelta a cero después de una pérdida es asimétrico; se necesita una ganancia porcentual mayor para recuperar una pérdida dada. Por ejemplo, una pérdida del 50% requiere una ganancia del 100% para volver al punto de partida (<a target="_blank" href="https://www.seningcapital.net/">Sening Capital</a>).</p>
+		<p>Los <strong>componentes principales</strong> de la gestión del riesgo relacionados con el drawdown incluyen:</p>
+		<p>*   <strong>Definición de Drawdown</strong>: Se puede medir como el declive del "equity" (saldo liquidado más posiciones abiertas) desde un pico histórico. La fórmula básica es $DD_t = \frac{\text{Peak} - \text{Valor}_t}{\text{Peak}} \times 100\%$, donde $\text{Valor}_t$ es el valor actual de la cuenta en el tiempo $t$.</p>
+		
+	</div>
+	
+	<!-- pag 46 -->		
+	<div class="page">
+		<p> Es importante distinguir si la medición se realiza desde el pico o desde el balance de apertura, ya que esto puede alterar significativamente la percepción del riesgo (<a target="_blank" href="https://forexmechanics.com/">Forex Mechanics</a>).</p>
+		<p>*   <strong>Umbral de Parada (Stop Threshold)</strong>: Un nivel predefinido de drawdown que, al ser alcanzado, activa una acción correctiva.</p>
+		<p>*   <strong>Kill Switch</strong>: Un mecanismo automático que detiene las operaciones (cierres de posiciones abiertas y prohibición de nuevas) cuando se alcanza un umbral de drawdown crítico. Este sistema debe basarse en condiciones objetivas y medibles, no en juicios subjetivos (<a target="_blank" href="https://forexmechanics.com/">Forex Mechanics</a>).</p>
+		<p>El <strong>principio de funcionamiento</strong> se centra en la anticipación y la reacción controlada. En lugar de operar bajo estrés después de una pérdida significativa, se establece un plan de gestión del riesgo <strong>antes</strong> de que ocurran los drawdowns. Este plan debe incluir la definición del umbral de disparo, el alcance de la parada (qué operaciones se cierran o detienen), la duración de la parada y las condiciones para reanudar la operativa, incluyendo posibles ajustes en el riesgo por operación. Un ejemplo práctico de esta disciplina es que, al alcanzar un límite de pérdida predefinido, se detiene la operativa hasta el día siguiente o la semana siguiente, emulando la disciplina de las mesas de trading profesionales (<a target="_blank" href="https://tradingnote.co/">TradingNote</a>).</p>
+		<p>Los <strong>procesos internos</strong> de un plan de gestión del riesgo ante drawdowns implican una serie de pasos:</p>
+		<p>1.  <strong>Establecer Límites Claros</strong>: Definir el riesgo máximo aceptable por operación (ej. 1-2% del capital), el riesgo agregado de todas las posiciones abiertas (ej. no más del 3%) y límites diarios/mensuales de pérdida (ej. 3% diario, 10% mensual) [seningcapital.net].</p>
+		
+	</div>
+	
+	<!-- pag 47 -->		
+	<div class="page">
+		<p>2.  <strong>Cálculo del Tamaño de Posición</strong>: Determinar el volumen de operación basándose en el capital disponible, el riesgo deseado y el stop loss. La fórmula general es:</p>
+		$$\text{Volumen} = \frac{\text{Depósito} \times \text{Riesgo\%}}{\text{Stop en pips} \times \text{Valor del pip por lote}}$$
+		
+		<p>Es crucial establecer primero el nivel del stop loss basándose en la estructura del mercado y luego calcular el volumen, y no al revés [seningcapital.net].</p>
+		<p>3.  <strong>Definir la Recuperación</strong>: Establecer un objetivo realista para recuperar el drawdown, que puede implicar reducir el tamaño de la posición a la mitad temporalmente y operar solo los setups de mayor calificación.</p>
+		<p>Las <strong>aplicaciones prácticas</strong> de una gestión de riesgo robusta son evidentes en la supervivencia y longevidad del trader. Por ejemplo, arriesgar solo el 1% por operación resulta en un drawdown del 9.6% tras 10 pérdidas consecutivas, mientras que arriesgar el 5% lleva a un drawdown del 40.1%. Elegir el nivel de riesgo adecuado es fundamental, asumiendo la posibilidad de rachas de pérdidas, las cuales son estadísticas y esperables en el trading.</p>
+		<p class="caja3">La adopción de métricas como los R-múltiplos (donde 1R es el riesgo asumido en una operación) permite evaluar el rendimiento de forma independiente del tamaño de la cuenta y del instrumento operado, ofreciendo una visión más clara de la efectividad de la estrategia.</p>
+		
+	</div>
+	
+	<!-- pag 48 -->		
+	<div class="page">
+		<p>Los <strong>beneficios y ventajas</strong> de implementar un plan de gestión de drawdown son significativos: protección del capital, reducción del estrés emocional, mejora de la toma de decisiones y aumento de la probabilidad de supervivencia a largo plazo. Al tener un protocolo escrito antes de que ocurra un drawdown, se evita el "revenge trading" (intentar recuperar pérdidas con operaciones impulsivas). La disciplina de detenerse al alcanzar ciertos límites, o incluso reducir el tamaño de la posición y el número de operaciones, son estrategias probadas para mitigar daños y facilitar una recuperación controlada.</p>
+		<p>Sin embargo, existen <strong>desafíos y limitaciones</strong>. La disciplina emocional es el mayor obstáculo; adherirse a un plan de gestión del riesgo, especialmente durante períodos de pérdidas, requiere una fortaleza mental considerable. Además, la precisión en la determinación de los niveles de stop loss y la correcta ejecución del tamaño de posición son críticas, ya que un error en estos cálculos puede invalidar la protección del plan. La correlación entre instrumentos también puede ser un desafío, ya que el riesgo agregado de posiciones correlacionadas a menudo se subestima.</p>
+		<p>Un <strong>caso real o ejemplo</strong> ilustrativo podría ser el siguiente: Un trader con una cuenta de $\$10,000$ establece un límite de drawdown del 15% y un riesgo por operación del 1%. Si el mercado se mueve en su contra, alcanzando un drawdown del 10% (una pérdida de $\$1,000$), activaría su plan. Este plan podría estipular cerrar todas las operaciones abiertas, no abrir nuevas durante 3 días, y al reanudar, reducir el riesgo por operación al 0.5% hasta que se recupere la mitad del drawdown. Esto detiene la hemorragia de capital y permite al trader reevaluar la estrategia sin la presión de pérdidas agudas.</p>
+		
+	</div>
+	
+	<!-- pag 49 -->		
+	<div class="page image_expand pagina-imagen-generada" onclick="openImage(this.dataset.imageUrl)" data-image-url="images/fondo_pagina_8.png" style="background-image: url(&quot;images/fondo_pagina_8.png&quot;); background-size: 640px 825px; background-position: 0px 0px; background-repeat: no-repeat;">
+	
+	</div>
+	
+	<!-- pag 50 -->
+	<div class="page">
+		<div class="interactive" poster="posters/p50.png" width="540" height="725" src="interactivos/calculadora_recuperacion_plan.html"></div>
+			
+	</div>
+	
+	<!-- pag 51 -->	
+	<div class="page" num="">
+		<div class="invertcolor" style="position: absolute; width: 640px; height: 1025px; left: 0px; top: 0px; background-image: url('images/fin.jpg' ); background-size: 640px 825px"></div>
+	
+	</div>
+	
+	<!--  -->
+	<div class="page invertcolor" num="" style="background-image: radial-gradient(white, #ecf0f1, #e3e5e7); display:flex; align-items:center; justify-content:center;">
+			<a style="width:50%" target="_blank" href="https://descartes.matem.unam.mx/"><img loading="lazy" src="images/general/logo_descartes.svg" width="100%"></a>
+	</div>
+	
+	<!-- [cierra] pages_container -->
+	</div>
+
+	<!-- [cierra] book_container -->
+	</div>
+
+
+</body></html>

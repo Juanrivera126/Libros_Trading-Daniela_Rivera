@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Calculadora de recuperación y plan de riesgo</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bangers&family=Comic+Neue:wght@400;700&display=swap">
+<style>
+:root{--ink:#1B1B2F;--yellow:#FFD93D;--cyan:#35C4E8;--deep:#12A4C6;--pink:#F72585;--orange:#FFB000;--green:#2BB673;--paper:#FFFBE6;
+  --comic:"Bangers","Impact","Comic Sans MS",cursive,sans-serif;--body:"Comic Neue","Trebuchet MS","Segoe UI",system-ui,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);font-family:var(--body);font-size:1.02rem;line-height:1.45;
+  background-color:var(--paper);background-image:radial-gradient(#BFE9F5 1.6px,transparent 1.8px);background-size:14px 14px}
+.wrap{max-width:1080px;margin:0 auto;padding:22px 16px 34px}
+.tag{display:inline-block;background:var(--pink);color:#fff;font-family:var(--comic);letter-spacing:1.5px;font-size:1.1rem;padding:2px 14px;border:3px solid var(--ink);transform:rotate(-2deg);box-shadow:3px 3px 0 var(--ink)}
+h1{font-family:var(--comic);font-weight:400;font-size:clamp(2.2rem,6vw,3.6rem);letter-spacing:1.5px;line-height:1;margin:12px 0 10px;text-shadow:3px 3px 0 var(--yellow)}
+h2{font-family:var(--comic);font-weight:400;letter-spacing:1px;font-size:1.5rem;margin:0 0 8px}
+h3{font-family:var(--comic);font-weight:400;letter-spacing:1px;font-size:1.25rem;margin:14px 0 4px}
+.narr{display:inline-block;background:var(--yellow);border:3px solid var(--ink);box-shadow:5px 5px 0 var(--ink);padding:8px 14px;margin:0 0 22px;max-width:66ch;font-weight:700}
+.panel{background:#fff;border:4px solid var(--ink);box-shadow:7px 7px 0 var(--ink);border-radius:6px;padding:16px;margin-bottom:26px}
+.hint{font-size:.95rem;margin:0 0 10px}
+.note{font-size:.82rem;margin:10px 0 0}
+.calc{background:#CFF1FA}
+.ctrl{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px 22px;margin:10px 0}
+.fld label,.fld .lb{display:flex;justify-content:space-between;gap:8px;font-weight:700;font-size:.95rem;margin-bottom:4px}
+output{font-family:var(--comic);letter-spacing:1px;font-size:1.15rem;background:#fff;border:2px solid var(--ink);padding:0 8px;border-radius:4px;white-space:nowrap}
+input[type=range]{width:100%;height:26px;accent-color:var(--pink)}
+input[type=number],input[type=text],input[type=password],select,textarea{width:100%;padding:7px 9px;border:3px solid var(--ink);border-radius:4px;font:700 1rem var(--body);background:#fff;color:var(--ink)}
+textarea{min-height:70px;resize:vertical}
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.btn{font-family:var(--comic);letter-spacing:1px;font-size:1.05rem;background:var(--pink);color:#fff;border:3px solid var(--ink);box-shadow:3px 3px 0 var(--ink);padding:5px 14px;border-radius:4px;cursor:pointer}
+.btn.alt{background:#fff;color:var(--ink)}
+.btn:disabled{background:#9e9e9e;cursor:not-allowed;box-shadow:none}
+.btn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+.btn.big{font-size:1.4rem;padding:9px 18px;width:100%}
+.bubble{position:relative;background:#fff;border:3px solid var(--ink);border-radius:18px;padding:12px 16px;font-weight:700;margin:12px 0}
+.hero{display:grid;grid-template-columns:auto 1fr;gap:16px;align-items:center}
+.burst{font-family:var(--comic);font-size:clamp(2.6rem,7vw,4rem);line-height:1;letter-spacing:1px;background:var(--yellow);border:4px solid var(--ink);box-shadow:5px 5px 0 var(--ink);padding:10px 14px;transform:rotate(-3deg);text-align:center;white-space:nowrap}
+.burst small{display:block;font-family:var(--body);font-weight:700;font-size:.9rem;letter-spacing:0}
+.row{display:grid;grid-template-columns:110px 1fr 110px;gap:10px;align-items:center;margin:6px 0;font-weight:700}
+.bar{height:18px;border:3px solid var(--ink);background:#fff;border-radius:4px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--pink)}
+.row b{font-variant-numeric:tabular-nums;text-align:right}
+.ops{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-top:10px}
+.chip{border:3px solid var(--ink);border-radius:6px;padding:8px 10px;background:#fff}
+.chip b{display:block;font-family:var(--comic);font-weight:400;letter-spacing:1px;font-size:1.6rem;line-height:1.1}
+.chip span{font-size:.9rem}
+.plan{background:var(--yellow)}
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px 18px}
+.form .full{grid-column:1/-1}
+.prov{background:#fff;border:3px solid var(--ink);border-radius:6px;padding:10px;margin:10px 0 14px;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px 18px;align-items:end}
+.keyrow{display:flex;gap:8px}
+.keyrow input{flex:1}
+.status{font-weight:700;margin:8px 0 0;min-height:1.4em}
+.status.bad{color:#C2185B}.status.good{color:#1B7A4B}
+.out{background:#fff;border:4px solid var(--ink);border-radius:6px;padding:14px 16px;margin-top:14px;box-shadow:5px 5px 0 var(--ink);display:none}
+.out.show{display:block}
+.out h3{margin-top:12px}
+.out p{margin:6px 0}
+.out ul,.out ol{padding-left:22px;margin:6px 0}
+.out li{margin-bottom:4px}
+.tools{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.mapaInfo{font-weight:700;background:#DDF5FA;border:3px solid var(--ink);padding:8px 10px;margin-top:6px}
+@media (max-width:600px){.row{grid-template-columns:90px 1fr 90px}.hero{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <span class="tag">MISIÓN: PLAN DE RIESGO</span>
+  <h1>¿Cuánto cuesta perder?</h1>
+  <p class="narr">Perder un 50 % exige ganar un 100 %. Primero mide la trampa de la recuperación; después arma tu plan de riesgo con ayuda de IA a partir de tus respuestas.</p>
+
+  <section class="panel calc" aria-label="Calculadora de recuperación">
+    <h2>1. La trampa de la recuperación</h2>
+    <div class="ctrl">
+      <div class="fld"><label for="dd">Pérdida de tu cuenta <output id="ddO"></output></label><input id="dd" type="range" min="1" max="90" step="1" value="20"></div>
+      <div class="fld"><label for="rk">Riesgo por operación (%)</label><input id="rk" type="number" min="0.1" max="10" step="0.1" value="1"></div>
+      <div class="fld"><label for="rr">Ganancia por operación ganadora (veces el riesgo)</label><input id="rr" type="number" min="0.5" max="5" step="0.1" value="2"></div>
+    </div>
+    <div class="hero">
+      <div class="burst"><span id="bigG"></span><small>para volver al punto de partida</small></div>
+      <p id="txtG" style="margin:0;font-weight:700"></p>
+    </div>
+    <div class="bubble" id="opsTxt"></div>
+    <div class="ops">
+      <div class="chip"><b id="c1"></b><span>capital que queda con esta pérdida</span></div>
+      <div class="chip"><b id="c2"></b><span>ganancia necesaria sobre lo que queda</span></div>
+      <div class="chip"><b id="c3"></b><span>ganadoras seguidas si todas fueran ganadoras</span></div>
+    </div>
+    <h3>Tabla de la trampa</h3>
+    <div id="tabla"></div>
+    <p class="note">Cálculo matemático: recuperación = 1 / (1 − pérdida) − 1. Las operaciones necesarias suponen ganancias de tamaño fijo y no contemplan pérdidas intermedias.</p>
+  </section>
+
+  <section class="panel plan" aria-label="Generador de plan de riesgo">
+    <h2>2. Tu plan de riesgo</h2>
+    <p class="hint">Responde con sinceridad. La IA redacta el plan con tus números; no es una recomendación de inversión.</p>
+    <div class="form">
+      <div class="fld"><label for="cap">Capital total (USD)</label><input id="cap" type="number" min="100" step="100" value="1000"></div>
+      <div class="fld"><label for="exp">Experiencia</label><select id="exp"><option>Principiante</option><option selected>Intermedio</option><option>Avanzado</option></select></div>
+      <div class="fld"><label for="hor">Horizonte de tus operaciones</label><select id="hor"><option>Intradía</option><option selected>Swing (días o semanas)</option><option>Largo plazo</option></select></div>
+      <div class="fld"><label for="act">Activos que operas</label><input id="act" type="text" placeholder="Ej: acciones, cripto, forex"></div>
+      <div class="fld"><label for="rsk">Riesgo que arriesgas por operación (%)</label><input id="rsk" type="number" min="0.1" max="50" step="0.1" value="2"></div>
+      <div class="fld"><label for="dl">Pérdida máxima diaria que aceptas (%)</label><input id="dl" type="number" min="0.5" max="50" step="0.5" value="3"></div>
+      <div class="fld"><label for="ml">Pérdida máxima mensual que aceptas (%)</label><input id="ml" type="number" min="1" max="80" step="1" value="10"></div>
+      <div class="fld"><label for="pos">Posiciones abiertas a la vez</label><input id="pos" type="number" min="1" max="20" step="1" value="3"></div>
+      <div class="fld"><label for="stp">¿Usas stop-loss?</label><select id="stp"><option>Sí, siempre</option><option selected>A veces</option><option>No</option></select></div>
+      <div class="fld"><label for="apal">Apalancamiento habitual</label><select id="apal"><option>Ninguno</option><option selected>2x</option><option>5x</option><option>10x o más</option></select></div>
+      <div class="fld"><label for="tras">Después de tres pérdidas seguidas, yo…</label><select id="tras"><option>Sigo igual</option><option selected>Subo el tamaño para recuperar</option><option>Dejo de operar ese día</option><option>No sé</option></select></div>
+      <div class="fld"><label for="emo">Emoción que más te cuesta</label><select id="emo"><option>Miedo a perderme ganancias</option><option>Venganza tras una pérdida</option><option>Euforia tras ganar</option><option>Ansiedad al mantener una posición</option><option>Ninguna en especial</option></select></div>
+      <div class="fld full"><label for="meta">¿Qué quieres lograr en los próximos 3 meses?</label><textarea id="meta" placeholder="Ej: no perder más del 10 % y pasar de operar a ciegas a tener reglas"></textarea></div>
+      <div class="fld full">
+        <label style="display:flex;gap:8px;align-items:center;font-weight:700"><input id="usaMapa" type="checkbox" checked style="width:auto"> Incluir el resultado de mi mapa de riesgos</label>
+        <div class="mapaInfo" id="mapaInfo"></div>
+      </div>
+    </div>
+    <p class="hint" style="margin-top:12px"><b>Pérdida actual de tu cuenta:</b> <span id="ddPlan"></span> (la tomamos de la calculadora de arriba).</p>
+
+    <div class="prov">
+      <div class="fld"><label for="prov">Proveedor de IA</label>
+        <select id="prov">
+          <option value="free">Red Descartes (sin API key)</option>
+          <option value="pollinations">Pollinations</option>
+          <option value="openrouter">OpenRouter</option>
+        </select></div>
+      <div class="fld"><label for="modelo">Modelo de texto</label><select id="modelo"></select></div>
+      <div class="fld" id="keyField"><label for="apikey" id="keyLabel">API Key</label>
+        <div class="keyrow"><input id="apikey" type="password" autocomplete="off"><button class="btn alt" id="validar" type="button">Validar</button><button class="btn alt" id="limpiar" type="button">Limpiar</button></div>
+      </div>
+    </div>
+    <div class="status" id="keyStatus" role="status"></div>
+
+    <button class="btn big" id="generar" type="button">Generar plan de riesgo</button>
+    <div class="status" id="genStatus" role="status"></div>
+
+    <div class="out" id="out" aria-live="polite"></div>
+    <div class="tools" id="tools" style="display:none">
+      <button class="btn alt" id="copiar" type="button">Copiar texto</button>
+      <button class="btn alt" id="regenerar" type="button">Generar otra versión</button>
+    </div>
+    <p class="note">Ejercicio educativo. Las API keys se guardan solo en este navegador (localStorage) y se envían únicamente al proveedor elegido.</p>
+  </section>
+</main>
+
+<script>
+(function(){
+  const $=s=>document.querySelector(s);
+  const f=(x,d=1)=>x.toLocaleString('es-CO',{maximumFractionDigits:d});
+  const MAPA_KEY='mapa_riesgos_resultado';
+
+  const PROVS={
+    free:{name:'Red Descartes',keyUrl:'',val:null,def:'openai/gpt-5.4-nano',text:[
+      {value:'openai/gpt-5.4-nano',label:'GPT-5.4 Nano'},
+      {value:'anthropic/claude-haiku-5.5',label:'Claude Haiku 5.5'},
+      {value:'gemini-search',label:'Gemini 2.5 (Search)'},
+      {value:'google/gemini-3.8-flash',label:'Gemini-3.8 Flash (Search)'},
+      {value:'qwen/qwen3.8-flash',label:'Qwen-3.8 Flash'},
+      {value:'llama',label:'Llama-3.3 70B'},
+      {value:'xiaomi/mimo-v2.6-flash',label:'MiMo-2.6 Flash (Xiaomi)'},
+      {value:'perplexity-fast',label:'Perplexity Fast (Search)'},
+      {value:'gpt-5.4-mini',label:'GPT-5.4 Mini'},
+      {value:'nova-fast',label:'Nova Fast'}]},
+    pollinations:{name:'Pollinations',placeholder:'plln_sk_...',val:'https://gen.pollinations.ai/v1/models',def:'openai',text:[
+      {value:'openai',label:'GPT-5.4 Nano (Recomendado)'},
+      {value:'openai/gpt-5.6-luna',label:'GPT-5.6-luna'},
+      {value:'moonshotai/kimi-k2.6',label:'Kimi K2.6'},
+      {value:'x-ai/grok-4.3',label:'Grok 4.3'},
+      {value:'mistral-small-3.2',label:'Mistral Small 3.2'},
+      {value:'gemini-fast',label:'Gemini Flash'}],keyUrl:'https://enter.pollinations.ai/authorize'},
+    openrouter:{name:'OpenRouter',placeholder:'sk-or-...',val:'https://openrouter.ai/api/v1/key',def:'google/gemini-2.5-flash',text:[
+      {value:'deepseek/deepseek-chat-v3-0324',label:'DeepSeek V3'},
+      {value:'deepseek/deepseek-v4-flash',label:'DeepSeek V4 Flash'},
+      {value:'google/gemini-2.5-flash',label:'Gemini 2.5 Flash'},
+      {value:'openai/gpt-5-mini',label:'GPT 5 Mini'},
+      {value:'moonshotai/kimi-k2.6',label:'Kimi k2.6'},
+      {value:'meta-llama/llama-3.3-70b-instruct',label:'Llama 3.3 70B'},
+      {value:'minimax/minimax-m3',label:'Minimax M3'},
+      {value:'mistralai/mistral-small-2603',label:'Mistral 4 Small'},
+      {value:'qwen/qwen3.5-flash-02-23',label:'Qwen 3.5 Flash'},
+      {value:'z-ai/glm-4.7-flash',label:'GLM 4.7 Flash'},
+      {value:'openrouter/free',label:'Enrutador libre'}],keyUrl:'https://openrouter.ai/keys'}
+  };
+  const keyName=p=>p+'_api_key';
+  const getKey=p=>localStorage.getItem(keyName(p))||'';
+  const setKey=(p,k)=>k?localStorage.setItem(keyName(p),k):localStorage.removeItem(keyName(p));
+
+  // Calculadora
+  function renderCalc(){
+    const pct=+$('#dd').value, dd=pct/100, G=1/(1-dd)-1;
+    $('#ddO').textContent=pct+' %';
+    $('#ddPlan').textContent=pct+' %';
+    $('#bigG').textContent='+'+f(G*100,G<10?1:0)+' %';
+    $('#txtG').innerHTML=`Si pierdes el <b>${pct} %</b>, te queda el <b>${f(100-pct,0)} %</b> de tu capital. Para volver a 100 % necesitas ganar <b>${f(G*100,1)} %</b> sobre lo que queda.`;
+    const r=+$('#rk').value/100, R=+$('#rr').value;
+    const n=(r*R>0)?Math.log(1+G)/Math.log(1+r*R):NaN;
+    $('#opsTxt').innerHTML=isFinite(n)
+      ? `Con <b>${f(r*100,1)} %</b> de riesgo por operación y ganancias de <b>${f(R,1)} veces</b> ese riesgo, necesitas al menos <b>${Math.ceil(n)}</b> operaciones ganadoras seguidas para volver. Con pérdidas en medio, el número real es mucho mayor.`
+      : 'Escribe un riesgo y una ganancia mayores que cero.';
+    $('#c1').textContent='$'+f(1000*(1-dd),0)+' de 1.000';
+    $('#c2').textContent='+'+f(G*100,1)+' %';
+    $('#c3').textContent=isFinite(n)?Math.ceil(n):'—';
+    const filas=[5,10,20,30,50,70,90];
+    $('#tabla').innerHTML='<div style="max-width:100%">'+filas.map(v=>{const g=1/(1-v/100)-1;
+      return `<div class="row"><span>Pierdes ${v} %</span><div class="bar"><i style="width:${Math.min(g,3)/3*100}%"></i></div><b>+${f(g*100,g<10?1:0)} %</b></div>`}).join('')+'</div>';
+  }
+
+  // Plan: contexto desde el mapa de riesgos
+  function mapaTexto(){
+    try{return JSON.parse(localStorage.getItem(MAPA_KEY)||'null')}catch(e){return null}
+  }
+  function renderMapa(){
+    const m=mapaTexto();
+    $('#mapaInfo').textContent=m
+      ? `Mapa guardado: ${m.aciertos} de ${m.total} a la primera.`+(m.fallos&&m.fallos.length?' Confusiones en: '+[...new Set(m.fallos.map(x=>x.correcta))].join(', ')+'.':' Sin confusiones.')
+      : 'Aún no tienes resultado. Completa el mapa de riesgos para incluirlo (opcional).';
+    $('#usaMapa').disabled=!m;
+    if(!m) $('#usaMapa').checked=false;
+  }
+
+  // Proveedor
+  function fillModels(){
+    const p=PROVS[$('#prov').value];
+    $('#modelo').innerHTML=p.text.map(m=>`<option value="${m.value}">${m.label}</option>`).join('');
+    $('#modelo').value=p.def;
+  }
+  function syncProv(){
+    const id=$('#prov').value, p=PROVS[id];
+    fillModels();
+    const needs=id!=='free';
+    $('#keyField').style.display=needs?'':'none';
+    $('#apikey').value=needs?getKey(id):'';
+    $('#apikey').placeholder=needs?p.placeholder:'';
+    $('#keyLabel').textContent=needs?`API Key de ${p.name}`:'';
+    $('#keyStatus').textContent=''; $('#keyStatus').className='status';
+    localStorage.setItem('calc_prov',id);
+  }
+  function keyMsg(t,cls){const s=$('#keyStatus');s.textContent=t;s.className='status '+(cls||'');}
+
+  async function validar(){
+    const id=$('#prov').value, key=$('#apikey').value.trim();
+    if(id==='free') return;
+    if(!key){keyMsg('Introduce la API key primero.','bad');return;}
+    const btn=$('#validar'); btn.disabled=true; btn.textContent='Validando...';
+    try{
+      const headers={Authorization:'Bearer '+key};
+      if(id==='openrouter'){headers['HTTP-Referer']=location.origin;headers['X-Title']='Calculadora de recuperación';}
+      const r=await fetch(PROVS[id].val,{headers});
+      if(!r.ok) throw new Error('HTTP '+r.status);
+      setKey(id,key); keyMsg('✓ API key de '+PROVS[id].name+' válida y guardada en este navegador.','good');
+    }catch(e){keyMsg('✗ No se pudo validar la API key: '+e.message,'bad');}
+    finally{btn.disabled=false;btn.textContent='Validar';}
+  }
+  function limpiar(){
+    const id=$('#prov').value; if(id==='free') return;
+    setKey(id,''); $('#apikey').value=''; keyMsg('API key eliminada de este navegador.','');
+  }
+
+  // IA
+  async function callAI(system,user){
+    const id=$('#prov').value, key=$('#apikey').value.trim(), model=$('#modelo').value;
+    if(id==='free'){
+      const r=await fetch('https://node.proyectodescartes.org/api/ia/text',{method:'POST',headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({prompt:user,system,model,json:false})});
+      if(!r.ok) throw new Error('HTTP '+r.status);
+      const d=await r.json();
+      if(typeof d==='string') return d;
+      if(Array.isArray(d)) return JSON.stringify(d);
+      return d.choices?.[0]?.message?.content||d.text||d.result||d.response||'';
+    }
+    const url=id==='openrouter'?'https://openrouter.ai/api/v1/chat/completions':'https://gen.pollinations.ai/v1/chat/completions';
+    const headers={'Content-Type':'application/json',Authorization:'Bearer '+key};
+    if(id==='openrouter'){headers['HTTP-Referer']=location.origin;headers['X-Title']='Calculadora de recuperación';}
+    const r=await fetch(url,{method:'POST',headers,body:JSON.stringify({model,temperature:0.3,
+      messages:[{role:'system',content:system},{role:'user',content:user}]})});
+    if(!r.ok) throw new Error('HTTP '+r.status);
+    const d=await r.json();
+    return d.choices?.[0]?.message?.content||'';
+  }
+
+  function datos(){
+    const cap=+$('#cap').value||1000, rsk=+$('#rsk').value||2, dl=+$('#dl').value||3, ml=+$('#ml').value||10;
+    const pa=+$('#dd').value, G=1/(1-pa/100)-1;
+    const usaMapa=$('#usaMapa').checked&&!$('#usaMapa').disabled;
+    const m=usaMapa?mapaTexto():null;
+    return {
+      cap, exp:$('#exp').value, hor:$('#hor').value, act:$('#act').value.trim()||'no indicado',
+      rsk, dl, ml, pos:+$('#pos').value||3, stp:$('#stp').value, apal:$('#apal').value,
+      tras:$('#tras').value, emo:$('#emo').value, meta:$('#meta').value.trim()||'no indicada',
+      pa, G, riesgoUSD:cap*rsk/100, diaUSD:cap*dl/100, mesUSD:cap*ml/100,
+      perdidasTope:Math.floor(dl/rsk), mapa:m
+    };
+  }
+
+  const SYSTEM=`Eres un asesor de gestión de riesgo para traders particulares. Escribes planes de riesgo educativos, claros y accionables, en español neutro. No recomiendas activos, no das señales de compra o venta y no prometes rentabilidad. Usa exactamente las cifras que te dan. Si algo es peligroso (riesgo por operación alto, apalancamiento, operar sin stop, subir el tamaño tras perder), dilo con franqueza y propón una corrección concreta.`;
+
+  function userPrompt(d){
+    const mapa=d.mapa?`\n- Resultado del mapa de riesgos: acertó ${d.mapa.aciertos} de ${d.mapa.total} a la primera. Confusiones: ${d.mapa.fallos.length?d.mapa.fallos.map(x=>`"${x.situacion}" (eligió ${x.elegida}, era ${x.correcta})`).join('; '):'ninguna'}.`:'';
+    return `Datos del lector:
+- Capital: ${d.cap} USD
+- Experiencia: ${d.exp}. Horizonte: ${d.hor}. Activos: ${d.act}
+- Riesgo que arriesga hoy por operación: ${d.rsk} % (${f(d.riesgoUSD,2)} USD)
+- Pérdida máxima diaria aceptada: ${d.dl} % (${f(d.diaUSD,2)} USD). Equivale a ${d.perdidasTope} pérdidas seguidas al riesgo actual.
+- Pérdida máxima mensual aceptada: ${d.ml} % (${f(d.mesUSD,2)} USD)
+- Posiciones abiertas a la vez: ${d.pos}
+- Usa stop-loss: ${d.stp}. Apalancamiento habitual: ${d.apal}
+- Tras tres pérdidas seguidas: ${d.tras}
+- Emoción que más le cuesta: ${d.emo}
+- Pérdida actual de la cuenta: ${d.pa} %. Para recuperarse necesita ganar ${f(d.G*100,1)} % sobre lo que queda.
+- Meta a 3 meses: ${d.meta}${mapa}
+
+Escribe el plan con exactamente estas secciones (encabezados ##):
+## 1. Diagnóstico
+## 2. Tamaño de posición
+## 3. Límites de pérdida (diario, semanal y mensual) y qué hacer al tocarlos
+## 4. Stops y apalancamiento
+## 5. Protocolo cuando pierdes
+## 6. Plan de recuperación
+## 7. Revisión semanal
+Cada sección con un máximo de 5 viñetas, concretas y con las cifras del lector. Termina con una línea "Mañana:" con la primera acción. Máximo 600 palabras.`;
+  }
+
+  function md(src){
+    const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+    const inl=s=>esc(s).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/\*(.+?)\*/g,'<i>$1</i>');
+    const out=[]; let list=null;
+    const close=()=>{if(list){out.push('</'+list+'>');list=null}};
+    for(const raw of src.replace(/```[a-z]*\n?/gi,'').split('\n')){
+      const line=raw.trim();
+      if(!line){close();continue}
+      const h=line.match(/^(#{1,4})\s+(.*)$/), b=line.match(/^[-*•]\s+(.*)$/), o=line.match(/^\d+[.)]\s+(.*)$/);
+      if(h){close();const lv=h[1].length<=2?3:4;out.push(`<h${lv}>${inl(h[2])}</h${lv}>`)}
+      else if(b||o){const t=b?'ul':'ol';if(list!==t){close();out.push('<'+t+'>');list=t}out.push('<li>'+inl((b||o)[1])+'</li>')}
+      else{close();out.push('<p>'+inl(line)+'</p>')}
+    }
+    close();
+    return out.join('');
+  }
+
+  let lastText='';
+  async function generar(){
+    const id=$('#prov').value;
+    if(id!=='free'&&!$('#apikey').value.trim()){keyMsg('Falta la API key de '+PROVS[id].name+'.','bad');$('#apikey').focus();return;}
+    const btn=$('#generar'), st=$('#genStatus'), out=$('#out');
+    btn.disabled=true; st.className='status'; st.textContent='Redactando tu plan...';
+    out.classList.remove('show');
+    try{
+      const d=datos();
+      const text=(await callAI(SYSTEM,userPrompt(d))).trim();
+      if(!text) throw new Error('la respuesta llegó vacía');
+      lastText=text;
+      out.innerHTML=md(text);
+      out.classList.add('show');
+      $('#tools').style.display='flex';
+      st.className='status good'; st.textContent='Plan listo. Revísalo y ajústalo a tu realidad.';
+      out.scrollIntoView({behavior:'smooth',block:'start'});
+    }catch(e){
+      st.className='status bad'; st.textContent='No se pudo generar el plan: '+e.message+'. Prueba con otro modelo o revisa la API key.';
+    }finally{btn.disabled=false;}
+  }
+
+  $('#dd').addEventListener('input',renderCalc);
+  ['#rk','#rr'].forEach(s=>$(s).addEventListener('input',renderCalc));
+  $('#prov').addEventListener('change',syncProv);
+  $('#validar').addEventListener('click',validar);
+  $('#limpiar').addEventListener('click',limpiar);
+  $('#generar').addEventListener('click',generar);
+  $('#regenerar').addEventListener('click',generar);
+  $('#copiar').addEventListener('click',()=>{
+    if(!lastText) return;
+    navigator.clipboard.writeText(lastText).then(()=>{$('#genStatus').className='status good';$('#genStatus').textContent='Texto copiado.'}).catch(()=>{$('#genStatus').className='status bad';$('#genStatus').textContent='No se pudo copiar automáticamente.'});
+  });
+  window.addEventListener('focus',renderMapa);
+
+  const saved=localStorage.getItem('calc_prov');
+  if(saved&&PROVS[saved]) $('#prov').value=saved;
+  renderCalc(); renderMapa(); syncProv();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Simulador de expectativa</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bangers&family=Comic+Neue:wght@400;700&display=swap">
+<style>
+:root{--ink:#1B1B2F;--yellow:#FFD93D;--cyan:#35C4E8;--deep:#12A4C6;--pink:#F72585;--paper:#FFFBE6;
+  --comic:"Bangers","Impact","Comic Sans MS",cursive,sans-serif;--body:"Comic Neue","Trebuchet MS","Segoe UI",system-ui,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);font-family:var(--body);font-size:1.02rem;line-height:1.45;
+  background-color:var(--paper);background-image:radial-gradient(#BFE9F5 1.6px,transparent 1.8px);background-size:14px 14px}
+.wrap{max-width:1080px;margin:0 auto;padding:22px 16px 34px}
+.tag{display:inline-block;background:var(--pink);color:#fff;font-family:var(--comic);letter-spacing:1.5px;font-size:1.1rem;padding:2px 14px;border:3px solid var(--ink);transform:rotate(-2deg);box-shadow:3px 3px 0 var(--ink)}
+h1{font-family:var(--comic);font-weight:400;font-size:clamp(2.2rem,6vw,3.6rem);letter-spacing:1.5px;line-height:1;margin:12px 0 10px;text-shadow:3px 3px 0 var(--yellow)}
+.narr{display:inline-block;background:var(--yellow);border:3px solid var(--ink);box-shadow:5px 5px 0 var(--ink);padding:8px 14px;margin:0 0 22px;max-width:62ch;font-weight:700}
+.panel{background:#fff;border:4px solid var(--ink);box-shadow:7px 7px 0 var(--ink);border-radius:6px;padding:16px}
+.row{display:grid;grid-template-columns:minmax(260px,1fr) minmax(300px,1.4fr);gap:24px;margin-bottom:26px}
+.ctrl{background:var(--yellow)}
+h2{font-family:var(--comic);font-weight:400;letter-spacing:1px;font-size:1.5rem;margin:0 0 8px}
+.field{margin-bottom:12px}
+.field label{display:flex;justify-content:space-between;font-weight:700;margin-bottom:2px}
+.field output{font-family:var(--comic);letter-spacing:1px;font-size:1.2rem;background:#fff;border:2px solid var(--ink);padding:0 8px;border-radius:4px}
+input[type=range]{width:100%;height:26px;accent-color:var(--pink)}
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.hint{font-size:.88rem;margin:0}
+.hero{display:grid;grid-template-columns:auto 1fr;gap:14px;align-items:center;background:#CFF1FA}
+.mascot{width:112px;height:112px}
+.bubble{position:relative;background:#fff;border:3px solid var(--ink);border-radius:18px;padding:10px 14px;font-weight:700}
+.bubble::before{content:"";position:absolute;left:-17px;top:30px;border:9px solid transparent;border-right:14px solid var(--ink);border-left:0}
+.bubble::after{content:"";position:absolute;left:-11px;top:32px;border:7px solid transparent;border-right:11px solid #fff;border-left:0}
+.burstbox{grid-column:1/-1;position:relative;display:grid;place-items:center;min-height:150px}
+.burstbox svg{position:absolute;inset:0;width:100%;height:100%}
+.num{position:relative;font-family:var(--comic);font-size:clamp(3rem,9vw,4.8rem);letter-spacing:2px;line-height:1;text-align:center}
+.num small{display:block;font-family:var(--body);font-weight:700;font-size:.92rem;letter-spacing:0}
+.chips{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0 0}
+.chip{flex:1 1 180px;border:3px solid var(--ink);border-radius:6px;padding:8px 10px;background:#fff}
+.chip b{display:block;font-family:var(--comic);font-weight:400;letter-spacing:1px;font-size:1.7rem;line-height:1.1}
+.chip span{font-size:.88rem}
+canvas{width:100%;display:block;margin-top:8px;background:#fff}
+#c0{height:320px}#c1{height:290px}
+.btn{font-family:var(--comic);letter-spacing:1px;font-size:1.1rem;background:var(--pink);color:#fff;border:3px solid var(--ink);box-shadow:3px 3px 0 var(--ink);padding:6px 16px;border-radius:4px;cursor:pointer;margin-top:6px}
+.btn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+.cap{background:var(--yellow);border:3px solid var(--ink);padding:6px 10px;font-weight:700;margin:10px 0 0;display:inline-block}
+.legend{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:.88rem;margin-top:8px}
+.sw{display:inline-block;width:18px;height:8px;border:2px solid var(--ink);vertical-align:middle;margin-right:6px}
+.sec{margin-bottom:26px}
+.note{font-size:.82rem;margin-top:6px}
+@media(max-width:760px){.row{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <span class="tag">CAPÍTULO 5</span>
+  <h1>¿Cuánto vale cada tirada?</h1>
+  <p class="narr">Arriesgar 1 R es el boleto de entrada. Si tu estrategia tiene ventaja, el boleto se paga solo. Mueve las perillas y mira cuánto vale cada operación.</p>
+
+  <div class="row">
+    <section class="panel ctrl" aria-label="Perillas">
+      <h2>Tus perillas</h2>
+      <div class="field"><label for="win">Operaciones ganadoras <output id="winO"></output></label><input id="win" type="range" min="20" max="80" step="1" value="40"></div>
+      <div class="field"><label for="rr">Ganas por cada 1 R que arriesgas <output id="rrO"></output></label><input id="rr" type="range" min="0.5" max="4" step="0.1" value="2"></div>
+      <div class="field"><label for="cost">Comisión por operación (en R) <output id="costO"></output></label><input id="cost" type="range" min="0" max="0.3" step="0.01" value="0.05"></div>
+      <div class="field"><label for="n">Cuántas tiradas <output id="nO"></output></label><input id="n" type="range" min="10" max="500" step="10" value="100"></div>
+      <p class="hint">1 R es lo que pierdes cuando el stop te toca.</p>
+      <button class="btn" id="again" type="button">¡Tirar de nuevo!</button>
+    </section>
+
+    <section class="panel hero" aria-label="Valor de cada tirada">
+      <svg class="mascot" viewBox="0 0 100 100" aria-hidden="true">
+        <circle cx="50" cy="52" r="38" fill="#FFD93D" stroke="#1B1B2F" stroke-width="4"/>
+        <path d="M13 40 Q50 14 87 40 L87 30 Q50 2 13 30 Z" fill="#F72585" stroke="#1B1B2F" stroke-width="4" stroke-linejoin="round"/>
+        <circle cx="36" cy="50" r="7" fill="#fff" stroke="#1B1B2F" stroke-width="3"/><circle cx="64" cy="50" r="7" fill="#fff" stroke="#1B1B2F" stroke-width="3"/>
+        <circle id="pl" cx="38" cy="51" r="3" fill="#1B1B2F"/><circle id="pr" cx="66" cy="51" r="3" fill="#1B1B2F"/>
+        <path id="bl" d="M28 40 L44 40" stroke="#1B1B2F" stroke-width="3.5" stroke-linecap="round"/><path id="br" d="M56 40 L72 40" stroke="#1B1B2F" stroke-width="3.5" stroke-linecap="round"/>
+        <path id="mouth" d="M34 68 Q50 84 66 68" fill="none" stroke="#1B1B2F" stroke-width="4" stroke-linecap="round"/>
+      </svg>
+      <div class="bubble" id="bubble" aria-live="polite"></div>
+      <div class="burstbox"><svg id="burst" viewBox="0 0 300 150" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><polygon id="star" stroke="#1B1B2F" stroke-width="4" stroke-linejoin="round"/></svg>
+        <div class="num" id="num"></div></div>
+    </section>
+  </div>
+
+  <section class="panel sec" aria-label="Cuentas simuladas">
+    <h2>Mira lo que pasa tirada tras tirada</h2>
+    <p class="hint" id="simIntro"></p>
+    <canvas id="c0" role="img" aria-label="Resultado acumulado en R de 60 cuentas simuladas"></canvas>
+    <div class="legend">
+      <span><i class="sw" style="background:var(--deep)"></i>Cuenta en verde al final</span>
+      <span><i class="sw" style="background:var(--pink)"></i>Cuenta en rojo al final</span>
+      <span><i class="sw" style="background:var(--ink)"></i>Cuenta mediana</span>
+      <span><i class="sw" style="background:var(--yellow)"></i>Ventaja esperada</span>
+    </div>
+    <div class="chips">
+      <div class="chip"><b id="s0"></b><span id="s0t"></span></div>
+      <div class="chip"><b id="s1"></b><span>cuentas en verde al final</span></div>
+      <div class="chip"><b id="s2"></b><span>resultado de la cuenta mediana</span></div>
+      <div class="chip"><b id="s3"></b><span>racha de pérdidas más larga (mediana): parte normal del camino</span></div>
+    </div>
+    <p class="cap" id="lln"></p>
+  </section>
+
+  <section class="panel sec" aria-label="Mapa de ventaja">
+    <h2>El mapa de la ventaja</h2>
+    <p class="hint">Cada casilla es una combinación de acierto y objetivo. Azul: el riesgo se paga. Rosa: todavía no. La línea negra es el empate, y tu estrategia es la estrella.</p>
+    <canvas id="c1" role="img" aria-label="Mapa de expectativa según porcentaje de acierto y relación de beneficio"></canvas>
+    <p class="cap" id="be"></p>
+    <p class="note">Simulación educativa: operaciones independientes, pérdida fija de 1 R y sin deslizamiento. No es una recomendación de inversión. En la vida real, la ventaja hay que medirla con datos propios.</p>
+  </section>
+</main>
+
+<script>
+(function(){
+  const $=s=>document.querySelector(s);
+  const fmt=(x,d=0)=>x.toLocaleString('es-CO',{maximumFractionDigits:d,minimumFractionDigits:d});
+  const sg=(x,d=2)=>(x<0?'−':'+')+fmt(Math.abs(x),d);
+  const K=60, MAXN=500;
+  let seed=Math.floor(Math.random()*1e9), draws=null;
+  function rng(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+  function genDraws(){const r=rng(seed);draws=new Float32Array(K*MAXN);for(let i=0;i<draws.length;i++)draws[i]=r()}
+  const P=()=>({p:+$('#win').value/100,rr:+$('#rr').value,c:+$('#cost').value,n:+$('#n').value});
+
+  (function(){const pts=[];for(let i=0;i<32;i++){const a=Math.PI*2*i/32,r=i%2?58:74;pts.push((150+Math.cos(a)*r*1.9).toFixed(1)+','+(75+Math.sin(a)*r).toFixed(1))}$('#star').setAttribute('points',pts.join(' '))})();
+
+  function sim(q){
+    const W=q.n+1, paths=new Float32Array(K*W), streaks=[];
+    for(let a=0;a<K;a++){let cum=0,s=0,best=0;
+      for(let t=0;t<q.n;t++){const win=draws[a*MAXN+t]<q.p;cum+=(win?q.rr:-1)-q.c;s=win?0:s+1;if(s>best)best=s;paths[a*W+t+1]=cum}
+      streaks.push(best)}
+    const med=[],lo=[],hi=[];
+    for(let t=0;t<W;t++){const col=[];for(let a=0;a<K;a++)col.push(paths[a*W+t]);col.sort((x,y)=>x-y);
+      lo.push(col[Math.floor(K*0.1)]);med.push(col[K>>1]);hi.push(col[Math.floor(K*0.9)])}
+    streaks.sort((x,y)=>x-y);
+    return {paths,W,med,lo,hi,streak:streaks[K>>1]};
+  }
+  function size(c){const d=window.devicePixelRatio||1,W=c.clientWidth,H=c.clientHeight;c.width=W*d;c.height=H*d;const g=c.getContext('2d');g.setTransform(d,0,0,d,0,0);g.clearRect(0,0,W,H);return{g,W,H}}
+
+  function drawSim(q,E,s){
+    const {g,W,H}=size($('#c0')), L=50,R=12,T=12,B=28, pw=W-L-R, ph=H-T-B;
+    let lo=Math.min(0,E*q.n),hi=Math.max(0,E*q.n);
+    for(let i=0;i<s.paths.length;i++){const v=s.paths[i];if(v<lo)lo=v;if(v>hi)hi=v}
+    const pad=(hi-lo)*0.06||1;lo-=pad;hi+=pad;
+    const X=t=>L+pw*t/q.n, Y=v=>T+ph*(1-(v-lo)/(hi-lo));
+    const raw=(hi-lo)/5,mag=Math.pow(10,Math.floor(Math.log10(raw))),step=[1,2,5,10].map(m=>m*mag).find(m=>m>=raw);
+    g.font='bold 12px "Comic Neue",system-ui,sans-serif';g.textAlign='right';g.textBaseline='middle';
+    for(let v=Math.ceil(lo/step)*step;v<=hi;v+=step){g.strokeStyle='#D9E4EA';g.lineWidth=1;g.beginPath();g.moveTo(L,Y(v));g.lineTo(W-R,Y(v));g.stroke();g.fillStyle='#1B1B2F';g.fillText(fmt(v,step<1?1:0)+' R',L-6,Y(v))}
+    g.strokeStyle='#1B1B2F';g.lineWidth=3;g.beginPath();g.moveTo(L,Y(0));g.lineTo(W-R,Y(0));g.stroke();
+    g.fillStyle='rgba(255,217,61,.38)';g.beginPath();
+    for(let t=0;t<=q.n;t++)t?g.lineTo(X(t),Y(s.hi[t])):g.moveTo(X(t),Y(s.hi[t]));
+    for(let t=q.n;t>=0;t--)g.lineTo(X(t),Y(s.lo[t]));g.closePath();g.fill();
+    g.lineWidth=1.3;
+    for(let a=0;a<K;a++){const o=a*s.W;g.strokeStyle=s.paths[o+q.n]>0?'rgba(18,164,198,.6)':'rgba(247,37,133,.55)';g.beginPath();
+      for(let t=0;t<=q.n;t++)t?g.lineTo(X(t),Y(s.paths[o+t])):g.moveTo(X(t),Y(s.paths[o+t]));g.stroke()}
+    g.strokeStyle='#1B1B2F';g.lineWidth=3.5;g.beginPath();s.med.forEach((v,t)=>t?g.lineTo(X(t),Y(v)):g.moveTo(X(t),Y(v)));g.stroke();
+    g.setLineDash([9,6]);g.lineWidth=6;g.strokeStyle='#1B1B2F';g.beginPath();g.moveTo(X(0),Y(0));g.lineTo(X(q.n),Y(E*q.n));g.stroke();
+    g.lineWidth=3;g.strokeStyle='#FFD93D';g.stroke();g.setLineDash([]);
+    g.fillStyle='#1B1B2F';g.textAlign='center';g.textBaseline='top';
+    [0,.5,1].forEach(f=>g.fillText(fmt(q.n*f)+(f===1?' tiradas':''),Math.min(Math.max(X(q.n*f),L+8),W-R-34),H-B+8));
+  }
+
+  function drawMap(q){
+    const {g,W,H}=size($('#c1')), L=44,R=10,T=8,B=30, pw=W-L-R, ph=H-T-B;
+    const pc=61,rc=36, cw=pw/pc, ch=ph/rc;
+    const X=p=>L+pw*(p-0.2)/0.6, Y=r=>T+ph*(1-(r-0.5)/3.5);
+    for(let i=0;i<pc;i++)for(let j=0;j<rc;j++){
+      const p=0.2+i/100+0.005, r=0.5+j*0.1+0.05, E=p*r-(1-p)-q.c;
+      g.fillStyle=E>0?'rgba(18,164,198,'+(0.15+0.85*Math.min(1,E/1.2))+')':'rgba(247,37,133,'+(0.10+0.5*Math.min(1,-E/1.2))+')';
+      g.fillRect(L+i*cw,T+ph-(j+1)*ch,cw+0.6,ch+0.6);
+    }
+    g.strokeStyle='#1B1B2F';g.lineWidth=4;g.lineJoin='round';g.beginPath();
+    for(let k=0;k<=70;k++){const r=0.5+3.5*k/70,p=(1+q.c)/(r+1);if(p<0.2||p>0.8)continue;g.lineTo(X(p),Y(r))}g.stroke();
+    g.strokeRect(L,T,pw,ph);
+    g.font='bold 12px "Comic Neue",system-ui,sans-serif';g.fillStyle='#1B1B2F';g.textBaseline='top';g.textAlign='center';
+    [20,30,40,50,60,70,80].forEach(p=>g.fillText(p+' %',X(p/100),T+ph+8));
+    g.textAlign='right';g.textBaseline='middle';[0.5,1,2,3,4].forEach(r=>g.fillText(fmt(r,1)+' R',L-5,Y(r)));
+    const cx=X(q.p),cy=Y(q.rr);
+    g.fillStyle='#FFD93D';g.strokeStyle='#1B1B2F';g.lineWidth=3.5;g.beginPath();
+    for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,r=i%2?7:15;g.lineTo(cx+Math.cos(a)*r,cy+Math.sin(a)*r)}g.closePath();g.fill();g.stroke();
+  }
+
+  function mood(E){
+    const m=$('#mouth'),bl=$('#bl'),br=$('#br'),pl=$('#pl'),pr=$('#pr');
+    if(E>=0.005){m.setAttribute('d',E>=0.3?'M32 66 Q50 90 68 66':'M34 68 Q50 80 66 68');bl.setAttribute('d','M28 40 L44 38');br.setAttribute('d','M56 38 L72 40')}
+    else if(E>-0.005){m.setAttribute('d','M36 72 L64 72');bl.setAttribute('d','M28 40 L44 40');br.setAttribute('d','M56 40 L72 40')}
+    else{m.setAttribute('d','M34 76 Q50 62 66 76');bl.setAttribute('d','M28 37 L44 41');br.setAttribute('d','M56 41 L72 37')}
+  }
+
+  function render(){
+    const q=P(), E=q.p*q.rr-(1-q.p)-q.c;
+    $('#winO').textContent=fmt(q.p*100)+' %';$('#rrO').textContent=fmt(q.rr,1)+' R';$('#costO').textContent=fmt(q.c,2)+' R';$('#nO').textContent=q.n;
+    $('#num').innerHTML=sg(E)+' R<small>vale cada tirada, en promedio</small>';
+    $('#star').setAttribute('fill',E>=0.005?'#FFD93D':(E>-0.005?'#E8E8F0':'#FFB3D1'));
+    mood(E);
+    $('#bubble').textContent=E>=0.3?'¡Esto sí es una ventaja! Cada vez que arriesgo 1 R, la estrategia me devuelve en promedio '+sg(E)+' R.'
+      :E>=0.005?'Una ventaja pequeña, pero real. Con paciencia y muchas tiradas, se nota.'
+      :E>-0.005?'Empate: el riesgo todavía no se paga. Un poco más de acierto o de objetivo lo cambia todo.'
+      :'Aquí el riesgo todavía no se paga. Buena noticia: dos perillas lo arreglan, el acierto y el objetivo.';
+    const s=sim(q);
+    $('#simIntro').textContent='60 cuentas hacen exactamente la misma estrategia con '+q.n+' tiradas. La línea amarilla es la ventaja esperada ('+sg(E)+' R por tirada); la banda amarilla agrupa al 80 % central de las cuentas.';
+    drawSim(q,E,s);
+    let green=0;for(let a=0;a<K;a++)if(s.paths[a*s.W+q.n]>0)green++;
+    const k=Math.min(20,q.n);let g20=0;for(let a=0;a<K;a++)if(s.paths[a*s.W+k]>0)g20++;
+    $('#s0').textContent=sg(E*q.n,1)+' R';$('#s0t').textContent='resultado esperado tras '+q.n+' tiradas';
+    $('#s1').textContent=fmt(green/K*100)+' %';
+    $('#s2').textContent=sg(s.med[q.n],1)+' R';$('#s3').textContent=s.streak+' seguidas';
+    $('#lln').textContent=q.n>k?('A las '+k+' tiradas, '+fmt(g20/K*100)+' % de las cuentas va en verde; a las '+q.n+', '+fmt(green/K*100)+' %. Con pocas tiradas manda la suerte; con muchas, manda la ventaja.'):'Sube el número de tiradas para ver cómo la ventaja se impone sobre la suerte.';
+    drawMap(q);
+    const pBE=(1+q.c)/(q.rr+1), rBE=(1-q.p+q.c)/q.p;
+    $('#be').textContent='Con un objetivo de '+fmt(q.rr,1)+' R solo necesitas acertar '+fmt(pBE*100)+' % para empatar. Con tu acierto de '+fmt(q.p*100)+' %, el objetivo mínimo es '+fmt(rBE,2)+' R.';
+  }
+  ['#win','#rr','#cost','#n'].forEach(s=>$(s).addEventListener('input',render));
+  $('#again').addEventListener('click',()=>{seed=Math.floor(Math.random()*1e9);genDraws();render()});
+  let rt;window.addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(render,120)});
+  genDraws();render();
+})();
+</script>
+</body>
+</html>

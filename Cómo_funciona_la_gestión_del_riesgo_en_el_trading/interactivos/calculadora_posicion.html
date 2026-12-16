@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Calculadora de tamaño de posición</title>
+<style>
+:root{--bg:#EAF0F4;--panel:#FFF;--ink:#12263A;--muted:#546A7E;--line:#C9D6E0;--ok:#0E7C7B;--bad:#C1352B;--slate:#7C93A8;
+  --serif:"Iowan Old Style","Palatino Linotype",Georgia,serif;--sans:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);line-height:1.5}
+.wrap{max-width:1100px;margin:0 auto;padding:20px 16px 32px}
+h1{font-family:var(--serif);font-size:clamp(1.6rem,4vw,2.3rem);margin:0 0 6px;line-height:1.15}
+h2{font-family:var(--serif);font-size:1.25rem;margin:0 0 4px}
+.lead{margin:0 0 18px;color:var(--muted);max-width:68ch}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:16px;margin-bottom:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px 20px}
+.field label{display:flex;justify-content:space-between;font-size:.88rem;font-weight:600;margin-bottom:4px}
+.field output{color:var(--ok);font-variant-numeric:tabular-nums}
+input[type=number],select{width:100%;padding:7px 8px;border:1px solid var(--line);border-radius:4px;font:inherit;background:#fff;color:var(--ink)}
+input[type=range]{width:100%;accent-color:var(--ok)}
+:focus-visible{outline:3px solid #2F80ED;outline-offset:2px}
+.chk{display:flex;align-items:center;gap:8px;font-size:.9rem;padding-top:22px}
+.seg{display:flex;border:1px solid var(--ink);border-radius:4px;overflow:hidden}
+.seg button{flex:1;font:inherit;font-weight:600;padding:7px;border:0;background:#fff;color:var(--ink);cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--ink);color:#fff}
+.main{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px;margin-bottom:14px}
+.hero{font-family:var(--serif);font-size:3rem;line-height:1.05;margin:4px 0 0;font-variant-numeric:tabular-nums}
+.hero small{display:block;font-family:var(--sans);font-size:.9rem;color:var(--muted);font-weight:400}
+.steps{margin:12px 0 0;padding:0;list-style:none;font-size:.92rem}
+.steps li{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-top:1px solid var(--line);font-variant-numeric:tabular-nums}
+.steps li span:first-child{color:var(--muted)}
+.steps b{text-align:right}
+.msg{margin:10px 0 0;padding:10px 12px;border-left:4px solid var(--ok);background:#EAF6F5;border-radius:0 4px 4px 0;font-size:.92rem}
+.msg.bad{border-color:var(--bad);background:#FBEDEB}
+.msg:empty{display:none}
+.bar{height:14px;background:#E1E9EF;border-radius:7px;position:relative;margin:14px 0 6px;overflow:visible}
+.bar i{display:block;height:100%;border-radius:7px;background:var(--ok)}
+.bar.over i{background:var(--bad)}
+.bar .mark{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--ink)}
+.barlab{display:flex;justify-content:space-between;font-size:.8rem;color:var(--muted)}
+canvas{width:100%;height:240px;display:block;margin-top:10px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:.85rem;color:var(--muted);margin-top:6px}
+.sw{display:inline-block;width:18px;height:10px;vertical-align:middle;margin-right:6px;border-radius:2px}
+.note{font-size:.8rem;color:var(--muted);margin-top:12px}
+p{margin:0 0 6px}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <h1>Calculadora de tamaño de posición</h1>
+  <p class="lead">Define cuánto estás dispuesto a perder y dónde pondrás el stop. La calculadora te dice cuánto comprar. Luego mira qué pasa con la posición cuando cambia el stop.</p>
+
+  <section class="card" aria-label="Datos de la operación">
+    <div class="grid">
+      <div class="field"><label for="cap">Capital de la cuenta (USD)</label><input id="cap" type="number" min="10" step="100" value="1000"></div>
+      <div class="field"><label for="risk">Riesgo por operación <output id="riskO"></output></label><input id="risk" type="range" min="0.25" max="10" step="0.25" value="1"></div>
+      <div class="field"><label for="dir">Dirección</label>
+        <div class="seg" role="group" aria-label="Dirección"><button type="button" id="long" aria-pressed="true">Largo (compra)</button><button type="button" id="short" aria-pressed="false">Corto (venta)</button></div></div>
+      <div class="field"><label for="entry">Precio de entrada</label><input id="entry" type="number" min="0.0001" step="any" value="100"></div>
+      <div class="field"><label for="stop">Precio del stop</label><input id="stop" type="number" min="0.0001" step="any" value="98"></div>
+      <div class="field"><label for="rr">Objetivo (veces el riesgo)</label>
+        <select id="rr"><option value="1">1 R</option><option value="1.5">1,5 R</option><option value="2" selected>2 R</option><option value="3">3 R</option></select></div>
+      <div class="field"><label for="lev">Apalancamiento disponible</label>
+        <select id="lev"><option value="1" selected>Ninguno (1×)</option><option value="2">2×</option><option value="5">5×</option><option value="10">10×</option><option value="20">20×</option></select></div>
+      <label class="chk"><input id="whole" type="checkbox"> Solo unidades enteras</label>
+    </div>
+  </section>
+
+  <div class="main">
+    <section class="card" aria-label="Resultado">
+      <h2>Cuánto comprar</h2>
+      <p class="hero" id="hero">—<small id="heroS"></small></p>
+      <div class="bar" id="bar"><i id="barI" style="width:0"></i><span class="mark" id="mark" title="Capital disponible"></span></div>
+      <div class="barlab"><span>Posición en relación con tu capital</span><span id="barP"></span></div>
+      <div class="msg" id="msg" aria-live="polite"></div>
+    </section>
+    <section class="card" aria-label="Cálculo paso a paso">
+      <h2>El cálculo, paso a paso</h2>
+      <ul class="steps" id="steps"></ul>
+    </section>
+  </div>
+
+  <section class="card" aria-label="Posición según el stop">
+    <h2>Mismo riesgo, distinto stop</h2>
+    <p class="lead" style="margin:0">Cuanto más cerca pones el stop, más grande tiene que ser la posición para arriesgar lo mismo. Las barras rojas superan lo que tu cuenta permite con tu apalancamiento.</p>
+    <canvas id="c0" role="img" aria-label="Tamaño de posición para distintas distancias de stop"></canvas>
+    <div class="legend"><span><i class="sw" style="background:var(--ok)"></i>Posición que tu cuenta permite</span><span><i class="sw" style="background:var(--bad)"></i>Posición que no cabe en tu cuenta</span><span><i class="sw" style="background:var(--ink);height:0;border-top:2px dashed var(--ink);width:18px"></i>Capital × apalancamiento</span></div>
+  </section>
+
+  <section class="card" aria-label="Posición fija contra posición calculada">
+    <h2>El error más común: comprar siempre lo mismo</h2>
+    <div class="grid" style="margin:8px 0 0"><div class="field"><label for="fixed">Si siempre compras (USD)</label><input id="fixed" type="number" min="10" step="50" value="800"></div></div>
+    <p class="lead" style="margin:8px 0 0">Pérdida real cuando te toca el stop, con esa posición fija y con la posición calculada.</p>
+    <canvas id="c1" role="img" aria-label="Pérdida en dólares con posición fija frente a posición calculada"></canvas>
+    <div class="legend"><span><i class="sw" style="background:var(--bad)"></i>Pérdida con posición fija (supera tu riesgo)</span><span><i class="sw" style="background:var(--slate)"></i>Pérdida con posición fija (dentro de tu riesgo)</span><span><i class="sw" style="background:var(--ok);height:0;border-top:2px dashed var(--ok);width:18px"></i>Pérdida con posición calculada</span></div>
+    <div class="msg" id="msg2" aria-live="polite"></div>
+    <p class="note">Posición = riesgo en dinero ÷ distancia al stop. No incluye comisiones ni deslizamiento, y supone que el stop se ejecuta en el precio indicado. Ejercicio educativo, no una recomendación de inversión.</p>
+  </section>
+</main>
+
+<script>
+(function(){
+  const $=s=>document.querySelector(s);
+  const fmt=(x,d=0)=>x.toLocaleString('es-CO',{maximumFractionDigits:d,minimumFractionDigits:d});
+  const usd=(x,d=2)=>'$'+fmt(x,d);
+  const DIST=[0.5,1,2,3,5,10];
+  let dir='long';
+
+  function calc(){
+    const cap=+$('#cap').value, rp=+$('#risk').value/100, e=+$('#entry').value, s=+$('#stop').value;
+    const rr=+$('#rr').value, lev=+$('#lev').value, whole=$('#whole').checked;
+    const riskUSD=cap*rp;
+    const ok = cap>0 && e>0 && s>0 && (dir==='long'? s<e : s>e);
+    let r={cap,rp,e,s,rr,lev,riskUSD,ok};
+    if(!ok) return r;
+    r.dist=Math.abs(e-s); r.distPct=r.dist/e*100;
+    let units=riskUSD/r.dist; if(whole) units=Math.floor(units);
+    r.units=units; r.pos=units*e; r.realRisk=units*r.dist; r.pct=r.pos/cap;
+    r.margin=r.pos/lev; r.reqLev=r.pos/cap;
+    r.target=dir==='long'? e+rr*r.dist : e-rr*r.dist;
+    r.gain=units*rr*r.dist;
+    return r;
+  }
+
+  function size(c){const d=window.devicePixelRatio||1,W=c.clientWidth,H=c.clientHeight;c.width=W*d;c.height=H*d;const g=c.getContext('2d');g.setTransform(d,0,0,d,0,0);g.clearRect(0,0,W,H);return{g,W,H}}
+
+  function bars(cv,items,line,colFn,lineCol,lineLab,fmtV){
+    const {g,W,H}=size(cv), L=10,R=10,T=24,B=40, pw=W-L-R, ph=H-T-B;
+    const mx=Math.max(line.v,...items.map(i=>i.v),1)*1.15, Y=v=>T+ph*(1-v/mx);
+    const bw=pw/items.length;
+    g.font='11px system-ui,sans-serif';g.textAlign='center';
+    g.strokeStyle='#8AA0B2';g.lineWidth=1;g.beginPath();g.moveTo(L,T+ph);g.lineTo(W-R,T+ph);g.stroke();
+    items.forEach((it,i)=>{
+      const x=L+bw*i+bw*0.2, w=bw*0.6, y=Y(it.v);
+      g.fillStyle=colFn(it);g.fillRect(x,y,w,T+ph-y);
+      if(it.cur){g.strokeStyle='#12263A';g.lineWidth=2;g.strokeRect(x,y,w,T+ph-y)}
+      g.fillStyle='#12263A';g.textBaseline='bottom';g.fillText(fmtV(it.v),x+w/2,y-3);
+      g.textBaseline='top';g.fillStyle=it.cur?'#12263A':'#546A7E';g.font=(it.cur?'bold ':'')+'11px system-ui,sans-serif';
+      g.fillText(fmt(it.d,it.d<10&&it.d%1?1:0)+' %',x+w/2,T+ph+6);
+      if(it.cur)g.fillText('tu stop',x+w/2,T+ph+20);
+      g.font='11px system-ui,sans-serif';
+    });
+    g.setLineDash([6,4]);g.strokeStyle=lineCol;g.lineWidth=1.8;g.beginPath();g.moveTo(L,Y(line.v));g.lineTo(W-R,Y(line.v));g.stroke();g.setLineDash([]);
+    g.fillStyle=lineCol;g.textAlign='left';g.textBaseline='bottom';g.fillText(lineLab,L+2,Y(line.v)-4);
+  }
+
+  function list(r){
+    const items=DIST.map(d=>({d,cur:false}));
+    if(r.ok){const k=items.findIndex(i=>Math.abs(i.d-r.distPct)<0.05);
+      if(k>=0)items[k]={d:r.distPct,cur:true};else{items.push({d:r.distPct,cur:true});items.sort((a,b)=>a.d-b.d)}}
+    return items;
+  }
+
+  function render(){
+    const r=calc(), cap=r.cap;
+    $('#riskO').textContent=fmt(r.rp*100,2)+' %';
+    const msg=$('#msg'); msg.className='msg'; msg.textContent='';
+    if(!r.ok){
+      $('#hero').innerHTML='—<small>Revisa los datos</small>';
+      $('#steps').innerHTML=''; $('#barI').style.width='0';$('#barP').textContent='';
+      msg.className='msg bad';
+      msg.textContent=!(r.e>0&&r.s>0)?'Escribe precios mayores que cero.':(dir==='long'?'En una compra (largo) el stop debe estar por debajo del precio de entrada.':'En una venta (corto) el stop debe estar por encima del precio de entrada.');
+    }else{
+      $('#hero').innerHTML=usd(r.pos,0)+'<small>'+fmt(r.units,4)+' unidades · '+fmt(r.pct*100)+' % de tu capital</small>';
+      const w=Math.min(100,r.pct*100/Math.max(1,r.lev)*(r.lev>1?1:1));
+      const limit=cap*r.lev, fill=Math.min(100,r.pos/(Math.max(r.pos,limit))*100);
+      $('#barI').style.width=fill+'%';
+      $('#bar').className='bar'+(r.pos>limit?' over':'');
+      $('#mark').style.left=(limit/Math.max(r.pos,limit)*100)+'%';
+      $('#barP').textContent=fmt(r.pct*100)+' % del capital';
+      const rows=[
+        ['1. Dinero que estás dispuesto a perder',usd(r.cap,0)+' × '+fmt(r.rp*100,2)+' % = <b>'+usd(r.riskUSD)+'</b>'],
+        ['2. Distancia entre entrada y stop',usd(r.e)+' − '+usd(r.s)+' = <b>'+usd(r.dist)+'</b> ('+fmt(r.distPct,2)+' %)'],
+        ['3. Unidades a comprar',usd(r.riskUSD)+' ÷ '+usd(r.dist)+' = <b>'+fmt(r.units,4)+'</b>'],
+        ['4. Valor de la posición',fmt(r.units,4)+' × '+usd(r.e)+' = <b>'+usd(r.pos)+'</b>'],
+        ['Margen necesario con '+r.lev+'×','<b>'+usd(r.margin)+'</b>'],
+        ['Si toca el stop pierdes','<b>'+usd(r.realRisk)+'</b>'],
+        ['Objetivo en '+usd(r.target)+' ganas','<b>'+usd(r.gain)+'</b>']
+      ];
+      $('#steps').innerHTML=rows.map(x=>'<li><span>'+x[0]+'</span><span>'+x[1]+'</span></li>').join('');
+      if(r.pos>cap*r.lev){
+        msg.className='msg bad';
+        msg.textContent='Esta posición no cabe: necesitarías un apalancamiento de al menos '+fmt(r.reqLev,1)+'×. Acerca menos el stop, baja el riesgo por operación o no tomes esta operación.';
+      }else if(r.lev>1&&r.pct>1){
+        msg.textContent='La posición supera tu capital y solo es posible con apalancamiento. Tu pérdida máxima sigue siendo '+usd(r.realRisk)+' si el stop se ejecuta en su precio. Un salto de precio (gap) puede hacer que pierdas más.';
+      }else if(r.pct>1){
+        msg.className='msg bad';msg.textContent='La posición supera tu capital. Revisa el apalancamiento.';
+      }else if($('#whole').checked&&r.units>0&&r.realRisk<r.riskUSD*0.8){
+        msg.textContent='Con unidades enteras tu riesgo real baja a '+usd(r.realRisk)+'. Redondear hacia abajo te protege; hacia arriba te haría arriesgar más de lo previsto.';
+      }
+    }
+    const items=list(r).map(i=>({...i,v:r.ok||true? (r.riskUSD/(i.d/100)):0}));
+    bars($('#c0'),items,{v:cap*r.lev},it=>it.v>cap*r.lev?'#C1352B':'#0E7C7B','#12263A','Capital × apalancamiento: '+usd(cap*r.lev,0),v=>usd(v,0));
+    const F=+$('#fixed').value||0;
+    const it2=list(r).map(i=>({...i,v:F*i.d/100}));
+    bars($('#c1'),it2,{v:r.riskUSD},it=>it.v>r.riskUSD*1.001?'#C1352B':'#7C93A8','#0E7C7B','Posición calculada: pierdes '+usd(r.riskUSD),v=>usd(v,0));
+    const worst=it2[it2.length-1], m2=$('#msg2');
+    const over=it2.find(i=>i.v>r.riskUSD*1.001);
+    m2.className='msg'+(over?' bad':'');
+    m2.textContent=F>0?('Con una posición fija de '+usd(F,0)+', un stop del '+fmt(worst.d,worst.d%1?1:0)+' % te cuesta '+usd(worst.v,0)+', que equivale a '+fmt(worst.v/r.riskUSD,1)+' veces tu riesgo previsto. Con la posición calculada pierdes siempre '+usd(r.riskUSD)+'.'):'';
+  }
+
+  ['#cap','#risk','#entry','#stop','#rr','#lev','#whole','#fixed'].forEach(s=>$(s).addEventListener('input',render));
+  function setDir(d){dir=d;$('#long').setAttribute('aria-pressed',d==='long');$('#short').setAttribute('aria-pressed',d==='short');
+    const e=+$('#entry').value,s=+$('#stop').value; if(e>0&&s>0&&((d==='long'&&s>e)||(d==='short'&&s<e))) $('#stop').value=+(2*e-s).toFixed(4); render()}
+  $('#long').addEventListener('click',()=>setDir('long'));
+  $('#short').addEventListener('click',()=>setDir('short'));
+  let rt;window.addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(render,120)});
+  render();
+})();
+</script>
+</body>
+</html>

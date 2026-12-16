@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Simulador de apalancamiento y liquidación</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bangers&family=Comic+Neue:wght@400;700&display=swap">
+<style>
+:root{--ink:#1B1B2F;--yellow:#FFD93D;--cyan:#35C4E8;--deep:#12A4C6;--pink:#F72585;--orange:#FFB000;--paper:#FFFBE6;
+  --comic:"Bangers","Impact","Comic Sans MS",cursive,sans-serif;--body:"Comic Neue","Trebuchet MS","Segoe UI",system-ui,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);font-family:var(--body);font-size:1.02rem;line-height:1.45;
+  background-color:var(--paper);background-image:radial-gradient(#BFE9F5 1.6px,transparent 1.8px);background-size:14px 14px}
+.wrap{max-width:1080px;margin:0 auto;padding:22px 16px 34px}
+.tag{display:inline-block;background:var(--pink);color:#fff;font-family:var(--comic);letter-spacing:1.5px;font-size:1.1rem;padding:2px 14px;border:3px solid var(--ink);transform:rotate(-2deg);box-shadow:3px 3px 0 var(--ink)}
+h1{font-family:var(--comic);font-weight:400;font-size:clamp(2.2rem,6vw,3.6rem);letter-spacing:1.5px;line-height:1;margin:12px 0 10px;text-shadow:3px 3px 0 var(--yellow)}
+.narr{display:inline-block;background:var(--yellow);border:3px solid var(--ink);box-shadow:5px 5px 0 var(--ink);padding:8px 14px;margin:0 0 22px;max-width:64ch;font-weight:700}
+.panel{background:#fff;border:4px solid var(--ink);box-shadow:7px 7px 0 var(--ink);border-radius:6px;padding:16px}
+.row{display:grid;grid-template-columns:minmax(260px,1fr) minmax(300px,1.4fr);gap:24px;margin-bottom:26px}
+.ctrl{background:var(--yellow)}
+h2{font-family:var(--comic);font-weight:400;letter-spacing:1px;font-size:1.5rem;margin:0 0 8px}
+.field{margin-bottom:12px}
+.field label{display:flex;justify-content:space-between;font-weight:700;margin-bottom:2px;gap:8px}
+.field output{font-family:var(--comic);letter-spacing:1px;font-size:1.2rem;background:#fff;border:2px solid var(--ink);padding:0 8px;border-radius:4px;white-space:nowrap}
+input[type=range]{width:100%;height:26px;accent-color:var(--pink)}
+input[type=number]{width:100%;padding:6px 8px;border:3px solid var(--ink);border-radius:4px;font:700 1rem var(--body);background:#fff}
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.seg{display:flex;border:3px solid var(--ink);border-radius:4px;overflow:hidden}
+.seg button{flex:1;font:700 .95rem var(--body);padding:6px;border:0;background:#fff;color:var(--ink);cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--ink);color:#fff}
+.hint{font-size:.88rem;margin:0}
+.hero{display:grid;grid-template-columns:auto 1fr;gap:14px;align-items:center;background:#CFF1FA}
+.mascot{width:112px;height:112px}
+.bubble{position:relative;background:#fff;border:3px solid var(--ink);border-radius:18px;padding:10px 14px;font-weight:700}
+.bubble::before{content:"";position:absolute;left:-17px;top:30px;border:9px solid transparent;border-right:14px solid var(--ink);border-left:0}
+.bubble::after{content:"";position:absolute;left:-11px;top:32px;border:7px solid transparent;border-right:11px solid #fff;border-left:0}
+.burstbox{grid-column:1/-1;position:relative;display:grid;place-items:center;min-height:150px}
+.burstbox svg{position:absolute;inset:0;width:100%;height:100%}
+.num{position:relative;font-family:var(--comic);font-size:clamp(3rem,9vw,4.8rem);letter-spacing:2px;line-height:1;text-align:center}
+.num small{display:block;font-family:var(--body);font-weight:700;font-size:.92rem;letter-spacing:0;max-width:30ch;margin:2px auto 0}
+.chips{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0 0}
+.chips.in{grid-column:1/-1;margin:0}
+.chip{flex:1 1 170px;border:3px solid var(--ink);border-radius:6px;padding:8px 10px;background:#fff}
+.chip b{display:block;font-family:var(--comic);font-weight:400;letter-spacing:1px;font-size:1.6rem;line-height:1.1}
+.chip span{font-size:.88rem}
+.chip.good{background:#DDF5FA}.chip.bad{background:#FFD3E5}.chip.warn{background:#FFE9A8}
+canvas{width:100%;display:block;margin-top:8px;background:#fff}
+#c0{height:210px}#c1{height:310px}
+.btn{font-family:var(--comic);letter-spacing:1px;font-size:1.1rem;background:var(--pink);color:#fff;border:3px solid var(--ink);box-shadow:3px 3px 0 var(--ink);padding:6px 16px;border-radius:4px;cursor:pointer;margin-top:10px}
+.btn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+.cap{background:var(--yellow);border:3px solid var(--ink);padding:6px 10px;font-weight:700;margin:12px 0 0;display:inline-block}
+.sec{margin-bottom:26px}
+.note{font-size:.82rem;margin-top:6px}
+@media(max-width:760px){.row{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <span class="tag">CAPÍTULO 6</span>
+  <h1>¿Cuánto volumen le subes?</h1>
+  <p class="narr">El apalancamiento es un amplificador: sube el volumen de lo bueno y también de lo malo. Con margen de seguridad, es una herramienta. Sin margen, el ruido te saca del juego. Aprende a regularlo.</p>
+
+  <div class="row">
+    <section class="panel ctrl" aria-label="Controles">
+      <h2>Tu amplificador</h2>
+      <div class="field"><label for="cap">Capital de la cuenta (USD)</label><input id="cap" type="number" min="100" step="100" value="1000"></div>
+      <div class="field"><label for="frac">Margen que usas <output id="fracO"></output></label><input id="frac" type="range" min="5" max="100" step="5" value="25"></div>
+      <div class="field"><label for="lev">Apalancamiento <output id="levO"></output></label><input id="lev" type="range" min="1" max="50" step="1" value="5"></div>
+      <div class="field"><label for="stop">Tu stop a <output id="stopO"></output></label><input id="stop" type="range" min="0.5" max="20" step="0.5" value="4"></div>
+      <div class="field"><label for="mm">Margen de mantenimiento <output id="mmO"></output></label><input id="mm" type="range" min="0.5" max="5" step="0.5" value="0.5"></div>
+      <div class="field"><div class="seg" role="group" aria-label="Dirección"><button type="button" id="long" aria-pressed="true">Largo (compra)</button><button type="button" id="short" aria-pressed="false">Corto (venta)</button></div></div>
+      <p class="hint">Margen mantenido: lo mínimo que el bróker exige para dejar abierta la posición.</p>
+    </section>
+
+    <section class="panel hero" aria-label="Distancia a la liquidación">
+      <svg class="mascot" viewBox="0 0 100 100" aria-hidden="true">
+        <circle cx="50" cy="52" r="38" fill="#FFD93D" stroke="#1B1B2F" stroke-width="4"/>
+        <path d="M13 40 Q50 14 87 40 L87 30 Q50 2 13 30 Z" fill="#F72585" stroke="#1B1B2F" stroke-width="4" stroke-linejoin="round"/>
+        <circle cx="36" cy="50" r="7" fill="#fff" stroke="#1B1B2F" stroke-width="3"/><circle cx="64" cy="50" r="7" fill="#fff" stroke="#1B1B2F" stroke-width="3"/>
+        <circle cx="38" cy="51" r="3" fill="#1B1B2F"/><circle cx="66" cy="51" r="3" fill="#1B1B2F"/>
+        <path id="bl" d="M28 40 L44 40" stroke="#1B1B2F" stroke-width="3.5" stroke-linecap="round"/><path id="br" d="M56 40 L72 40" stroke="#1B1B2F" stroke-width="3.5" stroke-linecap="round"/>
+        <path id="mouth" d="M34 68 Q50 84 66 68" fill="none" stroke="#1B1B2F" stroke-width="4" stroke-linecap="round"/>
+      </svg>
+      <div class="bubble" id="bubble" aria-live="polite"></div>
+      <div class="burstbox"><svg viewBox="0 0 300 150" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><polygon id="star" stroke="#1B1B2F" stroke-width="4" stroke-linejoin="round"/></svg>
+        <div class="num" id="num"></div></div>
+      <div class="chips in" id="plan"></div>
+    </section>
+  </div>
+
+  <section class="panel sec" aria-label="Mueve el precio">
+    <h2>Mueve el precio y mira el efecto</h2>
+    <div class="field" style="max-width:520px"><label for="move">El precio se mueve <output id="moveO"></output></label><input id="move" type="range" min="-40" max="40" step="0.5" value="0"></div>
+    <canvas id="c0" role="img" aria-label="Regla con la posición del stop, la liquidación y el precio actual"></canvas>
+    <div class="chips" id="moveChips"></div>
+    <p class="cap" id="lmax"></p>
+  </section>
+
+  <section class="panel sec" aria-label="Mismo recorrido, distintos apalancamientos">
+    <h2>El mismo recorrido, distintos volúmenes</h2>
+    <p class="hint">Todas las líneas viven exactamente el mismo mercado. Lo único que cambia es el apalancamiento. La línea más gruesa es la tuya. Una explosión significa que el bróker cerró la posición.</p>
+    <canvas id="c1" role="img" aria-label="Evolución del margen con distintos apalancamientos en un mismo recorrido de precios"></canvas>
+    <div class="chips" id="pathChips"></div>
+    <button class="btn" id="again" type="button">¡Otro recorrido!</button>
+    <p class="note">Simulación educativa: 60 velas con volatilidad de 1,8 % y sin tendencia, liquidación por margen aislado simplificada, sin comisiones ni costos de financiación. En un mercado real los saltos de precio (gaps) pueden liquidar antes de lo calculado o cerrar peor que tu stop. No es una recomendación de inversión.</p>
+  </section>
+</main>
+
+<script>
+(function(){
+  const $=s=>document.querySelector(s);
+  const fmt=(x,d=0)=>x.toLocaleString('es-CO',{maximumFractionDigits:d,minimumFractionDigits:d});
+  const sg=(x,d=1)=>(x<0?'−':'+')+fmt(Math.abs(x),d);
+  const usd=(x,d=0)=>(x<0?'−':'')+'$'+fmt(Math.abs(x),d);
+  const N=60;
+  let dir='long', seed=Math.floor(Math.random()*1e9), path=null;
+  function rng(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+  function gen(){
+    const r=rng(seed),nrm=()=>Math.sqrt(-2*Math.log(1-r()))*Math.cos(2*Math.PI*r());
+    const o={c:[100],h:[100],l:[100]};let p=100;
+    for(let i=1;i<=N;i++){const op=p,c=op*(1+0.018*nrm());o.c.push(c);o.h.push(Math.max(op,c)+op*0.008*r());o.l.push(Math.min(op,c)-op*0.008*r());p=c}
+    path=o;
+  }
+  (function(){const pts=[];for(let i=0;i<32;i++){const a=Math.PI*2*i/32,r=i%2?58:74;pts.push((150+Math.cos(a)*r*1.9).toFixed(1)+','+(75+Math.sin(a)*r).toFixed(1))}$('#star').setAttribute('points',pts.join(' '))})();
+  const Q=()=>({cap:Math.max(100,+$('#cap').value||1000),frac:+$('#frac').value/100,lev:+$('#lev').value,stop:+$('#stop').value/100,mm:+$('#mm').value/100,move:+$('#move').value/100});
+  const sAdv=()=>dir==='long'?-1:1;
+  function size(c){const d=window.devicePixelRatio||1,W=c.clientWidth,H=c.clientHeight;c.width=W*d;c.height=H*d;const g=c.getContext('2d');g.setTransform(d,0,0,d,0,0);g.clearRect(0,0,W,H);return{g,W,H}}
+  function star(g,x,y,r1,r2,n,fill){g.fillStyle=fill;g.strokeStyle='#1B1B2F';g.lineWidth=3;g.lineJoin='round';g.beginPath();for(let i=0;i<n*2;i++){const a=-Math.PI/2+i*Math.PI/n,r=i%2?r2:r1;g.lineTo(x+Math.cos(a)*r,y+Math.sin(a)*r)}g.closePath();g.fill();g.stroke()}
+
+  function mood(k){
+    const m=$('#mouth'),bl=$('#bl'),br=$('#br');
+    if(k==='good'){m.setAttribute('d','M32 66 Q50 90 68 66');bl.setAttribute('d','M28 40 L44 38');br.setAttribute('d','M56 38 L72 40')}
+    else if(k==='warn'){m.setAttribute('d','M36 72 L64 72');bl.setAttribute('d','M28 38 L44 42');br.setAttribute('d','M56 42 L72 38')}
+    else{m.setAttribute('d','M34 78 Q50 60 66 78');bl.setAttribute('d','M28 36 L44 42');br.setAttribute('d','M56 42 L72 36')}
+  }
+
+  function drawRuler(q,liq){
+    const {g,W,H}=size($('#c0')), L=16,R=16, pw=W-L-R, by=84, bh=40;
+    const rng_=Math.max(liq*1.3,q.stop*1.3,Math.abs(q.move)*1.08,0.05);
+    const X=m=>L+pw*(m+rng_)/(2*rng_), s=sAdv();
+    g.fillStyle='rgba(53,196,232,.35)';g.fillRect(s<0?X(0):L,by,s<0?X(rng_)-X(0):X(0)-L,bh);
+    g.fillStyle='rgba(247,37,133,.22)';
+    const a=X(s*q.stop),b=X(s*liq),c0=X(0);
+    g.fillRect(Math.min(c0,a),by,Math.abs(a-c0),bh);
+    g.fillStyle='rgba(247,37,133,.6)';g.fillRect(Math.min(a,b),by,Math.abs(b-a),bh);
+    g.fillStyle='#1B1B2F';const ex=s<0?L:b;g.fillRect(s<0?L:b,by,s<0?b-L:L+pw-b,bh);
+    g.strokeStyle='#1B1B2F';g.lineWidth=4;g.strokeRect(L,by,pw,bh);
+    g.font='bold 12px "Comic Neue",system-ui,sans-serif';g.textAlign='center';
+    g.lineWidth=3;
+    g.beginPath();g.moveTo(c0,by-10);g.lineTo(c0,by+bh+10);g.stroke();
+    g.fillStyle='#1B1B2F';g.textBaseline='top';g.fillText('entrada',c0,by+bh+12);
+    g.strokeStyle='#C1352B';g.setLineDash([6,4]);g.beginPath();g.moveTo(a,by-12);g.lineTo(a,by+bh+12);g.stroke();g.setLineDash([]);
+    g.fillStyle='#C1352B';g.fillText('tu stop',a,by+bh+12);
+    star(g,b,by+bh/2,22,12,9,'#F72585');
+    g.fillStyle='#1B1B2F';g.textBaseline='bottom';g.fillText('¡BOOM!',b,by-18);
+    g.textBaseline='top';g.fillStyle='#1B1B2F';g.fillText('liquidación',b,by+bh+26);
+    const mx=Math.max(L+8,Math.min(W-R-8,X(q.move)));
+    g.fillStyle='#FFD93D';g.strokeStyle='#1B1B2F';g.lineWidth=3.5;g.beginPath();g.arc(mx,by-30,11,0,7);g.fill();g.stroke();
+    g.fillStyle='#1B1B2F';g.beginPath();g.moveTo(mx-7,by-16);g.lineTo(mx+7,by-16);g.lineTo(mx,by-3);g.closePath();g.fill();
+  }
+
+  function drawPath(q,list,res){
+    const {g,W,H}=size($('#c1')), L=48,R=44,T=12,B=26, pw=W-L-R, ph=H-T-B;
+    let ym=150;res.forEach(r=>r.eq.forEach(v=>{if(v>ym)ym=v}));ym=Math.min(400,ym)*1.05;
+    const X=i=>L+pw*i/N,Y=v=>T+ph*(1-Math.min(v,ym)/ym);
+    g.font='bold 12px "Comic Neue",system-ui,sans-serif';g.textAlign='right';g.textBaseline='middle';
+    const st=ym>250?100:50;
+    for(let v=0;v<=ym;v+=st){g.strokeStyle='#D9E4EA';g.lineWidth=1;g.beginPath();g.moveTo(L,Y(v));g.lineTo(W-R,Y(v));g.stroke();g.fillStyle='#1B1B2F';g.fillText(v+' %',L-6,Y(v))}
+    g.strokeStyle='#1B1B2F';g.lineWidth=3;g.beginPath();g.moveTo(L,Y(100));g.lineTo(W-R,Y(100));g.stroke();
+    const cols={1:'#7C93A8',3:'#12A4C6',10:'#FFB000',25:'#F72585'},labels=[];
+    const order=list.map((lv,i)=>i).sort((a,b)=>(list[a]===q.lev)-(list[b]===q.lev));
+    order.forEach(i=>{
+      const lv=list[i],r=res[i],mine=lv===q.lev,col=cols[lv]||'#35C4E8';
+      const draw=()=>{g.beginPath();r.eq.forEach((v,k)=>k?g.lineTo(X(k),Y(v)):g.moveTo(X(k),Y(v)));g.stroke()};
+      g.lineJoin='round';
+      if(mine){g.strokeStyle='#1B1B2F';g.lineWidth=9;draw()}
+      g.strokeStyle=col;g.lineWidth=mine?5:3;draw();
+      labels.push({y:Y(r.eq[N]),t:lv+'×',c:'#1B1B2F'});
+      if(r.boom>0)star(g,X(r.boom),Y(0),13,7,8,'#F72585');
+    });
+    labels.sort((a,b)=>a.y-b.y);for(let i=1;i<labels.length;i++)if(labels[i].y-labels[i-1].y<13)labels[i].y=labels[i-1].y+13;
+    g.textAlign='left';g.textBaseline='middle';g.fillStyle='#1B1B2F';labels.forEach(l=>g.fillText(l.t,W-R+6,l.y));
+    g.textAlign='center';g.textBaseline='top';[0,.5,1].forEach(f=>g.fillText(f===1?N+' velas':fmt(N*f),Math.min(Math.max(X(N*f),L+8),W-R-24),H-B+8));
+  }
+
+  function runLev(q,lv){
+    const liq=(1-q.mm)/lv,eq=[100];let boom=-1;
+    for(let i=1;i<=N;i++){
+      if(boom>0){eq.push(0);continue}
+      const ext=dir==='long'?(path.l[i]/100-1):-(path.h[i]/100-1);
+      if(ext<=-liq){boom=i;eq.push(0);continue}
+      const adv=dir==='long'?(path.c[i]/100-1):-(path.c[i]/100-1);
+      eq.push(100*(1+lv*adv));
+    }
+    return {eq,boom};
+  }
+
+  function render(){
+    const q=Q(), liq=(1-q.mm)/q.lev, M=q.cap*q.frac, pos=M*q.lev;
+    $('#fracO').textContent=fmt(q.frac*100)+' %';$('#levO').textContent=q.lev+'×';$('#stopO').textContent=fmt(q.stop*100,1)+' %';$('#mmO').textContent=fmt(q.mm*100,1)+' %';
+    const ratio=q.stop/liq;
+    const state=ratio<=0.5?'good':(ratio<1?'warn':'bad');
+    mood(state);
+    $('#star').setAttribute('fill',state==='good'?'#FFD93D':(state==='warn'?'#FFB000':'#FFB3D1'));
+    $('#num').innerHTML=fmt(liq*100,1)+' %<small>de movimiento en contra y el bróker cierra tu posición</small>';
+    $('#bubble').textContent=state==='good'?'¡Buen plan! Tu stop salta mucho antes de la liquidación, así que tú decides cuándo salir, no el bróker.'
+      :state==='warn'?'Cuidado: entre tu stop y la liquidación queda poco espacio. Un salto de precio se podría saltar tu stop.'
+      :'Aquí el bróker te liquidaría antes de que tu stop actúe. Buena noticia: bajar el apalancamiento o acercar el stop lo arregla.';
+    const lossStop=Math.min(pos*q.stop,M), pctAcc=lossStop/q.cap*100;
+    const cls=pctAcc<=2?'good':(pctAcc<=5?'warn':'bad');
+    $('#plan').innerHTML=
+      '<div class="chip"><b>'+usd(pos)+'</b><span>tamaño de tu posición con '+usd(M)+' de margen</span></div>'+
+      '<div class="chip '+cls+'"><b>'+usd(lossStop)+'</b><span>pierdes si salta tu stop: '+fmt(pctAcc,1)+' % de tu cuenta (en el capítulo 2, lo habitual es 1 % a 2 %)</span></div>'+
+      '<div class="chip '+(state==='good'?'good':state==='warn'?'warn':'bad')+'"><b>'+fmt(liq*100/q.stop*1,1)+'×</b><span>veces cabe tu stop dentro de la distancia a la liquidación</span></div>';
+    const mv=q.move; $('#moveO').textContent=sg(mv*100)+' %';
+    const adv=dir==='long'?mv:-mv, mchg=q.lev*adv, dead=adv<=-liq;
+    const mRes=dead?0:M*(1+mchg), acct=q.cap-M+mRes;
+    $('#moveChips').innerHTML=
+      '<div class="chip"><b>'+sg(mv*100)+' %</b><span>se movió el precio</span></div>'+
+      '<div class="chip '+(dead?'bad':mchg>=0?'good':'warn')+'"><b>'+(dead?'¡BOOM!':sg(mchg*100,0)+' %')+'</b><span>'+(dead?'liquidado: pierdes todo el margen':'se movió tu margen (el movimiento × '+q.lev+')')+'</span></div>'+
+      '<div class="chip"><b>'+usd(acct)+'</b><span>tu cuenta ahora (antes: '+usd(q.cap)+')</span></div>';
+    const lmax=Math.max(1,Math.floor((1-q.mm)/(2*q.stop)));
+    $('#lmax').textContent='Con un stop del '+fmt(q.stop*100,1)+' %, hasta ≈ '+lmax+'× deja tu stop a salvo: la mitad del camino a la liquidación.';
+    drawRuler(q,liq);
+    const base=[1,3,10,25],list=base.includes(q.lev)?base.slice():[...base,q.lev].sort((a,b)=>a-b);
+    const res=list.map(lv=>runLev(q,lv));
+    drawPath(q,list,res);
+    $('#pathChips').innerHTML=list.map((lv,i)=>{const r=res[i],end=r.eq[N],bad=r.boom>0;
+      return '<div class="chip '+(bad?'bad':end>=100?'good':'warn')+'"><b>'+lv+'×'+(lv===q.lev?' (tú)':'')+'</b><span>'+(bad?'¡BOOM! liquidado en la vela '+r.boom:'termina en '+fmt(end)+' % del margen inicial')+'</span></div>'}).join('');
+  }
+  ['#cap','#frac','#lev','#stop','#mm','#move'].forEach(s=>$(s).addEventListener('input',render));
+  function setDir(d){dir=d;$('#long').setAttribute('aria-pressed',d==='long');$('#short').setAttribute('aria-pressed',d==='short');render()}
+  $('#long').addEventListener('click',()=>setDir('long'));$('#short').addEventListener('click',()=>setDir('short'));
+  $('#again').addEventListener('click',()=>{seed=Math.floor(Math.random()*1e9);gen();render()});
+  let rt;window.addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(render,120)});
+  gen();render();
+})();
+</script>
+</body>
+</html>

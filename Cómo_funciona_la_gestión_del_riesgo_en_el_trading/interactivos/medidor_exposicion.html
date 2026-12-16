@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Medidor de exposición y correlación</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bangers&family=Comic+Neue:wght@400;700&display=swap">
+<style>
+:root{--ink:#1B1B2F;--yellow:#FFD93D;--cyan:#35C4E8;--deep:#12A4C6;--pink:#F72585;--orange:#FFB000;--paper:#FFFBE6;
+  --comic:"Bangers","Impact","Comic Sans MS",cursive,sans-serif;--body:"Comic Neue","Trebuchet MS","Segoe UI",system-ui,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);font-family:var(--body);font-size:1.02rem;line-height:1.45;
+  background-color:var(--paper);background-image:radial-gradient(#BFE9F5 1.6px,transparent 1.8px);background-size:14px 14px}
+.wrap{max-width:1080px;margin:0 auto;padding:22px 16px 34px}
+.tag{display:inline-block;background:var(--pink);color:#fff;font-family:var(--comic);letter-spacing:1.5px;font-size:1.1rem;padding:2px 14px;border:3px solid var(--ink);transform:rotate(-2deg);box-shadow:3px 3px 0 var(--ink)}
+h1{font-family:var(--comic);font-weight:400;font-size:clamp(2.2rem,6vw,3.6rem);letter-spacing:1.5px;line-height:1;margin:12px 0 10px;text-shadow:3px 3px 0 var(--yellow)}
+h2{font-family:var(--comic);font-weight:400;letter-spacing:1px;font-size:1.5rem;margin:0 0 8px}
+.narr{display:inline-block;background:var(--yellow);border:3px solid var(--ink);box-shadow:5px 5px 0 var(--ink);padding:8px 14px;margin:0 0 22px;max-width:66ch;font-weight:700}
+.panel{background:#fff;border:4px solid var(--ink);box-shadow:7px 7px 0 var(--ink);border-radius:6px;padding:16px;margin-bottom:26px}
+.build{background:var(--yellow)}
+.slots{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin:10px 0}
+.slot{background:#fff;border:3px solid var(--ink);border-radius:6px;padding:10px}
+.slot h3{font-family:var(--comic);font-weight:400;letter-spacing:1px;font-size:1.15rem;margin:0 0 6px}
+select{width:100%;padding:6px 8px;border:3px solid var(--ink);border-radius:4px;font:700 1rem var(--body);background:#fff;color:var(--ink)}
+.seg{display:flex;border:3px solid var(--ink);border-radius:4px;overflow:hidden;margin:8px 0 4px}
+.seg button{flex:1;font:700 .92rem var(--body);padding:5px;border:0;background:#fff;color:var(--ink);cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--ink);color:#fff}
+.slot label,.field label{display:flex;justify-content:space-between;font-weight:700;gap:8px;font-size:.92rem}
+output{font-family:var(--comic);letter-spacing:1px;font-size:1.15rem;background:#fff;border:2px solid var(--ink);padding:0 8px;border-radius:4px;white-space:nowrap}
+input[type=range]{width:100%;height:26px;accent-color:var(--pink)}
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.presets{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:6px}
+.btn{font-family:var(--comic);letter-spacing:1px;font-size:1.05rem;background:var(--pink);color:#fff;border:3px solid var(--ink);box-shadow:3px 3px 0 var(--ink);padding:5px 14px;border-radius:4px;cursor:pointer}
+.btn.alt{background:#fff;color:var(--ink)}
+.btn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+.field{max-width:420px;margin-top:12px}
+.hero{display:grid;grid-template-columns:auto 1fr;gap:14px;align-items:center;background:#CFF1FA}
+.mascot{width:112px;height:112px}
+.bubble{position:relative;background:#fff;border:3px solid var(--ink);border-radius:18px;padding:10px 14px;font-weight:700}
+.bubble::before{content:"";position:absolute;left:-17px;top:30px;border:9px solid transparent;border-right:14px solid var(--ink);border-left:0}
+.bubble::after{content:"";position:absolute;left:-11px;top:32px;border:7px solid transparent;border-right:11px solid #fff;border-left:0}
+.burstbox{grid-column:1/-1;position:relative;display:grid;place-items:center;min-height:150px}
+.burstbox svg{position:absolute;inset:0;width:100%;height:100%}
+.num{position:relative;font-family:var(--comic);font-size:clamp(3rem,9vw,4.8rem);letter-spacing:2px;line-height:1;text-align:center}
+.num small{display:block;font-family:var(--body);font-weight:700;font-size:.95rem;letter-spacing:0;max-width:30ch;margin:2px auto 0}
+.chips{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0 0}
+.chips.in{grid-column:1/-1;margin:0}
+.chip{flex:1 1 170px;border:3px solid var(--ink);border-radius:6px;padding:8px 10px;background:#fff}
+.chip b{display:block;font-family:var(--comic);font-weight:400;letter-spacing:1px;font-size:1.6rem;line-height:1.1}
+.chip span{font-size:.88rem}
+.chip.good{background:#DDF5FA}.chip.bad{background:#FFD3E5}.chip.warn{background:#FFE9A8}
+.tw{overflow-x:auto;margin-top:8px}
+table{border-collapse:collapse;border:4px solid var(--ink);min-width:300px}
+th,td{border:2px solid var(--ink);padding:6px 10px;text-align:center;font-weight:700;font-variant-numeric:tabular-nums}
+th{background:var(--yellow);font-size:.88rem;white-space:nowrap}
+td.d{background:#E6E6EE}
+canvas{width:100%;height:290px;display:block;margin-top:8px;background:#fff}
+.legend{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:.88rem;margin-top:8px}
+.sw{display:inline-block;width:18px;height:10px;border:2px solid var(--ink);vertical-align:middle;margin-right:6px}
+.cap{background:var(--yellow);border:3px solid var(--ink);padding:6px 10px;font-weight:700;margin:12px 0 0;display:inline-block}
+.hint{font-size:.9rem;margin:0}
+.note{font-size:.82rem;margin:6px 0 0}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <span class="tag">CAPÍTULO 7</span>
+  <h1>¿Cuántas apuestas tienes realmente?</h1>
+  <p class="narr">Diversificar no es abrir muchas operaciones. Es tener operaciones que no comparten la misma suerte. Arma tu cartera y descubre cuántas apuestas distintas tiene de verdad.</p>
+
+  <section class="panel build" aria-label="Arma tu cartera">
+    <h2>Arma tu cartera</h2>
+    <p class="hint">Elige hasta seis posiciones. El riesgo de cada una es lo que pierde tu cuenta si su activo se mueve en contra una sacudida normal (como si saltara su stop).</p>
+    <div class="slots" id="slots"></div>
+    <div class="presets">
+      <b>Prueba una cartera:</b>
+      <button class="btn alt" data-p="conc" type="button">Cuatro "distintas"</button>
+      <button class="btn alt" data-p="rep" type="button">Repartida</button>
+      <button class="btn alt" data-p="cob" type="button">Cobertura</button>
+      <button class="btn alt" data-p="uno" type="button">Una sola apuesta</button>
+    </div>
+    <div class="field"><label for="cap">Tu tope de riesgo abierto <output id="capO"></output></label><input id="cap" type="range" min="1" max="10" step="0.5" value="4"></div>
+  </section>
+
+  <section class="panel hero" aria-label="Apuestas efectivas">
+    <svg class="mascot" viewBox="0 0 100 100" aria-hidden="true">
+      <circle cx="50" cy="52" r="38" fill="#FFD93D" stroke="#1B1B2F" stroke-width="4"/>
+      <path d="M13 40 Q50 14 87 40 L87 30 Q50 2 13 30 Z" fill="#F72585" stroke="#1B1B2F" stroke-width="4" stroke-linejoin="round"/>
+      <circle cx="36" cy="50" r="7" fill="#fff" stroke="#1B1B2F" stroke-width="3"/><circle cx="64" cy="50" r="7" fill="#fff" stroke="#1B1B2F" stroke-width="3"/>
+      <circle cx="38" cy="51" r="3" fill="#1B1B2F"/><circle cx="66" cy="51" r="3" fill="#1B1B2F"/>
+      <path id="bl" d="M28 40 L44 40" stroke="#1B1B2F" stroke-width="3.5" stroke-linecap="round"/><path id="br" d="M56 40 L72 40" stroke="#1B1B2F" stroke-width="3.5" stroke-linecap="round"/>
+      <path id="mouth" d="M34 68 Q50 84 66 68" fill="none" stroke="#1B1B2F" stroke-width="4" stroke-linecap="round"/>
+    </svg>
+    <div class="bubble" id="bubble" aria-live="polite"></div>
+    <div class="burstbox"><svg viewBox="0 0 300 150" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><polygon id="star" stroke="#1B1B2F" stroke-width="4" stroke-linejoin="round"/></svg>
+      <div class="num" id="num"></div></div>
+    <div class="chips in" id="chips"></div>
+  </section>
+
+  <section class="panel" aria-label="Quién comparte suerte con quién">
+    <h2>¿Quién comparte suerte con quién?</h2>
+    <p class="hint">Cada casilla dice cuánto se parecen dos posiciones, teniendo en cuenta si son largas o cortas.</p>
+    <div class="tw" id="tw"></div>
+    <div class="legend">
+      <span><i class="sw" style="background:#F72585"></i>Ganan o pierden juntas</span>
+      <span><i class="sw" style="background:#fff"></i>Cada una va por su lado</span>
+      <span><i class="sw" style="background:#35C4E8"></i>Se compensan entre sí</span>
+    </div>
+  </section>
+
+  <section class="panel" aria-label="Sesenta días de tu cartera">
+    <h2>60 días de tu cartera</h2>
+    <p class="hint" id="daysIntro"></p>
+    <canvas id="c0" role="img" aria-label="Resultado diario simulado de la cartera, con bandas de un día malo"></canvas>
+    <div class="legend">
+      <span><i class="sw" style="background:#35C4E8"></i>Día en verde</span>
+      <span><i class="sw" style="background:#F72585"></i>Día en rojo</span>
+      <span><i class="sw" style="background:#fff;border-style:dashed"></i>Un día malo (1 de cada 20) de tu cartera</span>
+      <span><i class="sw" style="background:#12A4C6;border-style:dashed"></i>Lo mismo, si todas fueran independientes</span>
+    </div>
+    <button class="btn" id="again" type="button" style="margin-top:10px">¡Otros 60 días!</button>
+    <p class="note">Ejercicio educativo. Las correlaciones son ilustrativas, no datos de mercado, y cambian con el tiempo; en las crisis suelen subir. Los días son simulados con una distribución normal, que subestima los días extremos. No es una recomendación de inversión.</p>
+  </section>
+</main>
+
+<script>
+(function(){
+  const $=s=>document.querySelector(s);
+  const fmt=(x,d=0)=>x.toLocaleString('es-CO',{maximumFractionDigits:d,minimumFractionDigits:d});
+  const sg=(x,d=1)=>(x<0?'−':'+')+fmt(Math.abs(x),d);
+  // factores: apetito por riesgo, cripto, materias primas, dólar débil
+  const A=[
+    {n:'S&P 500',l:[.95,0,0,0]},{n:'Nasdaq 100',l:[.94,.10,0,0]},{n:'Bitcoin',l:[.35,.90,0,0]},{n:'Ethereum',l:[.35,.85,0,0]},
+    {n:'Oro',l:[.05,0,.30,.35]},{n:'Petróleo',l:[.35,0,.85,0]},{n:'EUR/USD',l:[.25,0,.15,.75]},{n:'USD/COP',l:[-.35,0,-.45,-.55]}
+  ];
+  A.forEach(a=>{a.id=Math.sqrt(Math.max(0,1-a.l.reduce((s,x)=>s+x*x,0)))});
+  const rho=(a,b)=>a===b?1:A[a].l.reduce((s,x,i)=>s+x*A[b].l[i],0);
+  const PRE={conc:[[2,1,1],[3,1,1],[1,1,1],[0,1,1]],rep:[[0,1,1],[4,1,1],[2,1,1],[6,1,1],[5,1,1],[7,1,1]],cob:[[1,1,1.5],[0,-1,1.5]],uno:[[2,1,2]]};
+  const slots=Array.from({length:6},()=>({a:-1,d:1,r:1}));
+  let seed=Math.floor(Math.random()*1e9), draws=null; const D=60;
+  function rng(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+  function gen(){const r=rng(seed),nrm=()=>Math.sqrt(-2*Math.log(1-r()))*Math.cos(2*Math.PI*r());draws=[];
+    for(let d=0;d<D;d++){const F=[nrm(),nrm(),nrm(),nrm()],z=A.map(a=>a.l.reduce((s,x,i)=>s+x*F[i],0)+a.id*nrm());draws.push(z)}}
+  (function(){const pts=[];for(let i=0;i<32;i++){const a=Math.PI*2*i/32,r=i%2?58:74;pts.push((150+Math.cos(a)*r*1.9).toFixed(1)+','+(75+Math.sin(a)*r).toFixed(1))}$('#star').setAttribute('points',pts.join(' '))})();
+
+  const host=$('#slots');
+  host.innerHTML=slots.map((s,i)=>'<div class="slot" data-i="'+i+'"><h3>Posición '+(i+1)+'</h3>'+
+    '<select aria-label="Activo de la posición '+(i+1)+'"><option value="-1">— vacía —</option>'+A.map((a,k)=>'<option value="'+k+'">'+a.n+'</option>').join('')+'</select>'+
+    '<div class="seg" role="group" aria-label="Dirección"><button type="button" data-d="1" aria-pressed="true">Largo</button><button type="button" data-d="-1" aria-pressed="false">Corto</button></div>'+
+    '<label>Riesgo <output></output></label><input type="range" min="0" max="3" step="0.25" value="1" aria-label="Riesgo de la posición '+(i+1)+'"></div>').join('');
+  function syncUI(){
+    host.querySelectorAll('.slot').forEach((el,i)=>{const s=slots[i];
+      el.querySelector('select').value=s.a;
+      el.querySelectorAll('.seg button').forEach(b=>b.setAttribute('aria-pressed',(+b.dataset.d===s.d)));
+      el.querySelector('input').value=s.r;el.querySelector('output').textContent=fmt(s.r,2)+' %';});
+  }
+  host.addEventListener('change',e=>{const el=e.target.closest('.slot');if(!el||e.target.tagName!=='SELECT')return;const s=slots[+el.dataset.i];s.a=+e.target.value;if(s.a>=0&&s.r===0)s.r=1;syncUI();render()});
+  host.addEventListener('input',e=>{if(e.target.type!=='range')return;const el=e.target.closest('.slot');slots[+el.dataset.i].r=+e.target.value;el.querySelector('output').textContent=fmt(+e.target.value,2)+' %';render()});
+  host.addEventListener('click',e=>{const b=e.target.closest('.seg button');if(!b)return;slots[+b.closest('.slot').dataset.i].d=+b.dataset.d;syncUI();render()});
+  document.querySelectorAll('[data-p]').forEach(b=>b.addEventListener('click',()=>{const p=PRE[b.dataset.p];slots.forEach((s,i)=>{const q=p[i];if(q){s.a=q[0];s.d=q[1];s.r=q[2]}else{s.a=-1;s.d=1;s.r=1}});syncUI();render()}));
+  $('#cap').addEventListener('input',render);
+  $('#again').addEventListener('click',()=>{seed=Math.floor(Math.random()*1e9);gen();render()});
+
+  function mood(k){const m=$('#mouth'),bl=$('#bl'),br=$('#br');
+    if(k==='good'){m.setAttribute('d','M32 66 Q50 90 68 66');bl.setAttribute('d','M28 40 L44 38');br.setAttribute('d','M56 38 L72 40')}
+    else if(k==='warn'){m.setAttribute('d','M36 72 L64 72');bl.setAttribute('d','M28 38 L44 42');br.setAttribute('d','M56 42 L72 38')}
+    else{m.setAttribute('d','M34 78 Q50 60 66 78');bl.setAttribute('d','M28 36 L44 42');br.setAttribute('d','M56 42 L72 36')}}
+  function size(c){const d=window.devicePixelRatio||1,W=c.clientWidth,H=c.clientHeight;c.width=W*d;c.height=H*d;const g=c.getContext('2d');g.setTransform(d,0,0,d,0,0);g.clearRect(0,0,W,H);return{g,W,H}}
+
+  function render(){
+    const act=slots.filter(s=>s.a>=0&&s.r>0), n=act.length, tope=+$('#cap').value;
+    $('#capO').textContent=fmt(tope,1)+' %';
+    let v=0,sum=0,ind=0;
+    act.forEach(s=>{sum+=s.r;ind+=s.r*s.r});
+    act.forEach(p=>act.forEach(q=>{v+=p.d*p.r*q.d*q.r*rho(p.a,q.a)}));
+    v=Math.max(v,0);const sd=Math.sqrt(v),isd=Math.sqrt(ind);
+    const neff=sd>1e-9?(sum*sum)/v:n;
+    let state='good',msg,hedge=n>1&&neff>n*1.05;
+    if(n===0){state='warn';msg='Tu cartera está vacía. Elige un activo en alguna posición y mira cuántas apuestas tienes.'}
+    else if(n===1){msg='Una sola apuesta: perfecto para empezar. Cuando sumes otra, busca una que no comparta su suerte.'}
+    else if(hedge){state='warn';msg='Tus posiciones se compensan entre sí, como una cobertura. Reduces el riesgo, pero también el posible beneficio de cada una.'}
+    else{const ratio=neff/n;
+      if(ratio>=0.8)msg='¡Cartera repartida! Cada posición aporta una idea distinta y trabaja por su lado.';
+      else if(ratio>=0.5){state='warn';msg='Algunas posiciones se parecen más de lo que parece. Cambiar una por un activo distinto te da más apuestas.'}
+      else{state='bad';msg='Parecen '+n+' operaciones, pero se comportan como '+fmt(neff,1)+' apuestas. Buena noticia: cambiar una posición por un activo distinto lo mejora de inmediato.'}}
+    mood(state);
+    $('#star').setAttribute('fill',state==='good'?'#FFD93D':(state==='warn'?'#FFB000':'#FFB3D1'));
+    $('#bubble').textContent=msg;
+    $('#num').innerHTML=n?fmt(neff,1)+'<small>apuestas efectivas, de '+n+' posición'+(n>1?'es':'')+'</small>':'—<small>agrega posiciones</small>';
+    const over=sum>tope;
+    $('#chips').innerHTML=n?
+      '<div class="chip '+(over?'warn':'good')+'"><b>'+fmt(sum,2)+' %</b><span>riesgo sumado: lo que perderías si todos los stops saltaran a la vez ('+(over?'supera':'dentro de')+' tu tope de '+fmt(tope,1)+' %)</span></div>'+
+      '<div class="chip"><b>'+fmt(sd,2)+' %</b><span>riesgo conjunto en un día normal, con las correlaciones</span></div>'+
+      '<div class="chip '+(sd>isd*1.3?'bad':'good')+'"><b>'+fmt(1.645*sd,2)+' %</b><span>pierdes más que esto 1 de cada 20 días (si fueran independientes: '+fmt(1.645*isd,2)+' %)</span></div>':'';
+    // tabla
+    const tw=$('#tw');
+    if(n<2){tw.innerHTML='<p class="hint">Elige al menos dos posiciones para ver cómo se parecen.</p>'}
+    else{
+      const lab=p=>A[p.a].n+' '+(p.d>0?'▲':'▼');
+      let h='<table><tr><th></th>'+act.map(p=>'<th scope="col">'+lab(p)+'</th>').join('')+'</tr>';
+      act.forEach((p,i)=>{h+='<tr><th scope="row">'+lab(p)+'</th>'+act.map((q,j)=>{
+        if(i===j)return '<td class="d">—</td>';
+        const c=rho(p.a,q.a)*p.d*q.d, col=c>=0?'rgba(247,37,133,'+Math.min(1,c)*0.85+')':'rgba(53,196,232,'+Math.min(1,-c)*0.9+')';
+        return '<td style="background:'+col+'">'+fmt(c,2)+'</td>'}).join('')+'</tr>'});
+      tw.innerHTML=h+'</table>';
+    }
+    // días
+    const {g,W,H}=size($('#c0'));
+    if(n===0){$('#daysIntro').textContent='Agrega posiciones para ver cómo se habría comportado tu cartera.';return}
+    const pnl=draws.map(z=>act.reduce((s,p)=>s+p.d*p.r*z[p.a],0));
+    $('#daysIntro').textContent='Cada barra es un día simulado. Las líneas punteadas marcan un día malo de tu cartera (1 de cada 20) y el mismo día malo si tus posiciones fueran independientes.';
+    const L=46,R=10,T=12,B=22,pw=W-L-R,ph=H-T-B;
+    let m=Math.max(0.5,1.645*sd*1.2,1.645*isd*1.2,...pnl.map(Math.abs))*1.05;
+    const Y=x=>T+ph*(1-(x+m)/(2*m)),bw=pw/D;
+    const raw=m/2.5,mag=Math.pow(10,Math.floor(Math.log10(raw))),st=[1,2,5,10].map(k=>k*mag).find(k=>k>=raw);
+    g.font='bold 12px "Comic Neue",system-ui,sans-serif';g.textAlign='right';g.textBaseline='middle';
+    for(let x=-Math.floor(m/st)*st;x<=m;x+=st){g.strokeStyle='#D9E4EA';g.lineWidth=1;g.beginPath();g.moveTo(L,Y(x));g.lineTo(W-R,Y(x));g.stroke();g.fillStyle='#1B1B2F';g.fillText(sg(x,st<1?1:0).replace('+0','0')+' %',L-6,Y(x))}
+    pnl.forEach((x,i)=>{g.fillStyle=x>=0?'#35C4E8':'#F72585';const y0=Y(0),y1=Y(x);g.fillRect(L+i*bw+bw*0.15,Math.min(y0,y1),bw*0.7,Math.abs(y1-y0));
+      g.strokeStyle='#1B1B2F';g.lineWidth=1.5;g.strokeRect(L+i*bw+bw*0.15,Math.min(y0,y1),bw*0.7,Math.abs(y1-y0))});
+    g.strokeStyle='#1B1B2F';g.lineWidth=3;g.beginPath();g.moveTo(L,Y(0));g.lineTo(W-R,Y(0));g.stroke();
+    const dash=(val,col)=>{g.setLineDash([7,5]);g.strokeStyle=col;g.lineWidth=2.5;g.beginPath();g.moveTo(L,Y(val));g.lineTo(W-R,Y(val));g.stroke();g.setLineDash([])};
+    dash(-1.645*isd,'#12A4C6');dash(-1.645*sd,'#1B1B2F');
+    g.textAlign='left';g.textBaseline='bottom';g.fillStyle='#1B1B2F';g.fillText('día malo de tu cartera: '+sg(-1.645*sd,2)+' %',L+6,Y(-1.645*sd)-3);
+    const bad=pnl.filter(x=>x<-1.645*sd).length;
+    g.textBaseline='top';g.fillStyle='#0E7A94';g.fillText('si fueran independientes: '+sg(-1.645*isd,2)+' %',L+6,Y(-1.645*isd)+3);
+  }
+  let rt;window.addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(render,120)});
+  PRE.conc.forEach((q,i)=>{slots[i].a=q[0];slots[i].d=q[1];slots[i].r=q[2]});
+  gen();syncUI();render();
+})();
+</script>
+</body>
+</html>

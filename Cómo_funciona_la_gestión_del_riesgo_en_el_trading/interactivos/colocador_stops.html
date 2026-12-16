@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Colocador de stops</title>
+<style>
+:root{--bg:#EAF0F4;--panel:#FFF;--ink:#12263A;--muted:#546A7E;--line:#C9D6E0;--ok:#0E7C7B;--bad:#C1352B;
+  --serif:"Iowan Old Style","Palatino Linotype",Georgia,serif;--sans:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);line-height:1.5}
+.wrap{max-width:1100px;margin:0 auto;padding:20px 16px 32px}
+h1{font-family:var(--serif);font-size:clamp(1.6rem,4vw,2.3rem);margin:0 0 6px;line-height:1.15}
+h2{font-family:var(--serif);font-size:1.25rem;margin:0 0 4px}
+.lead{margin:0 0 18px;color:var(--muted);max-width:68ch}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:16px;margin-bottom:14px}
+.controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px 20px}
+.field label{display:flex;justify-content:space-between;font-size:.88rem;font-weight:600;margin-bottom:4px}
+.field output{color:var(--ok);font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;accent-color:var(--ok)}
+select{width:100%;padding:7px 8px;border:1px solid var(--line);border-radius:4px;font:inherit;background:#fff;color:var(--ink)}
+:focus-visible{outline:3px solid #2F80ED;outline-offset:2px}
+.btns{display:flex;gap:8px;align-items:flex-end;flex-wrap:wrap}
+button{font:inherit;font-weight:600;padding:9px 14px;border:0;border-radius:4px;background:var(--ink);color:#fff;cursor:pointer}
+button:hover{background:#1d3a57}
+button.alt{background:#fff;color:var(--ink);border:1px solid var(--ink)}
+button.alt:hover{background:#EAF0F4}
+.chk{display:flex;align-items:center;gap:8px;font-size:.9rem}
+canvas{width:100%;display:block;margin-top:10px}
+#c0{height:330px}#c1{height:240px}
+.info{font-size:.9rem;color:var(--muted);margin:8px 0 0;font-variant-numeric:tabular-nums}
+.res{margin:10px 0 0;padding:10px 12px;border-left:4px solid var(--muted);background:#F3F6F9;border-radius:0 4px 4px 0}
+.res.bad{border-color:var(--bad);background:#FBEDEB}.res.good{border-color:var(--ok);background:#EAF6F5}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:12px 0}
+.kpi{border:1px solid var(--line);border-radius:6px;padding:10px}
+.kpi b{display:block;font-family:var(--serif);font-size:1.9rem;line-height:1.1;font-variant-numeric:tabular-nums}
+.kpi span{font-size:.82rem;color:var(--muted)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:.85rem;color:var(--muted);margin-top:8px}
+.sw{display:inline-block;width:18px;height:3px;vertical-align:middle;margin-right:6px}
+.note{font-size:.8rem;color:var(--muted);margin-top:12px}
+p{margin:0 0 6px}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <h1>Colocador de stops</h1>
+  <p class="lead">Entras en largo al final de la zona de la izquierda. Elige cómo y dónde poner el stop, y mira qué habría pasado. Después comprueba tu regla en 400 situaciones distintas.</p>
+
+  <section class="card" aria-label="Parámetros">
+    <div class="controls">
+      <div class="field"><label for="method">Método del stop</label>
+        <select id="method"><option value="pct">Porcentaje fijo</option><option value="atr">Volatilidad (ATR)</option><option value="struct">Estructura (último mínimo)</option></select></div>
+      <div class="field"><label for="dist"><span id="distL">Distancia</span><output id="distO"></output></label><input id="dist" type="range"></div>
+      <div class="field"><label for="rr">Objetivo (veces el riesgo)</label>
+        <select id="rr"><option value="1">1 R</option><option value="1.5">1,5 R</option><option value="2" selected>2 R</option><option value="3">3 R</option></select></div>
+      <div class="btns"><button id="newScene" type="button">Otra situación</button>
+        <label class="chk"><input id="reveal" type="checkbox" checked> Mostrar lo que pasó después</label></div>
+    </div>
+  </section>
+
+  <section class="card" aria-label="Una situación">
+    <h2>Una operación</h2>
+    <canvas id="c0" role="img" aria-label="Gráfico de velas con entrada, stop y objetivo"></canvas>
+    <div class="legend">
+      <span><i class="sw" style="background:var(--bad);height:0;border-top:2px dashed var(--bad)"></i>Stop</span>
+      <span><i class="sw" style="background:var(--ok);height:0;border-top:2px dashed var(--ok)"></i>Objetivo</span>
+      <span><i class="sw" style="background:#8AA0B2"></i>Entrada</span>
+    </div>
+    <p class="info" id="info"></p>
+    <div class="res" id="res" aria-live="polite"></div>
+  </section>
+
+  <section class="card" aria-label="Cuatrocientas situaciones">
+    <h2>La misma regla en 400 situaciones</h2>
+    <p class="info" style="margin:0">Cada una con 40 velas por delante. Una operación termina cuando toca el stop, toca el objetivo o se acaban las 40 velas.</p>
+    <div class="kpis">
+      <div class="kpi"><b id="k0"></b><span>terminaron en el stop</span></div>
+      <div class="kpi"><b id="k1"></b><span>llegaron al objetivo</span></div>
+      <div class="kpi"><b id="k2"></b><span>quedaron sin resolver</span></div>
+      <div class="kpi"><b id="k3"></b><span>resultado medio por operación</span></div>
+    </div>
+    <div class="res" id="noise" aria-live="polite"></div>
+    <canvas id="c1" role="img" aria-label="Comparación de distancias de stop: operaciones sacadas por el stop y resultado medio"></canvas>
+    <div class="legend">
+      <span><i class="sw" style="background:var(--bad)"></i>% sacadas por el stop (eje izquierdo)</span>
+      <span><i class="sw" style="background:var(--ok)"></i>Resultado medio en R (eje derecho)</span>
+      <span><i class="sw" style="background:var(--ink);height:0;border-top:2px dashed var(--ink)"></i>Tu stop actual</span>
+    </div>
+    <div class="btns" style="margin-top:12px"><button class="alt" id="newBatch" type="button">Repetir con otra muestra</button></div>
+    <p class="note">Mercado simulado: velas con volatilidad de 1 % y una ligera tendencia alcista, sin comisiones. 1 R es lo que pierdes si te toca el stop. Si llega a tocarse el stop y el objetivo en la misma vela, se cuenta el stop. Con una cuenta de $1.000 y 1 % de riesgo, 1 R equivale a $10. Es un ejercicio educativo, no una recomendación de inversión.</p>
+  </section>
+</main>
+
+<script>
+(function(){
+  const $=s=>document.querySelector(s);
+  const fmt=(x,d=0)=>x.toLocaleString('es-CO',{maximumFractionDigits:d,minimumFractionDigits:d});
+  const money=x=>'$'+fmt(x,2);
+  const N=100, E=59, NB=400;
+  const M={
+    pct:{min:.5,max:10,step:.5,val:2,label:'Distancia (% del precio)',f:v=>fmt(v,1)+' %',list:[.5,1,1.5,2,3,4,5,6,7,8,9,10]},
+    atr:{min:.5,max:5,step:.25,val:2,label:'Distancia (× ATR)',f:v=>'× '+fmt(v,2),list:[.5,.75,1,1.5,2,2.5,3,3.5,4,4.5,5]},
+    struct:{min:3,max:30,step:1,val:10,label:'Mínimo de las últimas',f:v=>v+' velas',list:[3,5,8,10,15,20,25,30]}
+  };
+  function rng(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+  function gen(r){
+    const nrm=()=>Math.sqrt(-2*Math.log(1-r()))*Math.cos(2*Math.PI*r());
+    const s={o:[],h:[],l:[],c:[]}; let p=100;
+    for(let i=0;i<N;i++){
+      const o=p, c=o*(1+0.0005+0.01*nrm());
+      s.o.push(o);s.c.push(c);
+      s.h.push(Math.max(o,c)+o*0.006*r());
+      s.l.push(Math.min(o,c)-o*0.006*r());
+      p=c;
+    }
+    return s;
+  }
+  function atr(s){let sum=0;for(let i=E-13;i<=E;i++)sum+=Math.max(s.h[i]-s.l[i],Math.abs(s.h[i]-s.c[i-1]),Math.abs(s.l[i]-s.c[i-1]));return sum/14}
+  function distOf(s,m,v){
+    const e=s.c[E]; let d;
+    if(m==='pct') d=e*v/100;
+    else if(m==='atr') d=v*atr(s);
+    else d=e-Math.min(...s.l.slice(E+1-v,E+1))*0.999;
+    return Math.max(d,e*0.002);
+  }
+  function evaluate(s,m,v,rr){
+    const e=s.c[E], d=distOf(s,m,v), stop=e-d, target=e+rr*d;
+    for(let t=E+1;t<N;t++){
+      if(s.l[t]<=stop){
+        let noise=false,minL=Infinity;
+        for(let j=t+1;j<N;j++){if(s.h[j]>=target)noise=true;if(s.l[j]<minL)minL=s.l[j];}
+        return {o:'stop',t,r:-1,noise,d,stop,target,e,extra:isFinite(minL)?Math.max(0,(stop-minL)/d):0};
+      }
+      if(s.h[t]>=target) return {o:'target',t,r:rr,d,stop,target,e};
+    }
+    return {o:'time',t:N-1,r:(s.c[N-1]-e)/d,d,stop,target,e};
+  }
+  let main=gen(rng(Math.floor(Math.random()*1e9))), batch=mkBatch();
+  function mkBatch(){const r=rng(Math.floor(Math.random()*1e9));const a=[];for(let i=0;i<NB;i++)a.push(gen(r));return a}
+  const cur=()=>({m:$('#method').value,v:+$('#dist').value,rr:+$('#rr').value});
+
+  function setMethod(){
+    const k=M[$('#method').value], el=$('#dist');
+    el.min=k.min;el.max=k.max;el.step=k.step;el.value=k.val;$('#distL').textContent=k.label;
+  }
+  function size(c){const d=window.devicePixelRatio||1;const W=c.clientWidth,H=c.clientHeight;c.width=W*d;c.height=H*d;const g=c.getContext('2d');g.setTransform(d,0,0,d,0,0);g.clearRect(0,0,W,H);return {g,W,H}}
+
+  function drawMain(){
+    const {m,v,rr}=cur(), s=main, e=evaluate(s,m,v,rr), show=$('#reveal').checked;
+    $('#distO').textContent=M[m].f(v);
+    const {g,W,H}=size($('#c0')), a=30, b=show?N-1:E, slots=N-a;
+    const L=8,R=58,T=10,B=10, pw=W-L-R, ph=H-T-B;
+    let lo=Math.min(e.stop,...s.l.slice(a,b+1)), hi=Math.max(e.target,...s.h.slice(a,b+1));
+    const pad=(hi-lo)*0.06; lo-=pad; hi+=pad;
+    const X=i=>L+pw*(i-a+0.5)/slots, Y=p=>T+ph*(1-(p-lo)/(hi-lo)), cw=Math.max(2,pw/slots*0.6);
+    g.fillStyle='rgba(193,53,43,.09)';g.fillRect(L,Y(e.e),pw,Y(e.stop)-Y(e.e));
+    g.fillStyle='rgba(14,124,123,.09)';g.fillRect(L,Y(e.target),pw,Y(e.e)-Y(e.target));
+    g.font='11px system-ui,sans-serif';g.textBaseline='middle';g.textAlign='left';
+    const hl=(p,col,dash,txt)=>{g.strokeStyle=col;g.lineWidth=1.5;g.setLineDash(dash);g.beginPath();g.moveTo(L,Y(p));g.lineTo(L+pw,Y(p));g.stroke();g.setLineDash([]);g.fillStyle=col;g.fillText(txt,L+pw+4,Y(p))};
+    hl(e.e,'#8AA0B2',[],money(e.e));hl(e.stop,'#C1352B',[6,4],money(e.stop));hl(e.target,'#0E7C7B',[6,4],money(e.target));
+    g.strokeStyle='#8AA0B2';g.lineWidth=1;g.setLineDash([2,3]);g.beginPath();g.moveTo(X(E)+pw/slots/2,T);g.lineTo(X(E)+pw/slots/2,T+ph);g.stroke();g.setLineDash([]);
+    for(let i=a;i<=b;i++){
+      const up=s.c[i]>=s.o[i], x=X(i);
+      g.strokeStyle='#12263A';g.lineWidth=1;g.beginPath();g.moveTo(x,Y(s.h[i]));g.lineTo(x,Y(s.l[i]));g.stroke();
+      const y1=Y(Math.max(s.o[i],s.c[i])), y2=Y(Math.min(s.o[i],s.c[i]));
+      g.fillStyle=up?'#fff':'#12263A';g.fillRect(x-cw/2,y1,cw,Math.max(1,y2-y1));g.strokeRect(x-cw/2,y1,cw,Math.max(1,y2-y1));
+    }
+    if(show){
+      const px=X(e.t), py=e.o==='stop'?Y(e.stop):e.o==='target'?Y(e.target):Y(s.c[e.t]);
+      g.fillStyle=e.o==='stop'?'#C1352B':e.o==='target'?'#0E7C7B':'#546A7E';g.strokeStyle='#fff';g.lineWidth=2;
+      g.beginPath();g.arc(px,py,6,0,7);g.fill();g.stroke();
+    }
+    const pos=10/(e.d/e.e);
+    $('#info').textContent='Distancia al stop: '+fmt(e.d/e.e*100,2)+' % ('+money(e.d)+' por unidad). Para arriesgar $10 con este stop, tu posición sería de '+money(pos)+'. Un stop más estrecho exige una posición más grande para arriesgar lo mismo.';
+    const r=$('#res'); 
+    if(!show){r.className='res';r.textContent='Marca "Mostrar lo que pasó después" para ver el resultado.';return}
+    const n=e.t-E;
+    if(e.o==='stop'){
+      r.className='res bad';
+      r.innerHTML=e.noise
+        ? '<b>Te sacó el ruido.</b> El stop saltó en la vela '+n+' y después el precio sí llegó al objetivo. Perdiste 1 R en una operación que iba a funcionar.'
+        : '<b>El stop cumplió su trabajo.</b> Saltó en la vela '+n+' y el precio no llegó al objetivo.'+(e.extra>0.5?' Sin stop, la pérdida habría llegado a '+fmt(1+e.extra,1)+' R.':' Perdiste 1 R, no más.');
+    }else if(e.o==='target'){
+      r.className='res good';r.innerHTML='<b>Objetivo alcanzado</b> en la vela '+n+': ganaste '+fmt(rr,1)+' R.';
+    }else{
+      r.className='res';r.innerHTML='<b>Sin resolver.</b> Ni el stop ni el objetivo se tocaron en 40 velas. Al cierre el resultado es '+(e.r>=0?'+':'')+fmt(e.r,2)+' R.';
+    }
+  }
+
+  function stats(m,v,rr){
+    let st=0,tg=0,tm=0,nz=0,sum=0;
+    for(const s of batch){const e=evaluate(s,m,v,rr);sum+=e.r;if(e.o==='stop'){st++;if(e.noise)nz++}else if(e.o==='target')tg++;else tm++}
+    return {st:st/NB,tg:tg/NB,tm:tm/NB,noise:st?nz/st:0,r:sum/NB};
+  }
+
+  function drawBatch(){
+    const {m,v,rr}=cur(), now=stats(m,v,rr), list=M[m].list, pts=list.map(x=>({x,...stats(m,x,rr)}));
+    $('#k0').textContent=fmt(now.st*100)+' %';$('#k1').textContent=fmt(now.tg*100)+' %';$('#k2').textContent=fmt(now.tm*100)+' %';
+    $('#k3').textContent=(now.r>=0?'+':'')+fmt(now.r,2)+' R';
+    $('#k3').style.color=now.r>=0?'var(--ok)':'var(--bad)';
+    const nz=$('#noise');
+    nz.className='res'+(now.noise>=0.4&&now.st>0?' bad':'');
+    nz.textContent=now.st>0
+      ? 'De las operaciones que terminaron en el stop, el '+fmt(now.noise*100)+' % habría llegado al objetivo si el stop no hubiera estado ahí. Entre más estrecho el stop, más operaciones buenas saca el ruido.'
+      : 'Con este stop ninguna operación fue sacada. Revisa el costo: un stop muy lejano obliga a una posición pequeña y a un objetivo más difícil de alcanzar.';
+    const {g,W,H}=size($('#c1')), L=44,R=44,T=10,B=26, pw=W-L-R, ph=H-T-B;
+    const rs=pts.map(p=>p.r), rmin=Math.min(0,...rs)-0.05, rmax=Math.max(0,...rs)+0.05;
+    const X=i=>L+pw*i/(pts.length-1), YP=p=>T+ph*(1-p), YR=r=>T+ph*(1-(r-rmin)/(rmax-rmin));
+    g.font='11px system-ui,sans-serif';g.textBaseline='middle';
+    [0,.25,.5,.75,1].forEach(p=>{g.strokeStyle='#E1E9EF';g.lineWidth=1;g.beginPath();g.moveTo(L,YP(p));g.lineTo(W-R,YP(p));g.stroke();
+      g.fillStyle='#C1352B';g.textAlign='right';g.fillText(fmt(p*100)+' %',L-6,YP(p))});
+    g.strokeStyle='#8AA0B2';g.beginPath();g.moveTo(L,YR(0));g.lineTo(W-R,YR(0));g.stroke();
+    g.fillStyle='#0E7C7B';g.textAlign='left';
+    [rmin+0.05,0,rmax-0.05].forEach(r=>g.fillText((r>0?'+':'')+fmt(r,2)+' R',W-R+6,YR(r)));
+    g.textAlign='center';g.fillStyle='#546A7E';g.textBaseline='top';
+    pts.forEach((p,i)=>{if(pts.length<=8||i%2===0)g.fillText(M[m].f(p.x).replace(' velas',''),X(i),H-B+6)});
+    const line=(col,fy,key)=>{g.strokeStyle=col;g.lineWidth=2.5;g.beginPath();pts.forEach((p,i)=>{i?g.lineTo(X(i),fy(p[key])):g.moveTo(X(i),fy(p[key]))});g.stroke();
+      g.fillStyle=col;pts.forEach((p,i)=>{g.beginPath();g.arc(X(i),fy(p[key]),3,0,7);g.fill()})};
+    line('#C1352B',YP,'st');line('#0E7C7B',YR,'r');
+    let fi=0;for(let i=0;i<list.length-1;i++){if(v>=list[i]&&v<=list[i+1]){fi=i+(v-list[i])/(list[i+1]-list[i]);break}if(v>list[list.length-1])fi=list.length-1}
+    g.setLineDash([5,4]);g.strokeStyle='#12263A';g.lineWidth=1.5;g.beginPath();g.moveTo(X(fi),T);g.lineTo(X(fi),T+ph);g.stroke();g.setLineDash([]);
+  }
+
+  function all(){drawMain();drawBatch()}
+  $('#method').addEventListener('change',()=>{setMethod();all()});
+  $('#dist').addEventListener('input',all);
+  $('#rr').addEventListener('change',all);
+  $('#reveal').addEventListener('change',drawMain);
+  $('#newScene').addEventListener('click',()=>{main=gen(rng(Math.floor(Math.random()*1e9)));drawMain()});
+  $('#newBatch').addEventListener('click',()=>{batch=mkBatch();drawBatch()});
+  let rt;window.addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(all,120)});
+  setMethod();all();
+})();
+</script>
+</body>
+</html>

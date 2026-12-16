@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Simulador de ruina</title>
+<style>
+:root{
+  --bg:#EAF0F4; --panel:#FFFFFF; --ink:#12263A; --muted:#546A7E; --line:#C9D6E0;
+  --ok:#0E7C7B; --bad:#C1352B; --accent:#12263A;
+  --serif:"Iowan Old Style","Palatino Linotype",Georgia,serif;
+  --sans:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);line-height:1.5}
+.wrap{max-width:1100px;margin:0 auto;padding:20px 16px 32px}
+h1{font-family:var(--serif);font-size:clamp(1.6rem,4vw,2.3rem);margin:0 0 6px;line-height:1.15}
+.lead{margin:0 0 18px;color:var(--muted);max-width:68ch}
+.controls{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:16px;
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px 20px;margin-bottom:16px}
+.field label{display:flex;justify-content:space-between;font-size:.88rem;font-weight:600;margin-bottom:4px}
+.field output{font-variant-numeric:tabular-nums;color:var(--ok)}
+input[type=range]{width:100%;accent-color:var(--ok)}
+input[type=number],select{width:100%;padding:7px 8px;border:1px solid var(--line);border-radius:4px;font:inherit;background:#fff;color:var(--ink)}
+:focus-visible{outline:3px solid #2F80ED;outline-offset:2px}
+.actions{display:flex;align-items:flex-end}
+button{font:inherit;font-weight:600;padding:9px 14px;border:0;border-radius:4px;background:var(--accent);color:#fff;cursor:pointer;width:100%}
+button:hover{background:#1d3a57}
+.ev{grid-column:1/-1;font-size:.92rem;padding:8px 10px;border-left:4px solid var(--ok);background:#EAF6F5;border-radius:0 4px 4px 0}
+.ev.neg{border-color:var(--bad);background:#FBEDEB}
+.scenarios{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:14px}
+.sc{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:14px}
+.sc-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:6px}
+.sc-head label{font-weight:600;font-size:.92rem}
+.sc-head input{width:84px;text-align:right}
+.big{font-family:var(--serif);font-size:2.6rem;line-height:1;margin:6px 0 0;font-variant-numeric:tabular-nums}
+.big small{font-family:var(--sans);font-size:.9rem;color:var(--muted);font-weight:400;margin-left:6px}
+canvas{width:100%;height:250px;display:block;margin:8px 0}
+.stats{margin:0;padding:0;list-style:none;font-size:.9rem;color:var(--muted)}
+.stats b{color:var(--ink);font-variant-numeric:tabular-nums}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:.85rem;color:var(--muted);margin:14px 2px 6px}
+.sw{display:inline-block;width:18px;height:3px;vertical-align:middle;margin-right:6px}
+.insight{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:14px 16px;margin-top:10px}
+.insight p{margin:0 0 6px}
+.insight p:last-child{margin:0}
+.note{font-size:.8rem;color:var(--muted);margin-top:14px}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <h1>Simulador de ruina</h1>
+  <p class="lead">Las tres columnas usan la misma estrategia y la misma suerte. Lo único que cambia es cuánto arriesgas en cada operación. Mueve los controles y observa quién sobrevive.</p>
+
+  <section class="controls" aria-label="Parámetros de la simulación">
+    <div class="field"><label for="cap">Capital inicial (USD)</label><input id="cap" type="number" min="100" step="100" value="1000"></div>
+    <div class="field"><label for="win">Operaciones ganadoras <output id="winO">50 %</output></label><input id="win" type="range" min="20" max="80" step="1" value="50"></div>
+    <div class="field"><label for="rr">Beneficio por cada 1 de riesgo <output id="rrO">1,5</output></label><input id="rr" type="range" min="0.5" max="4" step="0.1" value="1.5"></div>
+    <div class="field"><label for="trades">Operaciones por cuenta <output id="tradesO">200</output></label><input id="trades" type="range" min="50" max="500" step="10" value="200"></div>
+    <div class="field"><label for="accts">Cuentas simuladas <output id="acctsO">100</output></label><input id="accts" type="range" min="20" max="300" step="10" value="100"></div>
+    <div class="field"><label for="dd">Se considera ruina al perder</label>
+      <select id="dd"><option value="30">30 % del capital</option><option value="50" selected>50 % del capital</option><option value="70">70 % del capital</option></select></div>
+    <div class="actions"><button id="again" type="button">Simular otra muestra</button></div>
+    <div id="ev" class="ev" role="status"></div>
+  </section>
+
+  <section class="scenarios" aria-label="Resultados por nivel de riesgo">
+    <article class="sc"><div class="sc-head"><label for="r0">Riesgo por operación (%)</label><input id="r0" class="risk" type="number" min="0.1" max="50" step="0.5" value="1"></div>
+      <p class="big" id="big0"></p><canvas id="c0" role="img" aria-label="Curvas de capital con riesgo bajo"></canvas><ul class="stats" id="st0"></ul></article>
+    <article class="sc"><div class="sc-head"><label for="r1">Riesgo por operación (%)</label><input id="r1" class="risk" type="number" min="0.1" max="50" step="0.5" value="5"></div>
+      <p class="big" id="big1"></p><canvas id="c1" role="img" aria-label="Curvas de capital con riesgo medio"></canvas><ul class="stats" id="st1"></ul></article>
+    <article class="sc"><div class="sc-head"><label for="r2">Riesgo por operación (%)</label><input id="r2" class="risk" type="number" min="0.1" max="50" step="0.5" value="10"></div>
+      <p class="big" id="big2"></p><canvas id="c2" role="img" aria-label="Curvas de capital con riesgo alto"></canvas><ul class="stats" id="st2"></ul></article>
+  </section>
+
+  <div class="legend">
+    <span><i class="sw" style="background:var(--ok)"></i>Cuenta que sobrevive</span>
+    <span><i class="sw" style="background:var(--bad)"></i>Cuenta que llegó a la ruina (se detiene)</span>
+    <span><i class="sw" style="background:var(--bad);height:0;border-top:2px dashed var(--bad)"></i>Nivel de ruina</span>
+  </div>
+  <section class="insight" aria-live="polite" id="insight"></section>
+  <p class="note">Escala vertical logarítmica: 100 % es el capital inicial. Simulación educativa con operaciones independientes y sin comisiones; no es una recomendación de inversión.</p>
+</main>
+
+<script>
+(function(){
+  const $=s=>document.querySelector(s);
+  const fmt=(x,d=0)=>x.toLocaleString('es-CO',{maximumFractionDigits:d,minimumFractionDigits:d});
+  let seed=Math.floor(Math.random()*1e9), draws=null, drawKey='', last=null;
+
+  function rng(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+
+  function cfg(){
+    return {
+      cap:Math.max(100,+$('#cap').value||1000), p:+$('#win').value/100, rr:+$('#rr').value,
+      n:+$('#trades').value, k:+$('#accts').value, dd:+$('#dd').value/100,
+      risks:[...document.querySelectorAll('.risk')].map(e=>Math.min(50,Math.max(.1,+e.value||1))/100)
+    };
+  }
+
+  function ensureDraws(c){
+    const key=seed+'|'+c.n+'|'+c.k;
+    if(key===drawKey) return;
+    const r=rng(seed); draws=new Float32Array(c.n*c.k);
+    for(let i=0;i<draws.length;i++) draws[i]=r();
+    drawKey=key;
+  }
+
+  function sim(c,r){
+    const floor=1-c.dd, paths=[], ruinedFlags=[], finals=[]; let ruined=0, maxStreak=0;
+    for(let a=0;a<c.k;a++){
+      const path=new Float32Array(c.n+1); let cap=1, rt=false, streak=0; path[0]=1;
+      for(let t=0;t<c.n;t++){
+        if(!rt){
+          const win=draws[a*c.n+t]<c.p;
+          cap*= win ? 1+r*c.rr : 1-r;
+          streak = win ? 0 : streak+1; if(streak>maxStreak) maxStreak=streak;
+          if(cap<=floor){rt=true;ruined++}
+        }
+        path[t+1]=cap;
+      }
+      paths.push(path); ruinedFlags.push(rt); finals.push(cap);
+    }
+    const sorted=[...finals].sort((x,y)=>x-y);
+    const median=sorted[Math.floor(sorted.length/2)];
+    const profit=finals.filter(v=>v>1).length;
+    return {paths,ruinedFlags,ruined,median,profit,maxStreak};
+  }
+
+  function draw(canvas,res,c,yMin,yMax){
+    const dpr=window.devicePixelRatio||1, W=canvas.clientWidth, H=canvas.clientHeight;
+    canvas.width=W*dpr; canvas.height=H*dpr;
+    const g=canvas.getContext('2d'); g.setTransform(dpr,0,0,dpr,0,0); g.clearRect(0,0,W,H);
+    const L=44,R=8,T=8,B=8, pw=W-L-R, ph=H-T-B;
+    const ly0=Math.log(yMin), ly1=Math.log(yMax);
+    const X=i=>L+pw*i/c.n, Y=v=>T+ph*(1-(Math.log(Math.min(yMax,Math.max(yMin,v)))-ly0)/(ly1-ly0));
+    g.font='11px system-ui,sans-serif'; g.textBaseline='middle'; g.textAlign='right';
+    [0.05,0.1,0.2,0.5,1,2,5,10,20,50,100].forEach(v=>{
+      if(v<yMin||v>yMax) return;
+      g.strokeStyle=v===1?'#8AA0B2':'#E1E9EF'; g.lineWidth=1;
+      g.beginPath();g.moveTo(L,Y(v));g.lineTo(W-R,Y(v));g.stroke();
+      g.fillStyle='#546A7E'; g.fillText(fmt(v*100)+' %',L-6,Y(v));
+    });
+    const drawSet=flag=>{
+      g.strokeStyle=flag?'rgba(193,53,43,.45)':'rgba(14,124,123,.30)'; g.lineWidth=1;
+      res.paths.forEach((p,a)=>{
+        if(res.ruinedFlags[a]!==flag) return;
+        g.beginPath();
+        for(let i=0;i<=c.n;i++){ i?g.lineTo(X(i),Y(p[i])):g.moveTo(X(i),Y(p[i])); }
+        g.stroke();
+      });
+    };
+    drawSet(false); drawSet(true);
+    g.setLineDash([6,4]); g.strokeStyle='#C1352B'; g.lineWidth=1.5;
+    g.beginPath();g.moveTo(L,Y(1-c.dd));g.lineTo(W-R,Y(1-c.dd));g.stroke(); g.setLineDash([]);
+  }
+
+  function run(){
+    const c=cfg(); ensureDraws(c);
+    const results=c.risks.map(r=>sim(c,r));
+    let mx=2; results.forEach(r=>r.paths.forEach(p=>{for(let i=0;i<p.length;i+=3) if(p[i]>mx) mx=p[i];}));
+    const yMax=Math.min(100,Math.max(2,Math.pow(10,Math.ceil(Math.log10(mx))))), yMin=Math.min(0.1,(1-c.dd)*0.8);
+    results.forEach((res,i)=>{
+      draw($('#c'+i),res,c,yMin,yMax);
+      const pct=res.ruined/c.k*100;
+      $('#big'+i).innerHTML=fmt(res.ruined)+'<small>de '+fmt(c.k)+' cuentas en ruina ('+fmt(pct)+' %)</small>';
+      $('#big'+i).style.color=pct>=25?'var(--bad)':(pct>0?'var(--ink)':'var(--ok)');
+      $('#st'+i).innerHTML=
+        '<li>Capital mediano al final: <b>$'+fmt(res.median*c.cap)+'</b></li>'+
+        '<li>Cuentas con ganancia al final: <b>'+fmt(res.profit/c.k*100)+' %</b></li>'+
+        '<li>Racha de pérdidas más larga: <b>'+res.maxStreak+' seguidas</b></li>';
+    });
+    const ev=c.p*c.rr-(1-c.p), evEl=$('#ev');
+    evEl.className='ev'+(ev<=0?' neg':'');
+    evEl.textContent='Expectativa por operación: '+(ev>=0?'+':'')+fmt(ev,2)+' R. '+
+      (ev>0?'La estrategia tiene ventaja estadística; el riesgo decide si alcanza a aprovecharla.':
+            'La expectativa es negativa: ningún tamaño de riesgo la vuelve rentable, solo cambia qué tan rápido se pierde.');
+    const lo=c.risks.indexOf(Math.min(...c.risks)), hi=c.risks.indexOf(Math.max(...c.risks));
+    $('#insight').innerHTML=
+      '<p><b>Lectura:</b> con '+fmt(c.risks[hi]*100,1)+' % de riesgo por operación, '+fmt(results[hi].ruined)+' de '+fmt(c.k)+' cuentas perdieron el '+fmt(c.dd*100)+' % del capital; con '+fmt(c.risks[lo]*100,1)+' %, fueron '+fmt(results[lo].ruined)+'.</p>'+
+      '<p>Con la misma estrategia y las mismas operaciones, el tamaño del riesgo separa a quien sigue operando de quien tiene que dejar de hacerlo.</p>';
+    last={results,c,yMin,yMax};
+  }
+
+  const outs={win:v=>v+' %',rr:v=>fmt(+v,1),trades:v=>v,accts:v=>v};
+  Object.keys(outs).forEach(id=>{
+    const el=$('#'+id), o=$('#'+id+'O');
+    el.addEventListener('input',()=>{o.textContent=outs[id](el.value);run();});
+  });
+  ['#cap','#dd','.risk'].forEach(s=>document.querySelectorAll(s).forEach(e=>e.addEventListener('input',run)));
+  $('#again').addEventListener('click',()=>{seed=Math.floor(Math.random()*1e9);run();});
+  let rt; window.addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>{
+    if(!last) return; last.results.forEach((r,i)=>draw($('#c'+i),r,last.c,last.yMin,last.yMax));},120);});
+  run();
+})();
+</script>
+</body>
+</html>
