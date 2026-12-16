@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Auditor de promesas</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Limelight&family=Josefin+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --negro:#0d0c09;--negro2:#17150f;--oro:#d4af37;--oro-claro:#f3da8a;--crema:#f4ecd8;
+  --tinta:#1d1a12;--bordo:#7a1f2b;--esmeralda:#0f5d4f;--sombra:rgba(0,0,0,.45);
+  --display:"Limelight","Didot",Georgia,serif;--texto:"Josefin Sans","Century Gothic",system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;min-height:100vh;color:var(--crema);font:16px/1.5 var(--texto);
+  background:
+    radial-gradient(ellipse at 50% -10%,#3a3014 0%,transparent 60%),
+    repeating-conic-gradient(from 0deg at 50% 0%,#15130c 0 4deg,var(--negro) 4deg 8deg);
+  background-attachment:fixed;
+}
+.wrap{max-width:1080px;margin:0 auto;padding:36px 20px 56px}
+.masthead{text-align:center;padding:12px 0 8px}
+.masthead .kicker{letter-spacing:.32em;text-transform:uppercase;font-size:.78rem;color:var(--oro);margin:0}
+.masthead h1{font-family:var(--display);font-weight:400;font-size:clamp(2.2rem,6vw,4rem);
+  margin:10px 0 8px;color:var(--oro-claro);letter-spacing:.06em;text-shadow:0 3px 0 #5a4512,0 0 24px #d4af3766}
+.masthead .lead{max-width:680px;margin:0 auto;color:#e9dfc4;opacity:.9}
+.deco{color:var(--oro);letter-spacing:.8em;font-size:.9rem;margin:6px 0}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:26px;margin-top:26px;align-items:start}
+
+.profile{background:var(--crema);color:var(--tinta);padding:30px;position:relative;
+  box-shadow:0 0 0 4px var(--negro),0 0 0 6px var(--oro),0 20px 50px var(--sombra)}
+.profile::before{content:"";position:absolute;inset:12px;border:1px solid #b8962e;pointer-events:none}
+.profile-head{display:flex;gap:18px;align-items:center;margin-bottom:18px;flex-wrap:wrap}
+.monogram{width:74px;height:74px;flex:0 0 74px;display:grid;place-items:center;font-family:var(--display);
+  font-size:1.7rem;color:var(--oro-claro);background:var(--negro);border-radius:50%;
+  box-shadow:0 0 0 3px var(--crema),0 0 0 5px var(--oro)}
+.profile h2{font-family:var(--display);font-weight:400;font-size:2rem;margin:0;color:var(--tinta)}
+.profile .sub{margin:2px 0 0;letter-spacing:.14em;text-transform:uppercase;font-size:.78rem;color:#6b5a2a;font-weight:700}
+.section-label{display:flex;align-items:center;gap:10px;font-size:.74rem;letter-spacing:.24em;text-transform:uppercase;
+  color:#6b5a2a;font-weight:700;margin:22px 0 10px}
+.section-label::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,#b8962e,transparent)}
+
+.clue{display:block;width:100%;text-align:left;font:inherit;color:inherit;background:rgba(212,175,55,.04);
+  border:1px dashed #b8962e88;padding:14px 16px;margin:0 0 12px;cursor:pointer;position:relative;
+  transition:background .15s,border-color .15s,transform .15s}
+.clue:hover:not(:disabled){background:rgba(212,175,55,.16);border-color:var(--oro);transform:translateX(3px)}
+.clue:focus-visible{outline:3px solid var(--oro);outline-offset:3px}
+.clue:disabled{cursor:default}
+.clue.marked{border:2px solid var(--bordo);background:#f3d6cf}
+.clue.marked::after{content:"⚑ Marcada";position:absolute;top:-11px;right:12px;background:var(--bordo);color:#fff;
+  font-size:.7rem;letter-spacing:.12em;text-transform:uppercase;padding:2px 9px;font-weight:700}
+.clue.hit{border:2px solid var(--esmeralda);background:#d9ecdf}
+.clue.miss{border:2px dashed var(--bordo);background:#fbeeea}
+.clue.false{border:2px solid #b7791f;background:#fbefd8}
+.clue.ok{border:1px solid #6b8f7d;background:#eef5ef}
+.clue.hit::after,.clue.miss::after,.clue.false::after,.clue.ok::after{position:absolute;top:-11px;right:12px;color:#fff;
+  font-size:.7rem;letter-spacing:.12em;text-transform:uppercase;padding:2px 9px;font-weight:700}
+.clue.hit::after{content:"✔ Detectada";background:var(--esmeralda)}
+.clue.miss::after{content:"✘ Omitida";background:var(--bordo)}
+.clue.false::after{content:"⚠ Falsa alarma";background:#b7791f}
+.clue.ok::after{content:"○ Sana";background:#6b8f7d}
+
+.big{font-family:var(--display);font-size:2.1rem;color:var(--tinta);line-height:1.1}
+.muted{color:#5b4f33;font-size:.92rem}
+.quote{font-size:1.05rem;font-style:italic;margin:0;color:var(--tinta)}
+.quote span{display:block;font-style:normal;font-size:.85rem;color:#6b5a2a;margin-top:4px}
+.promise{font-family:var(--display);font-size:1.45rem;margin:0;color:var(--bordo);line-height:1.25}
+.countdown{font-size:1rem;margin:0}
+.countdown b{font-family:var(--display);font-weight:400;font-size:1.6rem;color:var(--bordo);margin-left:6px;font-variant-numeric:tabular-nums}
+.fine{font-size:.78rem;color:#4f4530;line-height:1.45;margin:0}
+.price{display:flex;gap:12px;align-items:baseline;flex-wrap:wrap}
+.price s{color:#7a6a45}
+.price strong{font-family:var(--display);font-weight:400;font-size:1.5rem;color:var(--tinta)}
+.arrow{color:var(--oro);font-size:1.3rem}
+
+.side{background:var(--negro2);border:1px solid #6b5520;padding:24px;position:sticky;top:20px;
+  box-shadow:0 0 0 4px var(--negro),0 0 0 5px #6b5520,0 20px 40px var(--sombra)}
+.side h3{font-family:var(--display);font-weight:400;color:var(--oro-claro);margin:0 0 4px;font-size:1.4rem}
+.side .muted{color:#b9aa84}
+.counter{display:flex;justify-content:space-between;align-items:end;border-top:1px solid #4a3e1c;border-bottom:1px solid #4a3e1c;
+  padding:14px 0;margin:16px 0}
+.counter span{font-size:.8rem;letter-spacing:.14em;text-transform:uppercase;color:#b9aa84}
+.counter b{font-family:var(--display);font-weight:400;font-size:2.4rem;color:var(--oro)}
+.list{list-style:none;padding:0;margin:0 0 18px;font-size:.92rem;min-height:40px}
+.list li{padding:6px 0 6px 22px;position:relative;border-bottom:1px dotted #4a3e1c;color:#e9dfc4}
+.list li::before{content:"◆";position:absolute;left:0;color:var(--oro);font-size:.7rem;top:9px}
+.list .empty{color:#8d7f5c;font-style:italic}
+.list .empty::before{content:""}
+.btn{font:inherit;font-weight:700;letter-spacing:.14em;text-transform:uppercase;font-size:.8rem;
+  border:1px solid var(--oro);background:transparent;color:var(--oro-claro);padding:12px 16px;cursor:pointer;width:100%;
+  transition:background .15s,color .15s}
+.btn:hover:not(:disabled){background:var(--oro);color:var(--negro)}
+.btn.primary{background:linear-gradient(180deg,#e6c24e,#b8912a);color:var(--negro);border-color:#f3da8a}
+.btn.primary:hover:not(:disabled){background:linear-gradient(180deg,#f3da8a,#d4af37)}
+.btn:focus-visible{outline:3px solid var(--oro-claro);outline-offset:3px}
+.btn+.btn{margin-top:10px}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+
+.verdict{margin-top:34px;background:var(--crema);color:var(--tinta);padding:32px;position:relative;
+  box-shadow:0 0 0 4px var(--negro),0 0 0 6px var(--oro),0 20px 50px var(--sombra)}
+.verdict[hidden]{display:none}
+.verdict .tag{letter-spacing:.3em;text-transform:uppercase;font-size:.75rem;color:#6b5a2a;font-weight:700;text-align:center;margin:0}
+.verdict h2{font-family:var(--display);font-weight:400;font-size:clamp(1.8rem,4vw,2.6rem);text-align:center;margin:8px 0 6px;color:var(--bordo)}
+.verdict .summary{text-align:center;max-width:720px;margin:0 auto 22px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:22px}
+.stats div{border:1px solid #b8962e;padding:12px;text-align:center;background:#fbf6e6}
+.stats b{display:block;font-family:var(--display);font-weight:400;font-size:2rem;color:var(--tinta)}
+.stats span{font-size:.75rem;letter-spacing:.12em;text-transform:uppercase;color:#6b5a2a}
+.explain{display:grid;grid-template-columns:1fr 1fr;gap:14px;list-style:none;padding:0;margin:0}
+.explain li{border-left:4px solid var(--oro);background:#fbf6e6;padding:12px 14px}
+.explain li.hit{border-color:var(--esmeralda)}
+.explain li.miss{border-color:var(--bordo)}
+.explain li.false{border-color:#b7791f}
+.explain li.ok{border-color:#6b8f7d}
+.explain h4{margin:0 0 4px;font-size:.95rem;color:var(--tinta)}
+.explain small{display:block;font-weight:700;letter-spacing:.12em;text-transform:uppercase;font-size:.7rem;margin-bottom:4px}
+.explain p{margin:0;font-size:.92rem;color:#3d3520}
+.verdict .actions{text-align:center;margin-top:24px}
+.verdict .actions .btn{width:auto;display:inline-block;padding:12px 26px;border-color:var(--bordo);color:var(--bordo)}
+.verdict .actions .btn:hover:not(:disabled){background:var(--bordo);color:#fff}
+
+footer{text-align:center;color:#8d7f5c;font-size:.8rem;margin-top:30px;letter-spacing:.06em}
+
+@media(max-width:860px){
+  .layout{grid-template-columns:1fr}
+  .side{position:static}
+  .explain{grid-template-columns:1fr}
+  .stats{grid-template-columns:1fr}
+}
+@media(max-width:560px){
+  .profile,.verdict{padding:20px}
+  .profile h2{font-size:1.6rem}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="masthead">
+  <p class="deco">◆ ◇ ◆ ◇ ◆</p>
+  <p class="kicker">Gabinete de auditoría · Expediente nº 1926</p>
+  <h1>Auditor de promesas</h1>
+  <p class="lead">Estás revisando el perfil público de <em>Sterling Vance</em>, un gurú ficticio de la libertad financiera. Haz clic en cada elemento que te parezca una señal de alerta. Cuando termines, emite el dictamen.</p>
+</header>
+
+<div class="layout">
+  <main class="profile" aria-label="Perfil del gurú">
+    <div class="profile-head">
+      <div class="monogram" aria-hidden="true">SV</div>
+      <div>
+        <h2>Sterling Vance</h2>
+        <p class="sub">Mentor de libertad financiera · Fundador de Método Aurora</p>
+      </div>
+    </div>
+
+    <div class="section-label">Credenciales</div>
+    <button class="clue" data-id="cred" type="button">
+      <span class="big">Máster en Mercados Globales</span>
+      <p class="muted">Global Finance Academy · Certificado Aurora</p>
+    </button>
+    <button class="clue" data-id="registro" type="button">
+      <p class="muted" style="margin:0"><strong>Asesor registrado</strong> · Nº de registro 00-2847-AV, consultable en el registro público del supervisor financiero de su país.</p>
+    </button>
+
+    <div class="section-label">Promesa principal</div>
+    <button class="clue" data-id="promesa" type="button">
+      <p class="promise">«Tu libertad financiera en 90 días. Garantizado.»</p>
+    </button>
+    <button class="clue" data-id="urgencia" type="button">
+      <p class="countdown">La oferta expira en <b id="timer">10:00</b></p>
+    </button>
+
+    <div class="section-label">Testimonios y resultados</div>
+    <button class="clue" data-id="testimonio" type="button">
+      <p class="quote">«Gané 40.000 € el primer mes con el método.»<span>— M., Madrid</span></p>
+    </button>
+    <button class="clue" data-id="estadistica" type="button">
+      <p class="big" style="margin:0">97% de alumnos ganan dinero*</p>
+      <p class="muted" style="margin:6px 0 0">*Basado en 31 alumnos que respondieron la encuesta de satisfacción.</p>
+    </button>
+    <button class="clue" data-id="letra" type="button">
+      <p class="fine">Toda inversión conlleva riesgo, incluida la pérdida total del capital. Los resultados presentados no son típicos y no garantizan ningún beneficio.</p>
+    </button>
+
+    <div class="section-label">Oferta</div>
+    <button class="clue" data-id="escalera" type="button">
+      <div class="price">
+        <span>Paquete Inicial</span>
+        <strong>1.490 €</strong>
+        <span class="arrow">→</span>
+        <span>Programa Élite</span>
+        <s>4.900 €</s>
+      </div>
+      <p class="muted" style="margin:6px 0 0">Si quieres acelerar, el siguiente nivel te espera.</p>
+    </button>
+    <button class="clue" data-id="asesor" type="button">
+      <p class="quote">«No compartas este método con tu asesor financiero. Ellos no entienden la innovación.»<span>— Consejo del maestro</span></p>
+    </button>
+    <button class="clue" data-id="contrato" type="button">
+      <p class="muted" style="margin:0">Contrato descargable con derecho de desistimiento de 14 días y datos fiscales de la empresa (NIF y domicilio).</p>
+    </button>
+  </main>
+
+  <aside class="side" aria-label="Expediente de auditoría">
+    <h3>Expediente</h3>
+    <p class="muted">Señales marcadas hasta ahora:</p>
+    <div class="counter"><span>Marcadas</span><b id="count">0</b></div>
+    <ul class="list" id="list"><li class="empty">Aún no has marcado nada.</li></ul>
+    <button class="btn primary" id="verdictBtn" type="button">Emitir dictamen</button>
+    <button class="btn" id="resetBtn" type="button">Nueva auditoría</button>
+  </aside>
+</div>
+
+<section class="verdict" id="verdict" hidden aria-live="polite">
+  <p class="tag">Dictamen del gabinete</p>
+  <h2 id="vTitle"></h2>
+  <p class="summary" id="vSummary"></p>
+  <div class="stats">
+    <div><b id="sHits">0</b><span>Señales detectadas</span></div>
+    <div><b id="sMiss">0</b><span>Señales omitidas</span></div>
+    <div><b id="sFalse">0</b><span>Falsas alarmas</span></div>
+  </div>
+  <ul class="explain" id="explain"></ul>
+  <div class="actions"><button class="btn" id="verdictReset" type="button">Auditar de nuevo</button></div>
+</section>
+
+<footer>Actividad educativa con un personaje y datos ficticios. No constituye asesoría financiera.</footer>
+</div>
+
+<script>
+const CLUES = {
+  cred:{titulo:"Credenciales vagas",flag:true,
+    texto:"Un título sin institución verificable no acredita nada. Antes de confiar, busca el registro oficial de la academia que lo emite."},
+  registro:{titulo:"Registro verificable",flag:false,
+    texto:"Un número de registro consultable ante un organismo público es un dato a favor. Aun así, confírmalo tú mismo en el registro."},
+  promesa:{titulo:"Promesa de resultados garantizados",flag:true,
+    texto:"Ningún mercado garantiza ganancias. Prometer libertad financiera en 90 días es una señal clásica de fraude o de exageración."},
+  urgencia:{titulo:"Urgencia artificial",flag:true,
+    texto:"Un contador que se reinicia siempre en diez minutos no mide un plazo real: fabrica prisa para que no compares ni verifiques."},
+  testimonio:{titulo:"Testimonio no verificable",flag:true,
+    texto:"Solo una inicial, una ciudad y una cifra exacta. Sin prueba ni posibilidad de contacto, un testimonio no es evidencia."},
+  estadistica:{titulo:"Estadística sin muestra representativa",flag:true,
+    texto:"El 97% se calcula sobre 31 personas que contestaron la encuesta. Quienes abandonaron no cuentan: es un sesgo de supervivencia."},
+  letra:{titulo:"Riesgo escondido en letra diminuta",flag:true,
+    texto:"El aviso de riesgo está en letra mínima y bajo contraste, y contradice el titular. Sirve para cubrirse legalmente, no para informar."},
+  escalera:{titulo:"Escalera de ventas",flag:true,
+    texto:"Cada producto conduce al siguiente y más caro. Es un embudo de ventas disfrazado de formación."},
+  asesor:{titulo:"Aislamiento del lector",flag:true,
+    texto:"Pedir que no se consulte a un asesor independiente aleja al lector de la única persona que podría revisar la oferta con objetividad."},
+  contrato:{titulo:"Transparencia contractual",flag:false,
+    texto:"Derecho de desistimiento y datos fiscales de la empresa permiten reclamar. Son señales de transparencia."}
+};
+const TOTAL_FLAGS = Object.values(CLUES).filter(c=>c.flag).length;
+const clues = [...document.querySelectorAll(".clue")];
+let revealed = false;
+const $ = id => document.getElementById(id);
+
+clues.forEach(btn => btn.addEventListener("click", () => toggle(btn)));
+
+function toggle(btn){
+  if(revealed) return;
+  btn.classList.toggle("marked");
+  updateList();
+}
+
+function marked(){ return clues.filter(b => b.classList.contains("marked")); }
+
+function updateList(){
+  const m = marked();
+  $("count").textContent = m.length;
+  const list = $("list");
+  list.innerHTML = "";
+  if(!m.length){
+    list.innerHTML = '<li class="empty">Aún no has marcado nada.</li>';
+    return;
+  }
+  m.forEach(b => {
+    const li = document.createElement("li");
+    li.textContent = CLUES[b.dataset.id].titulo;
+    list.appendChild(li);
+  });
+}
+
+function emitVerdict(){
+  revealed = true;
+  let hits = 0, misses = 0, falses = 0;
+  const ex = $("explain");
+  ex.innerHTML = "";
+  const labels = {hit:"Detectada",miss:"Omitida",false:"Falsa alarma",ok:"Sana"};
+
+  clues.forEach(btn => {
+    const c = CLUES[btn.dataset.id];
+    const isMarked = btn.classList.contains("marked");
+    let state;
+    if(c.flag && isMarked){ state = "hit"; hits++; }
+    else if(c.flag && !isMarked){ state = "miss"; misses++; }
+    else if(!c.flag && isMarked){ state = "false"; falses++; }
+    else { state = "ok"; }
+    btn.classList.remove("marked");
+    btn.classList.add(state);
+    btn.disabled = true;
+
+    const li = document.createElement("li");
+    li.className = state;
+    li.innerHTML = `<small>${labels[state]}</small><h4></h4><p></p>`;
+    li.querySelector("h4").textContent = c.titulo;
+    li.querySelector("p").textContent = c.texto;
+    ex.appendChild(li);
+  });
+
+  let title;
+  if(hits === TOTAL_FLAGS && falses === 0) title = "Auditoría impecable";
+  else if(hits >= 6) title = "Auditoría sólida";
+  else if(hits >= 4) title = "Auditoría parcial";
+  else title = "Auditoría insuficiente";
+
+  let summary = `Detectaste ${hits} de ${TOTAL_FLAGS} señales de alerta del perfil de Sterling Vance.`;
+  if(falses) summary += ` Marcaste ${falses} elemento${falses>1?"s":""} sano${falses>1?"s":""}: no toda transparencia es trampa, pero tampoco toda promesa es verdad.`;
+  if(misses) summary += ` Se te escaparon ${misses}; revisa las omitidas abajo.`;
+
+  $("vTitle").textContent = title;
+  $("vSummary").textContent = summary;
+  $("sHits").textContent = hits;
+  $("sMiss").textContent = misses;
+  $("sFalse").textContent = falses;
+  $("verdict").hidden = false;
+  $("verdictBtn").disabled = true;
+  updateList();
+  $("verdict").scrollIntoView({behavior:"smooth", block:"start"});
+}
+
+function reset(){
+  revealed = false;
+  clues.forEach(btn => {
+    btn.classList.remove("marked","hit","miss","false","ok");
+    btn.disabled = false;
+  });
+  $("verdict").hidden = true;
+  $("verdictBtn").disabled = false;
+  updateList();
+  window.scrollTo({top:0, behavior:"smooth"});
+}
+
+$("verdictBtn").addEventListener("click", emitVerdict);
+$("resetBtn").addEventListener("click", reset);
+$("verdictReset").addEventListener("click", reset);
+
+let seconds = 600;
+setInterval(() => {
+  seconds = seconds > 0 ? seconds - 1 : 600;
+  const m = String(Math.floor(seconds / 60)).padStart(2, "0");
+  const s = String(seconds % 60).padStart(2, "0");
+  $("timer").textContent = `${m}:${s}`;
+}, 1000);
+</script>
+</body>
+</html>

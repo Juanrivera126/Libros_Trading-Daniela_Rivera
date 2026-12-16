@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Detector de tokens</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Limelight&family=Josefin+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --negro:#0d0c09;--negro2:#17150f;--oro:#d4af37;--oro-claro:#f3da8a;--crema:#f4ecd8;
+  --tinta:#1d1a12;--bordo:#7a1f2b;--esmeralda:#0f5d4f;--ambar:#b7791f;--sombra:rgba(0,0,0,.45);
+  --display:"Limelight","Didot",Georgia,serif;--texto:"Josefin Sans","Century Gothic",system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;min-height:100vh;color:var(--crema);font:16px/1.5 var(--texto);
+  background:
+    radial-gradient(ellipse at 50% -10%,#3a3014 0%,transparent 60%),
+    repeating-conic-gradient(from 0deg at 50% 0%,#15130c 0 4deg,var(--negro) 4deg 8deg);
+  background-attachment:fixed;
+}
+.wrap{max-width:1080px;margin:0 auto;padding:36px 20px 56px}
+.masthead{text-align:center;padding:12px 0 8px}
+.masthead .kicker{letter-spacing:.32em;text-transform:uppercase;font-size:.78rem;color:var(--oro);margin:0}
+.masthead h1{font-family:var(--display);font-weight:400;font-size:clamp(2.2rem,6vw,4rem);
+  margin:10px 0 8px;color:var(--oro-claro);letter-spacing:.06em;text-shadow:0 3px 0 #5a4512,0 0 24px #d4af3766}
+.masthead .lead{max-width:700px;margin:0 auto;color:#e9dfc4;opacity:.9}
+.deco{color:var(--oro);letter-spacing:.8em;font-size:.9rem;margin:6px 0}
+
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:26px;margin-top:26px;align-items:start}
+.ficha{background:var(--crema);color:var(--tinta);padding:30px;position:relative;
+  box-shadow:0 0 0 4px var(--negro),0 0 0 6px var(--oro),0 20px 50px var(--sombra)}
+.ficha::before{content:"";position:absolute;inset:12px;border:1px solid #b8962e;pointer-events:none}
+.ficha-head{display:flex;gap:18px;align-items:center;margin-bottom:6px;flex-wrap:wrap}
+.coin{width:76px;height:76px;flex:0 0 76px;display:grid;place-items:center;font-family:var(--display);font-size:1.3rem;
+  color:var(--oro-claro);background:var(--negro);border-radius:50%;box-shadow:0 0 0 3px var(--crema),0 0 0 5px var(--oro)}
+.ficha h2{font-family:var(--display);font-weight:400;font-size:2rem;margin:0;color:var(--tinta)}
+.sub{margin:2px 0 0;letter-spacing:.14em;text-transform:uppercase;font-size:.78rem;color:#6b5a2a;font-weight:700}
+.stats-row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:18px 0 6px}
+.stats-row div{border:1px solid #b8962e;padding:9px;text-align:center;background:#fbf6e6}
+.stats-row b{display:block;font-family:var(--display);font-weight:400;font-size:1.2rem;color:var(--tinta)}
+.stats-row span{font-size:.68rem;letter-spacing:.12em;text-transform:uppercase;color:#6b5a2a}
+.section-label{display:flex;align-items:center;gap:10px;font-size:.74rem;letter-spacing:.24em;text-transform:uppercase;
+  color:#6b5a2a;font-weight:700;margin:22px 0 10px}
+.section-label::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,#b8962e,transparent)}
+
+.clue{display:block;width:100%;text-align:left;font:inherit;color:inherit;background:rgba(212,175,55,.04);
+  border:1px dashed #b8962e88;padding:14px 16px;margin:0 0 12px;cursor:pointer;position:relative;
+  transition:background .15s,border-color .15s,transform .15s}
+.clue:hover:not(:disabled){background:rgba(212,175,55,.16);border-color:var(--oro);transform:translateX(3px)}
+.clue:focus-visible{outline:3px solid var(--oro);outline-offset:3px}
+.clue:disabled{cursor:default}
+.clue .k{display:block;font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;color:#6b5a2a;font-weight:700;margin-bottom:3px}
+.clue .v{display:block;color:var(--tinta);font-size:1rem}
+.clue.marked{border:2px solid var(--bordo);background:#f3d6cf}
+.clue.marked::after{content:"⚑ Pista";position:absolute;top:-11px;right:12px;background:var(--bordo);color:#fff;
+  font-size:.7rem;letter-spacing:.12em;text-transform:uppercase;padding:2px 9px;font-weight:700}
+.clue.hit{border:2px solid var(--esmeralda);background:#d9ecdf}
+.clue.miss{border:2px dashed var(--bordo);background:#fbeeea}
+.clue.false{border:2px solid var(--ambar);background:#fbefd8}
+.clue.ok{border:1px solid #6b8f7d;background:#eef5ef}
+.clue.hit::after,.clue.miss::after,.clue.false::after,.clue.ok::after{position:absolute;top:-11px;right:12px;color:#fff;
+  font-size:.7rem;letter-spacing:.12em;text-transform:uppercase;padding:2px 9px;font-weight:700}
+.clue.hit::after{content:"✔ Pista real";background:var(--esmeralda)}
+.clue.miss::after{content:"✘ Omitida";background:var(--bordo)}
+.clue.false::after{content:"⚠ Falsa pista";background:var(--ambar)}
+.clue.ok::after{content:"○ Normal";background:#6b8f7d}
+
+.side{background:var(--negro2);color:var(--crema);border:1px solid #6b5520;padding:24px;position:sticky;top:20px;
+  box-shadow:0 0 0 4px var(--negro),0 0 0 5px #6b5520,0 20px 40px var(--sombra)}
+.side h3{font-family:var(--display);font-weight:400;color:var(--oro-claro);margin:0 0 4px;font-size:1.35rem}
+.side .muted{color:#b9aa84;font-size:.92rem;margin:0}
+.counter{display:flex;justify-content:space-between;align-items:end;border-top:1px solid #4a3e1c;border-bottom:1px solid #4a3e1c;padding:12px 0;margin:14px 0}
+.counter span{font-size:.78rem;letter-spacing:.14em;text-transform:uppercase;color:#b9aa84}
+.counter b{font-family:var(--display);font-weight:400;font-size:2.1rem;color:var(--oro)}
+.list{list-style:none;padding:0;margin:0 0 16px;font-size:.92rem;min-height:40px}
+.list li{padding:6px 0 6px 22px;position:relative;border-bottom:1px dotted #4a3e1c;color:#e9dfc4}
+.list li::before{content:"◆";position:absolute;left:0;color:var(--oro);font-size:.7rem;top:9px}
+.list .empty{color:#8d7f5c;font-style:italic}
+.list .empty::before{content:""}
+
+.btn{font:inherit;font-weight:700;letter-spacing:.14em;text-transform:uppercase;font-size:.8rem;
+  border:1px solid var(--oro);background:transparent;color:var(--oro-claro);padding:12px 16px;cursor:pointer;width:100%;
+  transition:background .15s,color .15s}
+.btn:hover:not(:disabled){background:var(--oro);color:var(--negro)}
+.btn.primary{background:linear-gradient(180deg,#e6c24e,#b8912a);color:var(--negro);border-color:#f3da8a}
+.btn.primary:hover:not(:disabled){background:linear-gradient(180deg,#f3da8a,#d4af37)}
+.btn:focus-visible{outline:3px solid var(--oro-claro);outline-offset:3px}
+.btn+.btn{margin-top:10px}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+
+.accuse{margin-top:30px;background:var(--crema);color:var(--tinta);padding:30px;position:relative;
+  box-shadow:0 0 0 4px var(--negro),0 0 0 6px var(--oro),0 20px 50px var(--sombra)}
+.accuse::before{content:"";position:absolute;inset:12px;border:1px solid #b8962e;pointer-events:none}
+.accuse h2{font-family:var(--display);font-weight:400;font-size:1.6rem;margin:0 0 4px}
+.accuse .muted{color:#5b4f33;margin:0 0 14px}
+.types{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
+.type{font:inherit;text-align:left;color:var(--tinta);background:#fbf6e6;border:1px dashed #b8962e;padding:14px;cursor:pointer;
+  transition:background .15s,border-color .15s,transform .15s;min-height:130px;position:relative}
+.type:hover:not(:disabled){border-color:var(--oro);transform:translateY(-2px)}
+.type:focus-visible{outline:3px solid var(--oro);outline-offset:3px}
+.type b{display:block;font-family:var(--display);font-weight:400;font-size:1rem;margin-bottom:4px}
+.type span{font-size:.84rem;color:#5b4f33;line-height:1.35}
+.type[aria-checked="true"]{border:2px solid var(--bordo);background:#f3e3d8}
+.type:disabled{cursor:default}
+.type.real{border:2px solid var(--esmeralda);background:#d9ecdf}
+.type.wrongpick{border:2px solid var(--bordo);background:#fbeeea}
+.accuse .actions{margin-top:18px;display:flex;justify-content:center}
+.accuse .actions .btn{width:auto;min-width:260px;padding:12px 26px;border-color:var(--bordo);color:var(--bordo)}
+.accuse .actions .btn:hover:not(:disabled){background:var(--bordo);color:#fff}
+
+.verdict{display:none;margin-top:18px;padding:22px;border:2px solid var(--oro);background:#fbf6e6}
+.verdict.show{display:block}
+.verdict h3{font-family:var(--display);font-weight:400;font-size:1.7rem;color:var(--bordo);margin:0 0 6px;text-align:center}
+.verdict .summary{text-align:center;margin:0 auto 18px;max-width:720px}
+.verdict .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:18px}
+.verdict .grid div{border:1px solid #b8962e;padding:10px;text-align:center;background:#fffdf6}
+.verdict .grid b{display:block;font-family:var(--display);font-weight:400;font-size:1.8rem;color:var(--tinta)}
+.verdict .grid span{font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;color:#6b5a2a}
+.explain{display:grid;grid-template-columns:1fr 1fr;gap:12px;list-style:none;padding:0;margin:0}
+.explain li{border-left:4px solid var(--oro);background:#fffdf6;padding:11px 13px}
+.explain li.hit{border-color:var(--esmeralda)}
+.explain li.miss{border-color:var(--bordo)}
+.explain li.false{border-color:var(--ambar)}
+.explain li.ok{border-color:#6b8f7d}
+.explain small{display:block;font-weight:700;letter-spacing:.12em;text-transform:uppercase;font-size:.68rem;margin-bottom:3px;color:#6b5a2a}
+.explain h4{margin:0 0 3px;font-size:.95rem;color:var(--tinta)}
+.explain p{margin:0;font-size:.9rem;color:#3d3520}
+.verdict .actions{text-align:center;margin-top:18px}
+.verdict .actions .btn{width:auto;display:inline-block;padding:12px 26px;border-color:var(--bordo);color:var(--bordo)}
+.verdict .actions .btn:hover:not(:disabled){background:var(--bordo);color:#fff}
+
+footer{text-align:center;color:#8d7f5c;font-size:.8rem;margin-top:30px;letter-spacing:.06em}
+
+@media(max-width:900px){
+  .layout{grid-template-columns:1fr}
+  .side{position:static}
+  .types{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:560px){
+  .ficha,.accuse{padding:20px}
+  .ficha h2{font-size:1.6rem}
+  .stats-row,.verdict .grid{grid-template-columns:repeat(2,1fr)}
+  .explain{grid-template-columns:1fr}
+  .types{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="masthead">
+  <p class="deco">◆ ◇ ◆ ◇ ◆</p>
+  <p class="kicker">Gabinete de auditoría · Expediente nº 1928</p>
+  <h1>Detector de tokens</h1>
+  <p class="lead">Estudia la ficha de un token ficticio. Marca cada pista que te parezca una señal de estafa, ignora lo que sea normal y, al final, presenta tu acusación: ¿qué tipo de estafa es?</p>
+</header>
+
+<div class="layout">
+  <main class="ficha" aria-label="Ficha del token">
+    <div class="ficha-head">
+      <div class="coin" aria-hidden="true">FNX</div>
+      <div>
+        <h2>Fénix Protocol</h2>
+        <p class="sub">Token FNX · Red de contratos inteligentes · Lanzamiento hace 9 días</p>
+      </div>
+    </div>
+    <div class="stats-row">
+      <div><b>1.000 M</b><span>Suministro total</span></div>
+      <div><b>0,0042 $</b><span>Precio actual</span></div>
+      <div><b>+900 %</b><span>Variación 48 h</span></div>
+      <div><b>3.100</b><span>Holders</span></div>
+    </div>
+
+    <div class="section-label">Contrato y liquidez</div>
+    <button class="clue" data-id="owner" type="button">
+      <span class="k">Control del contrato</span>
+      <span class="v">El propietario conserva la función de acuñar tokens sin límite y puede pausar las transferencias.</span>
+    </button>
+    <button class="clue" data-id="liquidez" type="button">
+      <span class="k">Liquidez</span>
+      <span class="v">El 100 % de la liquidez pertenece a la dirección del desarrollador y no tiene bloqueo verificable.</span>
+    </button>
+    <button class="clue" data-id="auditoria" type="button">
+      <span class="k">Auditoría</span>
+      <span class="v">Auditoría publicada por una firma independiente, con hallazgos críticos corregidos antes del lanzamiento.</span>
+    </button>
+    <button class="clue" data-id="codigo" type="button">
+      <span class="k">Código fuente</span>
+      <span class="v">Código verificado en el explorador de bloques, con el mismo contrato que aparece en la ficha.</span>
+    </button>
+
+    <div class="section-label">Mercado y promoción</div>
+    <button class="clue" data-id="grafico" type="button">
+      <span class="k">Gráfico</span>
+      <span class="v">Subida de 900 % en 48 horas con volumen concentrado en pocas direcciones y actividad de bots.</span>
+    </button>
+    <button class="clue" data-id="grupos" type="button">
+      <span class="k">Menciones en redes</span>
+      <span class="v">Decenas de cuentas creadas esta semana publican el mismo mensaje «llegará a la luna» quince minutos antes del pico.</span>
+    </button>
+    <button class="clue" data-id="comunidad" type="button">
+      <span class="k">Canal de comunidad</span>
+      <span class="v">Los moderadores borran cualquier pregunta sobre la liquidez y bloquean a quien pide la auditoría.</span>
+    </button>
+
+    <div class="section-label">Ofertas y contactos</div>
+    <button class="clue" data-id="airdrop" type="button">
+      <span class="k">Airdrop gratuito</span>
+      <span class="v">«Reclama tus 5.000 FNX: conecta tu billetera en el enlace y valida tu cuenta.»</span>
+    </button>
+    <button class="clue" data-id="firma" type="button">
+      <span class="k">Solicitud de firma</span>
+      <span class="v">La página pide aprobar un permiso de gasto ilimitado sobre tus tokens para «reclamar el premio».</span>
+    </button>
+    <button class="clue" data-id="romance" type="button">
+      <span class="k">Mensaje privado</span>
+      <span class="v">Una persona que conociste hace tres semanas te recomienda entrar a su «proyecto privado» antes que nadie.</span>
+    </button>
+    <button class="clue" data-id="docs" type="button">
+      <span class="k">Documentación</span>
+      <span class="v">Libro blanco con hoja de ruta, fechas de desbloqueo de tokens del equipo y contacto legal de la empresa.</span>
+    </button>
+  </main>
+
+  <aside class="side" aria-label="Cuaderno del detective">
+    <h3>Cuaderno</h3>
+    <p class="muted">Pistas marcadas como señal de estafa:</p>
+    <div class="counter"><span>Pistas</span><b id="count">0</b></div>
+    <ul class="list" id="list"><li class="empty">Aún no has marcado nada.</li></ul>
+    <button class="btn primary" id="gotoAccuse" type="button">Ir a la acusación</button>
+    <button class="btn" id="resetBtn" type="button">Nueva investigación</button>
+  </aside>
+</div>
+
+<section class="accuse" id="accuse" aria-labelledby="accTitle">
+  <h2 id="accTitle">Acusación</h2>
+  <p class="muted">¿Cuál es el tipo principal de estafa que describe esta ficha?</p>
+  <div class="types" id="types" role="radiogroup" aria-label="Tipo de estafa"></div>
+  <div class="actions">
+    <button class="btn primary" id="accuseBtn" type="button" disabled>Presentar acusación</button>
+  </div>
+  <div class="verdict" id="verdict" role="status" aria-live="polite">
+    <h3 id="vTitle"></h3>
+    <p class="summary" id="vSummary"></p>
+    <div class="grid">
+      <div><b id="sHits">0</b><span>Pistas reales</span></div>
+      <div><b id="sMiss">0</b><span>Pistas omitidas</span></div>
+      <div><b id="sFalse">0</b><span>Falsas pistas</span></div>
+    </div>
+    <ul class="explain" id="explain"></ul>
+    <div class="actions"><button class="btn" id="verdictReset" type="button">Nueva investigación</button></div>
+  </div>
+</section>
+
+<footer>Actividad educativa con un token y datos ficticios. No constituye asesoría financiera.</footer>
+</div>
+
+<script>
+const CLUES = {
+  owner:{titulo:"Control del contrato", flag:true, tipo:"rug",
+    texto:"Si el propietario puede acuñar sin límite, puede crear tokens y venderlos cuando el precio suba. Es un mecanismo típico de rug pull."},
+  liquidez:{titulo:"Liquidez sin bloqueo", flag:true, tipo:"rug",
+    texto:"Si el desarrollador controla toda la liquidez sin bloqueo, puede retirarla y dejar a los compradores sin forma de vender."},
+  auditoria:{titulo:"Auditoría independiente", flag:false, tipo:null,
+    texto:"Una auditoría publicada, con hallazgos corregidos, es una señal de cuidado. No garantiza que el proyecto no sea una estafa, pero no es una alarma."},
+  codigo:{titulo:"Código verificado", flag:false, tipo:null,
+    texto:"El código verificado permite revisar lo que hace el contrato. Es una práctica normal y transparente."},
+  grafico:{titulo:"Subida artificial del precio", flag:true, tipo:"pump",
+    texto:"Un alza de 900 % con volumen concentrado y bots suele ser el combustible de un pump and dump: se infla el precio para vender a quien entra tarde."},
+  grupos:{titulo:"Promoción coordinada", flag:true, tipo:"pump",
+    texto:"Cuentas nuevas que publican el mismo mensaje en el mismo momento indican una campaña organizada, no entusiasmo espontáneo."},
+  comunidad:{titulo:"Censura en la comunidad", flag:true, tipo:"rug",
+    texto:"Borrar preguntas sobre la liquidez y bloquear a quien pide auditorías impide que los inversores vean los riesgos."},
+  airdrop:{titulo:"Airdrop que pide conectar la billetera", flag:true, tipo:"airdrop",
+    texto:"Un regalo que exige conectar la billetera en un enlace externo es un anzuelo: el objetivo es acceder a tus activos, no entregarte tokens."},
+  firma:{titulo:"Permiso de gasto ilimitado", flag:true, tipo:"wallet",
+    texto:"Aprobar un gasto ilimitado permite que el contrato mueva tus tokens cuando quiera. Es la vía habitual para vaciar una billetera."},
+  romance:{titulo:"Vínculo afectivo y recomendación de inversión", flag:true, tipo:"romance",
+    texto:"Cuando una relación reciente se usa para empujarte a invertir en un proyecto «privado», la estafa combina romance e inversión."},
+  docs:{titulo:"Documentación y contacto legal", flag:false, tipo:null,
+    texto:"Libro blanco, calendario de desbloqueos y contacto legal son información útil. Aun así, verifícala de forma independiente."}
+};
+
+const TYPES = {
+  rug:{nombre:"Rug pull", desc:"El desarrollador controla el suministro o la liquidez y abandona el proyecto con el dinero de los inversores."},
+  pump:{nombre:"Pump and dump", desc:"Se infla el precio con promoción coordinada para vender a quienes entran tarde."},
+  airdrop:{nombre:"Falso airdrop", desc:"Tokens «gratis» que sirven de anzuelo para conectar la billetera o firmar permisos."},
+  wallet:{nombre:"Billetera que vacía fondos", desc:"Una firma o permiso malicioso da control sobre los activos de la billetera."},
+  romance:{nombre:"Romance e inversión", desc:"Un vínculo afectivo construido en el tiempo se usa para llevar a la víctima a invertir."}
+};
+
+const CORRECT = "rug";
+const TOTAL_FLAGS = Object.values(CLUES).filter(c => c.flag).length;
+const clues = [...document.querySelectorAll(".clue")];
+const $ = id => document.getElementById(id);
+let pick = null, judged = false;
+
+clues.forEach(btn => btn.addEventListener("click", () => {
+  if(judged) return;
+  btn.classList.toggle("marked");
+  updateList();
+}));
+
+function marked(){ return clues.filter(b => b.classList.contains("marked")); }
+
+function updateList(){
+  const m = marked();
+  $("count").textContent = m.length;
+  const list = $("list");
+  list.innerHTML = "";
+  if(!m.length){
+    list.innerHTML = '<li class="empty">Aún no has marcado nada.</li>';
+    return;
+  }
+  m.forEach(b => {
+    const li = document.createElement("li");
+    li.textContent = CLUES[b.dataset.id].titulo;
+    list.appendChild(li);
+  });
+}
+
+function renderTypes(){
+  const box = $("types");
+  box.innerHTML = "";
+  Object.entries(TYPES).forEach(([id,t]) => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "type";
+    btn.dataset.id = id;
+    btn.setAttribute("role", "radio");
+    btn.setAttribute("aria-checked", "false");
+    btn.innerHTML = "<b></b><span></span>";
+    btn.querySelector("b").textContent = t.nombre;
+    btn.querySelector("span").textContent = t.desc;
+    btn.addEventListener("click", () => {
+      if(judged) return;
+      pick = id;
+      document.querySelectorAll(".type").forEach(x => x.setAttribute("aria-checked", String(x.dataset.id === id)));
+      $("accuseBtn").disabled = false;
+    });
+    box.appendChild(btn);
+  });
+}
+
+function accuse(){
+  if(!pick || judged) return;
+  judged = true;
+  let hits = 0, misses = 0, falses = 0;
+  const ex = $("explain");
+  ex.innerHTML = "";
+  const labels = {hit:"Pista real", miss:"Omitida", false:"Falsa pista", ok:"Normal"};
+
+  clues.forEach(btn => {
+    const c = CLUES[btn.dataset.id];
+    const isMarked = btn.classList.contains("marked");
+    let state;
+    if(c.flag && isMarked){ state = "hit"; hits++; }
+    else if(c.flag){ state = "miss"; misses++; }
+    else if(isMarked){ state = "false"; falses++; }
+    else { state = "ok"; }
+    btn.classList.remove("marked");
+    btn.classList.add(state);
+    btn.disabled = true;
+
+    const li = document.createElement("li");
+    li.className = state;
+    li.innerHTML = `<small>${labels[state]}</small><h4></h4><p></p>`;
+    li.querySelector("h4").textContent = c.titulo;
+    li.querySelector("p").textContent = c.texto;
+    ex.appendChild(li);
+  });
+
+  document.querySelectorAll(".type").forEach(x => {
+    x.disabled = true;
+    if(x.dataset.id === CORRECT) x.classList.add("real");
+    else if(x.dataset.id === pick) x.classList.add("wrongpick");
+  });
+
+  const ok = pick === CORRECT;
+  $("vTitle").textContent = ok ? "Acusación fundada" : "Acusación errónea";
+  let summary = ok
+    ? `Identificaste la estafa: ${TYPES[CORRECT].nombre}. ${TYPES[CORRECT].desc}`
+    : `La estafa principal era ${TYPES[CORRECT].nombre}, no ${TYPES[pick].nombre}. ${TYPES[CORRECT].desc}`;
+  summary += ` Encontraste ${hits} de ${TOTAL_FLAGS} pistas reales.`;
+  if(falses) summary += ` Marcaste ${falses} pista${falses>1?"s":""} normal${falses>1?"es":""}.`;
+  $("vSummary").textContent = summary;
+  $("sHits").textContent = hits;
+  $("sMiss").textContent = misses;
+  $("sFalse").textContent = falses;
+  $("verdict").classList.add("show");
+  $("accuseBtn").disabled = true;
+  $("verdict").scrollIntoView({behavior:"smooth", block:"nearest"});
+  updateList();
+}
+
+function reset(){
+  judged = false;
+  pick = null;
+  clues.forEach(btn => {
+    btn.classList.remove("marked","hit","miss","false","ok");
+    btn.disabled = false;
+  });
+  document.querySelectorAll(".type").forEach(x => {
+    x.disabled = false;
+    x.setAttribute("aria-checked","false");
+    x.classList.remove("real","wrongpick");
+  });
+  $("verdict").classList.remove("show");
+  $("accuseBtn").disabled = true;
+  updateList();
+  window.scrollTo({top:0, behavior:"smooth"});
+}
+
+renderTypes();
+$("accuseBtn").addEventListener("click", accuse);
+$("verdictReset").addEventListener("click", reset);
+$("resetBtn").addEventListener("click", reset);
+$("gotoAccuse").addEventListener("click", () => $("accuse").scrollIntoView({behavior:"smooth", block:"start"}));
+</script>
+</body>
+</html>

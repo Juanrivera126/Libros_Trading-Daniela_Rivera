@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Detector de ganchos</title>
+<style>
+:root{
+  --navy:#102b46;--blue:#1769aa;--cyan:#20b8b0;--ink:#203246;
+  --muted:#66788a;--paper:#f3f7fb;--line:#dce6ef;--white:#fff;
+  --green:#16845b;--red:#c44949;--orange:#e58b28;
+}
+*{box-sizing:border-box}
+body{margin:0;background:linear-gradient(135deg,#eaf3fa,#f7fbfd 55%,#e8f8f6);
+ color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;min-height:100vh}
+.wrap{max-width:960px;margin:0 auto;padding:28px 18px 48px}
+header{background:linear-gradient(115deg,var(--navy),#155a83 65%,#168f91);color:white;
+ border-radius:22px;padding:28px clamp(20px,5vw,44px);box-shadow:0 14px 34px #163b5725}
+.eyebrow{text-transform:uppercase;letter-spacing:.14em;font-size:.75rem;font-weight:800;opacity:.8}
+h1{font-size:clamp(2rem,5vw,3rem);line-height:1.05;margin:8px 0 12px}
+header p{max-width:700px;margin:0;color:#e5f5fb}
+.pills{display:flex;gap:9px;flex-wrap:wrap;margin-top:20px}
+.pill{border:1px solid #ffffff55;background:#ffffff15;border-radius:99px;padding:5px 11px;font-size:.82rem}
+.panel{background:var(--white);border:1px solid var(--line);border-radius:18px;padding:22px;
+ box-shadow:0 8px 24px #183c5810;margin-top:18px}
+.topline{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.progress{height:9px;background:#e9eff4;border-radius:99px;overflow:hidden;margin:14px 0 20px}
+.progress>div{height:100%;width:0;background:linear-gradient(90deg,var(--blue),var(--cyan));transition:width .25s}
+.meta{font-size:.88rem;color:var(--muted);font-weight:650}
+.score{background:#e9f7f5;color:#08786e;padding:6px 12px;border-radius:99px;font-weight:800}
+.tag{display:inline-block;color:#1769aa;background:#eaf3fb;border-radius:6px;padding:4px 9px;
+ font-size:.78rem;font-weight:800;letter-spacing:.04em}
+.message{font-size:clamp(1.1rem,2.5vw,1.38rem);line-height:1.55;font-weight:650;color:#17334d;
+ margin:18px 0 22px;padding:20px;border-left:5px solid var(--cyan);background:#f4fafc;border-radius:0 12px 12px 0}
+.question{font-weight:800;margin:0 0 12px}
+.options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.option{font:inherit;text-align:left;color:var(--ink);background:#fff;border:1.5px solid var(--line);
+ border-radius:12px;padding:13px 14px;cursor:pointer;transition:.15s;min-height:58px}
+.option:hover:not(:disabled){border-color:var(--blue);background:#f4f9fd;transform:translateY(-1px)}
+.option:focus-visible,button:focus-visible{outline:3px solid #65c9d0;outline-offset:2px}
+.option.selected{border-color:var(--blue);background:#edf6fd}
+.option.correct{border-color:var(--green);background:#eaf8f1;color:#116b49}
+.option.wrong{border-color:var(--red);background:#fff0f0;color:#a73535}
+.option:disabled{cursor:default}
+.feedback{display:none;margin-top:16px;border-radius:12px;padding:14px 16px}
+.feedback.show{display:block}
+.feedback.good{background:#eaf8f1;border:1px solid #b8e5ce}
+.feedback.bad{background:#fff5e9;border:1px solid #f2d4aa}
+.feedback strong{display:block;margin-bottom:3px}
+.actions{display:flex;gap:10px;justify-content:space-between;align-items:center;flex-wrap:wrap;margin-top:18px}
+button.primary,button.secondary{border:0;border-radius:10px;padding:11px 18px;font:inherit;font-weight:800;cursor:pointer}
+.primary{background:linear-gradient(100deg,var(--blue),#168f91);color:#fff}
+.primary:disabled{opacity:.4;cursor:not-allowed}
+.secondary{background:#edf2f6;color:#40566a}
+.smallnote{font-size:.86rem;color:var(--muted)}
+.result{display:none;text-align:center;padding:28px 16px}
+.result.show{display:block}
+.bigscore{font-size:3.5rem;line-height:1;font-weight:900;color:#087e79;margin:12px}
+.result h2{margin:8px 0}
+.legend{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px}
+.legend div{border:1px solid var(--line);border-radius:10px;padding:12px;background:#fbfdff}
+.legend b{display:block;color:#174d72;font-size:.94rem}
+.legend span{font-size:.85rem;color:var(--muted)}
+footer{text-align:center;color:#718294;font-size:.8rem;margin-top:20px}
+@media(max-width:620px){.options,.legend{grid-template-columns:1fr}.panel{padding:17px}.message{padding:16px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="eyebrow">Laboratorio de lectura crítica · Mercados financieros</div>
+  <h1>Detector de ganchos</h1>
+  <p>En redes, grupos de conversación y anuncios sobre inversiones aparecen mensajes diseñados para captar tu atención e influir en tus decisiones. Lee cada mensaje e identifica el recurso persuasivo predominante.</p>
+  <div class="pills"><span class="pill">8 mensajes ficticios</span><span class="pill">Una respuesta por mensaje</span><span class="pill">Retroalimentación inmediata</span></div>
+</header>
+
+<section class="panel" id="game">
+  <div class="topline"><span class="meta" id="counter">Mensaje 1 de 8</span><span class="score" id="score">Aciertos: 0</span></div>
+  <div class="progress"><div id="bar"></div></div>
+  <span class="tag" id="context">GRUPO DE INVERSIÓN</span>
+  <div class="message" id="message" aria-live="polite"></div>
+  <p class="question">¿Qué gancho utiliza principalmente este mensaje?</p>
+  <div class="options" id="options"></div>
+  <div class="feedback" id="feedback" role="status" aria-live="polite"></div>
+  <div class="actions">
+    <button class="secondary" id="restart" type="button">Reiniciar</button>
+    <button class="primary" id="next" type="button" disabled>Comprobar respuesta</button>
+  </div>
+  <p class="smallnote">Pista: identifica qué emoción, expectativa o sesgo intenta activar el mensaje. No evalúes si la oferta es verdadera.</p>
+</section>
+
+<section class="panel result" id="result" aria-live="polite">
+  <span class="tag">SESIÓN COMPLETADA</span>
+  <div class="bigscore" id="finalScore">0/8</div>
+  <h2 id="resultTitle">Buen trabajo</h2>
+  <p id="resultText"></p>
+  <button class="primary" id="again" type="button">Volver a jugar</button>
+</section>
+
+<section class="panel">
+  <div class="topline"><h2 style="font-size:1.15rem;margin:0">Guía rápida de ganchos</h2><span class="meta">Consulta antes o después del reto</span></div>
+  <div class="legend">
+    <div><b>Urgencia y escasez</b><span>Presiona para actuar ya o sugiere que la oportunidad desaparecerá.</span></div>
+    <div><b>Temor a quedarse fuera</b><span>Temor a quedarse fuera de una oportunidad que otros estarían aprovechando.</span></div>
+    <div><b>Autoridad</b><span>Usa títulos, expertos o supuestos conocimientos para obtener confianza.</span></div>
+    <div><b>Prueba social</b><span>Presenta la conducta o los resultados de un grupo como señal para imitarlo.</span></div>
+    <div><b>Promesa de ganancias</b><span>Insinúa beneficios elevados, fáciles o prácticamente seguros.</span></div>
+    <div><b>Exclusividad</b><span>Hace sentir que el lector accede a algo reservado para unos pocos.</span></div>
+    <div><b>Miedo a la pérdida</b><span>Activa temor a perder dinero, estatus o una ventaja ya obtenida.</span></div>
+    <div><b>Regalo o reciprocidad</b><span>Ofrece algo gratis para generar compromiso o facilitar una venta posterior.</span></div>
+  </div>
+</section>
+<footer>Actividad educativa con mensajes ficticios. No constituye asesoría financiera.</footer>
+</div>
+<script>
+const bank = [
+ {context:"GRUPO DE MENSAJERÍA",text:"«Quedan solo dos plazas para entrar al grupo exclusivo. Cierro las inscripciones en diez minutos; después no digas que no te avisé».",answer:"Urgencia y escasez",why:"El límite de tiempo y las pocas plazas buscan acelerar la decisión e impedir que el lector se tome tiempo para verificar."},
+ {context:"PUBLICACIÓN EN REDES",text:"«Mientras tú sigues esperando, cientos de personas ya están aprovechando esta oportunidad del mercado. No te quedes mirando desde fuera».",answer:"Temor a quedarse fuera",why:"El mensaje activa el temor a quedarse fuera de una oportunidad que supuestamente otros ya están aprovechando."},
+ {context:"ANUNCIO DE CURSO",text:"«Nuestro método fue diseñado por un analista con veinte años de experiencia y certificaciones internacionales. Confía en el criterio de un profesional».",answer:"Autoridad",why:"La experiencia y las credenciales se utilizan como argumento para conseguir confianza. Aun así, deben verificarse y no garantizan resultados."},
+ {context:"GRUPO DE INVERSORES",text:"«Ya somos 4.800 miembros aplicando esta estrategia. Si tanta gente la usa, por algo será. Únete y haz lo mismo que la comunidad».",answer:"Prueba social",why:"Se presenta la popularidad de una estrategia como motivo para imitarla, aunque el número de participantes no demuestra que sea eficaz."},
+ {context:"MENSAJE PROMOCIONAL",text:"«Convierte 200 dólares en 2.000 en pocas semanas siguiendo indicaciones sencillas. Resultados extraordinarios sin complicarte la vida».",answer:"Promesa de ganancias",why:"Se sugieren beneficios muy altos y fáciles. Las ganancias no están garantizadas y toda operación implica riesgo de pérdida."},
+ {context:"INVITACIÓN PRIVADA",text:"«Esta estrategia no se comparte públicamente. Solo un pequeño grupo de operadores seleccionados tendrá acceso al informe completo».",answer:"Exclusividad",why:"La idea de pertenecer a un grupo selecto aumenta el atractivo de la oferta sin aportar evidencia sobre su calidad."},
+ {context:"ALERTA DE MERCADO",text:"«Si mantienes tu dinero inmóvil, la inflación seguirá reduciendo tu poder adquisitivo. No hacer nada también puede costarte».",answer:"Miedo a la pérdida",why:"El mensaje pone el foco en una posible pérdida para generar inquietud y empujar a actuar. Conviene analizar el contexto y las alternativas."},
+ {context:"CAPTACIÓN DE CLIENTES",text:"«Descarga gratuitamente mi guía de indicadores. Solo deja tu correo electrónico y recibirás también una invitación a mi programa avanzado».",answer:"Regalo o reciprocidad",why:"El recurso gratuito funciona como puerta de entrada: busca obtener un compromiso inicial y abrir paso a una oferta posterior."}
+];
+const labels = ["Urgencia y escasez","Temor a quedarse fuera","Autoridad","Prueba social","Promesa de ganancias","Exclusividad","Miedo a la pérdida","Regalo o reciprocidad"];
+let questions=[], index=0, score=0, selected=null, checked=false;
+const $=id=>document.getElementById(id);
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function start(){
+ questions=shuffle([...bank]);index=0;score=0;selected=null;checked=false;
+ $("game").style.display="block";$("result").classList.remove("show");render();
+}
+function render(){
+ const q=questions[index];selected=null;checked=false;
+ $("counter").textContent=`Mensaje ${index+1} de ${questions.length}`;
+ $("score").textContent=`Aciertos: ${score}`;
+ $("bar").style.width=`${index/questions.length*100}%`;
+ $("context").textContent=q.context;$("message").textContent=q.text;
+ $("feedback").className="feedback";$("feedback").textContent="";
+ $("next").disabled=true;$("next").textContent="Comprobar respuesta";
+ const distractors=shuffle(labels.filter(x=>x!==q.answer)).slice(0,3);
+ const choices=shuffle([q.answer,...distractors]);
+ $("options").innerHTML="";
+ choices.forEach(label=>{
+  const b=document.createElement("button");b.type="button";b.className="option";b.textContent=label;
+  b.addEventListener("click",()=>choose(label,b));$("options").appendChild(b);
+ });
+}
+function choose(label,button){
+ if(checked)return;
+ selected=label;
+ document.querySelectorAll(".option").forEach(b=>b.classList.toggle("selected",b===button));
+ $("next").disabled=false;
+}
+function check(){
+ if(!selected)return;
+ if(!checked){
+  checked=true;const q=questions[index],correct=selected===q.answer;
+  if(correct)score++;
+  document.querySelectorAll(".option").forEach(b=>{
+   b.disabled=true;
+   if(b.textContent===q.answer)b.classList.add("correct");
+   else if(b.textContent===selected)b.classList.add("wrong");
+  });
+  const f=$("feedback");f.className=`feedback show ${correct?"good":"bad"}`;
+  f.innerHTML=`<strong>${correct?"¡Correcto!":"No exactamente. La respuesta es: "+q.answer}</strong><span>${q.why}</span>`;
+  $("score").textContent=`Aciertos: ${score}`;
+  $("next").textContent=index===questions.length-1?"Ver resultado":"Siguiente mensaje";
+ }else{
+  index++;
+  if(index<questions.length)render();else finish();
+ }
+}
+function finish(){
+ $("game").style.display="none";$("result").classList.add("show");
+ $("bar").style.width="100%";$("finalScore").textContent=`${score}/${questions.length}`;
+ const pct=score/questions.length;
+ $("resultTitle").textContent=pct===1?"¡Detector experto!":pct>=.75?"¡Muy buen análisis!":pct>=.5?"Vas afinando tu criterio":"Sigue practicando";
+ $("resultText").textContent=pct>=.75?"Reconociste la mayoría de las estrategias persuasivas. Recuerda: detectar un gancho es el primer paso; después hay que contrastar las afirmaciones.":"Repasa la guía y observa qué emoción intenta activar cada mensaje. La práctica ayuda a distinguir persuasión, evidencia y manipulación.";
+}
+$("next").addEventListener("click",check);
+$("restart").addEventListener("click",start);
+$("again").addEventListener("click",start);
+start();
+</script>
+</body>
+</html>

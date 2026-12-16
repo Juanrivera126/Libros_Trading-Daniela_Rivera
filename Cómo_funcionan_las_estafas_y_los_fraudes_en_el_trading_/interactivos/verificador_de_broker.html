@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Verificador de bróker</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Limelight&family=Josefin+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --negro:#0d0c09;--negro2:#17150f;--oro:#d4af37;--oro-claro:#f3da8a;--crema:#f4ecd8;
+  --tinta:#1d1a12;--bordo:#7a1f2b;--esmeralda:#0f5d4f;--ambar:#b7791f;--sombra:rgba(0,0,0,.45);
+  --display:"Limelight","Didot",Georgia,serif;--texto:"Josefin Sans","Century Gothic",system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;min-height:100vh;color:var(--crema);font:16px/1.5 var(--texto);
+  background:
+    radial-gradient(ellipse at 50% -10%,#3a3014 0%,transparent 60%),
+    repeating-conic-gradient(from 0deg at 50% 0%,#15130c 0 4deg,var(--negro) 4deg 8deg);
+  background-attachment:fixed;
+}
+.wrap{max-width:1080px;margin:0 auto;padding:36px 20px 56px}
+.masthead{text-align:center;padding:12px 0 8px}
+.masthead .kicker{letter-spacing:.32em;text-transform:uppercase;font-size:.78rem;color:var(--oro);margin:0}
+.masthead h1{font-family:var(--display);font-weight:400;font-size:clamp(2.2rem,6vw,4rem);
+  margin:10px 0 8px;color:var(--oro-claro);letter-spacing:.06em;text-shadow:0 3px 0 #5a4512,0 0 24px #d4af3766}
+.masthead .lead{max-width:680px;margin:0 auto;color:#e9dfc4;opacity:.9}
+.deco{color:var(--oro);letter-spacing:.8em;font-size:.9rem;margin:6px 0}
+
+.panel{background:var(--crema);color:var(--tinta);padding:28px;position:relative;margin-top:26px;
+  box-shadow:0 0 0 4px var(--negro),0 0 0 6px var(--oro),0 20px 50px var(--sombra)}
+.panel::before{content:"";position:absolute;inset:12px;border:1px solid #b8962e;pointer-events:none}
+.panel h2{font-family:var(--display);font-weight:400;font-size:1.6rem;margin:0 0 4px;color:var(--tinta)}
+.step-label{letter-spacing:.24em;text-transform:uppercase;font-size:.74rem;color:#6b5a2a;font-weight:700;margin:0}
+.muted{color:#5b4f33;font-size:.92rem}
+
+.brokers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:16px}
+.bcard{font:inherit;text-align:left;color:inherit;background:#fbf6e6;border:1px dashed #b8962e;padding:16px;cursor:pointer;
+  transition:background .15s,border-color .15s,transform .15s}
+.bcard:hover{border-color:var(--oro);transform:translateY(-2px)}
+.bcard:focus-visible{outline:3px solid var(--oro);outline-offset:3px}
+.bcard[aria-pressed="true"]{border:2px solid var(--bordo);background:#f3e3d8}
+.bcard b{display:block;font-family:var(--display);font-weight:400;font-size:1.15rem;color:var(--tinta)}
+.bcard span{font-size:.85rem;color:#5b4f33}
+
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:26px;margin-top:26px;align-items:start}
+.layout>.panel{margin-top:0}
+
+.progress{height:8px;background:#e5d9b8;margin:16px 0 20px;position:relative}
+.progress>div{height:100%;width:0;background:linear-gradient(90deg,#b8912a,var(--oro));transition:width .3s}
+
+.dato{border-left:4px solid var(--oro);background:#fbf6e6;padding:14px 16px;margin:14px 0;font-size:1rem}
+.dato small{display:block;letter-spacing:.14em;text-transform:uppercase;font-size:.7rem;font-weight:700;color:#6b5a2a;margin-bottom:4px}
+.question{font-weight:700;font-size:1.08rem;margin:14px 0 0}
+.answers{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
+.btn{font:inherit;font-weight:700;letter-spacing:.14em;text-transform:uppercase;font-size:.8rem;
+  border:1px solid var(--tinta);background:transparent;color:var(--tinta);padding:12px 16px;cursor:pointer;
+  transition:background .15s,color .15s}
+.btn:hover:not(:disabled){background:var(--tinta);color:var(--crema)}
+.btn:focus-visible{outline:3px solid var(--oro);outline-offset:3px}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.btn.gold{background:linear-gradient(180deg,#e6c24e,#b8912a);color:var(--negro);border-color:#8a6a1c}
+.btn.gold:hover:not(:disabled){background:linear-gradient(180deg,#f3da8a,#d4af37);color:var(--negro)}
+.btn.wide{width:100%}
+.answers .btn.sel{background:var(--tinta);color:var(--crema)}
+
+.feedback{display:none;margin-top:16px;padding:14px 16px;border:1px solid #b8962e;background:#fbf6e6}
+.feedback.show{display:block}
+.feedback.good{border-left:5px solid var(--esmeralda)}
+.feedback.bad{border-left:5px solid var(--bordo)}
+.feedback strong{display:block;margin-bottom:4px;font-size:1rem}
+.feedback p{margin:0;font-size:.95rem}
+.nav{display:flex;justify-content:space-between;align-items:center;margin-top:18px;gap:12px;flex-wrap:wrap}
+
+.final{display:none;text-align:center;padding:10px 0}
+.final.show{display:block}
+.final h2{color:var(--bordo);font-size:2rem;margin:6px 0}
+.final .rec{font-family:var(--display);font-size:1.2rem;color:var(--tinta);margin:8px 0 14px}
+
+.side{background:var(--negro2);color:var(--crema);border:1px solid #6b5520;padding:24px;position:sticky;top:20px;
+  box-shadow:0 0 0 4px var(--negro),0 0 0 5px #6b5520,0 20px 40px var(--sombra)}
+.side h3{font-family:var(--display);font-weight:400;color:var(--oro-claro);margin:0 0 4px;font-size:1.35rem}
+.side .muted{color:#b9aa84}
+.counter{display:flex;justify-content:space-between;align-items:end;border-top:1px solid #4a3e1c;border-bottom:1px solid #4a3e1c;padding:12px 0;margin:14px 0}
+.counter span{font-size:.78rem;letter-spacing:.14em;text-transform:uppercase;color:#b9aa84}
+.counter b{font-family:var(--display);font-weight:400;font-size:2.1rem;color:var(--oro)}
+.checks{list-style:none;padding:0;margin:0;font-size:.92rem}
+.checks li{padding:7px 0 7px 26px;position:relative;border-bottom:1px dotted #4a3e1c;color:#e9dfc4}
+.checks li::before{content:"○";position:absolute;left:0;color:#8d7f5c;top:6px}
+.checks li.good::before{content:"✔";color:#6fbf9a}
+.checks li.bad::before{content:"✘";color:#e07a6a}
+.checks li.cur{color:var(--oro-claro)}
+
+.withdraw .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:16px}
+.field label{display:block;font-size:.74rem;letter-spacing:.16em;text-transform:uppercase;font-weight:700;color:#6b5a2a;margin-bottom:6px}
+.field input,.field select{width:100%;font:inherit;padding:10px 12px;background:#fffdf6;border:1px solid #b8962e;color:var(--tinta)}
+.field input:focus-visible,.field select:focus-visible{outline:3px solid var(--oro);outline-offset:1px}
+.sim-actions{margin-top:16px;display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.sim-actions .btn{min-width:220px}
+.sim-note{font-size:.85rem;color:#5b4f33}
+.timeline{list-style:none;padding:0;margin:20px 0 0;border-left:2px solid var(--oro);margin-left:8px}
+.timeline li{position:relative;padding:4px 0 12px 22px;font-size:.95rem;opacity:0;transform:translateX(-6px);transition:opacity .3s,transform .3s}
+.timeline li.in{opacity:1;transform:none}
+.timeline li::before{content:"";position:absolute;left:-7px;top:9px;width:12px;height:12px;background:var(--crema);border:2px solid var(--oro);transform:rotate(45deg)}
+.timeline li.warn::before{border-color:var(--ambar)}
+.timeline li.stop::before{border-color:var(--bordo);background:var(--bordo)}
+.timeline li.ok::before{border-color:var(--esmeralda);background:var(--esmeralda)}
+.timeline small{display:block;font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;color:#6b5a2a;font-weight:700}
+.result{display:none;margin-top:18px;padding:18px;border:2px solid var(--oro);background:#fbf6e6}
+.result.show{display:block}
+.result.bad{border-color:var(--bordo)}
+.result h3{font-family:var(--display);font-weight:400;margin:0 0 6px;font-size:1.4rem}
+.result.ok h3{color:var(--esmeralda)}
+.result.bad h3{color:var(--bordo)}
+.result p{margin:0}
+
+footer{text-align:center;color:#8d7f5c;font-size:.8rem;margin-top:30px;letter-spacing:.06em}
+
+@media(max-width:860px){
+  .layout{grid-template-columns:1fr}
+  .side{position:static}
+  .brokers,.withdraw .grid{grid-template-columns:1fr}
+}
+@media(max-width:560px){
+  .panel{padding:20px}
+  .answers{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="masthead">
+  <p class="deco">◆ ◇ ◆ ◇ ◆</p>
+  <p class="kicker">Gabinete de auditoría · Expediente nº 1927</p>
+  <h1>Verificador de bróker</h1>
+  <p class="lead">Antes de depositar dinero, comprueba al bróker paso a paso y luego somete su política de retiros a una prueba simulada. Todos los datos son ficticios.</p>
+</header>
+
+<section class="panel" aria-labelledby="pick">
+  <p class="step-label">Paso previo</p>
+  <h2 id="pick">Elige el bróker a examinar</h2>
+  <p class="muted">Cada bróker tiene un expediente distinto. Cambiar de bróker reinicia la lista de comprobaciones.</p>
+  <div class="brokers" id="brokers"></div>
+</section>
+
+<div class="layout">
+  <section class="panel" aria-live="polite">
+    <div id="checkWrap">
+      <p class="step-label" id="stepLabel"></p>
+      <h2 id="stepTitle"></h2>
+      <div class="progress"><div id="bar"></div></div>
+      <p class="muted" id="stepIntro"></p>
+      <div class="dato"><small>Dato del expediente</small><span id="stepDato"></span></div>
+      <p class="question" id="stepQ"></p>
+      <div class="answers">
+        <button class="btn" type="button" data-ans="si">Cumple</button>
+        <button class="btn" type="button" data-ans="no">No cumple</button>
+      </div>
+      <div class="feedback" id="feedback" role="status"></div>
+      <div class="nav">
+        <button class="btn" id="prev" type="button">Anterior</button>
+        <button class="btn gold" id="next" type="button" disabled>Siguiente</button>
+      </div>
+    </div>
+
+    <div class="final" id="final">
+      <p class="step-label">Lista completada</p>
+      <h2>Veredicto de comprobación</h2>
+      <p class="rec" id="rec"></p>
+      <p class="muted" id="finalText"></p>
+      <div style="margin-top:16px"><button class="btn" id="redo" type="button">Revisar de nuevo</button></div>
+    </div>
+  </section>
+
+  <aside class="side" aria-label="Resumen de comprobaciones">
+    <h3>Expediente</h3>
+    <p class="muted" id="brokerName">Ningún bróker seleccionado</p>
+    <div class="counter"><span>Tus aciertos</span><b id="hits">0/6</b></div>
+    <ul class="checks" id="checks"></ul>
+  </aside>
+</div>
+
+<section class="panel withdraw" aria-labelledby="sim">
+  <p class="step-label">Prueba final</p>
+  <h2 id="sim">Prueba de retiro simulada</h2>
+  <p class="muted">Pide un retiro con el bróker elegido y observa qué ocurre. La simulación aplica las reglas del expediente: mínimos, plazos, comisiones, verificación y límites diarios.</p>
+  <div class="grid">
+    <div class="field"><label for="monto">Monto a retirar (€)</label><input id="monto" type="number" min="1" step="1" value="300"></div>
+    <div class="field"><label for="medioDep">Medio con el que depositaste</label><select id="medioDep"></select></div>
+    <div class="field"><label for="medioRet">Medio para retirar</label><select id="medioRet"></select></div>
+  </div>
+  <div class="sim-actions">
+    <button class="btn gold" id="simBtn" type="button">Simular retiro</button>
+    <span class="sim-note" id="simNote">Elige un bróker para habilitar la prueba.</span>
+  </div>
+  <ol class="timeline" id="timeline"></ol>
+  <div class="result" id="result" role="status"></div>
+</section>
+
+<footer>Actividad educativa con brókeres ficticios. No constituye asesoría financiera.</footer>
+</div>
+
+<script>
+const BROKERS = {
+  aurora:{
+    nombre:"Aurora Prime Markets", slogan:"Bróker regulado · 14 años",
+    licencia:"Licencia nº AP-2291, consultable en el registro del regulador financiero.",
+    licenciaVerificable:true, segregados:true,
+    compensacion:"Hasta 20.000 € por cliente", costosPublicos:true,
+    antiguedad:14, resenas:true,
+    medios:["Transferencia","Tarjeta"],
+    retiro:{minimo:10, pct:0, fija:0, dias:2, mismoMedio:false, limiteDiario:5000, kycDias:2}
+  },
+  nexus:{
+    nombre:"Nexus Trade Holdings", slogan:"Bróker sin fronteras · 2 años",
+    licencia:"Registro en una jurisdicción offshore, sin regulador financiero asociado.",
+    licenciaVerificable:false, segregados:false,
+    compensacion:null, costosPublicos:false,
+    antiguedad:2, resenas:false,
+    medios:["Cripto","Tarjeta"],
+    retiro:{minimo:250, pct:3, fija:0, dias:7, mismoMedio:true, limiteDiario:1000, kycDias:3}
+  },
+  quantum:{
+    nombre:"Quantum Gold Vault", slogan:"Rentabilidad dorada · 1 año",
+    licencia:"No figura en ningún registro público.",
+    licenciaVerificable:false, segregados:false,
+    compensacion:null, costosPublicos:false,
+    antiguedad:1, resenas:false,
+    medios:["Transferencia","Tarjeta"],
+    retiro:{minimo:100, pct:0, fija:45, dias:15, mismoMedio:false, limiteDiario:500, kycDias:4}
+  }
+};
+
+const STEPS = [
+  {titulo:"Licencia y regulador", intro:"Una licencia solo sirve si puedes consultarla en el organismo que la emite, no en la web del propio bróker.",
+    pregunta:"¿Puedes comprobar la licencia en un registro oficial?",
+    dato:b=>b.licencia, cumple:b=>b.licenciaVerificable,
+    porque:(ok)=>ok?"La licencia es consultable en el regulador. Comprueba el número en su sitio oficial.":"Sin regulador verificable no hay a quién reclamar si el bróker incumple."},
+  {titulo:"Fondos segregados", intro:"Los fondos de clientes deben estar separados del dinero de la empresa para que, si ella quiebra, tu dinero siga siendo tuyo.",
+    pregunta:"¿Los fondos de los clientes están segregados?",
+    dato:b=>b.segregados?"Los fondos de clientes se mantienen en cuentas separadas de la empresa.":"Los fondos se mantienen en cuentas corporativas, junto al dinero de la empresa.",
+    cumple:b=>b.segregados,
+    porque:(ok)=>ok?"La segregación protege tu dinero frente a la quiebra de la empresa.":"Sin segregación, tu dinero puede acabar usado para cubrir pérdidas o gastos de la empresa."},
+  {titulo:"Esquema de compensación", intro:"Un esquema de compensación público indica un límite máximo que se devuelve si el bróker falla.",
+    pregunta:"¿Existe un esquema de compensación para clientes?",
+    dato:b=>b.compensacion||"No hay esquema de compensación para clientes.",
+    cumple:b=>!!b.compensacion,
+    porque:(ok)=>ok?"Conoce el límite exacto y las condiciones en el texto oficial del esquema.":"Sin compensación, una quiebra puede significar la pérdida total del dinero depositado."},
+  {titulo:"Costos transparentes", intro:"Spreads, comisiones de depósito, de retiro e inactividad deben estar publicados de forma clara, no escondidos en el contrato.",
+    pregunta:"¿Las tarifas están publicadas de forma clara?",
+    dato:b=>b.costosPublicos?"Tabla de comisiones, spreads y tarifas publicada y actualizada.":"Las comisiones aparecen solo en la letra del contrato.",
+    cumple:b=>b.costosPublicos,
+    porque:(ok)=>ok?"Compara la tabla con otros brókeres antes de decidir.":"Si los costos no están a la vista, no puedes calcular cuánto ganarías de verdad."},
+  {titulo:"Condiciones de retiro", intro:"Revisa cuánto cuesta sacar tu dinero y cuánto tarda. Un depósito fácil con retiro caro o lento es una trampa habitual.",
+    pregunta:"¿El retiro es razonable en costo y plazo (sin comisiones y en 3 días o menos)?",
+    dato:b=>`Mínimo ${b.retiro.minimo} €. Comisión: ${comisionTexto(b.retiro)}. Plazo de procesamiento: ${b.retiro.dias} días.`,
+    cumple:b=>b.retiro.pct===0&&b.retiro.fija===0&&b.retiro.dias<=3,
+    porque:(ok)=>ok?"Las condiciones de retiro son claras y razonables. Verifícalas también en la prueba de abajo.":"Retirar tiene costo o demora. Prueba el retiro en la simulación final."},
+  {titulo:"Reputación y trayectoria", intro:"La antigüedad y las reseñas independientes, no las del propio bróker, dan una idea de su historial.",
+    pregunta:"¿Tiene trayectoria y reseñas independientes favorables?",
+    dato:b=>`Antigüedad: ${b.antiguedad} años. Reseñas independientes: ${b.resenas?"sí":"no"}.`,
+    cumple:b=>b.antiguedad>=5&&b.resenas,
+    porque:(ok)=>ok?"Una trayectoria larga y reseñas verificables reducen el riesgo, aunque no lo eliminan.":"Un bróker nuevo y sin reseñas independientes no tiene historial que respalde sus promesas."}
+];
+
+function comisionTexto(r){
+  const partes = [];
+  if(r.pct) partes.push(`${r.pct}% del monto`);
+  if(r.fija) partes.push(`${r.fija} € fijos`);
+  return partes.length ? partes.join(" + ") : "ninguna";
+}
+
+const $ = id => document.getElementById(id);
+let current = null, step = 0, answers = [];
+let simRunning = false;
+
+function renderBrokers(){
+  const box = $("brokers");
+  box.innerHTML = "";
+  Object.entries(BROKERS).forEach(([id,b]) => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "bcard";
+    btn.dataset.id = id;
+    btn.setAttribute("aria-pressed", "false");
+    btn.innerHTML = `<b></b><span></span>`;
+    btn.querySelector("b").textContent = b.nombre;
+    btn.querySelector("span").textContent = b.slogan;
+    btn.addEventListener("click", () => selectBroker(id));
+    box.appendChild(btn);
+  });
+}
+
+function selectBroker(id){
+  current = id;
+  step = 0;
+  answers = [];
+  document.querySelectorAll(".bcard").forEach(c => c.setAttribute("aria-pressed", String(c.dataset.id === id)));
+  const b = BROKERS[id];
+  $("brokerName").textContent = b.nombre;
+  $("checkWrap").style.display = "block";
+  $("final").classList.remove("show");
+  fillMedios(b);
+  $("simBtn").disabled = false;
+  $("simNote").textContent = "Ajusta los datos y lanza la simulación cuando termines la lista.";
+  $("timeline").innerHTML = "";
+  $("result").className = "result";
+  $("result").textContent = "";
+  renderStep();
+  renderChecks();
+}
+
+function renderStep(){
+  const s = STEPS[step], b = BROKERS[current];
+  $("stepLabel").textContent = `Comprobación ${step+1} de ${STEPS.length}`;
+  $("stepTitle").textContent = s.titulo;
+  $("stepIntro").textContent = s.intro;
+  $("stepDato").textContent = s.dato(b);
+  $("stepQ").textContent = s.pregunta;
+  $("bar").style.width = `${(step/STEPS.length)*100}%`;
+  $("prev").disabled = step === 0;
+  const done = answers[step] !== undefined;
+  document.querySelectorAll("[data-ans]").forEach(btn => {
+    btn.disabled = done;
+    btn.classList.toggle("sel", done && btn.dataset.ans === answers[step]);
+  });
+  const fb = $("feedback");
+  if(done){
+    showFeedback(step);
+  } else {
+    fb.className = "feedback";
+    fb.textContent = "";
+  }
+  $("next").disabled = !done;
+  $("next").textContent = step === STEPS.length-1 ? "Ver veredicto" : "Siguiente";
+}
+
+function showFeedback(i){
+  const s = STEPS[i], b = BROKERS[current];
+  const real = s.cumple(b);
+  const acerto = (answers[i]==="si") === real;
+  const fb = $("feedback");
+  fb.className = `feedback show ${acerto ? "good" : "bad"}`;
+  fb.innerHTML = "";
+  const strong = document.createElement("strong");
+  strong.textContent = acerto ? "Acertaste." : "No coincide con el expediente.";
+  const p = document.createElement("p");
+  p.textContent = `${real ? "El bróker cumple" : "El bróker no cumple"} este criterio. ${s.porque(real)}`;
+  fb.append(strong, p);
+}
+
+function answer(val){
+  if(answers[step] !== undefined) return;
+  answers[step] = val;
+  renderStep();
+  renderChecks();
+}
+
+function renderChecks(){
+  const b = current ? BROKERS[current] : null;
+  const ul = $("checks");
+  ul.innerHTML = "";
+  let hits = 0;
+  STEPS.forEach((s,i) => {
+    const li = document.createElement("li");
+    li.textContent = s.titulo;
+    if(answers[i] !== undefined){
+      const acerto = (answers[i]==="si") === s.cumple(b);
+      if(acerto) hits++;
+      li.className = acerto ? "good" : "bad";
+    } else if(i === step){
+      li.className = "cur";
+    }
+    ul.appendChild(li);
+  });
+  $("hits").textContent = `${hits}/${STEPS.length}`;
+}
+
+function nextStep(){
+  if(step < STEPS.length-1){
+    step++;
+    renderStep();
+    renderChecks();
+  } else {
+    showFinal();
+  }
+}
+
+function showFinal(){
+  const b = BROKERS[current];
+  const cumplidos = STEPS.filter(s => s.cumple(b)).length;
+  let rec;
+  if(cumplidos === STEPS.length) rec = "Apto para depositar, con revisión periódica";
+  else if(cumplidos >= 4) rec = "Depositar solo con cautela y cantidades pequeñas";
+  else rec = "No depositar";
+  $("rec").textContent = rec;
+  $("finalText").textContent = `El bróker cumple ${cumplidos} de ${STEPS.length} criterios. Ahora prueba su política de retiro en la simulación de abajo.`;
+  $("checkWrap").style.display = "none";
+  $("final").classList.add("show");
+  $("bar").style.width = "100%";
+  $("stepLabel").textContent = "";
+}
+
+function fillMedios(b){
+  const opts = b.medios.map(m => `<option>${m}</option>`).join("");
+  $("medioDep").innerHTML = opts;
+  $("medioRet").innerHTML = opts;
+}
+
+function sleep(ms){ return new Promise(r => setTimeout(r, ms)); }
+
+function simulate(b, monto, medioDep, medioRet){
+  const r = b.retiro, log = [];
+  let dias = 0;
+  log.push({tipo:"info", t:`Solicitud de retiro de ${monto} € vía ${medioRet}.`});
+
+  if(monto < r.minimo){
+    log.push({tipo:"stop", t:`Monto inferior al mínimo de ${r.minimo} €. Solicitud rechazada.`});
+    return {log, ok:false, motivo:`El retiro no se procesa: el mínimo es ${r.minimo} €.`};
+  }
+  if(r.mismoMedio && medioRet !== medioDep){
+    log.push({tipo:"stop", t:`Este bróker solo retira al mismo medio con el que depositaste (${medioDep}).`});
+    return {log, ok:false, motivo:`Retiro bloqueado: el medio de retiro debe ser ${medioDep}.`};
+  }
+  if(r.kycDias > 0){
+    dias += r.kycDias;
+    log.push({tipo:"warn", t:`Verificación de identidad pendiente: ${r.kycDias} días antes de procesar.`});
+  }
+  if(monto > r.limiteDiario){
+    const extra = Math.ceil(monto / r.limiteDiario) - 1;
+    dias += extra;
+    log.push({tipo:"warn", t:`Límite diario de ${r.limiteDiario} €: el retiro se divide y añade ${extra} día(s).`});
+  }
+  dias += r.dias;
+  log.push({tipo:"info", t:`Procesamiento del bróker: ${r.dias} días.`});
+
+  const comision = monto * r.pct / 100 + r.fija;
+  const neto = Math.max(0, monto - comision);
+  if(comision > 0){
+    log.push({tipo:"warn", t:`Comisión de retiro aplicada: ${comision.toFixed(2)} €.`});
+  } else {
+    log.push({tipo:"info", t:"Sin comisión de retiro."});
+  }
+  log.push({tipo:"ok", t:`Abono previsto el día ${dias}: ${neto.toFixed(2)} € recibidos.`});
+  return {log, ok:true, dias, neto, comision, monto};
+}
+
+async function runSim(){
+  if(!current || simRunning) return;
+  const b = BROKERS[current];
+  const monto = parseFloat($("monto").value);
+  if(!monto || monto <= 0){
+    $("simNote").textContent = "Introduce un monto válido.";
+    return;
+  }
+  simRunning = true;
+  $("simBtn").disabled = true;
+  $("simNote").textContent = "Simulación en curso…";
+  $("result").className = "result";
+  const tl = $("timeline");
+  tl.innerHTML = "";
+  const res = simulate(b, monto, $("medioDep").value, $("medioRet").value);
+
+  for(const item of res.log){
+    const li = document.createElement("li");
+    li.className = item.tipo;
+    li.innerHTML = `<small>${labelTipo(item.tipo)}</small>`;
+    li.append(document.createTextNode(item.t));
+    tl.appendChild(li);
+    await sleep(120);
+    li.classList.add("in");
+    await sleep(420);
+  }
+
+  const box = $("result");
+  if(res.ok){
+    box.className = "result show ok";
+    box.innerHTML = "<h3></h3><p></p>";
+    box.querySelector("h3").textContent = "Retiro completado";
+    box.querySelector("p").textContent = `Recibirías ${res.neto.toFixed(2)} € de ${res.monto} € en ${res.dias} días. Costo total: ${res.comision.toFixed(2)} €.`;
+  } else {
+    box.className = "result show bad";
+    box.innerHTML = "<h3></h3><p></p>";
+    box.querySelector("h3").textContent = "Retiro no completado";
+    box.querySelector("p").textContent = res.motivo;
+  }
+  simRunning = false;
+  $("simBtn").disabled = false;
+  $("simNote").textContent = "Puedes cambiar el monto o los medios y repetir la prueba.";
+}
+
+function labelTipo(t){
+  return {info:"Información", warn:"Atención", stop:"Bloqueo", ok:"Resultado"}[t];
+}
+
+document.querySelectorAll("[data-ans]").forEach(btn =>
+  btn.addEventListener("click", () => answer(btn.dataset.ans)));
+$("next").addEventListener("click", nextStep);
+$("prev").addEventListener("click", () => { if(step>0){ step--; renderStep(); renderChecks(); } });
+$("redo").addEventListener("click", () => { if(current) selectBroker(current); });
+$("simBtn").addEventListener("click", runSim);
+
+renderBrokers();
+$("checkWrap").style.display = "none";
+</script>
+</body>
+</html>

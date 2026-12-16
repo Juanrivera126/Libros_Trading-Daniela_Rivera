@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Plan de protección personal</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Limelight&family=Josefin+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --negro:#0d0c09;--negro2:#17150f;--oro:#d4af37;--oro-claro:#f3da8a;--crema:#f4ecd8;
+  --tinta:#1d1a12;--bordo:#7a1f2b;--esmeralda:#0f5d4f;--ambar:#b7791f;--sombra:rgba(0,0,0,.45);
+  --display:"Limelight","Didot",Georgia,serif;--texto:"Josefin Sans","Century Gothic",system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;min-height:100vh;color:var(--crema);font:16px/1.5 var(--texto);
+  background:
+    radial-gradient(ellipse at 50% -10%,#3a3014 0%,transparent 60%),
+    repeating-conic-gradient(from 0deg at 50% 0%,#15130c 0 4deg,var(--negro) 4deg 8deg);
+  background-attachment:fixed;
+}
+.wrap{max-width:1080px;margin:0 auto;padding:36px 20px 56px}
+.masthead{text-align:center;padding:12px 0 8px}
+.masthead .kicker{letter-spacing:.32em;text-transform:uppercase;font-size:.78rem;color:var(--oro);margin:0}
+.masthead h1{font-family:var(--display);font-weight:400;font-size:clamp(2.2rem,6vw,4rem);
+  margin:10px 0 8px;color:var(--oro-claro);letter-spacing:.06em;text-shadow:0 3px 0 #5a4512,0 0 24px #d4af3766}
+.masthead .lead{max-width:720px;margin:0 auto;color:#e9dfc4;opacity:.9}
+.deco{color:var(--oro);letter-spacing:.8em;font-size:.9rem;margin:6px 0}
+
+.panel{background:var(--crema);color:var(--tinta);padding:28px;position:relative;margin-top:26px;
+  box-shadow:0 0 0 4px var(--negro),0 0 0 6px var(--oro),0 20px 50px var(--sombra)}
+.panel::before{content:"";position:absolute;inset:12px;border:1px solid #b8962e;pointer-events:none}
+.panel>*{position:relative}
+.part{font-size:.74rem;letter-spacing:.24em;text-transform:uppercase;color:#6b5a2a;font-weight:700;margin:0}
+.panel h2{font-family:var(--display);font-weight:400;font-size:1.6rem;margin:4px 0 6px}
+.muted{color:#5b4f33;font-size:.94rem;margin:0 0 14px}
+
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px;align-items:center;padding:12px 0;border-bottom:1px dotted #b8962e}
+.row:last-child{border-bottom:0}
+.row p{margin:0;font-size:.98rem}
+.seg{display:flex;gap:6px}
+.seg button{font:inherit;font-size:.78rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;background:transparent;color:var(--tinta);
+  border:1px solid var(--tinta);padding:7px 10px;cursor:pointer;min-width:64px}
+.seg button:hover{background:#fbf6e6}
+.seg button[aria-pressed="true"]{background:var(--tinta);color:var(--crema)}
+.seg button:focus-visible,.chip:focus-visible,.step:focus-visible,.btn:focus-visible,.go:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--oro);outline-offset:2px}
+
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.chip{font:inherit;font-size:.9rem;background:#fbf6e6;color:var(--tinta);border:1px dashed #b8962e;padding:8px 12px;cursor:pointer}
+.chip[aria-pressed="true"]{border:2px solid var(--bordo);background:#f3d6cf}
+
+.step{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:start;width:100%;text-align:left;font:inherit;color:var(--tinta);
+  background:#fbf6e6;border:1px dashed #b8962e;padding:12px 14px;margin-bottom:10px;cursor:pointer}
+.step .box{width:20px;height:20px;border:2px solid var(--tinta);display:grid;place-items:center;font-size:.8rem;margin-top:2px}
+.step[aria-pressed="true"]{border:2px solid var(--esmeralda);background:#e5f2ea}
+.step[aria-pressed="true"] .box{background:var(--esmeralda);color:#fff;border-color:var(--esmeralda)}
+.step b{display:block;font-size:.98rem}
+.step span{font-size:.88rem;color:#5b4f33}
+
+.yn{display:flex;gap:8px;margin:6px 0 4px}
+.hidden{display:none !important}
+
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:10px}
+.field label{display:block;font-size:.72rem;letter-spacing:.16em;text-transform:uppercase;font-weight:700;color:#6b5a2a;margin-bottom:6px}
+.field input,.field select{width:100%;font:inherit;padding:10px 12px;background:#fffdf6;border:1px solid #b8962e;color:var(--tinta)}
+.field small{display:block;color:#5b4f33;margin-top:4px;font-size:.8rem}
+
+.go{margin-top:18px;width:100%;font:inherit;font-weight:700;letter-spacing:.14em;text-transform:uppercase;font-size:.9rem;
+  background:linear-gradient(180deg,#e6c24e,#b8912a);color:var(--negro);border:1px solid #8a6a1c;padding:14px;cursor:pointer}
+.go:disabled{opacity:.5;cursor:not-allowed}
+.status{margin-top:10px;font-size:.9rem;color:#5b4f33;min-height:1.4em}
+.status.err{color:var(--bordo)}
+
+.rules{list-style:none;padding:0;margin:20px 0 0;counter-reset:r;display:grid;gap:12px}
+.rules li{counter-increment:r;position:relative;background:#fbf6e6;border-left:4px solid var(--oro);padding:14px 16px 14px 62px}
+.rules li::before{content:counter(r,upper-roman);position:absolute;left:14px;top:12px;font-family:var(--display);font-size:1.4rem;color:var(--bordo)}
+.rules h3{margin:0 0 4px;font-family:var(--display);font-weight:400;font-size:1.1rem}
+.rules p{margin:0;font-size:.95rem}
+.rules small{display:block;margin-top:6px;color:#6b5a2a;font-size:.84rem}
+.rules-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px;justify-content:center}
+.btn{font:inherit;font-weight:700;letter-spacing:.14em;text-transform:uppercase;font-size:.8rem;background:transparent;color:var(--tinta);
+  border:1px solid var(--tinta);padding:11px 16px;cursor:pointer}
+.btn:hover{background:var(--tinta);color:var(--crema)}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+
+.side{position:fixed;right:18px;bottom:18px;background:var(--negro2);color:var(--crema);border:1px solid #6b5520;padding:12px 16px;
+  box-shadow:0 0 0 3px var(--negro),0 0 0 4px #6b5520,0 14px 30px var(--sombra);font-size:.85rem;z-index:5}
+.side b{font-family:var(--display);font-weight:400;color:var(--oro);font-size:1.2rem;margin-left:6px}
+
+footer{text-align:center;color:#8d7f5c;font-size:.8rem;margin-top:30px;letter-spacing:.06em}
+
+@media(max-width:700px){
+  .row{grid-template-columns:1fr}
+  .grid2{grid-template-columns:1fr}
+  .panel{padding:20px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="masthead">
+  <p class="deco">◆ ◇ ◆ ◇ ◆</p>
+  <p class="kicker">Gabinete de auditoría · Expediente nº 1930</p>
+  <h1>Plan de protección personal</h1>
+  <p class="lead">Responde cuatro bloques: tu lista antes de invertir, qué hacer si ya perdiste dinero, tu contexto y, si quieres, un proveedor de IA que redacte tus reglas personales a partir de tus respuestas.</p>
+</header>
+
+<section class="panel" aria-labelledby="p1">
+  <p class="part">Parte I · Antes de invertir</p>
+  <h2 id="p1">Lista de comprobación personal</h2>
+  <p class="muted">Responde con honestidad. Nadie revisa tus respuestas; solo sirven para armar tu plan.</p>
+  <div id="checks"></div>
+</section>
+
+<section class="panel" aria-labelledby="p2">
+  <p class="part">Parte II · Si ya perdiste dinero</p>
+  <h2 id="p2">¿Perdiste dinero en una estafa?</h2>
+  <p class="muted">Si la respuesta es sí, marca qué pasos ya diste. Lo que falte se convertirá en reglas prioritarias.</p>
+  <div class="yn" role="group" aria-label="¿Perdiste dinero?">
+    <button class="btn" id="lostSi" type="button" aria-pressed="false">Sí, perdí dinero</button>
+    <button class="btn" id="lostNo" type="button" aria-pressed="false">No</button>
+  </div>
+  <div id="steps" class="hidden" style="margin-top:14px"></div>
+</section>
+
+<section class="panel" aria-labelledby="p3">
+  <p class="part">Parte III · Tu contexto</p>
+  <h2 id="p3">¿Qué situaciones te preocupan?</h2>
+  <p class="muted">Elige las que se parecen a tu realidad. Ayudan a afinar las reglas.</p>
+  <div class="chips" id="chips"></div>
+  <div class="field" style="margin-top:18px">
+    <label for="trusted">Persona de confianza (opcional)</label>
+    <input id="trusted" type="text" placeholder="Ej.: mi hermana, un amigo, mi contador">
+    <small>Solo se usa para redactar tus reglas; no se guarda en ningún lado.</small>
+  </div>
+</section>
+
+<section class="panel" aria-labelledby="p4">
+  <p class="part">Parte IV · Tu plan</p>
+  <h2 id="p4">Redactar mis reglas</h2>
+  <p class="muted">Puedes usar un proveedor de IA para redactar reglas personalizadas o generar la lista localmente sin conexión a IA.</p>
+  <div class="grid2">
+    <div class="field">
+      <label for="prov">Proveedor</label>
+      <select id="prov">
+        <option value="free">Red Descartes (sin clave)</option>
+        <option value="openrouter">OpenRouter (clave)</option>
+        <option value="pollinations">Pollinations (clave)</option>
+      </select>
+    </div>
+    <div class="field">
+      <label for="model">Modelo de texto</label>
+      <input id="model" type="text" value="openai/gpt-5.4-nano">
+    </div>
+  </div>
+  <div class="field" id="keyField" style="margin-top:14px" hidden>
+    <label for="apiKey">Clave de API</label>
+    <input id="apiKey" type="password" autocomplete="off" placeholder="Tu clave; no se guarda">
+    <small>La clave solo vive en esta pestaña. Tus respuestas se envían al proveedor elegido.</small>
+  </div>
+  <button class="go" id="generate" type="button">Redactar mis reglas con IA</button>
+  <button class="btn" id="localBtn" type="button" style="width:100%;margin-top:10px">Generar sin IA</button>
+  <div class="status" id="status" role="status" aria-live="polite"></div>
+  <ol class="rules" id="rules" aria-live="polite"></ol>
+  <div class="rules-actions hidden" id="ruleActions">
+    <button class="btn" id="copyBtn" type="button">Copiar lista</button>
+    <button class="btn" id="downloadBtn" type="button">Descargar .txt</button>
+  </div>
+</section>
+
+<div class="side">Respuestas con riesgo<b id="riskCount">0</b></div>
+<footer>Actividad educativa. Las reglas son orientativas y no reemplazan la asesoría de una autoridad o de un profesional.</footer>
+</div>
+
+<script>
+const CHECKS = [
+  {id:"licencia", texto:"¿Puedo comprobar la licencia del bróker o asesor en el registro oficial?", regla:"Busca la licencia en el registro oficial, no en la web del propio bróker o asesor."},
+  {id:"entiendo", texto:"¿Entiendo cómo gana dinero el producto y qué podría perder?", regla:"No inviertas en algo que no puedas explicar con tus propias palabras."},
+  {id:"promesas", texto:"¿Evito productos que prometen ganancias garantizadas o rápidas?", regla:"Desconfía de cualquier promesa de ganancia segura o rápida: el riesgo siempre existe."},
+  {id:"presion", texto:"¿Decido sin prisas, sin plazos urgentes ni presión de otras personas?", regla:"Nunca decidas el mismo día en que te presionan. Pide al menos 48 horas."},
+  {id:"consulta", texto:"¿Consulté con alguien de confianza o con un asesor independiente?", regla:"Antes de invertir, habla con alguien de confianza que no gane nada si inviertes."},
+  {id:"perder", texto:"¿Invierto solo dinero que podría perder sin afectar mis gastos básicos?", regla:"Invierte únicamente dinero que puedas perder sin afectar tu vida diaria."},
+  {id:"claves", texto:"¿Nunca comparto claves, contraseñas, frases semilla ni permisos de retiro?", regla:"Nunca compartas frases semilla ni des permiso de retiro. Ningún soporte real las pide."},
+  {id:"enlace", texto:"¿Escribo yo mismo la dirección de la plataforma, sin usar enlaces recibidos?", regla:"Escribe tú mismo la dirección de la plataforma. No uses enlaces que llegaron por mensaje."},
+  {id:"retiro", texto:"¿Sé cómo retirar mi dinero antes de depositarlo?", regla:"Antes de depositar, averigua cómo retirarías: plazo, comisiones, mínimo y método."},
+  {id:"contacto", texto:"¿Descarto a quien me contactó primero para ofrecerme inversiones?", regla:"Quien te escribe primero para ofrecerte inversiones suele tener un motivo oculto."}
+];
+
+const STEPS = [
+  {id:"pruebas", titulo:"Reunir pruebas", texto:"Capturas, recibos, números de transacción, chats y correos, sin borrar nada.", regla:"Guarda todas las pruebas antes de que desaparezcan: capturas completas con fecha, direcciones de billetera y números de transacción."},
+  {id:"cortar", titulo:"Dejar de enviar dinero", texto:"Corta el contacto con quien te estafó y no envíes más fondos.", regla:"No envíes más dinero, aunque te prometan recuperar lo perdido."},
+  {id:"denunciar", titulo:"Denunciar", texto:"Ante la policía o la autoridad financiera de tu país, y reporta la cuenta a la plataforma donde ocurrió.", regla:"Denuncia ante la autoridad competente de tu país y reporta la cuenta a la plataforma donde ocurrió la estafa."},
+  {id:"recuperar", titulo:"Desconfiar de quien promete recuperar tu dinero", texto:"Desconfía de quien ofrece recuperarlo a cambio de un pago previo.", regla:"Quien te pide un pago para recuperar tu dinero casi siempre forma parte de la misma estafa. No pagues."},
+  {id:"accesos", titulo:"Revisar accesos", texto:"Cambia contraseñas, revoca permisos de billetera y activa la verificación en dos pasos.", regla:"Revisa y revoca los permisos de tus billeteras, y cambia contraseñas y activa la verificación en dos pasos."},
+  {id:"hablar", titulo:"Hablar con alguien de confianza", texto:"Cuéntaselo hoy a una persona de confianza. Sentir vergüenza es lo que más le conviene al estafador.", regla:"Cuéntaselo hoy a alguien de confianza. La vergüenza es el mejor aliado del estafador: el silencio le da tiempo."}
+];
+
+const CONCERNS = [
+  {id:"romance", texto:"Relaciones en línea", regla:"Si alguien que conociste en línea te propone invertir, detente: no mezcles afecto y dinero."},
+  {id:"cripto", texto:"Criptomonedas", regla:"Antes de firmar cualquier permiso con una billetera, revisa qué autorizas y hasta qué monto."},
+  {id:"bots", texto:"Bots o IA", regla:"Un bot con IA no garantiza ganancias. Exige resultados netos, con comisiones y periodos verificables."},
+  {id:"promesas", texto:"Rendimientos prometidos", regla:"Si te prometen rendimientos, asume que el riesgo está oculto en alguna parte."},
+  {id:"grupos", texto:"Grupos de mensajería", regla:"Sal de los grupos que te presionan para invertir ya. Ningún grupo serio exige decidir hoy."},
+  {id:"ninguno", texto:"Ninguna en particular", regla:null}
+];
+
+const PROVIDERS = {
+  free:{nombre:"Red Descartes", modelo:"openai/gpt-5.4-nano", clave:false},
+  openrouter:{nombre:"OpenRouter", modelo:"google/gemini-2.5-flash", clave:true},
+  pollinations:{nombre:"Pollinations", modelo:"openai", clave:true}
+};
+
+const $ = id => document.getElementById(id);
+const state = {checks:{}, lost:null, steps:{}, concerns:new Set(), rules:null};
+
+function seg(pairs, value, onPick){
+  const wrap = document.createElement("div");
+  wrap.className = "seg";
+  wrap.setAttribute("role","group");
+  pairs.forEach(([val,label]) => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.textContent = label;
+    b.setAttribute("aria-pressed", String(value === val));
+    b.addEventListener("click", () => onPick(val));
+    wrap.appendChild(b);
+  });
+  return wrap;
+}
+
+function renderChecks(){
+  const box = $("checks");
+  box.innerHTML = "";
+  CHECKS.forEach(c => {
+    const row = document.createElement("div");
+    row.className = "row";
+    const p = document.createElement("p");
+    p.textContent = c.texto;
+    row.append(p, seg([["si","Sí"],["no","No"],["nosé","No sé"]], state.checks[c.id], v => {
+      state.checks[c.id] = v;
+      renderChecks();
+      updateRisk();
+    }));
+    box.appendChild(row);
+  });
+}
+
+function renderSteps(){
+  const box = $("steps");
+  box.classList.toggle("hidden", state.lost !== "si");
+  box.innerHTML = "";
+  if(state.lost !== "si") return;
+  STEPS.forEach(s => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "step";
+    b.setAttribute("aria-pressed", String(!!state.steps[s.id]));
+    const box2 = document.createElement("span");
+    box2.className = "box";
+    box2.textContent = state.steps[s.id] ? "✔" : "";
+    const txt = document.createElement("span");
+    txt.innerHTML = "<b></b><span></span>";
+    txt.querySelector("b").textContent = s.titulo;
+    txt.querySelector("span").textContent = s.texto;
+    b.append(box2, txt);
+    b.addEventListener("click", () => {
+      state.steps[s.id] = !state.steps[s.id];
+      renderSteps();
+      updateRisk();
+    });
+    box.appendChild(b);
+  });
+}
+
+function renderLost(){
+  $("lostSi").setAttribute("aria-pressed", String(state.lost === "si"));
+  $("lostNo").setAttribute("aria-pressed", String(state.lost === "no"));
+  renderSteps();
+  updateRisk();
+}
+
+function renderChips(){
+  const box = $("chips");
+  box.innerHTML = "";
+  CONCERNS.forEach(c => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "chip";
+    b.textContent = c.texto;
+    const on = state.concerns.has(c.id);
+    b.setAttribute("aria-pressed", String(on));
+    b.addEventListener("click", () => {
+      if(state.concerns.has(c.id)) state.concerns.delete(c.id); else state.concerns.add(c.id);
+      renderChips();
+    });
+    box.appendChild(b);
+  });
+}
+
+function updateRisk(){
+  let n = CHECKS.filter(c => state.checks[c.id] && state.checks[c.id] !== "si").length;
+  if(state.lost === "si") n += STEPS.filter(s => !state.steps[s.id]).length;
+  $("riskCount").textContent = n;
+}
+
+function buildLocal(){
+  const rules = [];
+  CHECKS.forEach(c => {
+    const a = state.checks[c.id];
+    if(a && a !== "si") rules.push({titulo:c.texto.replace(/^¿|\?$/g,""), regla:c.regla, motivo:"Respondiste «" + (a === "no" ? "No" : "No sé") + "» en la lista de comprobación."});
+  });
+  if(state.lost === "si"){
+    STEPS.forEach(s => {
+      if(!state.steps[s.id]) rules.push({titulo:s.titulo, regla:s.regla, motivo:"Paso pendiente tras la pérdida de dinero."});
+    });
+  }
+  CONCERNS.forEach(c => {
+    if(state.concerns.has(c.id) && c.regla) rules.push({titulo:"Tu situación: " + c.texto.toLowerCase(), regla:c.regla, motivo:"Marcaste esta situación como preocupación."});
+  });
+  if(!rules.length) rules.push({titulo:"Mantén tus buenos hábitos", regla:"Repite esta lista cada vez que consideres una inversión.", motivo:"Todas tus respuestas fueron prudentes."});
+  const trusted = $("trusted").value.trim();
+  rules.push({titulo:"Habla con alguien de confianza", regla:"Comparte tu plan" + (trusted ? " con " + trusted : " con una persona de confianza") + " antes de cualquier decisión de inversión.", motivo:"La vergüenza es el mejor aliado del estafador."});
+  return rules.slice(0, 10);
+}
+
+function answersSummary(){
+  const lines = ["Lista de comprobación:"];
+  CHECKS.forEach(c => {
+    const a = state.checks[c.id];
+    lines.push(`- ${c.texto} Respuesta: ${a === "si" ? "sí" : a === "no" ? "no" : a === "nosé" ? "no sé" : "sin responder"}`);
+  });
+  lines.push(`Perdió dinero en una estafa: ${state.lost === "si" ? "sí" : "no"}`);
+  if(state.lost === "si"){
+    lines.push("Pasos ya dados: " + (STEPS.filter(s => state.steps[s.id]).map(s => s.titulo).join("; ") || "ninguno"));
+    lines.push("Pasos pendientes: " + (STEPS.filter(s => !state.steps[s.id]).map(s => s.titulo).join("; ") || "ninguno"));
+  }
+  const cs = CONCERNS.filter(c => state.concerns.has(c.id)).map(c => c.texto);
+  lines.push("Situaciones que preocupan: " + (cs.join("; ") || "ninguna"));
+  const t = $("trusted").value.trim();
+  if(t) lines.push("Persona de confianza: " + t);
+  return lines.join("\n");
+}
+
+const SYSTEM_PROMPT = `Eres un asesor de educación financiera y seguridad digital. Redactas reglas personales, en español, breves y accionables, para que una persona se proteja de estafas de inversión.
+Reglas de estilo: no prometas resultados, no recomiendes productos ni plataformas concretas y no des asesoría legal. Si el lector perdió dinero, incluye siempre la regla de reunir pruebas, denunciar ante la autoridad competente de su país y no pagar a quien ofrezca recuperar el dinero. Incluye la regla de hablar con alguien de confianza sin vergüenza.
+Devuelve solo un array JSON con 6 a 9 objetos con esta forma: {"titulo":"...","regla":"...","motivo":"..."}. El motivo debe relacionar la regla con las respuestas del lector.`;
+
+function parseRules(text){
+  const clean = text.replace(/```json\s*/gi,"").replace(/```/g,"").trim();
+  const start = clean.indexOf("["), end = clean.lastIndexOf("]");
+  if(start < 0 || end < 0) throw new Error("La respuesta no contiene una lista");
+  const arr = JSON.parse(clean.slice(start, end + 1));
+  const ok = arr.filter(r => r && typeof r.titulo === "string" && typeof r.regla === "string");
+  if(!ok.length) throw new Error("La lista no tiene reglas válidas");
+  return ok.slice(0, 9).map(r => ({titulo:r.titulo, regla:r.regla, motivo:r.motivo || ""}));
+}
+
+async function callProvider(){
+  const prov = $("prov").value;
+  const model = $("model").value.trim() || PROVIDERS[prov].modelo;
+  const key = $("apiKey").value.trim();
+  const userPrompt = "Respuestas del lector:\n" + answersSummary();
+  let url, headers, body;
+  if(prov === "free"){
+    url = "https://node.proyectodescartes.org/api/ia/text";
+    headers = {"Content-Type":"application/json"};
+    body = JSON.stringify({prompt:userPrompt, system:SYSTEM_PROMPT, model, json:true});
+  } else if(prov === "openrouter"){
+    url = "https://openrouter.ai/api/v1/chat/completions";
+    headers = {"Content-Type":"application/json","Authorization":`Bearer ${key}`,"HTTP-Referer":location.origin,"X-Title":"Plan de protección personal"};
+    body = JSON.stringify({model, messages:[{role:"system",content:SYSTEM_PROMPT},{role:"user",content:userPrompt}], temperature:0.3});
+  } else {
+    url = "https://gen.pollinations.ai/v1/chat/completions";
+    headers = {"Content-Type":"application/json","Authorization":`Bearer ${key}`};
+    body = JSON.stringify({model, messages:[{role:"system",content:SYSTEM_PROMPT},{role:"user",content:userPrompt}], temperature:0.3});
+  }
+  const res = await fetch(url, {method:"POST", headers, body});
+  if(!res.ok) throw new Error(`HTTP ${res.status}`);
+  const data = await res.json();
+  let text = "";
+  if(Array.isArray(data)) text = JSON.stringify(data);
+  else if(typeof data === "string") text = data;
+  else if(data.choices?.[0]?.message?.content) text = data.choices[0].message.content;
+  else text = data.text || data.result || data.response || "";
+  return parseRules(text);
+}
+
+function showRules(rules, note){
+  state.rules = rules;
+  const ol = $("rules");
+  ol.innerHTML = "";
+  rules.forEach(r => {
+    const li = document.createElement("li");
+    li.innerHTML = "<h3></h3><p></p><small></small>";
+    li.querySelector("h3").textContent = r.titulo;
+    li.querySelector("p").textContent = r.regla;
+    li.querySelector("small").textContent = r.motivo;
+    ol.appendChild(li);
+  });
+  $("ruleActions").classList.remove("hidden");
+  const st = $("status");
+  st.className = "status" + (note && note.err ? " err" : "");
+  st.textContent = note ? note.text : "Plan generado con tus respuestas.";
+  $("ruleActions").scrollIntoView({behavior:"smooth", block:"nearest"});
+}
+
+function ruleLines(){
+  return state.rules.map((r,i) => `${i+1}. ${r.titulo}\n   ${r.regla}`).join("\n\n");
+}
+
+async function generate(){
+  const btn = $("generate");
+  const prov = $("prov").value;
+  if(PROVIDERS[prov].clave && !$("apiKey").value.trim()){
+    $("status").className = "status err";
+    $("status").textContent = `${PROVIDERS[prov].nombre} requiere una clave. Escríbela o usa Red Descartes.`;
+    return;
+  }
+  btn.disabled = true;
+  $("status").className = "status";
+  $("status").textContent = "Redactando tus reglas…";
+  try{
+    const rules = await callProvider();
+    showRules(rules, {text:`Reglas redactadas con ${PROVIDERS[prov].nombre}.`});
+  } catch(e){
+    showRules(buildLocal(), {err:true, text:`No se pudo usar ${PROVIDERS[prov].nombre} (${e.message}). Mostramos reglas generadas localmente.`});
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+function localPlan(){
+  showRules(buildLocal(), {text:"Plan generado localmente, sin IA."});
+}
+
+$("prov").addEventListener("change", () => {
+  const p = PROVIDERS[$("prov").value];
+  $("model").value = p.modelo;
+  $("keyField").hidden = !p.clave;
+});
+$("lostSi").addEventListener("click", () => { state.lost = "si"; renderLost(); });
+$("lostNo").addEventListener("click", () => { state.lost = "no"; renderLost(); });
+$("generate").addEventListener("click", generate);
+$("localBtn").addEventListener("click", localPlan);
+$("copyBtn").addEventListener("click", () => {
+  if(!state.rules) return;
+  navigator.clipboard?.writeText(ruleLines());
+  $("status").className = "status";
+  $("status").textContent = "Lista copiada.";
+});
+$("downloadBtn").addEventListener("click", () => {
+  if(!state.rules) return;
+  const blob = new Blob(["Plan de protección personal\n\n" + ruleLines() + "\n"], {type:"text/plain;charset=utf-8"});
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "plan_de_proteccion.txt";
+  a.click();
+  URL.revokeObjectURL(a.href);
+});
+
+renderChecks();
+renderChips();
+renderLost();
+</script>
+</body>
+</html>

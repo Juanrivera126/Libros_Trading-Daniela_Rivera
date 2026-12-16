@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#101b19">
+<title>Línea de tiempo de la trampa | Expediente 007</title>
+<style>
+:root{
+  --bg:#101b19;--panel:#1b2925;--panel2:#23312d;--gold:#d9b65e;
+  --gold2:#a98543;--cream:#f3d99b;--text:#f4efe3;--muted:#c7c0ae;
+  --green:#75d69a;--red:#e58a79;--line:#92733d;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;min-height:100vh;padding:24px 14px;color:var(--text);
+  background:radial-gradient(ellipse at top,#26372f 0%,#101b19 58%,#090f0e 100%);
+  font-family:Georgia,"Times New Roman",serif;
+}
+button,input{font:inherit}
+.app{width:min(900px,100%);margin:auto}
+.frame{
+  position:relative;padding:clamp(16px,4vw,34px);
+  border:1px solid var(--gold2);outline:1px solid #765c30;outline-offset:5px;
+  background:linear-gradient(145deg,rgba(28,43,37,.97),rgba(12,22,19,.98));
+  box-shadow:0 18px 55px #0009;
+}
+.frame:before,.frame:after{
+  content:"✦";position:absolute;color:var(--gold);font-size:25px;
+  background:var(--bg);padding:0 8px
+}
+.frame:before{top:-16px;left:24px}.frame:after{bottom:-16px;right:24px}
+.corner{position:absolute;width:28px;height:28px;border-color:var(--gold);border-style:solid}
+.tl{top:8px;left:8px;border-width:2px 0 0 2px}.tr{top:8px;right:8px;border-width:2px 2px 0 0}
+.bl{bottom:8px;left:8px;border-width:0 0 2px 2px}.br{bottom:8px;right:8px;border-width:0 2px 2px 0}
+header{text-align:center;padding:8px 8px 24px}
+.eyebrow{color:var(--gold);font:700 .72rem/1.4 Arial,sans-serif;letter-spacing:.22em}
+h1{font-size:clamp(2.1rem,7vw,4rem);line-height:.95;letter-spacing:.06em;margin:12px 0 8px;color:var(--cream);text-shadow:0 2px 0 #785a27}
+.subtitle{font-size:clamp(.9rem,2vw,1.1rem);color:#e8ddc4;letter-spacing:.12em;text-transform:uppercase}
+.rule{height:1px;background:linear-gradient(90deg,transparent,var(--gold),transparent);margin:18px auto;max-width:560px}
+h2{font-size:clamp(1.25rem,3vw,1.65rem);color:var(--cream);margin:0 0 10px}
+h3{margin:0;color:var(--cream);font-size:1.02rem}
+p{line-height:1.55;margin:7px 0;color:#e5dcc9}
+.small{font: .92rem/1.55 Arial,sans-serif;color:var(--muted)}
+.case,.card,.feedback,.choice-panel,.clues{border:1px solid var(--line);border-radius:8px;background:var(--panel);padding:17px}
+.case{margin-bottom:25px;position:relative}
+.tag{display:inline-block;color:#171b15;background:var(--gold);padding:5px 10px;font:700 .68rem Arial,sans-serif;letter-spacing:.1em;text-transform:uppercase;margin-top:9px}
+.section{margin:25px 0}
+.section-intro{margin-bottom:14px}
+.cards{display:grid;gap:11px}
+.card{background:linear-gradient(120deg,#263630,#1a2823);padding:13px 14px}
+.card-top{display:flex;gap:12px;align-items:flex-start}
+.number{width:36px;height:36px;flex:0 0 36px;display:grid;place-items:center;background:var(--gold);color:#101b19;font:bold 1.15rem Georgia,serif;border-radius:3px}
+.card-copy{flex:1;min-width:0}
+.card-copy p{font: .9rem/1.45 Arial,sans-serif;color:#d1c9b8;margin:6px 0 0}
+.controls{display:flex;justify-content:flex-end;gap:7px;margin-top:12px}
+button{
+  border:1px solid var(--gold2);border-radius:4px;padding:10px 14px;
+  color:var(--cream);background:#27352e;cursor:pointer;transition:.18s;
+}
+button:hover:not(:disabled){background:#3a493d;transform:translateY(-1px)}
+button:focus-visible,input:focus-visible{outline:2px solid var(--cream);outline-offset:3px}
+button:disabled{opacity:.35;cursor:not-allowed}
+.primary{background:var(--gold);color:#15201b;border-color:var(--gold);font-weight:700}
+.primary:hover:not(:disabled){background:#f0cf7b}
+.secondary{background:transparent}
+.actions{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:16px}
+.feedback{margin-top:14px;font: .94rem/1.5 Arial,sans-serif}
+.feedback.success{border-color:var(--green)}.feedback.warning{border-color:var(--gold)}
+.feedback strong{display:block;margin-bottom:5px;color:var(--cream)}
+.choice-panel{margin-top:14px}
+.options{display:grid;gap:10px;margin:14px 0}
+.option{display:flex;gap:10px;align-items:flex-start;font: .94rem/1.45 Arial,sans-serif;color:#e6decd;cursor:pointer}
+.option input{accent-color:var(--gold);margin-top:3px;width:17px;height:17px;flex:0 0 auto}
+.clues{margin-top:14px;border-color:var(--gold);font: .94rem/1.55 Arial,sans-serif}
+.clues p{font:inherit}
+.clues.success{border-color:var(--green)}.clues.warning{border-color:var(--gold)}.clues.danger{border-color:var(--red)}
+.badge{display:inline-block;font:700 .7rem Arial,sans-serif;letter-spacing:.08em;text-transform:uppercase;padding:5px 8px;border:1px solid currentColor;margin:2px 0 8px}
+.badge.green{color:var(--green)}.badge.gold{color:var(--gold)}.badge.red{color:var(--red)}
+.clue-list{list-style:none;padding:0;margin:10px 0 0;display:grid;gap:9px}
+.clue-list li{padding-left:24px;position:relative;font: .92rem/1.45 Arial,sans-serif;color:#e4ddcd}
+.clue-list li:before{content:"✦";position:absolute;left:0;color:var(--gold)}
+footer{text-align:center;background:#17231f;border:1px solid var(--line);padding:20px 14px;margin-top:28px}
+footer strong{display:block;color:var(--cream);font-size:1.12rem;letter-spacing:.04em}
+footer small{display:block;color:var(--muted);font: .76rem Arial,sans-serif;margin-top:9px}
+@media(min-width:680px){.cards{grid-template-columns:1fr 1fr}.card:last-child{grid-column:1/-1}}
+@media(max-width:420px){body{padding:15px 10px}.frame{padding:17px 13px}.actions button{flex:1}.controls button{padding:8px 10px;font-size:.86rem}}
+</style>
+</head>
+<body>
+<main class="app">
+<div class="frame">
+  <i class="corner tl"></i><i class="corner tr"></i><i class="corner bl"></i><i class="corner br"></i>
+  <header>
+    <div class="eyebrow">✦ THE DECEPTION CHRONICLES ✦</div>
+    <h1>LA TRAMPA</h1>
+    <div class="subtitle">Una cronología del fraude</div>
+    <div class="rule"></div>
+    <div class="eyebrow">EXPEDIENTE 007 · INVESTIGACIÓN FINANCIERA</div>
+  </header>
+
+  <section class="case">
+    <h2>El expediente 007</h2>
+    <p class="small">Una persona descubre una plataforma de trading que promete rentabilidades extraordinarias. Lo que parece una oportunidad termina convirtiéndose en una trampa.</p>
+    <span class="tag">Tu misión: reconstruir los hechos</span>
+  </section>
+
+  <section class="section">
+    <h2>I. Ordena los acontecimientos</h2>
+    <p class="small section-intro">Las cinco tarjetas están desordenadas. Utiliza las flechas para colocarlas en el orden en que sucedieron.</p>
+    <div id="cards" class="cards" aria-live="polite"></div>
+    <div class="actions">
+      <button class="secondary" id="resetOrder">↻ Reiniciar</button>
+      <button class="primary" id="checkOrder">Comprobar orden&nbsp; ✓</button>
+    </div>
+    <div id="orderFeedback" aria-live="polite"></div>
+  </section>
+
+  <div class="rule"></div>
+
+  <section class="section">
+    <h2>II. Decide cuándo habrías salido</h2>
+    <p class="small">Imagina que eres la persona afectada. ¿En qué momento habrías decidido detener la operación?</p>
+    <div class="choice-panel">
+      <h3>Selecciona tu punto de salida</h3>
+      <div class="options" id="exitOptions">
+        <label class="option"><input type="radio" name="exit" value="ad" checked>Al descubrir la oferta con ganancias extraordinarias.</label>
+        <label class="option"><input type="radio" name="exit" value="contact">Cuando el supuesto asesor comienza a contactarme.</label>
+        <label class="option"><input type="radio" name="exit" value="deposit">Antes de realizar el primer depósito.</label>
+        <label class="option"><input type="radio" name="exit" value="pressure">Cuando me presionan para invertir más dinero.</label>
+        <label class="option"><input type="radio" name="exit" value="blocked">Cuando descubro que no puedo retirar mi dinero.</label>
+      </div>
+      <button class="primary" id="analyze">Analizar mi decisión</button>
+      <div id="decisionFeedback" aria-live="polite"></div>
+    </div>
+  </section>
+
+  <div class="rule"></div>
+
+  <section class="section">
+    <h2>III. Claves para no caer</h2>
+    <h3>✦ Cinco señales de alerta</h3>
+    <ul class="clue-list">
+      <li>Rentabilidades garantizadas o extraordinarias.</li>
+      <li>Asesores que presionan para invertir.</li>
+      <li>Plataformas sin autorización verificable.</li>
+      <li>Dificultades injustificadas para retirar fondos.</li>
+      <li>Solicitudes de nuevos pagos para liberar el dinero.</li>
+    </ul>
+  </section>
+
+  <footer>
+    <div class="eyebrow">✦ FIN DEL EXPEDIENTE ✦</div>
+    <strong>LA MEJOR OPERACIÓN ES PROTEGER TU CAPITAL</strong>
+    <small>Material educativo · Caso ficticio de prevención del fraude financiero</small>
+  </footer>
+</div>
+</main>
+<script>
+const stages = {
+  ad: {
+    title: "La oferta irresistible",
+    description: "Aparece un anuncio que promete ganancias extraordinarias y rápidas."
+  },
+  contact: {
+    title: "El asesor gana tu confianza",
+    description: "Un supuesto experto contacta al inversor y muestra testimonios de éxito."
+  },
+  deposit: {
+    title: "El primer depósito",
+    description: "La víctima realiza una transferencia inicial a la plataforma."
+  },
+  pressure: {
+    title: "La presión para invertir más",
+    description: "El asesor insiste en aumentar el capital para aprovechar una supuesta oportunidad."
+  },
+  blocked: {
+    title: "El retiro imposible",
+    description: "Al intentar retirar el dinero, aparecen excusas, comisiones y bloqueos."
+  }
+};
+const correctOrder = ["ad","contact","deposit","pressure","blocked"];
+let order = ["deposit","ad","pressure","contact","blocked"];
+const cards = document.getElementById("cards");
+const orderFeedback = document.getElementById("orderFeedback");
+const decisionFeedback = document.getElementById("decisionFeedback");
+
+function renderCards(){
+  cards.innerHTML = "";
+  order.forEach((id,index)=>{
+    const stage = stages[id];
+    const card = document.createElement("article");
+    card.className = "card";
+    card.innerHTML = `
+      <div class="card-top">
+        <div class="number">${index+1}</div>
+        <div class="card-copy">
+          <h3>${stage.title}</h3>
+          <p>${stage.description}</p>
+        </div>
+      </div>
+      <div class="controls">
+        <button class="secondary" data-move="-1" aria-label="Subir ${stage.title}" ${index===0?"disabled":""}>↑ Subir</button>
+        <button class="secondary" data-move="1" aria-label="Bajar ${stage.title}" ${index===order.length-1?"disabled":""}>↓ Bajar</button>
+      </div>`;
+    card.querySelectorAll("button").forEach(button=>{
+      button.addEventListener("click",()=>{
+        const target=index+Number(button.dataset.move);
+        if(target<0 || target>=order.length)return;
+        [order[index],order[target]]=[order[target],order[index]];
+        orderFeedback.innerHTML="";
+        renderCards();
+      });
+    });
+    cards.appendChild(card);
+  });
+}
+document.getElementById("checkOrder").addEventListener("click",()=>{
+  const correct=order.every((id,i)=>id===correctOrder[i]);
+  if(correct){
+    orderFeedback.innerHTML=`<div class="feedback success"><strong>✓ ¡Excelente! Cronología correcta.</strong>Has reconstruido correctamente las cinco etapas de la trampa.</div>`;
+  }else{
+    orderFeedback.innerHTML=`<div class="feedback warning"><strong>↻ Todavía hay etapas fuera de orden.</strong>Revisa las relaciones entre la oferta, el contacto, el depósito y las presiones posteriores. Puedes volver a intentarlo.</div>`;
+  }
+});
+document.getElementById("resetOrder").addEventListener("click",()=>{
+  order=["deposit","ad","pressure","contact","blocked"];
+  orderFeedback.innerHTML="";
+  renderCards();
+});
+document.getElementById("analyze").addEventListener("click",()=>{
+  const selected=document.querySelector('input[name="exit"]:checked').value;
+  let badge,heading,copy,kind;
+  if(["ad","contact","deposit"].includes(selected)){
+    badge="DECISIÓN PREVENTIVA";heading="Buena decisión: priorizas la prevención.";
+    copy="Tu decisión permite evitar o limitar la exposición al fraude. Las promesas extraordinarias y el contacto no solicitado son señales que justifican investigar antes de entregar dinero.";
+    kind="success";
+  }else if(selected==="pressure"){
+    badge="SEÑAL DE ALERTA IMPORTANTE";heading="Es momento de detenerse.";
+    copy="La presión para aportar más capital es una señal crítica. Conviene detener cualquier transferencia, conservar las evidencias y verificar la entidad.";
+    kind="warning";
+  }else{
+    badge="SALIDA DEMASIADO TARDÍA";heading="El riesgo ya se ha materializado.";
+    copy="Esperar hasta que bloqueen el retiro significa que el dinero ya puede estar comprometido. Es importante identificar las señales antes de depositar.";
+    kind="danger";
+  }
+  decisionFeedback.innerHTML=`<div class="clues ${kind}"><span class="badge ${kind==="success"?"green":kind==="warning"?"gold":"red"}">${badge}</span><h3>${heading}</h3><p>${copy}</p><div class="rule"></div><strong>Reflexión:</strong> No es necesario esperar a perder dinero para abandonar una operación sospechosa.</div>`;
+});
+renderCards();
+</script>
+</body>
+</html>

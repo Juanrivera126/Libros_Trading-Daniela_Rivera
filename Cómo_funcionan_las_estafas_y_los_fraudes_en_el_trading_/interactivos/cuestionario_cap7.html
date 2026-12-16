@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cuestionario · Capítulo 7</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Josefin+Sans:wght@400;600&family=Poiret+One&display=swap">
+<style>
+:root{--navy:#0B1626;--panel:#0F2038;--gold:#C9A24B;--gold2:#E8CF8E;--ivory:#F5EBD3;--ok:#2E9E7A;--bad:#C4304A;
+ --display:"Poiret One","Futura","Century Gothic","Gill Sans",sans-serif;--body:"Josefin Sans","Futura","Century Gothic","Gill Sans",sans-serif}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;color:var(--ivory);font-family:var(--body);font-size:1.05rem;line-height:1.5;background-color:var(--navy);
+ background-image:repeating-conic-gradient(from 0deg at 50% -8%,rgba(201,162,75,.10) 0 4deg,transparent 4deg 8deg)}
+.wrap{max-width:760px;margin:0 auto;padding:28px 16px 40px}
+.cut{clip-path:polygon(20px 0,calc(100% - 20px) 0,100% 20px,100% calc(100% - 20px),calc(100% - 20px) 100%,20px 100%,0 calc(100% - 20px),0 20px)}
+.cut2{clip-path:polygon(17px 0,calc(100% - 17px) 0,100% 17px,100% calc(100% - 17px),calc(100% - 17px) 100%,17px 100%,0 calc(100% - 17px),0 17px)}
+.frame{background:var(--gold);padding:3px}
+.in{background:var(--panel);padding:26px 24px 28px}
+header{text-align:center;margin-bottom:18px}
+.fan{width:120px;height:60px}
+.cap{font-weight:600;letter-spacing:.35em;font-size:.8rem;color:var(--gold);text-transform:uppercase;margin:6px 0 2px}
+h1{font-family:var(--display);font-weight:400;font-size:clamp(1.5rem,5vw,2.2rem);letter-spacing:.12em;text-transform:uppercase;margin:0;color:var(--gold2);line-height:1.2}
+.rule{display:flex;align-items:center;gap:10px;margin:14px auto 0;max-width:320px}
+.rule i{flex:1;height:1px;background:var(--gold)}.rule b{width:10px;height:10px;background:var(--gold);transform:rotate(45deg)}
+.prog{display:flex;justify-content:center;gap:12px;margin:16px 0 20px}
+.prog span{width:14px;height:14px;border:2px solid var(--gold);transform:rotate(45deg)}
+.prog .done{background:var(--gold)}.prog .now{background:var(--gold2);box-shadow:0 0 0 3px rgba(201,162,75,.35)}
+fieldset{border:0;margin:0;padding:0}
+legend{font-family:var(--display);font-size:clamp(1.25rem,3.6vw,1.6rem);line-height:1.3;margin-bottom:16px;color:var(--ivory)}
+.opt{display:block;margin:0 0 12px;cursor:pointer}
+.opt input{position:absolute;opacity:0}
+.opt .box{display:flex;gap:12px;align-items:flex-start;background:var(--gold);padding:2px}
+.opt .t{display:flex;gap:12px;align-items:flex-start;background:#13294A;padding:12px 16px;width:100%}
+.opt .k{font-family:var(--display);color:var(--gold);font-size:1.3rem;line-height:1.2;min-width:1.2em}
+.opt:hover .t{background:#1A3560}
+.opt input:checked+.box .t{background:#2A3D63;box-shadow:inset 0 0 0 2px var(--gold2)}
+.opt input:focus-visible+.box{outline:3px solid #fff;outline-offset:3px}
+.opt.ok .box{background:var(--ok)}.opt.ok .t{background:#123A33}
+.opt.no .box{background:var(--bad)}.opt.no .t{background:#3E1624}
+.mk{margin-left:auto;font-weight:600;white-space:nowrap}
+.fb{margin:14px 0 0;padding:12px 16px;border-left:4px solid var(--gold);background:rgba(201,162,75,.10)}
+.fb.ok{border-color:var(--ok)}.fb.no{border-color:var(--bad)}.fb:empty{display:none}
+.fb b{font-family:var(--display);font-size:1.2rem;letter-spacing:.08em;text-transform:uppercase}
+.row{display:flex;justify-content:center;gap:14px;margin-top:22px;flex-wrap:wrap}
+button{font:600 .95rem var(--body);letter-spacing:.2em;text-transform:uppercase;color:var(--navy);background:var(--gold);border:0;padding:13px 28px;cursor:pointer;
+ clip-path:polygon(12px 0,calc(100% - 12px) 0,100% 50%,calc(100% - 12px) 100%,12px 100%,0 50%)}
+button:hover:not(:disabled){background:var(--gold2)}
+button:disabled{background:#4a4f5c;color:#9aa0ad;cursor:not-allowed}
+button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.score{font-family:var(--display);font-size:clamp(4rem,16vw,6.5rem);color:var(--gold2);text-align:center;line-height:1;margin:6px 0}
+.msg{text-align:center;font-size:1.15rem;margin:0 0 18px}
+.rev{margin:0;padding:0;list-style:none}
+.rev li{border-top:1px solid rgba(201,162,75,.5);padding:10px 0;font-size:.98rem}
+.rev .v{color:var(--gold);font-weight:600;margin-right:6px}
+.rev small{display:block;color:#CFC6AE;margin-top:3px}
+.foot{text-align:center;font-size:.78rem;letter-spacing:.2em;text-transform:uppercase;color:var(--gold);margin-top:22px}
+</style></head>
+<body><main class="wrap"><div class="frame cut"><div class="in cut2">
+<header>
+<svg class="fan" viewBox="0 0 120 60" aria-hidden="true"><g stroke="#C9A24B" stroke-width="2" fill="none"><path d="M10 58 A50 50 0 0 1 110 58"/><path d="M30 58 A30 30 0 0 1 90 58"/><path d="M60 58 V6"/><path d="M60 58 L25 22"/><path d="M60 58 L95 22"/><path d="M60 58 L12 42"/><path d="M60 58 L108 42"/></g><circle cx="60" cy="58" r="4" fill="#C9A24B"/></svg>
+<p class="cap">Capítulo 7</p><h1>Robots, IA y deepfakes</h1><div class="rule"><i></i><b></b><i></i></div>
+</header>
+<div class="prog" id="prog" aria-hidden="true"></div>
+<div id="stage"></div>
+<p class="foot">¿Cómo funcionan las estafas y los fraudes en el trading?</p>
+</div></div></main>
+<script>
+const Q=[{"q": "Un bot que promete ganancias «gracias a la inteligencia artificial»…", "o": ["Merece escepticismo: decir «IA» no garantiza resultados", "Supera a cualquier persona", "Está regulado automáticamente", "Es siempre rentable"], "a": 0, "e": "La etiqueta de IA se usa como gancho comercial."}, {"q": "Un video de un famoso recomendando una inversión puede ser…", "o": ["Una orden oficial", "Un deepfake o contenido manipulado", "Una prueba de regulación", "Siempre real"], "a": 1, "e": "La voz y el rostro pueden generarse con IA."}, {"q": "¿Cómo verificar un anuncio atribuido a una figura pública?", "o": ["Compartirlo", "Leer los comentarios del propio video", "Ver cuántos «me gusta» tiene", "Buscarlo en los canales oficiales de esa persona o medio"], "a": 3, "e": "Una fuente oficial independiente es la mejor comprobación."}, {"q": "Un «asesor» en un chat que te presiona para decidir ya…", "o": ["Es siempre una persona real", "Demuestra seriedad", "Es un canal oficial", "Puede ser automatizado: no decidas bajo presión"], "a": 3, "e": "La urgencia es un gancho, aunque venga de un chat."}, {"q": "Un backtest espectacular de un bot…", "o": ["Prueba que está regulado", "Es un documento oficial", "Puede estar sobreajustado o inventado: pide verificación independiente", "Garantiza el futuro"], "a": 2, "e": "El pasado seleccionado a conveniencia no predice el futuro."}, {"q": "¿Cuál es una señal de alerta en un anuncio de trading con IA?", "o": ["Rendimientos garantizados, sin riesgo y con urgencia", "Advertencias de riesgo claras", "Auditorías públicas", "Información del regulador"], "a": 0, "e": "Las advertencias de riesgo y la información verificable son buenas señales; su ausencia, no."}];
+let i=0,score=0,checked=false,pick=null,log=[];
+const $=s=>document.querySelector(s),L='ABCD';
+function prog(){$('#prog').innerHTML=Q.map((_,k)=>'<span class="'+(k<i?'done':k===i?'now':'')+'"></span>').join('')}
+function show(){
+ prog();const q=Q[i];checked=false;pick=null;
+ $('#stage').innerHTML='<fieldset><legend><span class="sr" style="position:absolute;left:-9999px">Pregunta '+(i+1)+' de '+Q.length+'. </span>'+(i+1)+'. '+q.q+'</legend>'+
+ q.o.map((t,k)=>'<label class="opt" data-k="'+k+'"><input type="radio" name="o" value="'+k+'"><span class="box cut2"><span class="t cut2"><span class="k">'+L[k]+'</span><span>'+t+'</span><span class="mk"></span></span></span></label>').join('')+
+ '</fieldset><div class="fb" id="fb" aria-live="polite"></div><div class="row"><button id="v" disabled>Verificar</button><button id="n" disabled>Siguiente</button></div>';
+ document.querySelectorAll('input[name=o]').forEach(r=>r.addEventListener('change',()=>{pick=+r.value;$('#v').disabled=false}));
+ $('#v').onclick=verify;$('#n').onclick=next;$('#n').textContent=i===Q.length-1?'Ver resultados':'Siguiente';
+}
+function verify(){
+ if(pick===null||checked)return;checked=true;const q=Q[i],ok=pick===q.a;if(ok)score++;log.push(ok);
+ document.querySelectorAll('.opt').forEach(l=>{const k=+l.dataset.k;l.querySelector('input').disabled=true;l.style.cursor='default';
+  if(k===q.a){l.classList.add('ok');l.querySelector('.mk').textContent='✓ Correcta'}
+  else if(k===pick){l.classList.add('no');l.querySelector('.mk').textContent='✗ Tu respuesta'}});
+ const f=$('#fb');f.className='fb '+(ok?'ok':'no');f.innerHTML='<b>'+(ok?'¡Correcto!':'No exactamente')+'</b><br>'+q.e;
+ $('#v').disabled=true;$('#n').disabled=false;$('#n').focus();
+}
+function next(){i++;if(i<Q.length)show();else end()}
+function end(){
+ i=Q.length;prog();
+ const m=score===Q.length?'Impecable. Reconoces las señales con claridad.':score>=4?'Muy bien. Ya identificas la mayoría de las trampas.':score>=2?'Buen comienzo. Repasa el capítulo y vuelve a intentarlo.':'Este tema es para repasar con calma. ¡Inténtalo de nuevo!';
+ $('#stage').innerHTML='<p class="score" aria-label="Puntaje">'+score+'/'+Q.length+'</p><p class="msg">'+m+'</p><ul class="rev">'+
+  Q.map((q,k)=>'<li><span class="v">'+(log[k]?'✓':'✗')+'</span>'+q.q+'<small>Respuesta correcta: '+q.o[q.a]+'</small></li>').join('')+'</ul><div class="row"><button id="r">Reintentar</button></div>';
+ $('#r').onclick=()=>{i=0;score=0;log=[];show()};$('#r').focus();
+}
+show();
+</script></body></html>

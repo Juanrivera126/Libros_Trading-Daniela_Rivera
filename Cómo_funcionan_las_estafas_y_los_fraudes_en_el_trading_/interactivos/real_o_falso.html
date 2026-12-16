@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>¿Real o falso?</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Limelight&family=Josefin+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --negro:#0d0c09;--negro2:#17150f;--oro:#d4af37;--oro-claro:#f3da8a;--crema:#f4ecd8;
+  --tinta:#1d1a12;--bordo:#7a1f2b;--esmeralda:#0f5d4f;--ambar:#b7791f;--sombra:rgba(0,0,0,.45);
+  --display:"Limelight","Didot",Georgia,serif;--texto:"Josefin Sans","Century Gothic",system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;min-height:100vh;color:var(--crema);font:16px/1.5 var(--texto);
+  background:
+    radial-gradient(ellipse at 50% -10%,#3a3014 0%,transparent 60%),
+    repeating-conic-gradient(from 0deg at 50% 0%,#15130c 0 4deg,var(--negro) 4deg 8deg);
+  background-attachment:fixed;
+}
+.wrap{max-width:1080px;margin:0 auto;padding:36px 20px 56px}
+.masthead{text-align:center;padding:12px 0 8px}
+.masthead .kicker{letter-spacing:.32em;text-transform:uppercase;font-size:.78rem;color:var(--oro);margin:0}
+.masthead h1{font-family:var(--display);font-weight:400;font-size:clamp(2.2rem,6vw,4rem);
+  margin:10px 0 8px;color:var(--oro-claro);letter-spacing:.06em;text-shadow:0 3px 0 #5a4512,0 0 24px #d4af3766}
+.masthead .lead{max-width:700px;margin:0 auto;color:#e9dfc4;opacity:.9}
+.deco{color:var(--oro);letter-spacing:.8em;font-size:.9rem;margin:6px 0}
+.book{max-width:700px;margin:18px auto 0;border:1px solid #6b5520;background:var(--negro2);padding:12px 16px;font-size:.92rem;color:#e9dfc4;text-align:center}
+.book b{color:var(--oro-claro)}
+
+.medals{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:26px}
+.medal{font:inherit;color:var(--crema);background:var(--negro2);border:1px solid #6b5520;padding:12px 14px;cursor:pointer;text-align:left;
+  box-shadow:0 0 0 3px var(--negro),0 0 0 4px #6b5520;transition:transform .15s,border-color .15s}
+.medal:hover{border-color:var(--oro);transform:translateY(-2px)}
+.medal:focus-visible{outline:3px solid var(--oro);outline-offset:4px}
+.medal[aria-selected="true"]{background:var(--oro);color:var(--negro);border-color:#f3da8a}
+.medal .n{display:block;font-family:var(--display);font-size:1.3rem}
+.medal .t{display:block;font-size:.85rem;letter-spacing:.06em}
+.medal .st{display:block;font-size:.7rem;letter-spacing:.14em;text-transform:uppercase;margin-top:4px;color:#b9aa84}
+.medal[aria-selected="true"] .st{color:var(--negro)}
+.medal.done .st::before{content:"✔ ";}
+
+.case{background:var(--crema);color:var(--tinta);padding:28px;margin-top:22px;position:relative;
+  box-shadow:0 0 0 4px var(--negro),0 0 0 6px var(--oro),0 20px 50px var(--sombra)}
+.case[hidden]{display:none}
+.case::before{content:"";position:absolute;inset:12px;border:1px solid #b8962e;pointer-events:none}
+.case-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:26px;align-items:start}
+.frame{background:var(--negro);padding:10px;box-shadow:0 0 0 3px var(--crema),0 0 0 5px var(--oro)}
+.frame img{display:block;width:100%;height:auto}
+.label{display:flex;align-items:center;gap:10px;font-size:.74rem;letter-spacing:.24em;text-transform:uppercase;color:#6b5a2a;font-weight:700;margin:0 0 6px}
+.label::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,#b8962e,transparent)}
+.case h2{font-family:var(--display);font-weight:400;font-size:1.7rem;margin:0 0 12px;color:var(--tinta)}
+.context{font-size:1.02rem;margin:0 0 16px;padding:14px 16px;border-left:4px solid var(--oro);background:#fbf6e6}
+.question{font-weight:700;margin:14px 0 8px}
+.verdicts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.vbtn{font:inherit;font-weight:700;letter-spacing:.14em;text-transform:uppercase;font-size:.8rem;background:transparent;color:var(--tinta);
+  border:1px solid var(--tinta);padding:12px;cursor:pointer;transition:background .15s,color .15s}
+.vbtn:hover:not(:disabled){background:var(--tinta);color:var(--crema)}
+.vbtn[aria-pressed="true"]{background:var(--tinta);color:var(--crema)}
+.vbtn:focus-visible,.opt:focus-visible,.go:focus-visible{outline:3px solid var(--oro);outline-offset:3px}
+.vbtn:disabled,.opt:disabled{cursor:default;opacity:.85}
+.opts{display:flex;flex-direction:column;gap:8px;margin-top:4px}
+.opt{font:inherit;text-align:left;color:var(--tinta);background:#fbf6e6;border:1px dashed #b8962e;padding:11px 14px;cursor:pointer;position:relative;
+  transition:background .15s,border-color .15s}
+.opt:hover:not(:disabled){border-color:var(--oro);background:#f7edd0}
+.opt[aria-pressed="true"]{border:2px solid var(--bordo);background:#f3d6cf}
+.opt.hit{border:2px solid var(--esmeralda);background:#d9ecdf}
+.opt.miss{border:2px dashed var(--bordo);background:#fbeeea}
+.opt.false{border:2px solid var(--ambar);background:#fbefd8}
+.opt.ok{border:1px solid #6b8f7d;background:#eef5ef}
+.opt .tag{position:absolute;top:-10px;right:10px;color:#fff;font-size:.66rem;letter-spacing:.12em;text-transform:uppercase;padding:2px 8px;font-weight:700}
+.opt.hit .tag{background:var(--esmeralda)}
+.opt.miss .tag{background:var(--bordo)}
+.opt.false .tag{background:var(--ambar)}
+.opt.ok .tag{background:#6b8f7d}
+.hint{font-size:.84rem;color:#5b4f33;margin:8px 0 0}
+.go{margin-top:18px;width:100%;font:inherit;font-weight:700;letter-spacing:.14em;text-transform:uppercase;font-size:.85rem;
+  background:linear-gradient(180deg,#e6c24e,#b8912a);color:var(--negro);border:1px solid #8a6a1c;padding:13px;cursor:pointer}
+.go:disabled{opacity:.4;cursor:not-allowed}
+.reveal{display:none;margin-top:18px;padding:16px 18px;border:2px solid var(--oro);background:#fbf6e6}
+.reveal.show{display:block}
+.reveal h3{font-family:var(--display);font-weight:400;font-size:1.25rem;margin:0 0 6px}
+.reveal h3.good{color:var(--esmeralda)}
+.reveal h3.bad{color:var(--bordo)}
+.reveal p{margin:0 0 8px;font-size:.95rem}
+.reveal .libro{font-size:.9rem;color:#5b4f33;border-top:1px dotted #b8962e;padding-top:8px;margin-top:8px}
+.nav{display:flex;justify-content:space-between;gap:12px;margin-top:20px;flex-wrap:wrap}
+.nav button{font:inherit;font-weight:700;letter-spacing:.14em;text-transform:uppercase;font-size:.78rem;background:transparent;color:var(--tinta);
+  border:1px solid var(--tinta);padding:10px 16px;cursor:pointer}
+.nav button:hover:not(:disabled){background:var(--tinta);color:var(--crema)}
+.nav button:disabled{opacity:.35;cursor:not-allowed}
+
+.final{display:none;margin-top:26px;background:var(--negro2);color:var(--crema);border:1px solid #6b5520;padding:28px;text-align:center;
+  box-shadow:0 0 0 4px var(--negro),0 0 0 5px #6b5520,0 20px 40px var(--sombra)}
+.final.show{display:block}
+.final h2{font-family:var(--display);font-weight:400;color:var(--oro-claro);font-size:1.8rem;margin:0 0 6px}
+.final .muted{color:#b9aa84;margin:0 auto 16px;max-width:640px}
+.final .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:18px}
+.final .grid div{border-top:1px solid #4a3e1c;border-bottom:1px solid #4a3e1c;padding:12px 6px}
+.final .grid b{display:block;font-family:var(--display);font-weight:400;font-size:2rem;color:var(--oro)}
+.final .grid span{font-size:.74rem;letter-spacing:.14em;text-transform:uppercase;color:#b9aa84}
+.final .btn{font:inherit;font-weight:700;letter-spacing:.14em;text-transform:uppercase;font-size:.8rem;border:1px solid var(--oro);
+  background:transparent;color:var(--oro-claro);padding:12px 22px;cursor:pointer}
+.final .btn:hover{background:var(--oro);color:var(--negro)}
+
+footer{text-align:center;color:#8d7f5c;font-size:.8rem;margin-top:30px;letter-spacing:.06em}
+
+@media(max-width:860px){
+  .case-grid{grid-template-columns:1fr}
+  .medals{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:560px){
+  .case{padding:20px}
+  .verdicts,.final .grid{grid-template-columns:1fr}
+  .medals{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="masthead">
+  <p class="deco">◆ ◇ ◆ ◇ ◆</p>
+  <p class="kicker">Gabinete de auditoría · Expediente nº 1929</p>
+  <h1>¿Real o falso?</h1>
+  <p class="lead">Cuatro casos ficticios de robots, IA y deepfakes en inversiones. Mira la imagen, decide si es real o falsa y marca las señales de alerta. No todo lo que usa IA es una estafa, y tampoco todo lo que parece legítimo lo es.</p>
+  <p class="book">Conecta con el libro <b>¿Cómo funciona la IA en el trading?</b>: cada caso incluye una nota para relacionarlo con lo que el libro explica sobre el uso de la IA en los mercados.</p>
+</header>
+
+<nav class="medals" id="medals" role="tablist" aria-label="Casos"></nav>
+
+<section id="cases"></section>
+
+<section class="final" id="final" aria-live="polite">
+  <p class="label" style="justify-content:center">Balance del gabinete</p>
+  <h2 id="fTitle"></h2>
+  <p class="muted" id="fText"></p>
+  <div class="grid">
+    <div><b id="fVerd">0/4</b><span>Veredictos correctos</span></div>
+    <div><b id="fHits">0</b><span>Señales detectadas</span></div>
+    <div><b id="fFalse">0</b><span>Falsas alarmas</span></div>
+  </div>
+  <button class="btn" id="restart" type="button">Revisar de nuevo</button>
+</section>
+
+<footer>Actividad educativa con casos ficticios. Las imágenes son ilustraciones generadas con IA y no representan a personas reales.</footer>
+</div>
+
+<script>
+const CASES = [
+  {
+    id:"bot", titulo:"El bot que nunca pierde", img:"imagenes/caso_bot.png", alt:"Panel de una app de trading con un robot y el texto «AI profit bot, 97% win rate»",
+    tipo:"Robot de IA",
+    contexto:"Un anuncio en redes muestra este panel de una app de trading. El texto principal dice «AI profit bot» y «97 % win rate». Te invitan a conectar tu cuenta para empezar hoy.",
+    verdict:"falso",
+    opciones:[
+      {t:"Tasa de acierto del 97 % sin metodología ni periodo de prueba", alerta:true},
+      {t:"Promesa de ganancias sin mencionar posibles pérdidas", alerta:true},
+      {t:"Gráfico siempre ascendente, sin fechas ni escala", alerta:true},
+      {t:"Mascota de robot con aspecto amigable", alerta:false},
+      {t:"Diseño oscuro y moderno de la interfaz", alerta:false}
+    ],
+    explicacion:"Un porcentaje de aciertos sin periodo, costos ni metodología no mide nada. Un gráfico sin escala ni fechas puede mostrar solo los buenos tramos. La IA no garantiza ganancias: un modelo ajustado al pasado puede fallar cuando cambia el mercado.",
+    libro:"En el libro, revisa cómo se evalúa un modelo de IA antes de confiar en sus resultados: datos fuera de la muestra de entrenamiento, costos incluidos y pérdidas máximas."
+  },
+  {
+    id:"deepfake", titulo:"El presentador que no existe", img:"imagenes/caso_deepfake.png", alt:"Fotograma de un presentador de noticias con el banner «Gana dinero sin esfuerzo: invierte hoy»",
+    tipo:"Deepfake",
+    contexto:"En un video de una red social aparece un presentador de estudio de noticias. Un banner dice «Gana dinero sin esfuerzo: invierte hoy» y el presentador recomienda una plataforma de inversión con IA.",
+    verdict:"falso",
+    opciones:[
+      {t:"Banner con promesa de ganancias fáciles", alerta:true},
+      {t:"Bordes del rostro o labios con movimiento inconsistente", alerta:true},
+      {t:"No aparece el logo ni la fuente verificable del medio", alerta:true},
+      {t:"Traje y estudio de televisión", alerta:false},
+      {t:"Fondo con gráficos bursátiles", alerta:false}
+    ],
+    explicacion:"Los videos pueden generarse o alterarse con IA (deepfakes). Un estudio y un traje no prueban nada: el presentador puede ser ficticio. Verifica el video en el canal oficial del medio y haz una búsqueda inversa de la imagen. Nadie serio te pide invertir «sin esfuerzo».",
+    libro:"El libro muestra que la IA también se usa para producir contenido engañoso. Conviene separar la herramienta del mensaje y verificar quién recomienda la inversión."
+  },
+  {
+    id:"chat", titulo:"El asesor que te escribe primero", img:"imagenes/caso_chat.png", alt:"Captura de un chat con «Asesor Virtual Élena» que recomienda invertir con un robot de IA",
+    tipo:"Chat asesor",
+    contexto:"Recibes un mensaje privado de «Asesor Virtual Élena». Dice que un robot con inteligencia artificial puede ayudarte y te invita a empezar a invertir hoy mismo con un botón de acción inmediata.",
+    verdict:"falso",
+    opciones:[
+      {t:"Te escribe primero, sin que lo hayas pedido", alerta:true},
+      {t:"Recomienda un robot de inversión con IA", alerta:true},
+      {t:"Botón «Invertir ahora» de color llamativo", alerta:true},
+      {t:"Errores de ortografía o texto distorsionado", alerta:true},
+      {t:"Avatar de robot amigable", alerta:false}
+    ],
+    explicacion:"Un asesor que contacta sin invitación, empuja a actuar hoy y escribe con errores no debe recibir tu dinero. Un asesor real tiene registro verificable y no busca clientes por mensaje privado para vender un bot. El avatar y la interfaz no son prueba de nada.",
+    libro:"El libro explica que la IA puede automatizar respuestas. Un chat automático puede parecer un asesor humano; antes de confiar, pregunta quién lo opera y si está registrado."
+  },
+  {
+    id:"panel", titulo:"NovaBot pide tus claves", img:"imagenes/caso_panel.png", alt:"Pantalla de NovaBot pidiendo clave API y clave secreta, con la casilla de retiro sin marcar",
+    tipo:"Bot legítimo",
+    contexto:"Una app de trading te pide configurar su bot: pegar la clave API y la clave secreta de tu bróker. La casilla «Enable withdrawal permissions» aparece sin marcar. Antes de guardar, revisa la pantalla.",
+    verdict:"real",
+    opciones:[
+      {t:"Pide clave API y clave secreta", alerta:false},
+      {t:"Casilla de permiso de retiro desmarcada", alerta:false},
+      {t:"Logo de cohete y diseño sencillo", alerta:false},
+      {t:"Pantalla con promesas de rendimientos garantizados", alerta:false}
+    ],
+    explicacion:"Aquí no hay señales de alerta en la pantalla: pedir claves es normal en los bots de trading, y que el permiso de retiro esté desmarcado es buena práctica. La precaución está en la fuente: confirma que la app es oficial, usa claves con permisos solo de operación y nunca des permiso de retiro a un bot.",
+    libro:"El libro insiste en que la IA es una herramienta de ejecución. Quien tiene las claves decide el riesgo: limita los permisos y mantén el control de tu dinero."
+  }
+];
+
+const $ = id => document.getElementById(id);
+const state = CASES.map(() => ({marked:new Set(), verdict:null, revealed:false}));
+let current = 0;
+
+function buildCases(){
+  const box = $("cases");
+  const med = $("medals");
+  box.innerHTML = "";
+  med.innerHTML = "";
+  CASES.forEach((c,i) => {
+    const m = document.createElement("button");
+    m.type = "button";
+    m.className = "medal";
+    m.id = `medal-${i}`;
+    m.setAttribute("role","tab");
+    m.setAttribute("aria-selected","false");
+    m.innerHTML = `<span class="n">Caso ${i+1}</span><span class="t"></span><span class="st">Pendiente</span>`;
+    m.querySelector(".t").textContent = c.titulo;
+    m.addEventListener("click", () => show(i));
+    med.appendChild(m);
+
+    const sec = document.createElement("section");
+    sec.className = "case";
+    sec.id = `case-${i}`;
+    sec.hidden = true;
+    sec.innerHTML = `
+      <div class="case-grid">
+        <div>
+          <p class="label"></p>
+          <div class="frame"><img alt=""></div>
+        </div>
+        <div>
+          <h2></h2>
+          <p class="context"></p>
+          <p class="question">¿Real o falso?</p>
+          <div class="verdicts">
+            <button class="vbtn" type="button" data-v="real" aria-pressed="false">Real</button>
+            <button class="vbtn" type="button" data-v="falso" aria-pressed="false">Falso</button>
+          </div>
+          <p class="question">Marca las señales de alerta que veas:</p>
+          <div class="opts"></div>
+          <p class="hint">Marca solo lo que aparezca en el caso. Puedes marcar ninguna.</p>
+          <button class="go" type="button" disabled>Revelar análisis</button>
+          <div class="reveal"><h3></h3><p class="rtext"></p><p class="libro"></p></div>
+        </div>
+      </div>
+      <div class="nav">
+        <button type="button" data-nav="-1">← Caso anterior</button>
+        <button type="button" data-nav="1">Caso siguiente →</button>
+      </div>`;
+    sec.querySelector(".label").textContent = c.tipo;
+    const img = sec.querySelector("img");
+    img.src = c.img;
+    img.alt = c.alt;
+    sec.querySelector("h2").textContent = c.titulo;
+    sec.querySelector(".context").textContent = c.contexto;
+
+    const opts = sec.querySelector(".opts");
+    c.opciones.forEach((o,j) => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "opt";
+      b.dataset.j = j;
+      b.setAttribute("aria-pressed","false");
+      b.textContent = o.t;
+      b.addEventListener("click", () => toggleOpt(i, j, b));
+      opts.appendChild(b);
+    });
+
+    sec.querySelectorAll(".vbtn").forEach(v => v.addEventListener("click", () => setVerdict(i, v.dataset.v)));
+    sec.querySelector(".go").addEventListener("click", () => reveal(i));
+    sec.querySelectorAll("[data-nav]").forEach(n => n.addEventListener("click", () => show(i + Number(n.dataset.nav))));
+    box.appendChild(sec);
+  });
+  show(0);
+}
+
+function show(i){
+  if(i < 0 || i >= CASES.length) return;
+  current = i;
+  CASES.forEach((_,k) => {
+    $(`case-${k}`).hidden = k !== i;
+    const m = $(`medal-${k}`);
+    m.setAttribute("aria-selected", String(k === i));
+  });
+  const sec = $(`case-${i}`);
+  sec.querySelector('[data-nav="-1"]').disabled = i === 0;
+  sec.querySelector('[data-nav="1"]').disabled = i === CASES.length - 1;
+}
+
+function toggleOpt(i, j, b){
+  if(state[i].revealed) return;
+  const s = state[i].marked;
+  if(s.has(j)) s.delete(j); else s.add(j);
+  b.setAttribute("aria-pressed", String(s.has(j)));
+}
+
+function setVerdict(i, v){
+  if(state[i].revealed) return;
+  state[i].verdict = v;
+  document.querySelectorAll(`#case-${i} .vbtn`).forEach(x => x.setAttribute("aria-pressed", String(x.dataset.v === v)));
+  document.querySelector(`#case-${i} .go`).disabled = false;
+}
+
+function reveal(i){
+  const st = state[i];
+  if(st.revealed || !st.verdict) return;
+  st.revealed = true;
+  const c = CASES[i];
+  const sec = $(`case-${i}`);
+
+  let hits = 0, misses = 0, falses = 0;
+  sec.querySelectorAll(".opt").forEach(b => {
+    const o = c.opciones[Number(b.dataset.j)];
+    const marked = st.marked.has(Number(b.dataset.j));
+    let state_, tag;
+    if(o.alerta && marked){ state_ = "hit"; tag = "✔ Señal"; hits++; }
+    else if(o.alerta){ state_ = "miss"; tag = "✘ Omitida"; misses++; }
+    else if(marked){ state_ = "false"; tag = "⚠ Falsa alarma"; falses++; }
+    else { state_ = "ok"; tag = "○ Normal"; }
+    b.className = `opt ${state_}`;
+    b.disabled = true;
+    b.setAttribute("aria-pressed", String(marked));
+    const t = document.createElement("span");
+    t.className = "tag";
+    t.textContent = tag;
+    b.appendChild(t);
+  });
+  sec.querySelectorAll(".vbtn").forEach(v => v.disabled = true);
+  sec.querySelector(".go").disabled = true;
+
+  const acierto = st.verdict === c.verdict;
+  const r = sec.querySelector(".reveal");
+  r.classList.add("show");
+  const h = r.querySelector("h3");
+  h.className = acierto ? "good" : "bad";
+  const veredicto = c.verdict === "falso" ? "Falso" : "Real";
+  h.textContent = `${acierto ? "Veredicto correcto" : "Veredicto incorrecto"}: el caso es ${veredicto.toLowerCase()}.`;
+  const alertas = c.opciones.filter(o => o.alerta).length;
+  let texto = `${c.explicacion} Señales detectadas: ${hits} de ${alertas}.`;
+  if(falses) texto += ` Marcaste ${falses} elemento${falses>1?"s":""} que no son alerta.`;
+  r.querySelector(".rtext").textContent = texto;
+  r.querySelector(".libro").textContent = c.libro;
+
+  const med = $(`medal-${i}`);
+  med.classList.add("done");
+  med.querySelector(".st").textContent = acierto ? "Acertado" : "Revisar";
+  st.hits = hits; st.misses = misses; st.falses = falses; st.acierto = acierto;
+
+  if(state.every(s => s.revealed)) showFinal();
+}
+
+function showFinal(){
+  const verd = state.filter(s => s.acierto).length;
+  const hits = state.reduce((a,s) => a + s.hits, 0);
+  const falses = state.reduce((a,s) => a + s.falses, 0);
+  const totalAlertas = CASES.reduce((a,c) => a + c.opciones.filter(o => o.alerta).length, 0);
+  $("fVerd").textContent = `${verd}/${CASES.length}`;
+  $("fHits").textContent = `${hits}/${totalAlertas}`;
+  $("fFalse").textContent = falses;
+  $("fTitle").textContent = verd === CASES.length ? "Ojo de lince" : verd >= 2 ? "Buen olfato" : "Hay que afinar la mirada";
+  $("fText").textContent = "Recuerda: una imagen, un video o un chat pueden parecer convincentes aunque sean falsos. Lo que decide es la fuente, la presión para actuar y las promesas que no puedes verificar.";
+  $("final").classList.add("show");
+  $("final").scrollIntoView({behavior:"smooth", block:"nearest"});
+}
+
+function restart(){
+  state.forEach(s => { s.marked.clear(); s.verdict = null; s.revealed = false; });
+  CASES.forEach((c,i) => {
+    const sec = $(`case-${i}`);
+    sec.querySelectorAll(".opt").forEach(b => {
+      b.className = "opt";
+      b.disabled = false;
+      b.setAttribute("aria-pressed","false");
+      const t = b.querySelector(".tag");
+      if(t) t.remove();
+    });
+    sec.querySelectorAll(".vbtn").forEach(v => { v.disabled = false; v.setAttribute("aria-pressed","false"); });
+    sec.querySelector(".go").disabled = true;
+    sec.querySelector(".reveal").classList.remove("show");
+    const m = $(`medal-${i}`);
+    m.classList.remove("done");
+    m.querySelector(".st").textContent = "Pendiente";
+  });
+  $("final").classList.remove("show");
+  show(0);
+  window.scrollTo({top:0, behavior:"smooth"});
+}
+
+buildCases();
+$("restart").addEventListener("click", restart);
+</script>
+</body>
+</html>

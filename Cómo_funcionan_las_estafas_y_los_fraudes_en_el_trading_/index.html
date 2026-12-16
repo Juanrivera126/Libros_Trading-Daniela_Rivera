@@ -1,0 +1,618 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+	<meta http-equiv="content-type" content="text/html; charset=UTF-8">
+	<meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1">
+	<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,minimum-scale=1,user-scalable=yes,minimal-ui">
+	<meta name="mobile-web-app-capable" content="yes">
+	<meta name="apple-mobile-web-app-capable" content="yes">
+	<meta name="apple-mobile-web-app-status-bar-style" content="black">
+
+	<title>¿Cómo funcionan las estafas y los fraudes en el trading?</title>
+
+	<!-- se precarga la imagen utilizada para el cargador del libro, en caso de que se utilice -->
+	<link rel="preload" as="image" href="images/general/icartesilibri_logo.svg">
+
+	<!-- configuración del libro -->
+	<script>
+	window.book_config = {
+		// parámetro que indica si los capítulos, secciones y figura se auto numeran
+		// para que los capítulos se auto numeren deben utilizar la etiqueta <h1>
+		// para que las secciones se auto numeren deben utilizar la etiqueta <h2>
+		auto_numerate_sections_and_figures: true,
+		// parámetro para que los interactivos se muestren a pantalla completa al presionar el botón de la esquina superior derecha
+		open_interactives_fullscreen: true,
+		// parámetro para usar el id de las referencias bibliográficas en lugar de la autonumeración
+		bibitem_ref_id: false,
+	}
+	</script>
+
+  <!-- núcleo del libro interactivo -->
+  <link rel="stylesheet" href="css/style.css" type="text/css">
+  <script type="text/javascript" src="js/book.js" charset="utf-8"></script>
+  
+  <!-- personalización del usuario -->
+  <link rel="stylesheet" href="extra/fonts.css" type="text/css">
+  <link rel="stylesheet" href="extra/style.css" type="text/css">
+  <link rel="stylesheet" href="extra/mis-estilos.css" type="text/css">
+
+  <!-- inclusión de la biblioteca KaTex -->
+  <link rel="stylesheet" type="text/css" href="extra/katex/katex.min.css">
+  <script src="extra/katex/katex.min.js"></script>
+  <link rel="stylesheet" type="text/css" href="extra/katex/copy-tex.min.css">
+  <script src="extra/katex/copy-tex.min.js"></script>
+  <script src="extra/katex/auto-render.min.js"></script>
+
+  <!-- Opcional en caso de requerir formulas químicas -->
+  <script src="extra/katex/mhchem.min.js"></script>
+  
+
+  <script>
+  document.addEventListener("DOMContentLoaded", function() {
+    renderMathInElement(document.body, {
+      delimiters: [ {left: "$$", right: "$$", display: true}, {left: "$", right: "$", display: false}, {left: "\\[", right: "\\]", display: true}, {left: "\\(", right: "\\)", display: false} ]
+    });
+  });
+  </script>
+  
+  <style>
+        .flotad {
+            float: right;
+            margin-left: 20px; /* Espacio entre imagen y texto */
+            margin-bottom: 8px;
+            max-width: 50%; /* Tamaño máximo de la imagen */
+        }
+		
+		.flotai {
+            float: left;
+			margin-right: 20px; /* Espacio entre imagen y texto */
+            margin-bottom: 8px;
+            max-width: 50%; /* Tamaño máximo de la imagen */
+        }
+        
+    </style>
+</head>
+
+<body>
+	<div id="book_loader_container">
+		<!-- se utiliza un elemento para que funcione como cargador del libro -->
+		<div id="book_loader"></div>
+		<!-- y se indica la imagen a utilizar para personalizar el libro -->
+		<img src="images/general/icartesilibri_logo.svg" width="20%" style="padding-left:1em;">
+	</div>
+	
+	<div id="book_container">
+		<div id="btn_back_page"></div>
+		<div id="btn_next_page"></div>
+		<button id="go_to_table_of_content"></button>
+		
+		<button id="btn_config"></button>
+		<div id="config_options">
+			<div id="dark_light_mode"></div>
+		</div>
+
+		<!-- si este elemento no esta presente, el botón de la tabla de contenido lleva a la primera página con un elemento class="toc_link" -->
+	<div id="table_of_content"></div>
+
+	<div id="pages_container">
+	<!--  -->
+	<div class="page" style="background-color:transparent;"></div>
+
+	<!-- Portada -->
+	<div class="page invertcolor" style="margin:0; padding:0; background-size:contain; background-image:url(images/general/portada.svg);">
+				
+		<div class="invertcolor" style="position: absolute; width: 640px; height: 825px; left: 0px; top: 0px; background-image: url(&quot;images/cap1.jpg&quot;); background-size: 640px 825px; background-repeat: no-repeat;"></div>
+		<!-- Título del libro -->
+		
+		
+			
+		<!-- Nombre del autor del libro -->
+		<div style="position: absolute; bottom: 38px; left: 0px; width: 640px; font-size: 28px; color: #fbdb96; text-align: center; text-shadow: rgb(0, 0, 0) 2px 1px 2px; white-space: pre-line;">Daniela Rivera García</div>
+		
+		<!-- Logo de la editorial o institución -->
+		
+	</div>
+
+	<!--  -->
+	<div class="page" style="display:flex; align-items:center; justify-content:center;">
+		<a style="width:50%" target="_blank" href="https://proyectodescartes.org/iCartesiLibri/"><img src="images/general/logo.png" width="100%"></a>
+	</div>
+
+	<!--  -->
+	<!-- init-page-num="true" es un parámetro que indica que a partir de esta página comienza la numeración -->
+	<!-- inicialmente los números de las páginas se numeran con numerales romanos -->
+	<!-- num="" es un parámetro que indica que esta página no lleva numeración visible -->
+	<!--  -->
+	<div class="page" style="text-align:center; font-size:120%;" init-page-num="true" num="">
+		<h1>¿Cómo funcionan las estafas y los fraudes en el trading?</h1>
+		<br><br><br><br>
+		<div style="margin-top: 100px;"><b style="white-space: pre-line; color: var(--h1-color); font-size: 24px">Daniela Rivera García</b>
+		<br>
+		</div>
+		<div align="center" style="position: absolute; bottom: 105px; left:0; right:0;"> Fondo Editorial RED Descartes<br><br>
+		<a target="_blank" href="https://proyectodescartes.org"> <img src="images/general/logo_descartes3.png" width="300px"></a></div>
+
+		<div align="center" style="position: absolute; bottom: 50px; left:0; right:0;">Medellín (Colombia)<br>
+		2027</div>
+	</div>
+	<!--  -->
+    <div class="page" num="">
+		<p>Título de la obra:<br>
+        ¿Cómo funcionan las estafas y los fraudes en el trading?</p>
+		<br>
+		<p>Autor: <br>Daniela Rivera García</p><br>
+      	  
+		<p>
+        Código JavaScript para el libro: <a href="https://github.com/jlongi/libro_interactivo" target="_blank">Joel Espinosa Longi</a>, <a href="https://www.matem.unam.mx/" target="_blank">IMATE</a>, UNAM. <br>
+        Recursos interactivos: <a href="http://descartes.matem.unam.mx/" target="_blank">DescartesJS</a> y simulaciones diseñadas con Claude Sonnet 5.5<br>
+        Fuentes: <a href="https://fonts.google.com/specimen/Lato" target="_blank">Lato</a> y <a href="https://fonts.google.com/specimen/Ubuntu+Mono" target="_blank">UbuntuMono</a><br>
+		</p><br><br>
+		<p>Red Educativa Digital Descartes<br>
+        Córdoba (España)<br>
+        <a href="mailto:descartes@proyectodescartes.org?Subject=Fondo editorial"> descartes@proyectodescartes.org</a><br>
+        <a href="https://proyectodescartes.org/descartescms/" target="_blank">https://proyectodescartes.org</a><br>
+        <br>
+        Proyecto iCartesiLibri<br>
+        <a href="https://proyectodescartes.org/iCartesiLibri/index.htm" target="_blank">https://proyectodescartes.org/iCartesiLibri/index.htm</a> <br>
+        <br>
+        ISBN: <br>
+		</p>
+		<p style="font-size:10px; position: absolute; bottom: 30px; left: 50px; right:0;"><a href="http://creativecommons.org/licenses/by-nc-sa/4.0" target="_blank"><img src="images/general/88x31.png" style="height:36px; width:99px"></a><br>
+        Esta obra está bajo una licencia Creative Commons 4.0 internacional: Reconocimiento-No Comercial-Compartir Igual.</p>
+    
+	</div>
+
+	<!--  -->
+	<div class="page">
+		<h2>Tabla de contenido</h2>
+
+		<!-- con esto se agrega una entrada en la tabla de contenido,
+		href="#prefacio" indica una referencia a una elemento html con 
+		el parámetro id="prefacio", automáticamente se busca está referencia
+		y se agrega el título correspondiente y la página donde se encuentra -->
+			
+		<div class="toc_link" href="#prefacio"></div>
+		<div class="toc_link" href="#capitulo_1"></div>
+		<div class="toc_link" href="#capitulo_2"></div>
+		<div class="toc_link" href="#capitulo_3"></div>
+		<div class="toc_link" href="#capitulo_4"></div>
+		<div class="toc_link" href="#capitulo_5"></div>
+		<div class="toc_link" href="#capitulo_6"></div>
+		<div class="toc_link" href="#capitulo_7"></div>
+		<div class="toc_link" href="#capitulo_8"></div>
+		
+	</div>
+
+	<!-- Pag 4 -->
+	<div class="page" num-type-arabic="true">
+		<h1 id="prefacio">Prefacio</h1>
+		<p>En el vertiginoso mundo de las finanzas, donde la promesa de riqueza rápida puede tentar a muchos, la información veraz y la cautela son las herramientas más valiosas. Este libro se adentra en el complejo entramado de las estafas y fraudes en el trading, desgranando las artimañas psicológicas y los mecanismos operacionales que utilizan los delincuentes para engañar a inversores. Nuestro propósito es equiparte con el conocimiento necesario para identificar estas trampas y proteger tus ahorros.</p>
+		<p>Exploraremos cómo los estafadores, lejos de ser genios tecnológicos, son expertos en la manipulación de nuestros propios procesos mentales. Utilizan atajos cognitivos, como la autoridad, la prueba social o el miedo a perderse algo (FOMO), para crear escenarios persuasivos que desdibujan la línea entre la oportunidad legítima y el fraude. Analizaremos las tácticas de "gurús" de trading, la arquitectura de los esquemas Ponzi y las pirámides, y cómo los robots, la inteligencia artificial y los deepfakes se han convertido en nuevas herramientas para generar fraudes cada vez más sofisticados y convincentes.</p>
+		<p>La organización del libro te guiará desde la comprensión de por qué caemos en estas trampas, desglosando los sesgos cognitivos que nos hacen vulnerables, hasta la anatomía detallada de una estafa típica, incluyendo las operaciones con criptomonedas y el uso de brókers y plataformas no reguladas. Cada capítulo se enfoca en desvelar los métodos, los componentes y los principios de funcionamiento de diversas modalidades de fraude, ofreciendo una visión clara de cómo se construyen y operan estas redes de engaño. Queremos que este texto sea tu brújula en el mar de la inversión financiera.</p>
+		
+	</div>
+
+	<!-- Pag 5 -->
+	<div class="page">
+		<p>Es importante mencionar que tanto los textos de este libro como las imágenes que lo acompañan han sido generados con la ayuda de herramientas de inteligencia artificial. Hemos recurrido a esta tecnología para explorar las complejas dinámicas de las estafas financieras y presentar la información de manera clara y accesible, asegurando una cobertura exhaustiva de los temas abordados.</p><p>Finalmente, te invitamos a recorrer estas páginas con una mente abierta y crítica. No buscamos asustarte, sino empoderarte. Comprender cómo funcionan las estafas es el primer y más importante paso para evitarlas. Al finalizar esta lectura, tendrás una visión más clara de las señales de alerta, las contramedidas a tu alcance y qué acciones emprender si, lamentablemente, has sido víctima de un fraude. El conocimiento es tu mejor defensa.</p>
+		
+	</div>
+
+	<!-- Pag 6 -->
+	<div class="page">
+		<h1 id="capitulo_1">¿Por qué caemos? Los atajos de la mente</h1>
+		<figure class="flotai" data-capitulo="1">
+        <br><img loading="lazy" class="image_expand" onclick="openImage(this)" src="images/imagen_11.png" alt="Art Deco illustration of a trader, mid-action explaining a complex stock chart on a holographic screen with a gesture of his hands, intense focus on his face, viewed from a low angle looking up, surrounded by subtle Spanish words like ¡GANANCIAS! and ¡URGENTE! floating in the background. (textos en español). REQUIRED ART STYLE: art deco. Keep this exact visual style throughout the image. Include the character from the provided reference image as the same recurring character, preserving facial features, clothing, colors, proportions and identity, but NOT its pose: create a new, creative composition with a different gesture, hand positions, body posture, facial expression and camera angle that fit this specific scene. The character must be clearly visible in the scene." style="border-radius:15px;cursor:pointer;width:100%;">
+        <figcaption>¿Por qué caemos? Los atajos de la mente</figcaption></figure>
+		<p>Nuestra mente, para agilizar la toma de decisiones en un mundo complejo, recurre a atajos mentales, conocidos como <strong>sesgos cognitivos</strong>. Estos atajos, si bien eficientes en muchas ocasiones, se convierten en vulnerabilidades explotadas por los estafadores en el ámbito del trading. Los defraudadores no necesitan ser genios; aprenden por ensayo y error qué patrones de pensamiento son más susceptibles de ser manipulados. Un <strong>sesgo cognitivo</strong> es una desviación sistemática en el juicio, una tendencia del cerebro a simplificar la información, que puede llevarnos a cometer errores predecibles. Estos sesgos se acentúan bajo estrés, cansancio o urgencia económica, haciendo que incluso las personas más inteligentes caigan en la trampa (<a target="_blank" href="https://victifin.org/">VICTIFIN</a>).</p>
+		<p style="text-align-last: justify;">Los <strong>componentes principales</strong> de estas estafas se basan en la psicología humana y los sesgos cognitivos. Algunos de los más comunes incluyen el <strong>principio de autoridad</strong>, donde se apela a supuestos expertos con títulos falsos o jerga técnica</p>
+		
+	</div>
+	
+	<!-- Pag 7 -->	
+	<div class="page">
+		<p> para generar confianza; la <strong>prueba social</strong>, que utiliza grupos de "inversores" (a menudo falsos) celebrando ganancias para dar la impresión de éxito generalizado; la <strong>escasez y urgencia</strong>, mediante ofertas "por tiempo limitado" o plazas restringidas para forzar decisiones rápidas; y el <strong>FOMO (miedo a perderse algo)</strong>, alimentado por historias de éxito espectacular y comparaciones que sugieren que otros ya están ganando (<a target="_blank" href="https://victifin.org/">VICTIFIN</a>). También se explota la <strong>aversión a la pérdida</strong>, creando situaciones donde se exige pagar para retirar fondos, y la <strong>falacia del costo hundido</strong>, animando a invertir más para no "perder" lo ya invertido.</p>
+		<p>El <strong>principio de funcionamiento</strong> de estas estafas es simple: identificar un sesgo o una combinación de ellos y presentar una oferta que lo active. Por ejemplo, un estafador puede presentarse como un "asesor financiero" (autoridad) que ha ayudado a un grupo de personas a obtener rendimientos extraordinarios (prueba social) y ahora solo quedan unas pocas plazas (escasez) para una oportunidad única (FOMO). El <strong>proceso interno</strong> en la víctima implica una activación emocional que supera el razonamiento lógico. El cerebro, influenciado por el sesgo, interpreta la información de manera sesgada, buscando confirmar sus creencias y minimizando las señales de advertencia. Se activan mecanismos de defensa instintivos como la urgencia por actuar o el miedo a la pérdida, impidiendo una evaluación objetiva del riesgo.</p>
+		<p style="text-align-last: justify;">En cuanto a las <strong>aplicaciones prácticas</strong> de estos sesgos, los estafadores son maestros en crear escenarios convincentes. Prometen <strong>rentabilidades fijas o garantizadas</strong>, algo imposible en mercados libres y una señal clásica de esquema Ponzi [orvupi.com]. Ofrecen <strong>señales de pago</strong> que pueden ser un "pump and dump", o <strong>bots de trading infalibles</strong> que, de serlo, no se venderían por una cuota. Muestran <strong>capturas de beneficios</strong> fácilmente editables u omiten las pérdidas, y animan a usar <strong>más apalancamiento para recuperar</strong>, lo que agrava las pérdidas.</p>
+		
+	</div>
+	
+	<!-- Pag 8 -->		
+	<div class="page">
+		<p>Los resultados pasados, especialmente si están "elegidos" o ajustados a datos antiguos, pueden parecer perfectos, pero rara vez se comportan igual con datos nuevos [orvupi.com].</p>
+		<p>Los <strong>beneficios</strong> para el estafador son evidentes: obtener dinero ilícitamente. Para la víctima, los <strong>desafíos o limitaciones</strong> son la pérdida de capital y la desconfianza generalizada. Los <strong>casos reales o ejemplos</strong> abundan en foros y redes sociales: desde promesas de duplicar el capital en días hasta sistemas de inversión automatizados que desaparecen con los fondos. Las <strong>contramedidas</strong> incluyen verificar credenciales, desconfiar de ofertas demasiado buenas para ser verdad, buscar una segunda opinión, tomarse el tiempo necesario para investigar (regla de las 48 horas) y buscar activamente información sobre posibles estafas antes de invertir (<a target="_blank" href="https://nssc.novascotia.ca/">NOVASCOTIA</a>).</p>
+		<p><strong>Puntos clave</strong> de este capítulo:</p>
+		<ul class="lista1"><li>Nuestra mente usa atajos (sesgos cognitivos) que los estafadores explotan.</li>
+		<li>Los sesgos comunes incluyen autoridad, prueba social, escasez, FOMO, aversión a la pérdida y costo hundido.</li>
+		<li>Las promesas de rentabilidad garantizada o resultados irreales son señales de alarma.</li>
+		<li>Las estafas emocionales superan el razonamiento lógico.</li>
+		<li>La verificación, la cautela y la toma de tiempo son nuestras mejores defensas.</li></ul>
+		
+	</div>
+	
+	<!-- Pag 9 -->	
+	<div class="page image_expand pagina-imagen-generada" onclick="openImage(this.dataset.imageUrl)" data-image-url="images/fondo_pagina_1.png" style="background-image: url(&quot;images/fondo_pagina_1.png&quot;); background-size: 640px 825px; background-position: 0px 0px; background-repeat: no-repeat;">
+	
+	</div>
+	
+	<!-- pag 10 -->
+	<div class="page">
+		<div class="interactive" poster="posters/p10.png" width="540" height="695" src="interactivos/detector_de_ganchos.html"></div>
+		<div style="color: var(--h1-color); text-align: center; margin-top:-10px">Haz clic en la esquina superior derecha, para abrir el simulador en una pantalla grande.</div>
+	
+	</div>
+	
+	<!-- pag 11 -->
+	<div class="page">
+		<h1 id="quiz1">Cuestionario capítulo 1</h1>
+		<div class="interactive" poster="posters/p11.png" width="540" height="685" src="interactivos/cuestionario_cap1.html"></div>
+			
+	</div>
+	
+	<!-- Pag 12 -->	
+	<div class="page">
+		<h1 id="capitulo_2">La anatomía de una estafa</h1>
+		<figure class="flotai" data-capitulo="2">
+        <br><img loading="lazy" class="image_expand" onclick="openImage(this)" src="images/imagen_12.png" alt="Art Deco style, a cunning con artist with a sly grin and impeccably tailored suit gestures emphatically with one hand, index finger pointing towards a complex, multi-layered candlestick chart that forms the background. His other hand delicately holds a single, illusory golden apple, seemingly conjured from thin air. The camera angle is low, looking up at him as if hes a towering figure of deceit. Subtle, stylized Spanish text labels like ¡Cuidado! and Fraude are subtly integrated into the charts patterns, appearing as if part of the financial data itself. (textos en español). REQUIRED ART STYLE: art deco. Keep this exact visual style throughout the image. Include the character from the provided reference image as the same recurring character, preserving facial features, clothing, colors, proportions and identity, but NOT its pose: create a new, creative composition with a different gesture, hand positions, body posture, facial expression and camera angle that fit this specific scene. The character must be clearly visible in the scene." style="border-radius:15px;cursor:pointer;width:100%;">
+        <figcaption>La anatomía de una estafa</figcaption>
+        </figure>
+		<p>Las estafas en el trading, y específicamente en el mercado Forex, suelen explotar la <strong>urgencia, la esperanza y la necesidad de atajos</strong> por parte de los inversores. Su anatomía es la de un embudo cuidadosamente diseñado para captar fondos y, en la mayoría de los casos, impedir su recuperación. El concepto fundamental es el engaño, prometiendo rentabilidades extraordinarias o "infalibles" que distan mucho de la realidad del mercado. Es crucial entender que la gran mayoría de los inversores minoristas en Forex pierden dinero trimestralmente, por lo que las promesas de ganancias fáciles y rápidas son un <strong>indicador clave de fraude</strong>.</p><br>
+		<p>Los componentes principales de una estafa de este tipo incluyen:</p>
+		<ul class="lista2"><li><strong>Plataformas comerciales no reguladas o falsas</strong>: A menudo, se presentan como entidades legítimas, pero operan desde el extranjero y sin registro, manipulando datos para el beneficio propio.</li></ul>
+		
+	</div>
+	
+	<!-- Pag 13 -->		
+	<div class="page">
+		<ul class="lista2"><li><strong>Promesas de altos rendimientos y "métodos infalibles"</strong>: El gancho principal es la ilusión de riqueza rápida, a menudo con estrategias "secretas" o software automatizado que supuestamente garantizan el éxito.</li>
+		<li><strong>Vendedores agresivos o "gurús"</strong>: Personas o grupos que promocionan estas plataformas a través de anuncios, redes sociales o grupos de conversación, utilizando tácticas de presión para obtener depósitos iniciales (<a target="_blank" href="https://forexmechanics.com/regulations/cybersecurity/">FOREX MECHANICS</a>).</li>
+		<li><strong>"Cursos de formación" con cuentas financiadas</strong>: Se ofrece formación que incluye la promesa de operar con capital de la empresa tras superar pruebas, pero el curso en sí tiene un coste elevado y el acceso a la cuenta financiada nunca se materializa.</li></ul>
+		<p>El principio de funcionamiento se basa en un <strong>proceso de captación, ventas y retención</strong>. Tras un primer depósito, a menudo modesto (ej. 250 EUR), la plataforma puede mostrar "beneficios" inmediatos simulados para incentivar depósitos mayores. Los estafadores buscan maximizar la inversión inicial antes de que la víctima sospeche. Si se intenta retirar fondos, los procesos se ralentizan o se inventan excusas, buscando generar más depósitos para supuestamente "cubrir" pérdidas o acceder a beneficios mayores. En ocasiones, tras una primera estafa, puede surgir una <strong>estafa de recuperación</strong> por parte de la misma organización o de otra que haya obtenido los datos de la víctima, prometiendo recuperar las pérdidas a cambio de un nuevo pago (<a target="_blank" href="https://forexmechanics.com/regulations/cybersecurity/">FOREX MECHANICS</a>).</p>
+		<p style="text-align-last: justify;">Los procesos internos de estas estafas suelen implicar centros de llamadas con personal entrenado en guiones profesionales, sistemas CRM (Customer Relationship Management) para gestionar a los </p>
+		
+	</div>
+	
+	<!-- Pag 14 -->		
+	<div class="page">
+		<p>clientes, y una estructura de recompensas basada en depósitos y no en la calidad del servicio. Las páginas web fraudulentas pueden presentar certificados HTTPS y condiciones copiadas de  sitios legítimos, pero esto no autentica al operador real. Las oficinas, el destinatario del pago y la víctima pueden estar en países distintos, dificultando la investigación y la recuperación de fondos. Es vital desconfiar de cualquier oferta que parezca demasiado buena para ser verdad, especialmente si promete ganancias cuantiosas sin un riesgo aparente y sin mostrar historiales de trading verificables.</p>
+		<p>Aunque la tecnología permite ofrecer interfaces de trading atractivas y simulaciones de ganancias, estas herramientas son meros artilugios para engañar. El principio fundamental de la inversión en mercados reales implica volatilidad y riesgo, y la realidad es que la mayoría de los traders minoristas pierden dinero. Las estafas Forex operan al margen de la legalidad, ofreciendo servicios de inversión sin autorización, lo que significa que las víctimas no cuentan con las garantías de los fondos de inversión o de depósitos, y no pueden ser indemnizadas por el engaño sufrido. Los <strong>puntos clave</strong> a recordar son:</p>
+		<ul><li>Desconfiar siempre de promesas de altos rendimientos garantizados o infalibles.</li>
+		<li>Verificar que cualquier bróker o plataforma de inversión esté debidamente regulado y autorizado por los organismos supervisores competentes.</li>
+		<li>Comprender que la mayoría de los inversores minoristas en Forex pierden dinero.</li>
+		<li>Evitar plataformas o servicios que no muestren historiales de trading auditados y verificables.</li>
+		<li>Ser escéptico ante ofertas de "cursos de formación" que prometen cuentas de trading financiadas.</li></ul>
+		
+	</div>
+	
+	<!-- Pag 15 -->		
+	<div class="page image_expand pagina-imagen-generada" onclick="openImage(this.dataset.imageUrl)" data-image-url="images/fondo_pagina_2.png" style="background-image: url(&quot;images/fondo_pagina_2.png&quot;); background-size: 640px 825px; background-position: 0px 0px; background-repeat: no-repeat;">
+	
+	</div>
+	
+	<!-- pag 16 -->
+	<div class="page">
+		<div class="interactive" poster="posters/p15.png" width="540" height="725" src="interactivos/trampa.html"></div>
+			
+	</div>
+	
+	<!-- pag 17 -->
+	<div class="page">
+		<h1 id="quiz2">Cuestionario capítulo 2</h1>
+		<div class="interactive" poster="posters/p17.png" width="540" height="685" src="interactivos/cuestionario_cap2.html"></div>
+			
+	</div>
+	
+	<!-- Pag 18 -->		
+	<div class="page">
+		<h1 id="capitulo_3">Pirámides y esquemas Ponzi</h1>
+		<figure class="flotai" data-capitulo="3">
+        <br><img loading="lazy" class="image_expand" onclick="openImage(this)" src="images/imagen_13.png" alt="Art Deco illustration for a book chapter titled Pyramids and Ponzi Schemes within How Scams and Frauds Work in Trading. A charismatic, stylized man in a 1920s suit stands on a precarious pyramid of gold coins and ledger books. He gestures outwards with one hand, a subtle smirk on his face, while the other hand clutches a small, empty money bag. Behind him, a cascade of coins tumbles down the pyramids side. Visible text in Spanish reads Ganancias Aseguradas on a falling ledger. Dramatic, low-angle shot emphasizing the unstable structure. (textos en español). REQUIRED ART STYLE: art deco. Keep this exact visual style throughout the image. Include the character from the provided reference image as the same recurring character, preserving facial features, clothing, colors, proportions and identity, but NOT its pose: create a new, creative composition with a different gesture, hand positions, body posture, facial expression and camera angle that fit this specific scene. The character must be clearly visible in the scene." style="border-radius:15px;cursor:pointer;width:100%;">
+        <figcaption>Pirámides y esquemas Ponzi</figcaption>
+        </figure>
+		<p>Un <strong>esquema Ponzi</strong> es una forma de fraude de inversión que, a pesar de su sofisticación aparente, se basa en un principio insostenible: pagar a los inversores antiguos con el dinero de los inversores nuevos, en lugar de generar ganancias reales a través de actividades comerciales legítimas. Su nombre proviene de Charles Ponzi, un estafador que popularizó este método en la década de 1920, prometiendo altos rendimientos en un corto período de tiempo (<a target="_blank" href="https://www.imf.org/external/pubs/ft/fandd/spa/2010/03/pdf/monroe.pdf">Monroe, Carvajal & Pattillo</a>). La característica principal de estos esquemas es la promesa de <strong>rentabilidades excesivamente altas</strong> en comparación con las que ofrece el mercado, lo cual debería ser la primera señal de alerta para cualquier inversor. (<a target="_blank" href="https://www.cnmv.es/DocPortal/Publicaciones/Guias/EstafasYFraudes.pdf">CNMV</a>).</p><br>
+		<p style="text-align-last: justify">Los componentes principales de un esquema Ponzi giran en torno a un <strong>promotor o estafador</strong> que atrae a los inversores. Este promotor no invierte el dinero de manera productiva; en su lugar, crea una ilusión de éxito financiero. Los <strong>inversores tempranos</strong> reciben pagos que</p>
+		
+	</div>
+	
+	<!-- Pag 19 -->		
+	<div class="page">
+		<p> parecen ser beneficios, pero que en realidad provienen de los fondos aportados por <strong>nuevos inversores</strong>. Sin darse cuenta, estos inversores iniciales a menudo se convierten en promotores involuntarios, recomendando el esquema a sus círculos cercanos (amigos y familiares), lo que alimenta la estructura piramidal (<a target="_blank" href="https://www.aarp.org/espanol/dinero/estafas-y-fraudes/info-2021/inversiones-ponzi-y-piramidales.html">AARP</a>).</p>
+		<p>El <strong>principio de funcionamiento</strong> se basa en un flujo constante y creciente de nuevos capitales. El estafador utiliza una parte del dinero de los nuevos participantes para pagar a los inversores anteriores y generar la apariencia de legitimidad y rentabilidad. Esta <strong>cadena de pagos</strong> es crucial para mantener la confianza y atraer a más víctimas. Sin embargo, el esquema es inherentemente frágil, ya que depende de una tasa de crecimiento exponencial de nuevas inversiones para sostener los pagos ya comprometidos.</p>
+		<p class="caja2" style="font-size: 20px">Los <strong>procesos internos</strong> implican la creación de una narrativa convincente que justifique las altas rentabilidades, como estrategias de inversión secretas, mercados volátiles o, más recientemente, el uso de criptomonedas. Se falsifican documentos y estados de cuenta para dar la impresión de operaciones exitosas. La <strong>aplicación práctica</strong> se manifiesta en la captación continua de fondos, a menudo a través de redes sociales, publicidad en línea o presentaciones grupales, presentándose como un negocio legítimo o un programa de marketing multinivel (<a target="_blank" href="https://www.investor.gov/esquemas-piramidales">Investor.gov</a>).</p>
+				
+	</div>
+	
+	<!-- Pag 20 -->		
+	<div class="page">
+		<p class="caja2" style="font-size: 20px">Los <strong>beneficios y ventajas</strong> solo existen para los organizadores del fraude, quienes se quedan con la mayor parte del dinero invertido. Para los participantes, los <strong>desafíos o limitaciones</strong> son catastróficos. El esquema inevitablemente colapsa cuando deja de entrar suficiente dinero nuevo para cubrir los pagos a los inversores existentes, o cuando el estafador decide huir con los fondos. En ese momento, la mayoría de los inversores pierden todo su capital original y los supuestos beneficios. </p>
+		<p>Un <strong>caso real</strong> emblemático fue el de Bernie Madoff, cuya estafa Ponzi masiva colapsó en 2008, con miles de millones de dólares perdidos por casi 5,000 inversores (<a target="_blank" href="https://www.aarp.org/espanol/dinero/estafas-y-fraudes/info-2021/inversiones-ponzi-y-piramidales.html">AARP</a>).</p>
+		<p class="caja3" style="font-size: 20px">En resumen, los <strong>puntos clave</strong> a recordar sobre los esquemas Ponzi son: desconfiar de las promesas de rendimientos extraordinariamente altos, no basar decisiones de inversión únicamente en recomendaciones de amigos o familiares, y entender que estos esquemas siempre colapsan, dejando a la mayoría de los participantes sin su dinero.</p>
+	
+	</div>
+
+	<!-- Pag 21 -->		
+	<div class="page image_expand pagina-imagen-generada" onclick="openImage(this.dataset.imageUrl)" data-image-url="images/fondo_pagina_3.png" style="background-image: url(&quot;images/fondo_pagina_3.png&quot;); background-size: 640px 825px; background-position: 0px 0px; background-repeat: no-repeat;">
+	
+	</div>	
+
+	<!-- pag 22 -->
+	<div class="page">
+		<div class="interactive" poster="posters/p22.png" width="540" height="725" src="interactivos/piramide.html"></div>
+			
+	</div>
+	
+	<!-- pag 23 -->
+	<div class="page">
+		<h1 id="quiz3">Cuestionario capítulo 3</h1>
+		<div class="interactive" poster="posters/p23.png" width="540" height="685" src="interactivos/cuestionario_cap3.html"></div>
+			
+	</div>
+	
+	<!-- Pag 24 -->		
+	<div class="page">
+		<h1 id="capitulo_4">Gurús, señales y cursos milagro</h1>
+		<figure class="flotai" data-capitulo="4">
+        <br><img loading="lazy" class="image_expand" onclick="openImage(this)" src="images/imagen_14.png" alt="Art Deco illustration of a slick-haired guru in a pinstripe suit, leaning over a stylized stock ticker emitting geometric gold sunburst beams, pointing a long, manicured finger at a single, flashing red BUY signal. His eyes are wide with feigned urgency, a sly grin on his face. The background features abstract, sharp-edged motifs of intertwined chevrons and stepped pyramids in black, gold, and emerald green. A small, stylized banner at the bottom reads ¡CURSO MILAGRO! in bold, metallic gold serif font. Close-up, Dutch angle. (textos en español). REQUIRED ART STYLE: art deco. Keep this exact visual style throughout the image. Include the character from the provided reference image as the same recurring character, preserving facial features, clothing, colors, proportions and identity, but NOT its pose: create a new, creative composition with a different gesture, hand positions, body posture, facial expression and camera angle that fit this specific scene. The character must be clearly visible in the scene." style="border-radius:15px;cursor:pointer;width:100%;">
+        <figcaption>Gurús, señales y cursos milagro</figcaption>
+        </figure>
+		<p>En el vasto y a menudo volátil mundo del trading, la búsqueda de una rentabilidad rápida y segura ha dado lugar a un ecosistema donde los "gurús", los servicios de "señales" y los cursos milagro prosperan a expensas de inversores incautos. El concepto fundamental aquí es la promesa de conocimiento especializado y resultados garantizados, que rara vez se materializan. Estos actores se aprovechan de la esperanza y la falta de experiencia de los traders principiantes, presentándose como poseedores de secretos infalibles para enriquecerse en los mercados financieros.</p>
+		<p style="text-align-last: justify;">Los componentes principales de estas estafas suelen incluir: <strong>cursos y mentorías</strong> que venden métodos supuestamente infalibles; <strong>grupos de señales por suscripción</strong> que ofrecen indicaciones de compra y venta; <strong>programas de afiliación con brokers</strong> donde el promotor gana por cada cliente que atrae, a menudo a plataformas no reguladas; y <strong>plataformas fraudulentas</strong>, conocidas como "chiringuitos financieros", que desaparecen con el dinero depositado. Un </p>
+		
+	</div>
+	
+	<!-- Pag 25 -->		
+	<div class="page" style="font-size:99%">
+		<p>ejemplo común es el esquema de "pump and dump", donde se infla artificialmente el precio de un activo poco conocido para luego venderlo a precios elevados a nuevos inversores.</p>
+		<p>El principio de funcionamiento se basa en la asimetría de la información y la ingeniería de la persuasión. Los estafadores rara vez ganan dinero con el trading real; su principal fuente de ingresos proviene de la venta de sus productos o servicios. La demostración de "éxito" a menudo se basa en capturas de pantalla manipulables o historias de éxito selectivas, en lugar de historiales verificados por terceros independientes. El marketing agresivo, que incluye la exhibición de un estilo de vida lujoso (coches, viajes, relojes), busca crear una ilusión de riqueza alcanzable, sin mostrar el origen real de esos fondos, que a menudo es la venta de sus propios cursos.</p>
+		<div class="caja1" style="font-size: 20px; width:100%">En el caso de los grupos de señales, se cobra una cuota mensual independientemente de la efectividad de las señales, que pueden ser erróneas o de altísimo riesgo para liquidar rápidamente las cuentas de los usuarios, beneficiando al promotor a través de acuerdos de "introducing broker" con brókers no regulados. Las plataformas fraudulentas simulan beneficios en pantalla hasta que el inversor intenta retirar su dinero, momento en el cual surgen obstáculos como comisiones o impuestos inexistentes. La ley es clara: el asesoramiento personalizado sobre instrumentos financieros solo puede ser ofrecido por entidades registradas y autorizadas; lo que se presenta como "educativo" puede ser, en realidad, una recomendación encubierta.</div>
+				
+	</div>
+	
+	<!-- Pag 26 -->	
+	<div class="page">
+		<p>Las aplicaciones prácticas de estas tácticas fraudulentas se manifiestan en el constante bombardeo de ofertas engañosas en redes sociales, foros y mensajería instantánea.</p>
+		<p class="caja2">Los estafadores utilizan la urgencia, promociones de "última oportunidad" y la descalificación de quienes cuestionan sus métodos ("mentalidad de pobre") para evitar que las víctimas piensen críticamente. <strong>La promesa de rentabilidad garantizada o "sin riesgo" es la primera gran señal de alarma</strong>, ya que en los mercados financieros, el riesgo es inherente a cualquier estrategia.</p>
+		<p>Del mismo modo, las cifras de rentabilidad espectaculares y regulares, como un 10% mensual sostenido, son matemáticamente insostenibles y una clara indicación de engaño. <strong>Una señal de alarma adicional es la presión para usar un broker o plataforma concreta, especialmente si no está regulada en tu jurisdicción.</strong></p>
+		<p>Los beneficios para los estafadores son evidentes: obtener dinero fácil y rápido. Las ventajas para el inversor son inexistentes, y a menudo terminan con la pérdida total de su capital. Los desafíos para la víctima incluyen la dificultad para recuperar el dinero una vez perdido, la manipulación psicológica ejercida y la desconfianza que genera en futuras inversiones legítimas. <strong>Casos reales abundan, como las estafas de "matanza del cerdo" (pig butchering), donde se construye una relación sentimental rápida para luego guiar a la víctima hacia una plataforma de inversión falsa.</strong> En resumen, la clave para evitar estas trampas reside en la <strong>verificación, el escepticismo saludable y la comprensión de que si una oferta parece demasiado buena para ser verdad, probablemente lo sea.</strong></p>
+		
+	</div>
+	
+	<!-- Pag 27 -->		
+	<div class="page image_expand pagina-imagen-generada" onclick="openImage(this.dataset.imageUrl)" data-image-url="images/fondo_pagina_4.png" style="background-image: url(&quot;images/fondo_pagina_4.png&quot;); background-size: 640px 825px; background-position: 0px 0px; background-repeat: no-repeat;">
+	
+	</div>
+	
+	<!-- pag 28 -->
+	<div class="page">
+		<div class="interactive" poster="posters/p28.png" width="540" height="725" src="interactivos/auditor_de_promesas.html"></div>
+			
+	</div>
+	
+	<!-- pag 29 -->
+	<div class="page">
+		<h1 id="quiz4">Cuestionario capítulo 4</h1>
+		<div class="interactive" poster="posters/p29.png" width="540" height="685" src="interactivos/cuestionario_cap4.html"></div>
+			
+	</div>	
+
+	<!-- pag 30 -->	
+	<div class="page">
+		<h1 id="capitulo_5">Brókers falsos y plataformas sin <br>regulación</h1>
+		<figure class="flotai" data-capitulo="5">
+        <br><img loading="lazy" class="image_expand" onclick="openImage(this)" src="images/imagen_15.png" alt="Art Deco style, a shady character in a luxurious, dimly lit room adorned with chrome and lacquer, subtly points a finger towards a flickering, holographic stock market chart displaying unrealistic gains. His eyes gleam with deceit, a sly smile playing on his lips. The camera is low-angle, emphasizing his manipulative presence against a backdrop of stylized, Spanish financial news tickers scrolling on a wall. (textos en español). REQUIRED ART STYLE: art deco. Keep this exact visual style throughout the image. Include the character from the provided reference image as the same recurring character, preserving facial features, clothing, colors, proportions and identity, but NOT its pose: create a new, creative composition with a different gesture, hand positions, body posture, facial expression and camera angle that fit this specific scene. The character must be clearly visible in the scene." style="border-radius:15px;cursor:pointer;width:100%;">
+        <figcaption>Brókers falsos y plataformas sin regulación</figcaption></figure>
+		<p>Las estafas de corretaje y las plataformas sin regulación son una amenaza significativa para los inversores, especialmente en el mundo del trading. Estos fraudes explotan la esperanza y la urgencia de obtener beneficios rápidos, presentando un escenario engañoso que puede llevar a la pérdida total de los ahorros. Comúnmente, estas operaciones se presentan como oportunidades de inversión con rendimientos extraordinariamente altos, un cebo diseñado para atraer a inversores confiados o menos informados. La aparente prestación de servicios de inversión por parte de estas entidades no autorizadas es, en la mayoría de los casos, una simple fachada para apropiarse del capital de las víctimas.</p>
+		<p style="text-align-last: justify;">El concepto fundamental detrás de estos fraudes radica en la suplantación o la creación de identidades falsas para operar en los mercados financieros. Los estafadores a menudo recurren a la clonación</p>
+		
+	</div>
+	
+	<!-- pag 31 -->		
+	<div class="page">
+		<p> de empresas legítimas y reguladas. Crean dominios web muy similares a los de entidades autorizadas, copian logotipos, condiciones y números de registro de empresas reales para generar confianza. La clave de esta estafa reside en redirigir los fondos de los inversores a cuentas bancarias controladas por los delincuentes, mientras que la víctima cree estar depositando dinero en una institución financiera de confianza. Los componentes principales de esta maquinaria fraudulenta incluyen un sitio web engañoso, un sistema de captación de clientes (a menudo a través de llamadas telefónicas no solicitadas), y una plataforma de trading fabricada que muestra beneficios ficticios para animar a realizar depósitos adicionales.</p>
+		<p>El principio de funcionamiento de estas estafas se basa en la manipulación psicológica y la falta de diligencia debida por parte del inversor. Se apresura al cliente a tomar decisiones rápidas, a menudo bajo la presión de "oportunidades únicas" o plazos inminentes, antes de que pueda realizar verificaciones independientes. La plataforma de trading, aunque parezca funcional, no realiza operaciones reales; los "beneficios" que se muestran son meras cifras digitales diseñadas para crear una ilusión de éxito y justificar depósitos mayores. En ocasiones, se permite alguna retirada pequeña para generar confianza, lo que anima al inversor a comprometer sumas de dinero más significativas.</p>
+		<p style="text-align-last: justify;">Los procesos internos de una estafa de corretaje suelen simular la estructura de un negocio legítimo, pero con un objetivo final muy distinto. Incluyen un centro de llamadas, sistemas de gestión de relaciones con clientes (CRM) y personal incentivado por los depósitos de los clientes, no por la calidad del servicio. Pueden incluir fases de captación, ventas y retención, con el fin de retrasar o impedir las retiradas de fondos. Una vez que la víctima ha sido estafada, es posible que sea blanco de una estafa de recuperación, donde otra organización o incluso la misma red fraudulenta promete recuperar las pérdidas a</p>
+		
+	</div>
+	
+	<!-- pag 32 -->		
+	<div class="page">
+		<p> cambio de un pago adicional, a menudo camuflado como "tasas de retirada", "impuestos" o "garantías".</p>
+		<p>Aplicaciones prácticas de esta dinámica fraudulenta se observan en innumerables casos de inversión en divisas, criptomonedas o acciones a través de plataformas no reguladas. Un ejemplo ficticio pero ilustrativo sería "Alpha Markets", una web que clona la identidad de una empresa regulada por la FCA (Financial Conduct Authority) llamada "Example Markets Ltd", con un número de referencia idéntico. El delincuente registra un dominio como "alpha-markets.example" (donde ".example" es ficticio), copia la web de la entidad real y sustituye los datos de depósito, haciendo que los inversores que solo verifican la referencia paguen al estafador. Estos "chiringuitos financieros", como los denomina la CNMV, actúan al margen de la legalidad y no están registrados ante los organismos supervisores competentes, lo que significa que los inversores no están protegidos por fondos de garantía en caso de insolvencia.</p>
+		<p>Los beneficios para los estafadores son evidentes: la apropiación directa de los fondos de las víctimas. Para las víctimas, los desafíos son inmensos, ya que la recuperación del dinero suele ser extremadamente difícil, si no imposible, debido a la naturaleza transfronteriza de estas operaciones y la falta de regulación. Las ventajas de operar con entidades legítimas y reguladas, en contraste, incluyen la protección del inversor a través de fondos de garantía, la supervisión por parte de organismos como la CNMV o la FCA, y la aplicación de normativas estrictas en cuanto a transparencia, ejecución de operaciones y protección de fondos de clientes. La principal limitación de las estafas es su ilegalidad intrínseca y la vulnerabilidad ante las investigaciones regulatorias, aunque su sofisticación y la falta de conocimiento de las víctimas a menudo les permiten operar durante un tiempo considerable.</p>
+		
+	</div>
+	
+	<!-- pag 33 -->		
+	<div class="page">
+		<p>En resumen, los puntos clave a recordar son:</p>
+		<ul class="lista3"><li><strong>Identificación de la estafa:</strong> Desconfíe de promesas de altos rendimientos garantizados y sin riesgo.</li>
+		<li><strong>Verificación de la entidad:</strong> Siempre compruebe si la empresa está registrada y autorizada por el organismo supervisor competente (como la CNMV en España) antes de invertir.</li>
+		<li><strong>Cuidado con las copias:</strong> Las webs fraudulentas a menudo clonan la apariencia de empresas legítimas. Verifique dominios, teléfonos y direcciones de forma independiente.</li>
+		<li><strong>Presión y urgencia:</strong> Las estafas buscan decisiones rápidas. Tómese su tiempo y realice su propia investigación.</li>
+		<li><strong>Solicitudes de pagos adicionales:</strong> Sea extremadamente cauteloso ante solicitudes de pagos adicionales para liberar fondos, especialmente si no se pueden descontar del supuesto saldo existente.</li>
+		<li><strong>Servicios de recuperación:</strong> Desconfíe de empresas no solicitadas que prometen recuperar pérdidas previas a cambio de un pago anticipado.</li>
+		</ul>
+		
+	</div>
+	
+	<!-- pag 34 -->	
+	<div class="page image_expand pagina-imagen-generada" onclick="openImage(this.dataset.imageUrl)" data-image-url="images/fondo_pagina_5.jpeg" style="background-image: url(&quot;images/fondo_pagina_5.jpeg&quot;); background-size: 640px 825px; background-position: 0px 0px; background-repeat: no-repeat;">
+	
+	</div>
+	
+	<!-- pag 35 -->
+	<div class="page">
+		<div class="interactive" poster="posters/p35.png" width="540" height="725" src="interactivos/verificador_de_broker.html"></div>
+			
+	</div>
+	
+	<!-- pag 36 -->
+	<div class="page">
+		<h1 id="quiz5">Cuestionario capítulo 5</h1>
+		<div class="interactive" poster="posters/p36.png" width="540" height="685" src="interactivos/cuestionario_cap5.html"></div>
+			
+	</div>
+
+	<!-- pag 37 -->	
+	<div class="page">
+		<h1 id="capitulo_6">Estafas con criptomonedas</h1>
+		<figure class="flotai" data-capitulo="6">
+        <br><img loading="lazy" class="image_expand" onclick="openImage(this)" src="images/imagen_16.png" alt="Art Deco illustration for a book chapter on crypto scams, depicting a sophisticated con artist in a lavish, dimly lit room with geometric gold patterns. He is mid-explanation, gesturing with one hand towards a flickering, holographic Bitcoin symbol that appears to be dissolving into digital dust. His other hand holds a subtly illuminated, antique ledger. His expression is one of sly confidence, with a knowing smirk. The camera angle is a dramatic low-angle shot, emphasizing his manipulative presence. Any legible text or labels should be in Spanish. (textos en español). REQUIRED ART STYLE: art deco. Keep this exact visual style throughout the image. Include the character from the provided reference image as the same recurring character, preserving facial features, clothing, colors, proportions and identity, but NOT its pose: create a new, creative composition with a different gesture, hand positions, body posture, facial expression and camera angle that fit this specific scene. The character must be clearly visible in the scene." style="border-radius:15px;cursor:pointer;width:100%;">
+        <figcaption>Estafas con criptomonedas</figcaption>
+        </figure>
+		<p>Las estafas con criptomonedas son cada vez más sofisticadas, aprovechando la novedad y la complejidad de estos activos digitales para engañar a inversores desprevenidos. En su esencia, estas estafas buscan obtener dinero o información sensible de las víctimas, prometiendo retornos extraordinarios o presentando oportunidades de inversión que parecen demasiado buenas para ser verdad. Los delincuentes a menudo utilizan las redes sociales y aplicaciones de mensajería para promocionar sus esquemas, creando perfiles falsos o pirateando cuentas existentes para ganar credibilidad.</p>
+		<p>Los componentes principales de estas estafas suelen incluir una plataforma de inversión fraudulenta, un token o proyecto criptográfico manipulado, y una narrativa convincente que genera confianza y urgencia. El principio de funcionamiento se basa en la psicología del inversor: explotar el deseo de obtener ganancias rápidas y el miedo a perderse una oportunidad (FOMO, por sus siglas en inglés).</p>
+		
+	</div>
+	
+	<!-- pag 38 -->		
+	<div class="page">
+		<p>Los estafadores empujan a las víctimas a abandonar las plataformas sociales seguras y a comunicarse a través de aplicaciones de mensajería, donde pueden controlar el entorno y evadir la detección algorítmica. El proceso interno implica la creación de una fachada de legitimidad, a menudo con seminarios web o ayuda personalizada, para animar a realizar una pequeña inversión inicial. Una vez que el dinero está en juego, la presión aumenta para invertir sumas mayores, bajo la promesa de rendimientos garantizados sin riesgo, lo cual es una señal de alerta clave.</p>
+		<p>Los <strong>fraudes en plataformas de trading</strong> prometen ingresos garantizados a través de programas de inversión, pero en realidad, el dinero depositado es robado. Si se simulan ganancias, se presiona al inversor para depositar más; si se simulan pérdidas, se ofrecen cursos adicionales o "seguros" falsos. Cuando las víctimas intentan retirar sus fondos, surgen problemas o se exigen tarifas e impuestos ficticios. Las <strong>tramas de "inflar y vender" (pump and dump)</strong> implican la manipulación artificial del precio de tokens poco conocidos. Los estafadores compran grandes cantidades, las promocionan agresivamente en redes sociales, y venden sus posiciones cuando el precio sube por la afluencia de nuevos inversores, dejando a estos últimos con activos sin valor. Los <strong>esquemas Ponzi</strong> prometen rendimientos garantizados utilizando el dinero de nuevos inversores para pagar a los antiguos, gastando además los fondos en lujos personales hasta que el esquema colapsa inevitablemente. Otro tipo común es la <strong>estafa de suplantación de identidad</strong>, donde los estafadores se hacen pasar por entidades legítimas y solicitan frases semilla, contraseñas o claves privadas para robar los activos digitales.</p>
+		<p style="text-align-last: justify;">Los beneficios para los estafadores son directos: la obtención ilícita de fondos de las víctimas. Las ventajas para los inversores legítimos, por otro lado, radican en la educación y la prevención. Comprender los mecanismos de estas estafas permite evitarlas. Los desafíos</p>
+		
+	</div>
+	
+	<!-- pag 39 -->		
+	<div class="page">
+		<p> principales son la creciente sofisticación de los estafadores, la naturaleza descentralizada de las criptomonedas que dificulta la recuperación de fondos, y la rapidez con la que operan los fraudes, a menudo desapareciendo sin dejar rastro una vez que han recolectado suficiente dinero.</p>
+		<p>Un caso real de "pump and dump" podría involucrar a un grupo de estafadores que adquieren un gran volumen de un token poco conocido. Luego, crean perfiles falsos en redes sociales, foros y canales de Telegram, promocionando el token con gráficos manipulados y testimonios falsos, asegurando a los inversores que es una oportunidad única para duplicar o triplicar su inversión en cuestión de horas (<a target="_blank" href="https://www.malwarebytes.com/">Malwarebytes</a>). Cuando la expectación alcanza su punto álgido y el precio del token se dispara, los estafadores venden masivamente sus tenencias, provocando una caída abrupta del precio y dejando a los inversores que entraron tarde con pérdidas significativas. En muchos casos, el sitio web de la plataforma o el proyecto desaparece, haciendo imposible cualquier intento de recuperación. En resumen, los puntos clave a recordar son:</p>
+		<ul><li><strong>Promesas irreales:</strong> Cualquier oferta de inversión que garantice retornos desproporcionados o sin riesgo es una gran señal de alerta.</li>
+		<li><strong>Comunicación fuera de plataformas seguras:</strong> Los estafadores a menudo insisten en usar aplicaciones de mensajería para evitar la detección.</li>
+		<li><strong>Presión y urgencia:</strong> Se crea una sensación de que se debe actuar rápido para no perder la oportunidad.</li>
+		<li><strong>Solicitud de información sensible:</strong> Nunca compartas tus frases semilla, claves privadas o contraseñas.</li>
+		<li><strong>Investigación exhaustiva:</strong> Comprende el activo subyacente y cómo se generan las supuestas ganancias antes de invertir.</li></ul>
+		
+	</div>
+	
+	<!-- pag 40 -->	
+	<div class="page image_expand pagina-imagen-generada" onclick="openImage(this.dataset.imageUrl)" data-image-url="images/fondo_pagina_6.jpeg" style="background-image: url(&quot;images/fondo_pagina_6.jpeg&quot;); background-size: 640px 825px; background-position: 0px 0px; background-repeat: no-repeat;" num="">
+	
+	</div>
+	
+	<!-- pag 41 -->
+	<div class="page">
+		<div class="interactive" poster="posters/p41.png" width="540" height="725" src="interactivos/detector_de_tokens.html"></div>
+			
+	</div>
+	
+	<!-- pag 42 -->
+	<div class="page">
+		<h1 id="quiz6">Cuestionario capítulo 6</h1>
+		<div class="interactive" poster="posters/p42.png" width="540" height="685" src="interactivos/cuestionario_cap6.html"></div>
+			
+	</div>
+	
+	<!-- pag 43 -->	
+	<div class="page">
+		<h1 id="capitulo_7">Robots, IA y deepfakes</h1>
+		<figure class="flotai" data-capitulo="7">
+        <br><img loading="lazy" class="image_expand" onclick="openImage(this)" src="images/imagen_17.png" alt="Art Deco poster, a sophisticated AI robot with a knowing smile and raised hand, explaining a complex trading chart on a glowing, transparent screen. The robots metallic fingers delicately point to a sharp upward spike on the chart. The background features abstract, geometric patterns in gold and deep navy, with subtle, stylized imagery of deepfakes and digital currency symbols. All legible text must be in Spanish. Cinematic lighting, ultra-realistic, high contrast. (textos en español). REQUIRED ART STYLE: art deco. Keep this exact visual style throughout the image. Include the character from the provided reference image as the same recurring character, preserving facial features, clothing, colors, proportions and identity, but NOT its pose: create a new, creative composition with a different gesture, hand positions, body posture, facial expression and camera angle that fit this specific scene. The character must be clearly visible in the scene." style="border-radius:15px;cursor:pointer;width:100%;">
+        <figcaption>Robots, IA y deepfakes</figcaption>
+        </figure>
+		<p>La inteligencia artificial (IA), junto con los robots y los <strong>deepfakes</strong>, está siendo explotada por estafadores para crear fraudes cada vez más sofisticados en el mundo del trading. Estos delincuentes se aprovechan del interés público en la IA para promocionar algoritmos de inversión automáticos, "bots" comerciales y esquemas de inversión en activos digitales que prometen ganancias extraordinariamente altas o garantizadas. Es crucial entender que la IA, si bien es una tecnología poderosa, no puede predecir el futuro ni anticipar cambios repentinos en el mercado.</p>
+		<p>El principio fundamental detrás de estas estafas radica en la manipulación de la información y la generación de expectativas irreales. Los estafadores argumentan que los algoritmos desarrollados con IA pueden generar rendimientos exorbitantes, en ocasiones de miles por ciento, o alcanzar tasas de éxito del 100%. Estos algoritmos, conocidos como "bots", supuestamente colocan inversiones automáticamente o indican a los suscriptores cuándo comprar y vender. </p>
+		
+	</div>
+	
+	<!-- pag 44 -->		
+	<div class="page">
+		<p>En realidad, estas promesas son falsas y, en lugar de obtener beneficios, muchas víctimas han perdido sumas considerables de dinero. Los componentes principales de estas estafas suelen ser el uso de <strong>bots de trading</strong> que se presentan como sistemas automatizados y seguros, y la creación de contenido engañoso, a menudo utilizando <strong>deepfakes</strong>.</p>
+		<p>Los procesos internos de estas estafas a menudo implican la recopilación de información pública de las víctimas para luego generar contenido falso. Los <strong>deepfakes</strong>, que son videos, imágenes o audios creados o modificados con IA, se utilizan para suplantar la identidad de figuras de confianza, como banqueros centrales, magnates de negocios o presentadores de noticias financieras. Los ciberdelincuentes secuestran grabaciones públicas legítimas y, mediante IA generativa, sobreescriben el audio y los movimientos de la boca para fabricar recomendaciones de inversión falsas. Herramientas como clonadores de voz y modelos de síntesis de video permiten crear ilusiones altamente creíbles que hacen que la persona parezca decir lo que los estafadores desean.</p>
+		<p>Las aplicaciones prácticas de esta tecnología maliciosa se observan en anuncios fraudulentos en redes sociales, donde se utilizan <strong>deepfakes</strong> para embaucar a las víctimas y dirigirlas a estafas de inversión. Un caso notable fue el de Mirror Trading International, donde un individuo supuestamente robó más de $\$1.700$ millones en criptomonedas a miles de personas utilizando un esquema Ponzi disfrazado de fondo de inversión con un bot que prometía rendimientos mensuales mínimos del 10%. Los clientes podían ganar bonificaciones por recomendar amigos, lo que amplificaba el alcance del fraude. Si bien la IA tiene aplicaciones legítimas en la detección de fraudes en la industria del entretenimiento y los audiolibros, su uso para la suplantación de identidad y la generación de contenido falso representa un desafío creciente para la ciberdelincuencia.</p>
+		
+	</div>
+	
+	<!-- pag 45 -->		
+	<div class="page">
+		<p>Los beneficios y ventajas para los estafadores son evidentes: acceso a grandes sumas de dinero y datos sensibles. Sin embargo, las limitaciones y desafíos para los usuarios son la pérdida económica significativa, el impacto emocional, la desconfianza y la sensación de inseguridad digital. Para protegerse, es fundamental investigar los antecedentes de las empresas o personas que manejan inversiones, verificar la identidad del personal clave, realizar una búsqueda inversa de imágenes, investigar el historial del sitio web de inversión, pedir una segunda opinión a asesores financieros o personas de confianza, y conocer los riesgos inherentes a los activos subyacentes, así como los costos asociados. Hay que ser cauteloso con el entusiasmo desmedido en torno a la IA, especialmente cuando es promovido por influencers en redes sociales o desconocidos en internet, y se puede denunciar el fraude ante las autoridades competentes.</p>
+		<p><strong>Puntos clave:</strong></p>
+		<ul><li>Los estafadores utilizan la IA y los <strong>deepfakes</strong> para crear fraudes de inversión engañosos.</li>
+		<li>Los <strong>bots de trading</strong> promocionados con IA rara vez cumplen las promesas de altas ganancias.</li>
+		<li>Los <strong>deepfakes</strong> son videos o audios falsos generados por IA para suplantar identidades de figuras de confianza.</li>
+		<li>Las estafas implican la recopilación de datos, la generación de contenido falso y la manipulación de la víctima.</li>
+		<li>La protección incluye la investigación exhaustiva, la verificación de información y la cautela ante promesas irreales.</li></ul>
+		
+	</div>
+	
+	<!-- pag 46 -->	
+	<div class="page image_expand pagina-imagen-generada" onclick="openImage(this.dataset.imageUrl)" data-image-url="images/fondo_pagina_7.jpeg" style="background-image: url(&quot;images/fondo_pagina_7.jpeg&quot;); background-size: 640px 825px; background-position: 0px 0px; background-repeat: no-repeat;">
+	
+	</div>
+
+	<!-- pag 47 -->
+	<div class="page">
+		<div class="interactive" poster="posters/p47.png" width="540" height="725" src="interactivos/real_o_falso.html"></div>
+			
+	</div>
+	
+	<!-- pag 48 -->
+	<div class="page">
+		<h1 id="quiz7">Cuestionario capítulo 7</h1>
+		<div class="interactive" poster="posters/p48.png" width="540" height="685" src="interactivos/cuestionario_cap7.html"></div>
+			
+	</div>	
+	
+	<!-- pag 49 -->	
+	<div class="page">
+		<h1 id="capitulo_8">Cómo protegerte y qué hacer si caíste</h1>
+		<figure class="flotai" data-capitulo="8">
+        <br><img loading="lazy" class="image_expand" onclick="openImage(this)" src="images/imagen_18.png" alt="Art Deco illustration for How to Protect Yourself and What to Do If You Fell Victim, from a book on trading scams. A distinguished, middle-aged woman with sharp, angular features, dressed in a stylish geometric-patterned suit, stands in profile against a backdrop of overlapping financial charts and ornate decorative motifs. She holds a large, open, vintage ledger in her hands, pointing a gloved finger at a specific entry with a look of determined concern. Her expression is resolute, conveying a sense of understanding and agency. The camera is low-angle, looking up at her, emphasizing her strength and control. Visible text within the ledger reads ¡Alerta! and Recuperación, in Spanish. (textos en español). REQUIRED ART STYLE: art deco. Keep this exact visual style throughout the image. Include the character from the provided reference image as the same recurring character, preserving facial features, clothing, colors, proportions and identity, but NOT its pose: create a new, creative composition with a different gesture, hand positions, body posture, facial expression and camera angle that fit this specific scene. The character must be clearly visible in the scene." style="border-radius:15px;cursor:pointer;width:100%;">
+        <figcaption>Cómo protegerte y qué hacer si caíste</figcaption></figure>
+		<p>Las estafas en el trading, a menudo perpetradas por <strong>falsos brókers de forex y CFD</strong>, son una preocupación creciente. El concepto fundamental de estas estafas radica en que la plataforma de trading no opera en los mercados reales; en su lugar, <strong>simula precios y resultados</strong>, y el dinero que depositas va directamente a los estafadores. A diferencia de las pérdidas legítimas en trading, donde las operaciones se ejecutan en mercados reales, aquí tus transacciones son ficticias y controladas por la entidad fraudulenta. Los estafadores emplean "gestores personales" que te animan a depositar más fondos, a menudo bajo falsos pretextos como "aprovechar una señal" o mediante "bonos" que bloquean la retirada hasta cumplir volúmenes de operación irrealizables. Si ganas, dificultan la retirada; si pierdes, insisten en que deposites más para "recuperar".</p>
+		<p style="text-align-last: justify;">Los <strong>componentes principales</strong> de estas estafas suelen incluir una plataforma de trading atractiva con gráficos y apalancamiento, un gestor</p>
+		
+	</div>
+	
+	<!-- pag 50 -->	
+	<div class="page">
+		<p> asignado que te contacta activamente, ofertas de bonos o promociones que condicionan las retiradas, y métodos de depósito que pueden ser poco transparentes (criptomonedas, transferencias a países desconocidos).</p>
+		<p> El <strong>principio de funcionamiento</strong> se basa en generar una falsa sensación de ganancia inicial para ganarse tu confianza, seguida de obstáculos para la retirada de fondos o la insistencia en invertir más. Los <strong>procesos internos</strong> implican la manipulación de precios en la plataforma simulada y el control remoto del ordenador del usuario en algunos casos.</p>
+		<p class="caja2" style= "font-size: 20px">Las <strong>aplicaciones prácticas</strong> de estas estafas se manifiestan en la oferta de operar con diversos instrumentos financieros como forex, índices, materias primas o criptomonedas. Los <strong>beneficios y ventajas</strong> para los estafadores son obvios: la apropiación del capital de las víctimas. Sin embargo, para el inversor, no existen beneficios reales, solo la potencial pérdida de sus fondos. Los <strong>desafíos o limitaciones</strong> para los estafadores son mínimos, ya que operan al margen de la ley y con poca supervisión hasta que son descubiertos.</p>
+		<p style="text-align-last: justify;">Un <strong>caso real</strong> común es cuando un supuesto gestor te llama o escribe ofreciendo operar con grandes apalancamientos, prometiendo ganancias rápidas. Inicialmente, podrías ver ganancias en tu cuenta, pero al intentar retirar, te solicitan comisiones, impuestos o</p>
+		
+	</div>
+	
+	<!-- pag 51 -->		
+	<div class="page">
+		 <p>depósitos adicionales bajo excusas como "anti-lavado de dinero". Si pagaste con tarjeta, la <strong>acción práctica</strong> que debes tomar es solicitar un contracargo a tu banco. Si instalaste software de acceso remoto, revoca el acceso y cambia contraseñas.</p>
+		<p class="caja2" style= "font-size: 20px"><strong>Puntos clave</strong> a recordar son: detén cualquier ingreso adicional si te piden pagar para retirar tu propio dinero. Guarda toda la documentación: capturas de pantalla del historial de operaciones, chats con el gestor y términos aceptados. Verifica siempre si el bróker está registrado en organismos supervisores como la CNMV en España. Si operas con criptoactivos, consulta los registros correspondientes. Si te encuentras en esta situación, denuncia ante las autoridades competentes (Policía Nacional, Guardia Civil) y comunica la entidad a la CNMV. Desconfía de quienes te ofrezcan recuperar tu dinero perdido, ya que podría ser un segundo fraude. Recuerda que la principal protección es la verificación previa de la legitimidad de cualquier entidad financiera antes de depositar fondos.</p>
+		
+	</div>
+	
+	<!-- pag 52 -->		
+	<div class="page image_expand pagina-imagen-generada" onclick="openImage(this.dataset.imageUrl)" data-image-url="images/fondo_pagina_8.jpeg" style="background-image: url(&quot;images/fondo_pagina_8.jpeg&quot;); background-size: 640px 825px; background-position: 0px 0px; background-repeat: no-repeat;">
+	
+	</div>
+	
+	<!-- pag 53 -->
+	<div class="page">
+		<div class="interactive" poster="posters/p53.png" width="540" height="725" src="interactivos/plan_de_proteccion.html"></div>
+			
+	</div>
+	
+	<!-- pag 54 -->
+	<div class="page">
+		<h1 id="quiz8">Cuestionario capítulo 8</h1>
+		<div class="interactive" poster="posters/p54.png" width="540" height="685" src="interactivos/cuestionario_cap8.html"></div>
+			
+	</div>
+	
+	<div class="page">
+		<div class="invertcolor" style="position: absolute; width: 640px; height: 1025px; left: 0px; top: 0px; background-image: url('images/fin.jpeg' ); background-size: 640px 825px"></div>
+
+	</div>
+	
+	<!--  -->
+	<div class="page invertcolor" num="" style="background-image: radial-gradient(white, #ecf0f1, #e3e5e7); display:flex; align-items:center; justify-content:center;">
+			<a style="width:50%" target="_blank" href="https://descartes.matem.unam.mx/"><img loading="lazy" src="images/general/logo_descartes.svg" width="100%"></a>
+	</div>
+	
+	<!-- [cierra] pages_container -->
+	</div>
+
+	<!-- [cierra] book_container -->
+	</div>
+
+
+</body></html>

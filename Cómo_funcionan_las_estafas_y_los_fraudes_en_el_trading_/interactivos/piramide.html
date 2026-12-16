@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Simulador de Pirámide · Objeto Educativo</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Poiret+One&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --negro:#0b0b0d;
+    --negro2:#16161a;
+    --dorado:#d4af37;
+    --dorado-claro:#f4d06f;
+    --crema:#f1e3c0;
+    --rojo:#b23a48;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{
+    background:
+      radial-gradient(circle at 50% 0%, #1a1a1f 0%, var(--negro) 70%),
+      var(--negro);
+    color:var(--crema);
+    font-family:'Poiret One', sans-serif;
+    min-height:100vh;
+    padding:30px 15px;
+    letter-spacing:.5px;
+  }
+  .marco{
+    max-width:1100px;margin:0 auto;
+    border:2px solid var(--dorado);
+    padding:35px 30px;
+    background:linear-gradient(180deg,#121216 0%,#0b0b0d 100%);
+    position:relative;
+  }
+  .marco::before,.marco::after{
+    content:"";position:absolute;width:40px;height:40px;
+    border:2px solid var(--dorado);
+  }
+  .marco::before{top:8px;left:8px;border-right:none;border-bottom:none}
+  .marco::after{bottom:8px;right:8px;border-left:none;border-top:none}
+
+  header{text-align:center;margin-bottom:25px;position:relative}
+  header h1{
+    font-family:'Cinzel', serif;
+    font-size:clamp(1.8rem,4vw,3rem);
+    color:var(--dorado);
+    letter-spacing:6px;
+    text-transform:uppercase;
+    text-shadow:0 0 12px rgba(212,175,55,.25);
+  }
+  header .sub{
+    color:var(--crema);font-size:1rem;letter-spacing:4px;
+    margin-top:6px;text-transform:uppercase;
+  }
+  .ornamento{
+    display:flex;justify-content:center;align-items:center;
+    margin:18px auto;gap:10px;
+  }
+  .ornamento .linea{
+    width:120px;height:1px;background:var(--dorado);
+  }
+  .ornamento .diamante{
+    width:12px;height:12px;background:var(--dorado);
+    transform:rotate(45deg);
+  }
+
+  .panel{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:25px;
+    margin:25px 0;
+  }
+  @media(max-width:720px){.panel{grid-template-columns:1fr}}
+
+  .caja{
+    border:1px solid var(--dorado);
+    padding:22px;
+    background:rgba(20,20,24,.6);
+    position:relative;
+  }
+  .caja h2{
+    font-family:'Cinzel',serif;
+    color:var(--dorado);
+    font-size:1.1rem;
+    letter-spacing:3px;
+    text-transform:uppercase;
+    text-align:center;
+    margin-bottom:18px;
+    border-bottom:1px solid rgba(212,175,55,.4);
+    padding-bottom:10px;
+  }
+  .campo{margin-bottom:14px}
+  .campo label{
+    display:block;font-size:.95rem;
+    color:var(--crema);margin-bottom:6px;letter-spacing:2px;
+  }
+  .campo input{
+    width:100%;padding:9px 12px;
+    background:#0b0b0d;
+    border:1px solid var(--dorado);
+    color:var(--dorado-claro);
+    font-family:'Poiret One',sans-serif;
+    font-size:1.1rem;letter-spacing:1px;
+    outline:none;
+  }
+  .campo input:focus{box-shadow:0 0 8px rgba(212,175,55,.4)}
+
+  button{
+    width:100%;padding:12px;
+    background:linear-gradient(180deg,var(--dorado) 0%,#a8872a 100%);
+    color:var(--negro);
+    border:none;cursor:pointer;
+    font-family:'Cinzel',serif;
+    font-weight:700;letter-spacing:4px;
+    text-transform:uppercase;font-size:.95rem;
+    transition:.2s;
+    margin-top:8px;
+  }
+  button:hover{background:linear-gradient(180deg,var(--dorado-claro) 0%,var(--dorado) 100%)}
+
+  .resultado{
+    font-size:1rem;line-height:1.7;
+    color:var(--crema);
+  }
+  .resultado strong{color:var(--dorado);font-family:'Cinzel',serif;letter-spacing:2px}
+  .resultado .colapso{
+    color:var(--rojo);
+    border:1px solid var(--rojo);
+    padding:10px;margin-top:12px;
+    background:rgba(178,58,72,.08);
+    text-align:center;letter-spacing:2px;
+  }
+
+  .tabla-wrap{
+    max-height:320px;overflow-y:auto;
+    border:1px solid rgba(212,175,55,.4);
+    margin-top:15px;
+  }
+  .tabla-wrap::-webkit-scrollbar{width:8px}
+  .tabla-wrap::-webkit-scrollbar-track{background:#0b0b0d}
+  .tabla-wrap::-webkit-scrollbar-thumb{background:var(--dorado)}
+  table{width:100%;border-collapse:collapse;font-size:.95rem}
+  th,td{padding:8px 10px;text-align:right;border-bottom:1px solid rgba(212,175,55,.2)}
+  th{
+    background:rgba(212,175,55,.15);
+    color:var(--dorado);
+    font-family:'Cinzel',serif;
+    letter-spacing:2px;text-transform:uppercase;font-size:.8rem;
+    position:sticky;top:0;
+  }
+  td:first-child,th:first-child{text-align:center}
+  tr.colapso-row{background:rgba(178,58,72,.15);color:var(--rojo)}
+  tr.colapso-row td{border-bottom-color:var(--rojo)}
+
+  .grafico{
+    margin-top:20px;padding:15px;
+    border:1px solid rgba(212,175,55,.4);
+    background:rgba(20,20,24,.4);
+  }
+  .barra-row{
+    display:flex;align-items:center;gap:10px;
+    margin-bottom:6px;font-size:.85rem;
+  }
+  .barra-row .ronda{
+    width:70px;color:var(--dorado);
+    font-family:'Cinzel',serif;letter-spacing:1px;
+  }
+  .barra-row .barra{
+    flex:1;height:16px;background:rgba(212,175,55,.1);
+    position:relative;overflow:hidden;
+  }
+  .barra-row .barra .fill{
+    height:100%;
+    background:linear-gradient(90deg,var(--dorado) 0%,var(--dorado-claro) 100%);
+    transition:width .6s ease;
+  }
+  .barra-row .num{width:110px;text-align:right;color:var(--crema)}
+
+  .educativo{
+    margin-top:30px;
+    border:1px solid var(--dorado);
+    padding:25px;
+    background:rgba(20,20,24,.5);
+  }
+  .educativo h3{
+    font-family:'Cinzel',serif;
+    color:var(--dorado);letter-spacing:3px;
+    text-transform:uppercase;text-align:center;
+    margin-bottom:15px;font-size:1.1rem;
+  }
+  .educativo p{margin-bottom:12px;line-height:1.7;color:var(--crema)}
+  .educativo ul{list-style:none;padding:0}
+  .educativo li{
+    padding:8px 0 8px 30px;position:relative;
+    border-bottom:1px dashed rgba(212,175,55,.2);
+  }
+  .educativo li::before{
+    content:"◆";color:var(--dorado);
+    position:absolute;left:8px;top:8px;
+  }
+
+  footer{
+    text-align:center;margin-top:30px;
+    color:var(--dorado);letter-spacing:4px;
+    font-size:.85rem;text-transform:uppercase;
+  }
+</style>
+</head>
+<body>
+
+<div class="marco">
+
+  <header>
+    <h1>Simulador de Pirámide</h1>
+    <div class="sub">· Objeto Educativo ·</div>
+    <div class="ornamento">
+      <span class="linea"></span>
+      <span class="diamante"></span>
+      <span class="linea"></span>
+    </div>
+  </header>
+
+  <div class="panel">
+
+    <div class="caja">
+      <h2>Parámetros</h2>
+      <div class="campo">
+        <label>Reclutados por participante (N)</label>
+        <input type="number" id="n" value="6" min="1" max="20">
+      </div>
+      <div class="campo">
+        <label>Cuota de entrada (moneda)</label>
+        <input type="number" id="cuota" value="100" min="1">
+      </div>
+      <div class="campo">
+        <label>Población disponible</label>
+        <input type="number" id="pob" value="8000000000" min="1000">
+      </div>
+      <button id="btn">▶ Simular</button>
+    </div>
+
+    <div class="caja">
+      <h2>Resumen</h2>
+      <div class="resultado" id="resumen">
+        Ajusta los parámetros y pulsa <strong>Simular</strong> para ver cómo crece la pirámide y en qué ronda colapsa al agotar la población disponible.
+      </div>
+    </div>
+
+  </div>
+
+  <div class="caja">
+    <h2>Progresión por rondas</h2>
+    <div class="tabla-wrap">
+      <table id="tabla">
+        <thead>
+          <tr>
+            <th>Ronda</th>
+            <th>Nuevos</th>
+            <th>Acumulado</th>
+            <th>Dinero recaudado</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="caja">
+    <h2>Visualización del crecimiento</h2>
+    <div class="grafico" id="grafico"></div>
+  </div>
+
+  <div class="educativo">
+    <h3>¿Por qué una pirámide siempre colapsa?</h3>
+    <p>Un <strong>esquema piramidal</strong> (o Ponzi) promete ganancias reclutando nuevos participantes. Matemáticamente, el número de integrantes crece de forma <strong>exponencial</strong> (N<sup>ronda</sup>). Como la población mundial es finita, llega un momento en que <em>no quedan suficientes personas</em> para sostener la estructura: los últimos niveles —la inmensa mayoría— pierden todo su dinero.</p>
+    <p>Señales para detectar una estafa piramidal:</p>
+    <ul>
+      <li>Promete rentabilidades altas, rápidas y «sin riesgo».</li>
+      <li>El negocio real es reclutar gente, no vender un producto o servicio.</li>
+      <li>Exige una cuota de entrada o compra inicial obligatoria.</li>
+      <li>Presiona con el tiempo: «entra ya o perderás tu plaza».</li>
+      <li>No hay registro oficial ante autoridades financieras.</li>
+      <li>Los primeros participantes cobran con el dinero de los últimos.</li>
+    </ul>
+    <p style="text-align:center;margin-top:15px;color:var(--dorado);letter-spacing:3px;">
+      · La única forma de ganar en una pirámide es siendo de los primeros ·<br>
+      · Y aun así, es ilegal en la mayoría de los países ·
+    </p>
+  </div>
+
+  <div class="ornamento">
+    <span class="linea"></span>
+    <span class="diamante"></span>
+    <span class="linea"></span>
+  </div>
+
+  <footer>Simulador Educativo · 2026</footer>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const fmt = n => n.toLocaleString('es-ES');
+
+function simular(){
+  const N = Math.max(1, parseInt($('n').value)||1);
+  const cuota = Math.max(1, parseFloat($('cuota').value)||1);
+  const pob = Math.max(1, parseInt($('pob').value)||1);
+
+  const tbody = $('tabla').querySelector('tbody');
+  const graf = $('grafico');
+  tbody.innerHTML = '';
+  graf.innerHTML = '';
+
+  let nuevos = 1;         // fundador
+  let acumulado = 1;
+  let dinero = cuota;
+  let ronda = 0;
+  let colapsoRonda = null;
+  const filas = [];
+
+  // Ronda 0: el fundador
+  filas.push({ronda:0, nuevos:1, acum:1, dinero:cuota, colapso:false});
+
+  while(acumulado < pob){
+    ronda++;
+    nuevos = Math.pow(N, ronda);
+    // Los nuevos no pueden superar la población disponible menos los ya dentro
+    const disponibles = pob - acumulado;
+    let colapso = false;
+    if(nuevos > disponibles){
+      nuevos = disponibles;
+      colapso = true;
+    }
+    acumulado += nuevos;
+    dinero += nuevos * cuota;
+    filas.push({ronda, nuevos, acum:acumulado, dinero, colapso});
+    if(colapso){ colapsoRonda = ronda; break; }
+    if(ronda > 60) break; // seguridad
+  }
+
+  // Tabla
+  filas.forEach(f=>{
+    const tr = document.createElement('tr');
+    if(f.colapso) tr.className = 'colapso-row';
+    tr.innerHTML = `
+      <td>${f.ronda}</td>
+      <td>${fmt(f.nuevos)}</td>
+      <td>${fmt(f.acum)}</td>
+      <td>${fmt(Math.round(f.dinero))}</td>
+    `;
+    tbody.appendChild(tr);
+  });
+
+  // Gráfico de barras (escala log para poder ver todas)
+  const maxN = Math.max(...filas.map(f=>f.nuevos));
+  filas.forEach(f=>{
+    const row = document.createElement('div');
+    row.className = 'barra-row';
+    const pct = f.nuevos <= 0 ? 0 : (Math.log10(f.nuevos+1) / Math.log10(maxN+1)) * 100;
+    row.innerHTML = `
+      <span class="ronda">Ronda ${f.ronda}</span>
+      <span class="barra"><span class="fill" style="width:${pct}%"></span></span>
+      <span class="num">${fmt(f.nuevos)}</span>
+    `;
+    graf.appendChild(row);
+  });
+
+  // Resumen
+  const totalRecaudado = filas[filas.length-1].dinero;
+  const totalPersonas = filas[filas.length-1].acum;
+  const perdedores = totalPersonas - 1; // todos menos el fundador
+  let html = `
+    <p>Cada participante recluta a <strong>${N}</strong> personas.</p>
+    <p>La pirámide alcanza el colapso en la <strong>ronda ${colapsoRonda ?? filas[filas.length-1].ronda}</strong>.</p>
+    <p>Personas totales absorbidas: <strong>${fmt(totalPersonas)}</strong></p>
+    <p>Dinero total recaudado: <strong>${fmt(Math.round(totalRecaudado))}</strong></p>
+    <p>Personas que <em>pierden</em> su dinero: <strong>${fmt(perdedores)}</strong> (${((perdedores/totalPersonas)*100).toFixed(1)}%)</p>
+  `;
+  if(colapsoRonda){
+    html += `<div class="colapso">⚠ COLAPSO EN RONDA ${colapsoRonda} · POBLACIÓN AGOTADA ⚠</div>`;
+  }
+  $('resumen').innerHTML = html;
+}
+
+$('btn').addEventListener('click', simular);
+simular();
+</script>
+
+</body>
+</html>
