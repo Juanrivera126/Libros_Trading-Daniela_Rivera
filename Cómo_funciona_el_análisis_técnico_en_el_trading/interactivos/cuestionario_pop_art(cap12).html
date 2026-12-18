@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cuestionario · Capítulo 12 · Inteligencia artificial</title>
+<link href="https://fonts.googleapis.com/css2?family=Bowlby+One&family=Lilita+One&family=Nunito:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+:root{--pink:#ff4fa3;--yellow:#ffd400;--blue:#1e6fff;--red:#e62b1e;--ink:#111;--paper:#fff8e7;--ok:#3ddc84;--no:#ff5a4e}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;padding:18px 14px 40px;background-color:var(--yellow);background-image:radial-gradient(circle,var(--ink) 1.6px,transparent 2px);background-size:14px 14px;color:var(--ink);font:700 17px/1.45 Nunito,sans-serif}
+main{max-width:740px;margin:auto}
+header{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;background:var(--red);color:#fff;border:5px solid var(--ink);box-shadow:8px 8px 0 var(--ink);padding:16px 20px;transform:rotate(-1deg)}
+.tag{display:inline-block;font:400 15px 'Lilita One',sans-serif;letter-spacing:.06em;text-transform:uppercase;background:var(--yellow);color:var(--ink);border:3px solid var(--ink);padding:2px 12px;box-shadow:3px 3px 0 var(--ink)}
+h1{font:400 1.6rem/1.15 'Bowlby One',sans-serif;margin:10px 0 0;text-shadow:3px 3px 0 var(--ink)}
+.pts{font:400 1.2rem 'Lilita One',sans-serif;background:var(--blue);color:#fff;border:4px solid var(--ink);box-shadow:5px 5px 0 var(--ink);border-radius:30px;padding:6px 16px;white-space:nowrap}
+.bar{height:26px;background:#fff;border:4px solid var(--ink);box-shadow:5px 5px 0 var(--ink);margin:22px 0 18px;overflow:hidden;position:relative}
+.bar i{display:block;height:100%;width:0;background:repeating-linear-gradient(45deg,var(--pink) 0 12px,var(--blue) 12px 24px);border-right:3px solid var(--ink);transition:width .5s}
+.card{background:var(--paper);border:5px solid var(--ink);box-shadow:10px 10px 0 var(--ink);padding:22px;animation:in .45s;position:relative}
+@keyframes in{from{opacity:0;transform:translateY(24px) rotate(1deg)}to{opacity:1;transform:none}}
+.card .tag{background:var(--pink);color:#fff;text-shadow:1px 1px 0 var(--ink)}
+h2{font:400 1.4rem/1.25 'Bowlby One',sans-serif;margin:12px 0 16px}
+.opt{display:flex;gap:12px;align-items:center;width:100%;text-align:left;font:700 17px Nunito,sans-serif;color:var(--ink);background:#fff;border:4px solid var(--ink);border-radius:14px;padding:12px 14px;margin:12px 6px 12px 0;box-shadow:5px 5px 0 var(--ink);cursor:pointer;transition:transform .12s,box-shadow .12s,background .2s}
+.opt:hover:not(:disabled){transform:translate(-2px,-2px);box-shadow:7px 7px 0 var(--ink);background:#ffe9f4}
+.opt:active:not(:disabled){transform:translate(3px,3px);box-shadow:2px 2px 0 var(--ink)}
+.opt b{flex:none;width:36px;height:36px;border-radius:50%;display:grid;place-content:center;font:400 17px 'Lilita One',sans-serif;background:var(--blue);color:#fff;border:3px solid var(--ink)}
+.opt.sel{background:var(--yellow)}
+.opt.ok{background:var(--ok);animation:pop .4s}
+.opt.no{background:var(--no);animation:shake .4s}
+.opt:disabled{cursor:default}
+@keyframes pop{50%{transform:scale(1.03)}}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.globo{position:relative;border:4px solid var(--ink);border-radius:22px;padding:14px 16px;margin:16px 6px 6px 0;box-shadow:6px 6px 0 var(--ink);font-weight:700;background:#fff}
+.globo::after{content:"";position:absolute;left:34px;bottom:-22px;border:12px solid transparent;border-top:14px solid var(--ink);border-left:0}
+.globo::before{content:"";position:absolute;left:36px;bottom:-15px;border:10px solid transparent;border-top:11px solid #fff;border-left:0;z-index:1}
+.globo.ok{background:var(--ok)}
+.globo.no{background:var(--no);color:#fff;text-shadow:1px 1px 0 var(--ink)}
+.globo strong{font:400 1.15rem 'Lilita One',sans-serif;letter-spacing:.02em;display:block;margin-bottom:4px}
+.globo span{display:block;font-weight:700}
+.act{display:flex;justify-content:flex-end;gap:12px;margin-top:22px;flex-wrap:wrap}
+.btn{font:400 1.1rem 'Lilita One',sans-serif;letter-spacing:.03em;border:4px solid var(--ink);border-radius:14px;padding:10px 26px;background:var(--pink);color:#fff;text-shadow:2px 2px 0 var(--ink);box-shadow:6px 6px 0 var(--ink);cursor:pointer;transition:transform .1s,box-shadow .1s}
+.btn:hover:not(:disabled){transform:translate(-2px,-2px);box-shadow:8px 8px 0 var(--ink)}
+.btn:active:not(:disabled){transform:translate(4px,4px);box-shadow:2px 2px 0 var(--ink)}
+.btn:disabled{opacity:.45;cursor:default;box-shadow:3px 3px 0 var(--ink)}
+.btn.alt{background:var(--blue)}
+.fbwrap{margin-top:6px}
+.ring{--p:0;width:190px;height:190px;border-radius:50%;margin:14px auto 6px;border:4px solid var(--ink);box-shadow:6px 6px 0 var(--ink);display:grid;place-content:center;font:400 2.4rem 'Bowlby One',sans-serif;background:conic-gradient(var(--pink) calc(var(--p)*1%),#fff 0)}
+.ring span{width:140px;height:140px;border-radius:50%;background:var(--yellow);border:4px solid var(--ink);display:grid;place-content:center}
+.c{text-align:center}
+.c p{font-size:1.1rem;margin:6px 0 4px}
+.rev{display:flex;gap:12px;padding:12px 14px;margin-top:12px;background:#fff;border:3px solid var(--ink);border-radius:14px;box-shadow:4px 4px 0 var(--ink);font-size:16px}
+.rev em{font:400 1.3rem 'Lilita One',sans-serif;font-style:normal;flex:none;width:34px;height:34px;display:grid;place-content:center;border-radius:50%;border:3px solid var(--ink);color:#fff}
+.rev em.ok{background:var(--ok);color:var(--ink)}
+.rev em.no{background:var(--no)}
+.rev small{display:block;margin-top:4px;font-weight:700;color:#333}
+canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <div>
+    <div class="tag">Capítulo 12 de 12</div>
+    <h1>Inteligencia artificial y futuro del análisis técnico</h1>
+  </div>
+  <div class="pts" id="pts" aria-live="polite">0 pts</div>
+</header>
+<div class="bar" role="progressbar" aria-label="Progreso"><i id="bar"></i></div>
+<div class="card" id="card"></div>
+</main>
+<canvas id="fx" aria-hidden="true"></canvas>
+<script>
+const Q=[["¿Qué tipo de aprendizaje automático entrena modelos con ejemplos etiquetados, como \"este patrón precedió a un movimiento alcista\"?", ["Aprendizaje supervisado", "Aprendizaje no supervisado", "Aprendizaje por refuerzo", "Aprendizaje de sentimiento"], "En el aprendizaje supervisado el modelo aprende de ejemplos cuya respuesta ya se conoce. El no supervisado busca patrones sin etiquetas, y el de refuerzo optimiza decisiones en entornos simulados."], ["¿Qué técnica ayuda a comprobar que un modelo no está sobreajustado, es decir, que funciona con datos nuevos y no solo con los históricos?", ["Pruebas walk-forward y validación cruzada", "Aumentar sin límite el número de indicadores", "Entrenar solo con el último mes de datos", "Eliminar los datos fuera de muestra"], "Validar con datos que el modelo no vio al entrenarse revela si el patrón aprendido se sostiene en el tiempo."], ["¿Cuál es una aplicación práctica de los Modelos de Lenguaje Grandes (LLM) en el análisis técnico?", ["Transformar descripciones en lenguaje natural en código de estrategia y backtests", "Predecir el precio exacto de cierre de mañana", "Garantizar ganancias en cualquier mercado", "Reemplazar por completo el plan de trading"], "Los LLM aceleran el diseño de estrategias y el backtesting, pero no predicen cotizaciones con exactitud."], ["Según el capítulo, ¿por qué se considera \"marketing\" la predicción de precios exactos con deep learning?", ["Porque los mercados son ruidosos y no estacionarios", "Porque los modelos siempre pierden dinero por ley", "Porque la IA no puede procesar cifras numéricas", "Porque los precios no se registran con regularidad"], "Los patrones cambian con el tiempo y el ruido es alto, así que predecir precios exactos es poco realista."], ["¿Cuál es el valor real que el capítulo atribuye a la IA en el análisis técnico?", ["Automatizar tareas, detectar patrones sutiles y filtrar información", "Predecir cotizaciones con total certeza", "Eliminar la necesidad de gestionar el riesgo", "Sustituir la estrategia y el criterio del trader"], "La IA acelera lo que ya haces: automatiza, detecta patrones y filtra información, pero no reemplaza la estrategia."], ["¿Qué puede ocurrir si un modelo se basa en una correlación que no tiene fundamento causal?", ["Dejar de funcionar cuando la relación encontrada cambie", "Volverse más preciso con el paso del tiempo", "Garantizar buenos resultados en mercados laterales", "Eliminar por completo el sobreajuste"], "Confundir correlación con causalidad es una limitación: si la relación no tiene una causa real, el modelo puede fallar."]],
+$=id=>document.getElementById(id), L='ABCD';
+let i,score,sel,done,order,hist,streak;
+const shuffle=a=>{a=a.map((t,k)=>({t,ok:!k}));for(let j=a.length-1;j>0;j--){const r=Math.random()*(j+1)|0;[a[j],a[r]]=[a[r],a[j]]}return a};
+function start(){i=0;score=0;hist=[];streak=0;$('pts').textContent='0 pts';ask()}
+function ask(){
+  sel=-1;done=false;const [q]=Q[i];order=shuffle(Q[i][1]);
+  $('bar').style.width=(i/Q.length*100)+'%';
+  $('card').style.animation='none';$('card').offsetWidth;$('card').style.animation='';
+  $('card').innerHTML=`<div class="tag">Pregunta ${i+1} de ${Q.length}</div><h2>${q}</h2>`
+   +order.map((o,k)=>`<button class="opt" data-k="${k}"><b>${L[k]}</b><span>${o.t}</span></button>`).join('')
+   +`<div id="fb" class="fbwrap" aria-live="polite"></div><div class="act"><button class="btn" id="chk" disabled>Verificar</button><button class="btn alt" id="nx" hidden>${i==Q.length-1?'Ver resultados':'Siguiente'}</button></div>`;
+  document.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{if(done)return;sel=+b.dataset.k;document.querySelectorAll('.opt').forEach(x=>x.classList.toggle('sel',x==b));$('chk').disabled=false});
+  $('chk').onclick=check;$('nx').onclick=()=>{i++;i<Q.length?ask():end()};
+}
+function check(){
+  done=true;const ok=order[sel].ok;
+  document.querySelectorAll('.opt').forEach((b,k)=>{b.disabled=true;b.classList.remove('sel');if(order[k].ok)b.classList.add('ok');else if(k==sel)b.classList.add('no')});
+  let gain=0;if(ok){streak++;gain=10+Math.min(streak-1,3)*2;score+=gain}else streak=0;
+  hist.push({q:Q[i][0],ok,right:Q[i][1][0]});
+  $('pts').textContent=score+' pts';
+  $('fb').innerHTML=`<div class="globo ${ok?'ok':'no'}"><strong>${ok?`¡Correcto! +${gain} pts${streak>1?` · racha de ${streak}`:''}`:'¡Ups! No es esa.'}</strong><span>${Q[i][2]}</span></div>`;
+  $('chk').hidden=true;$('nx').hidden=false;$('nx').focus();
+}
+function end(){
+  $('bar').style.width='100%';const n=hist.filter(h=>h.ok).length,pct=Math.round(n/Q.length*100);
+  const msg=n==6?'¡Dominas el capítulo!':n>=4?'¡Muy bien! Repasa los detalles que fallaste.':'Vale la pena releer el capítulo y volver a intentarlo.';
+  $('card').innerHTML=`<div class="c"><div class="tag">Resultados</div><div class="ring" id="ring"><span>${n}/${Q.length}</span></div><h2>${msg}</h2><p>${pct} % de aciertos · ${score} puntos</p></div>`
+   +hist.map((h,k)=>`<div class="rev"><em class="${h.ok?'ok':'no'}">${h.ok?'✓':'✗'}</em><div>${k+1}. ${h.q}${h.ok?'':`<small>Respuesta correcta: ${h.right}</small>`}</div></div>`).join('')
+   +`<div class="act"><button class="btn" id="again">Intentar de nuevo</button></div>`;
+  $('again').onclick=start;
+  let p=0;const t=setInterval(()=>{p=Math.min(pct,p+3);$('ring').style.setProperty('--p',p);if(p>=pct)clearInterval(t)},20);
+  if(n>=5)confetti();
+}
+function confetti(){
+  if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+  const c=$('fx'),g=c.getContext('2d');c.width=innerWidth;c.height=innerHeight;
+  const colors=['#ff4fa3','#ffd400','#1e6fff','#e62b1e'];
+  const ps=Array.from({length:90},()=>({x:Math.random()*c.width,y:-20-Math.random()*c.height/2,v:2+Math.random()*3,s:5+Math.random()*6,c:colors[Math.random()*colors.length|0],r:Math.random()*6}));
+  let f=0;(function a(){g.clearRect(0,0,c.width,c.height);ps.forEach(p=>{p.y+=p.v;p.x+=Math.sin(p.y/30);p.r+=.1;g.save();g.translate(p.x,p.y);g.rotate(p.r);g.fillStyle=p.c;g.fillRect(-p.s/2,-p.s/2,p.s,p.s*.6);g.restore()});if(++f<260)requestAnimationFrame(a);else g.clearRect(0,0,c.width,c.height)})();
+}
+start();
+</script>
+</body>
+</html>

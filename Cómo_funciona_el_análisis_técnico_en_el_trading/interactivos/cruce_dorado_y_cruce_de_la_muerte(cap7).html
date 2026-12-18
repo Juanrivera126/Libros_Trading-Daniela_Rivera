@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cruce dorado y cruce de la muerte</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Crimson+Pro:wght@400;600&family=IM+Fell+English:ital@0;1&display=swap" rel="stylesheet">
+<style>
+:root{
+  --umbra:#2a1c10; --umbra-2:#3b2a1a; --pergamino:#f1e4bf; --ocre:#e6d5a6;
+  --oro:#d2a94c; --oro-vivo:#f0c040; --viridian:#2f7a63; --carmin:#a32b3a; --ultramar:#26408b;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{
+  min-height:100vh; padding:20px 14px 30px; color:var(--pergamino);
+  background:radial-gradient(ellipse at 50% -10%, #4d3721 0%, #2a1c10 72%);
+  font-family:'Crimson Pro',Georgia,serif; font-size:18px; line-height:1.5;
+}
+.obra{max-width:1120px; margin:0 auto}
+header{margin-bottom:18px}
+h1{font-family:'IM Fell English',Georgia,serif; font-style:italic; font-weight:400; font-size:clamp(28px,4.2vw,44px); line-height:1.1; margin:0}
+.sub{margin:6px 0 0; color:#dccb9f; max-width:60ch}
+button:focus-visible, input:focus-visible{outline:3px solid var(--oro-vivo); outline-offset:2px}
+
+.escena{display:grid; grid-template-columns:minmax(0,1.75fr) minmax(280px,1fr); gap:24px; align-items:start}
+@media (max-width:860px){ .escena{grid-template-columns:1fr} }
+
+.marco{
+  padding:16px; background:linear-gradient(135deg,#c79a3e,#8a6420 45%,#d9b25a 100%);
+  box-shadow: inset 0 0 0 2px #5e4010, inset 0 0 0 7px #dcb764, inset 0 0 0 9px #6e4c14, 0 14px 34px rgba(0,0,0,.55);
+}
+.marco svg{display:block; width:100%; height:auto; box-shadow:inset 0 0 0 1px rgba(0,0,0,.5), 0 0 0 2px #5e4010; background:#e6d5a6}
+
+.cuaderno{
+  background:var(--pergamino); color:var(--umbra-2); padding:20px 22px 22px;
+  border:1px solid #b08a3a; box-shadow:0 10px 26px rgba(0,0,0,.4), inset 0 0 0 4px rgba(176,138,58,.18);
+  min-height:300px;
+}
+.cuaderno h2{font-family:'IM Fell English',Georgia,serif; font-weight:400; font-size:28px; line-height:1.15; margin:0 0 8px}
+.cuaderno p{margin:0 0 10px; max-width:60ch}
+.cuaderno .nota{font-style:italic; color:#5d4630; border-left:3px solid var(--oro); padding-left:10px}
+.cuaderno .ayuda{font-size:16px; color:#6a5238}
+.tabla{width:100%; border-collapse:collapse; margin:10px 0 6px; font-size:17px}
+.tabla td{padding:3px 0; border-bottom:1px solid rgba(59,42,26,.2)}
+.tabla td:last-child{text-align:right; font-variant-numeric:tabular-nums; font-weight:600}
+.ops{width:100%; border-collapse:collapse; font-size:15px; margin-top:8px; font-variant-numeric:tabular-nums}
+.ops th{text-align:left; font-weight:600; border-bottom:2px solid var(--umbra-2); padding:3px 4px}
+.ops td{padding:4px; border-bottom:1px solid rgba(59,42,26,.2)}
+.ops tr[data-k]{cursor:pointer}
+.ops tr[data-k]:hover td{background:rgba(210,169,76,.22)}
+.ops tr.sel td{background:rgba(210,169,76,.4)}
+.ops .g{color:var(--viridian); font-weight:600}
+.ops .r{color:var(--carmin); font-weight:600}
+.fb{padding:10px 12px; border-radius:3px; margin:10px 0 8px}
+.fb.ok{background:rgba(47,122,99,.16); border-left:4px solid var(--viridian)}
+.fb.mal{background:rgba(163,43,58,.12); border-left:4px solid var(--carmin)}
+.fb.medio{background:rgba(210,169,76,.2); border-left:4px solid var(--oro)}
+
+.izquierda{display:flex; flex-direction:column; gap:14px; min-width:0}
+.barra{display:flex; align-items:center; gap:14px; flex-wrap:wrap; color:#dccb9f}
+.barra label{font-size:17px; min-width:9.5em}
+.barra input[type=range]{flex:1; min-width:180px}
+.barra output{font-weight:600; min-width:7em; color:var(--pergamino)}
+.accion{
+  font:inherit; font-size:17px; font-weight:600; background:var(--oro); color:var(--umbra-2);
+  border:0; border-radius:3px; padding:8px 18px; cursor:pointer;
+}
+.preset{
+  font:inherit; font-size:16px; color:var(--pergamino); background:transparent; border:1px solid var(--oro);
+  border-radius:3px; padding:6px 12px; cursor:pointer;
+}
+.preset[aria-pressed="true"]{background:var(--oro); color:var(--umbra-2); font-weight:600}
+.pie{margin-top:14px; color:#cdb98a; font-size:16px}
+@media (prefers-reduced-motion:reduce){ *{transition:none!important; animation:none!important} }
+</style>
+</head>
+<body>
+<main class="obra">
+  <header>
+    <h1>Cruce dorado y cruce de la muerte</h1>
+    <p class="sub">Una media corta y una larga siguen al precio. Cuando la corta cruza por encima de la larga, aparece un cruce dorado; cuando cruza por debajo, un cruce de la muerte. Prueba la estrategia y mira cada operación.</p>
+  </header>
+
+  <section class="escena">
+    <div class="izquierda">
+      <div class="marco">
+        <svg id="lienzo" viewBox="0 0 760 470" role="img" aria-label="Gráfico de precio con dos medias móviles y los cruces marcados"></svg>
+      </div>
+      <div class="barra">
+        <label for="ms">Media corta:</label>
+        <input id="ms" type="range" min="5" max="100" step="1" value="50">
+        <output id="msV" for="ms">50 sesiones</output>
+      </div>
+      <div class="barra">
+        <label for="ml">Media larga:</label>
+        <input id="ml" type="range" min="20" max="200" step="1" value="200">
+        <output id="mlV" for="ml">200 sesiones</output>
+      </div>
+      <div class="barra" role="group" aria-label="Combinaciones">
+        <button class="preset" data-s="50" data-l="200">Clásico 50/200</button>
+        <button class="preset" data-s="10" data-l="30">Rápido 10/30</button>
+        <button class="preset" data-s="100" data-l="200">Lento 100/200</button>
+        <button class="accion" id="otro">Otro mercado</button>
+      </div>
+    </div>
+    <aside class="cuaderno" id="panel" aria-live="polite"></aside>
+  </section>
+
+  <p class="pie">Los precios son inventados. El simulador compra en el cruce dorado, vende en el cruce de la muerte y no usa comisiones ni apalancamiento.</p>
+</main>
+
+<script>
+(function(){
+  const N = 520;
+  const W = 760, H = 470, L = 58, R = 64, PT = 22, PB = 392;
+  const VERDE = '#2f7a63', CARMIN = '#a32b3a', ULTRA = '#26408b';
+
+  function rng(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+
+  /* ---------- Mercado inventado con tramos de tendencia ---------- */
+  function mercado(seed){
+    const r = rng(seed), C = [];
+    let p = 100, i = 0;
+    while(i < N){
+      const len = 40 + Math.floor(r()*80), drift = (r()-0.45)*0.6, vol = 0.8 + r()*1.0;
+      for(let k=0; k<len && i<N; k++, i++){
+        p = Math.max(20, p + drift + (r()-0.5)*vol*2);
+        C.push(p);
+      }
+    }
+    return C;
+  }
+
+  function sma(arr, n){
+    const out = new Array(arr.length).fill(null);
+    let s = 0;
+    for(let i=0;i<arr.length;i++){
+      s += arr[i]; if(i>=n) s -= arr[i-n];
+      if(i>=n-1) out[i] = s/n;
+    }
+    return out;
+  }
+
+  function simular(C, ms, ml){
+    const A = sma(C, ms), Lg = sma(C, ml), inicio = ml-1;
+    const cruces = [], ops = [];
+    let dentro = null;
+    for(let i=inicio+1;i<N;i++){
+      const d0 = A[i-1]-Lg[i-1], d1 = A[i]-Lg[i];
+      if(d0<=0 && d1>0){
+        cruces.push({i, t:'dorado'});
+        dentro = {i, pe:C[i]};
+      } else if(d0>=0 && d1<0){
+        cruces.push({i, t:'muerte'});
+        if(dentro){ ops.push({e:dentro.i, s:i, pe:dentro.pe, ps:C[i], abierta:false}); dentro = null; }
+      }
+    }
+    if(dentro) ops.push({e:dentro.i, s:N-1, pe:dentro.pe, ps:C[N-1], abierta:true});
+    ops.forEach(o=>{ o.ret = o.ps/o.pe - 1; });
+    const estrategia = ops.reduce((acc,o)=>acc*(1+o.ret), 1) - 1;
+    const bh = C[N-1]/C[inicio] - 1;
+    return {A, Lg, inicio, cruces, ops, estrategia, bh};
+  }
+
+  /* ---------- Estado ---------- */
+  const svg = document.getElementById('lienzo');
+  const panel = document.getElementById('panel');
+  const rMs = document.getElementById('ms'), rMl = document.getElementById('ml');
+  const oMs = document.getElementById('msV'), oMl = document.getElementById('mlV');
+  const presets = document.querySelectorAll('.preset');
+  let MS = 50, ML = 200, SEED = 77, SEL = null, C = mercado(SEED), S = null;
+
+  const nice = x => { const e=Math.pow(10,Math.floor(Math.log10(x))), f=x/e; return (f<1.5?1:f<3?2:f<7?5:10)*e; };
+  const fmt = n => n.toLocaleString('es-CO',{maximumFractionDigits:1});
+  const pct = x => (x>=0?'+':'−') + Math.abs(x*100).toFixed(1).replace('.',',') + ' %';
+  const X = i => L + (W-L-R)*i/(N-1);
+  let SC = {pMin:0, pMax:1};
+  const Y = v => PT + (SC.pMax - v)/(SC.pMax - SC.pMin)*(PB-PT);
+
+  function pintar(){
+    const valores = C.concat(S.A.filter(v=>v!==null), S.Lg.filter(v=>v!==null));
+    const lo = Math.min(...valores), hi = Math.max(...valores);
+    const step = nice((hi-lo)/6);
+    SC = {pMin: Math.floor((lo-step*0.3)/step)*step, pMax: Math.ceil((hi+step*0.3)/step)*step};
+    const ruta = arr => arr.map((v,i)=> v===null ? null : `${X(i).toFixed(1)},${Y(v).toFixed(1)}`).filter(Boolean).join(' ');
+
+    let s = `<defs>
+      <filter id="pincel" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency="0.05" numOctaves="3" seed="4" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="3.4" xChannelSelector="R" yChannelSelector="G"/></filter>
+      <filter id="mancha" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="0.018 0.03" numOctaves="4" seed="9" result="t"/><feDiffuseLighting in="t" lighting-color="#fff3d0" surfaceScale="2.2" diffuseConstant="1.05"><feDistantLight azimuth="225" elevation="58"/></feDiffuseLighting></filter>
+      <filter id="tejido" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="0.9 0.7" numOctaves="2" seed="2"/><feColorMatrix type="matrix" values="0 0 0 0 .25  0 0 0 0 .17  0 0 0 0 .08  0 0 0 1.6 -.55"/></filter>
+      <radialGradient id="vineta" cx="50%" cy="48%" r="75%"><stop offset="60%" stop-color="#5a3a12" stop-opacity="0"/><stop offset="100%" stop-color="#5a3a12" stop-opacity=".38"/></radialGradient>
+    </defs>`;
+    s += `<rect width="${W}" height="${H}" fill="#e6d5a6"/>`;
+    s += `<rect width="${W}" height="${H}" filter="url(#mancha)" opacity=".5" style="mix-blend-mode:multiply" pointer-events="none"/>`;
+    s += `<rect width="${W}" height="${H}" fill="url(#vineta)" pointer-events="none"/>`;
+
+    s += `<g filter="url(#pincel)" font-family="Crimson Pro, Georgia, serif" font-size="12" fill="#4a3520">`;
+    for(let v=SC.pMin; v<=SC.pMax+1e-9; v+=step){
+      const y = Y(v);
+      s += `<line x1="${L}" x2="${W-R}" y1="${y}" y2="${y}" stroke="rgba(80,55,25,.26)" stroke-width="1"/>`;
+      s += `<text x="${L-8}" y="${y+4}" text-anchor="end">${fmt(v)}</text>`;
+    }
+    s += `<line x1="${L}" x2="${L}" y1="${PT}" y2="${PB}" stroke="#4a3520" stroke-width="1.6"/>`;
+    s += `<line x1="${L}" x2="${W-R}" y1="${PB}" y2="${PB}" stroke="#4a3520" stroke-width="1.6"/>`;
+    for(let i=0;i<N;i+=52){
+      s += `<text x="${X(i)}" y="${PB+18}" text-anchor="middle">Sesión ${i+1}</text>`;
+    }
+    s += `<text x="${L-8}" y="13" text-anchor="end" font-style="italic">Precio</text>`;
+    s += `</g>`;
+
+    if(SEL!==null && S.ops[SEL]){
+      const o = S.ops[SEL];
+      s += `<rect x="${X(o.e)}" y="${PT}" width="${X(o.s)-X(o.e)}" height="${PB-PT}" fill="${o.ret>=0?VERDE:CARMIN}" fill-opacity=".22" stroke="#3b2a1a" stroke-width="1" stroke-dasharray="4 3"/>`;
+    }
+    S.ops.forEach((o,k)=>{
+      if(k===SEL) return;
+      s += `<rect x="${X(o.e)}" y="${PT}" width="${X(o.s)-X(o.e)}" height="${PB-PT}" fill="${o.ret>=0?VERDE:CARMIN}" fill-opacity=".1"/>`;
+    });
+
+    s += `<g filter="url(#pincel)" fill="none" stroke-linejoin="round" stroke-linecap="round">`;
+    s += `<polyline points="${C.map((v,i)=>`${X(i).toFixed(1)},${Y(v).toFixed(1)}`).join(' ')}" stroke="#3b2a1a" stroke-width="1.4" opacity=".85"/>`;
+    s += `<polyline points="${ruta(S.A)}" stroke="${VERDE}" stroke-width="2.4"/>`;
+    s += `<polyline points="${ruta(S.Lg)}" stroke="${ULTRA}" stroke-width="2.8"/>`;
+    s += `</g>`;
+
+    S.cruces.forEach(c=>{
+      const x = X(c.i), y = Y(S.A[c.i]);
+      if(c.t==='dorado'){
+        s += `<polygon points="${x},${y-12} ${x-7},${y-1} ${x+7},${y-1}" fill="#d2a94c" stroke="#3b2a1a" stroke-width="1.2"/>`;
+      } else {
+        s += `<polygon points="${x},${y+12} ${x-7},${y+1} ${x+7},${y+1}" fill="${CARMIN}" stroke="#fff3d0" stroke-width="1.2"/>`;
+      }
+    });
+
+    s += `<g font-family="Crimson Pro, Georgia, serif" font-size="13" font-weight="600">`;
+    s += `<rect x="${L+8}" y="${PT+6}" width="${(W-R-L)*0.42}" height="20" rx="3" fill="#f4e7c1" fill-opacity=".9" stroke="#3b2a1a" stroke-width="0.8"/>`;
+    s += `<text x="${L+14}" y="${PT+20}" fill="#3b2a1a">Precio</text>`;
+    s += `<text x="${L+72}" y="${PT+20}" fill="${VERDE}">MA ${MS}</text>`;
+    s += `<text x="${L+132}" y="${PT+20}" fill="${ULTRA}">MA ${ML}</text>`;
+    s += `</g>`;
+
+    s += `<rect width="${W}" height="${H}" filter="url(#tejido)" opacity=".4" style="mix-blend-mode:multiply" pointer-events="none"/>`;
+    svg.innerHTML = s;
+  }
+
+  function renderPanel(){
+    if(MS >= ML){
+      panel.innerHTML = `<h2>Combinación no válida</h2>
+        <p>La media corta debe ser menor que la larga. Ajusta los controles para que la corta quede por debajo de la larga.</p>`;
+      return;
+    }
+    const n = S.ops.length;
+    const ganadoras = S.ops.filter(o=>o.ret>0).length;
+    const dif = S.estrategia - S.bh;
+    const veredicto = n===0
+      ? 'Con estas medias no hubo cruces completos: prueba otra combinación o cambia de mercado.'
+      : dif>=0
+        ? 'La estrategia superó a comprar y mantener en este mercado.'
+        : 'La estrategia quedó por debajo de comprar y mantener en este mercado.';
+    const tipo = n===0 ? 'medio' : dif>=0 ? 'ok' : 'mal';
+
+    let filas = S.ops.map((o,k)=>`
+      <tr data-k="${k}" class="${SEL===k?'sel':''}" aria-selected="${SEL===k}">
+        <td>${k+1}</td>
+        <td>${o.e+1} · ${fmt(o.pe)}</td>
+        <td>${o.abierta?'Abierta':(o.s+1)+' · '+fmt(o.ps)}</td>
+        <td class="${o.ret>=0?'g':'r'}">${pct(o.ret)}</td>
+      </tr>`).join('');
+
+    panel.innerHTML = `
+      <h2>Resultado del cruce</h2>
+      <p>Compra en cada cruce dorado y vende en el siguiente cruce de la muerte. Las medias llegan tarde: el cruce confirma una tendencia que ya empezó.</p>
+      <table class="tabla">
+        <tr><td>Operaciones</td><td>${n}</td></tr>
+        <tr><td>Ganadoras</td><td>${ganadoras} de ${n}</td></tr>
+        <tr><td>Estrategia</td><td>${pct(S.estrategia)}</td></tr>
+        <tr><td>Comprar y mantener</td><td>${pct(S.bh)}</td></tr>
+      </table>
+      <div class="fb ${tipo}">${veredicto}</div>
+      ${n ? `<table class="ops">
+        <thead><tr><th>#</th><th>Compra (sesión · precio)</th><th>Venta</th><th>Resultado</th></tr></thead>
+        <tbody>${filas}</tbody></table>
+        <p class="ayuda" style="margin-top:8px">Toca una operación para ver su tramo en el gráfico.</p>` : ''}`;
+
+    panel.querySelectorAll('tr[data-k]').forEach(tr=>tr.addEventListener('click',()=>{
+      const k = +tr.dataset.k;
+      SEL = SEL===k ? null : k;
+      pintar(); renderPanel();
+    }));
+  }
+
+  function actualizar(){
+    S = simular(C, MS, ML);
+    if(SEL!==null && (!S.ops[SEL] || MS>=ML)) SEL = null;
+    oMs.textContent = MS + (MS===1?' sesión':' sesiones');
+    oMl.textContent = ML + (ML===1?' sesión':' sesiones');
+    rMs.value = MS; rMl.value = ML;
+    presets.forEach(b=>b.setAttribute('aria-pressed', +b.dataset.s===MS && +b.dataset.l===ML));
+    if(MS<ML) pintar(); else svg.innerHTML = '';
+    renderPanel();
+  }
+
+  rMs.addEventListener('input', ()=>{ MS = +rMs.value; actualizar(); });
+  rMl.addEventListener('input', ()=>{ ML = +rMl.value; actualizar(); });
+  presets.forEach(b=>b.addEventListener('click', ()=>{ MS = +b.dataset.s; ML = +b.dataset.l; actualizar(); }));
+  document.getElementById('otro').addEventListener('click', ()=>{
+    SEED = Math.floor(Math.random()*1e9); C = mercado(SEED); SEL = null; actualizar();
+  });
+
+  actualizar();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tutor IA de gráficos</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Crimson+Pro:wght@400;600&family=IM+Fell+English:ital@0;1&display=swap" rel="stylesheet">
+<style>
+:root{
+  --umbra:#2a1c10; --umbra-2:#3b2a1a; --pergamino:#f1e4bf; --ocre:#e6d5a6;
+  --oro:#d2a94c; --oro-vivo:#f0c040; --viridian:#2f7a63; --carmin:#a32b3a; --ultramar:#26408b;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{
+  min-height:100vh; padding:20px 14px 30px; color:var(--pergamino);
+  background:radial-gradient(ellipse at 50% -10%, #4d3721 0%, #2a1c10 72%);
+  font-family:'Crimson Pro',Georgia,serif; font-size:18px; line-height:1.5;
+}
+.obra{max-width:1120px; margin:0 auto}
+header{margin-bottom:18px}
+h1{font-family:'IM Fell English',Georgia,serif; font-style:italic; font-weight:400; font-size:clamp(28px,4.2vw,44px); line-height:1.1; margin:0}
+.sub{margin:6px 0 0; color:#dccb9f; max-width:64ch}
+button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible{outline:3px solid var(--oro-vivo); outline-offset:2px}
+
+.escena{display:grid; grid-template-columns:minmax(0,1.5fr) minmax(300px,1fr); gap:24px; align-items:start}
+@media (max-width:860px){ .escena{grid-template-columns:1fr} }
+.izquierda{display:flex; flex-direction:column; gap:14px; min-width:0}
+
+.marco{
+  padding:16px; background:linear-gradient(135deg,#c79a3e,#8a6420 45%,#d9b25a 100%);
+  box-shadow: inset 0 0 0 2px #5e4010, inset 0 0 0 7px #dcb764, inset 0 0 0 9px #6e4c14, 0 14px 34px rgba(0,0,0,.55);
+}
+.vista{background:#e6d5a6; min-height:300px; display:flex; align-items:center; justify-content:center; box-shadow:inset 0 0 0 1px rgba(0,0,0,.5), 0 0 0 2px #5e4010; overflow:hidden}
+.vista img, .vista svg{display:block; width:100%; height:auto}
+.vista .vacio{color:#5d4630; font-style:italic; padding:20px; text-align:center; margin:0}
+
+.cuaderno{
+  background:var(--pergamino); color:var(--umbra-2); padding:20px 22px 22px;
+  border:1px solid #b08a3a; box-shadow:0 10px 26px rgba(0,0,0,.4), inset 0 0 0 4px rgba(176,138,58,.18);
+}
+.cuaderno h2{font-family:'IM Fell English',Georgia,serif; font-weight:400; font-size:28px; line-height:1.15; margin:0 0 10px}
+.grupo{margin:0 0 12px}
+.grupo label{display:block; font-weight:600; margin-bottom:4px; font-size:16px}
+.grupo select, .grupo input[type=password], .grupo textarea{
+  width:100%; font:inherit; font-size:16px; padding:7px 9px; border:1px solid #b08a3a; border-radius:3px;
+  background:#fbf3d9; color:var(--umbra-2);
+}
+.grupo textarea{resize:vertical}
+.fila{display:flex; gap:8px}
+.fila input{flex:1}
+.ayuda{font-size:15px; color:#6a5238; margin:4px 0 0}
+.aviso{font-size:15px; color:var(--carmin); margin:4px 0 0}
+.oculto{display:none !important}
+.respuesta{margin-top:12px; padding:12px 14px; background:#fbf3d9; border-left:4px solid var(--oro); white-space:normal; font-size:17px; line-height:1.55}
+.respuesta.error{border-left-color:var(--carmin); background:rgba(163,43,58,.1)}
+.respuesta p{margin:0 0 8px}
+.cargando{font-style:italic; color:#6a5238}
+
+.barra{display:flex; align-items:center; gap:10px; flex-wrap:wrap}
+.accion{
+  font:inherit; font-size:16px; font-weight:600; background:var(--oro); color:var(--umbra-2);
+  border:0; border-radius:3px; padding:8px 16px; cursor:pointer;
+}
+.accion:disabled{opacity:.55; cursor:default}
+.accion.sec{background:transparent; color:var(--pergamino); border:1px solid var(--oro)}
+.cuaderno .accion.sec{color:var(--umbra-2); border-color:var(--umbra-2)}
+.pie{margin-top:14px; color:#cdb98a; font-size:16px}
+@media (prefers-reduced-motion:reduce){ *{transition:none!important; animation:none!important} }
+</style>
+</head>
+<body>
+<main class="obra">
+  <header>
+    <h1>Tutor IA de gráficos</h1>
+    <p class="sub">Sube una captura de un gráfico o usa el de ejemplo, describe lo que ves y pregunta. El tutor lo interpreta, explica sus límites y no da recomendaciones de compra o venta.</p>
+  </header>
+
+  <section class="escena">
+    <div class="izquierda">
+      <div class="marco">
+        <div class="vista" id="vista">
+          <p class="vacio">Sube una imagen de un gráfico o genera el gráfico de ejemplo.</p>
+        </div>
+      </div>
+      <div class="barra">
+        <button class="accion sec" id="subir">Subir imagen</button>
+        <input type="file" id="archivo" accept="image/*" class="oculto">
+        <button class="accion sec" id="ejemplo">Gráfico de ejemplo</button>
+        <button class="accion sec" id="quitar">Quitar</button>
+      </div>
+    </div>
+
+    <aside class="cuaderno">
+      <h2>Consulta al tutor</h2>
+      <div class="grupo">
+        <label for="prov">Proveedor de IA</label>
+        <select id="prov">
+          <option value="free">Red Descartes (sin clave, solo texto)</option>
+          <option value="pollinations">Pollinations</option>
+          <option value="openrouter">OpenRouter</option>
+        </select>
+      </div>
+      <div class="grupo" id="campoClave">
+        <label for="clave" id="etqClave">API key</label>
+        <div class="fila">
+          <input type="password" id="clave" autocomplete="off">
+          <button class="accion sec" id="guardar">Guardar</button>
+          <button class="accion sec" id="borrar">Borrar</button>
+        </div>
+        <p class="ayuda">Se guarda solo en este navegador.</p>
+      </div>
+      <div class="grupo">
+        <label for="modelo">Modelo</label>
+        <select id="modelo"></select>
+        <p class="aviso" id="avisoModelo"></p>
+      </div>
+      <div class="grupo">
+        <label for="desc">Descripción del gráfico (opcional)</label>
+        <textarea id="desc" rows="3" placeholder="Ej.: acción en diario, últimas 60 sesiones; sube de 92 a 118 y luego corrige…"></textarea>
+      </div>
+      <div class="grupo">
+        <label for="pregunta">Pregunta</label>
+        <textarea id="pregunta" rows="2">Interpreta este gráfico</textarea>
+      </div>
+      <button class="accion" id="interpretar">Interpretar</button>
+      <div id="respuesta" aria-live="polite"></div>
+    </aside>
+  </section>
+
+  <p class="pie">La IA puede equivocarse y esto es material educativo, no asesoramiento financiero. Con OpenRouter u otro proveedor de pago, la imagen se envía a su servidor.</p>
+</main>
+
+<script>
+(function(){
+  const PROV = {
+    free:{name:'Red Descartes', placeholder:'', clave:false, imagen:false},
+    pollinations:{name:'Pollinations', placeholder:'plln_sk_...', clave:true, imagen:true},
+    openrouter:{name:'OpenRouter', placeholder:'sk-or-...', clave:true, imagen:true}
+  };
+  const MODELOS = {
+    free:{def:'openai/gpt-5.4-nano', vision:[], lista:[
+      {v:'openai/gpt-5.4-nano', t:'GPT-5.4 Nano'}, {v:'anthropic/claude-haiku-5.5', t:'Claude Haiku 5.5'},
+      {v:'google/gemini-3.8-flash', t:'Gemini-3.8 Flash'}, {v:'qwen/qwen3.8-flash', t:'Qwen-3.8 Flash'},
+      {v:'llama', t:'Llama-3.3 70B'}, {v:'xiaomi/mimo-v2.6-flash', t:'MiMo-2.6 Flash'}, {v:'gpt-5.4-mini', t:'GPT-5.4 Mini'}, {v:'nova-fast', t:'Nova Fast'}
+    ]},
+    pollinations:{def:'openai', vision:[], lista:[
+      {v:'openai', t:'GPT-5.4 Nano (Recomendado)'}, {v:'openai/gpt-5.6-luna', t:'GPT-5.6-luna'},
+      {v:'moonshotai/kimi-k2.6', t:'Kimi K2.6'}, {v:'x-ai/grok-4.3', t:'Grok 4.3'},
+      {v:'mistral-small-3.2', t:'Mistral Small 3.2'}, {v:'gemini-fast', t:'Gemini Flash'}
+    ]},
+    openrouter:{def:'google/gemini-2.5-flash', vision:['google/gemini-2.5-flash','openai/gpt-5-mini'], lista:[
+      {v:'google/gemini-2.5-flash', t:'Gemini 2.5 Flash'}, {v:'openai/gpt-5-mini', t:'GPT 5 Mini'},
+      {v:'deepseek/deepseek-v4-flash', t:'DeepSeek V4 Flash'}, {v:'moonshotai/kimi-k2.6', t:'Kimi k2.6'},
+      {v:'qwen/qwen3.5-flash-02-23', t:'Qwen 3.5 Flash'}, {v:'openrouter/free', t:'Enrutador libre'}
+    ]}
+  };
+  const SISTEMA = 'Eres un tutor de análisis técnico de trading, en español. Explicas gráficos de precios con fines educativos: tendencia, soportes y resistencias, patrones, volumen e indicadores. Indicas tu nivel de incertidumbre, señalas lo que no se puede ver en el gráfico y no das recomendaciones de compra o venta. Responde con estos apartados: 1) Qué se ve, 2) Lectura técnica, 3) Qué vigilar, 4) Límites de esta lectura.';
+
+  /* ---------- Elementos ---------- */
+  const vista = document.getElementById('vista');
+  const archivo = document.getElementById('archivo');
+  const selProv = document.getElementById('prov'), inClave = document.getElementById('clave');
+  const etqClave = document.getElementById('etqClave'), campoClave = document.getElementById('campoClave');
+  const selModelo = document.getElementById('modelo'), avisoModelo = document.getElementById('avisoModelo');
+  const desc = document.getElementById('desc'), pregunta = document.getElementById('pregunta');
+  const respuesta = document.getElementById('respuesta'), btnInterpretar = document.getElementById('interpretar');
+
+  let prov = 'free';
+  let ESTADO = {tipo:null, dataUrl:null, svg:null, descripcion:null};
+
+  /* ---------- Gráfico de ejemplo ---------- */
+  function rng(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+  function generarEjemplo(){
+    const r = rng(314), N = 60, D = [], V = [];
+    let p = 100;
+    for(let i=0;i<N;i++){
+      const tendencia = i < 45 ? 0.28 : -0.45;
+      const o = p, c = p + tendencia + (r()-0.5)*1.4;
+      D.push({o, c, h: Math.max(o,c) + r()*0.8, l: Math.min(o,c) - r()*0.8});
+      V.push((i<45 ? 900 : 560) + r()*300 + Math.abs(c-o)*120);
+      p = c;
+    }
+    return {D, V};
+  }
+  function svgEjemplo(D, V){
+    const W = 760, H = 470, L = 58, PT = 30, PB = 340, VT = 360, VB = 420;
+    const lo = Math.min(...D.map(d=>d.l)), hi = Math.max(...D.map(d=>d.h));
+    const Y = v => PT + (hi - v)/(hi-lo)*(PB-PT);
+    const vMax = Math.max(...V), slot = (W-L-30)/D.length, BW = slot*0.6;
+    const X = i => L + slot*(i+0.5);
+    let s = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">`;
+    s += `<rect width="${W}" height="${H}" fill="#e6d5a6"/>`;
+    s += `<text x="${L}" y="20" font-family="Georgia, serif" font-size="14" fill="#3b2a1a">Gráfico de ejemplo · diario · 60 sesiones</text>`;
+    for(let k=0;k<=4;k++){
+      const v = lo + (hi-lo)*k/4, y = Y(v);
+      s += `<line x1="${L}" x2="${W-30}" y1="${y}" y2="${y}" stroke="rgba(80,55,25,.25)"/>`;
+      s += `<text x="${L-6}" y="${y+4}" text-anchor="end" font-family="Georgia, serif" font-size="12" fill="#4a3520">${v.toFixed(0)}</text>`;
+    }
+    D.forEach((d,i)=>{
+      const up = d.c>=d.o, col = up ? '#2f7a63' : '#a32b3a', x = X(i);
+      s += `<line x1="${x}" x2="${x}" y1="${Y(d.h)}" y2="${Y(d.l)}" stroke="${col}" stroke-width="1.5"/>`;
+      const yo = Y(d.o), yc = Y(d.c);
+      s += `<rect x="${x-BW/2}" y="${Math.min(yo,yc)}" width="${BW}" height="${Math.max(Math.abs(yo-yc),1.5)}" fill="${col}"/>`;
+      const h = V[i]/vMax*(VB-VT);
+      s += `<rect x="${x-BW/2}" y="${VB-h}" width="${BW}" height="${h}" fill="${col}" opacity=".55"/>`;
+    });
+    s += `<text x="${L-6}" y="${VT+12}" text-anchor="end" font-family="Georgia, serif" font-size="12" fill="#4a3520">Vol.</text>`;
+    s += `</svg>`;
+    return s;
+  }
+  function descripcionEjemplo(D, V){
+    const n = D.length;
+    const ini = D[0].c, fin = D[n-1].c, cambio = (fin/ini-1)*100;
+    const maximo = Math.max(...D.map(d=>d.h)), minimo = Math.min(...D.map(d=>d.l));
+    const volMedio1 = V.slice(0,45).reduce((a,b)=>a+b,0)/45, volMedio2 = V.slice(45).reduce((a,b)=>a+b,0)/15;
+    const pct = v => (v>=0?'+':'−') + Math.abs(v).toFixed(1).replace('.',',') + ' %';
+    return `Gráfico diario de ${n} velas. El precio pasa de ${ini.toFixed(1).replace('.',',')} a ${fin.toFixed(1).replace('.',',')} (${pct(cambio)}). El máximo es ${maximo.toFixed(1).replace('.',',')} y el mínimo ${minimo.toFixed(1).replace('.',',')}. Las primeras 45 velas suben; las últimas 15 corrigen. El volumen medio de la corrección es el ${(volMedio2/volMedio1*100).toFixed(0)} % del volumen medio de la subida.`;
+  }
+  function mostrarEjemplo(){
+    const {D, V} = generarEjemplo();
+    const svg = svgEjemplo(D, V);
+    ESTADO = {tipo:'ejemplo', dataUrl:null, svg, descripcion:descripcionEjemplo(D, V)};
+    vista.innerHTML = svg;
+  }
+
+  function svgAPng(svgText){
+    return new Promise((resolver, rechazar)=>{
+      const img = new Image();
+      const url = URL.createObjectURL(new Blob([svgText], {type:'image/svg+xml;charset=utf-8'}));
+      img.onload = ()=>{
+        const c = document.createElement('canvas');
+        c.width = 1520; c.height = 940;
+        const ctx = c.getContext('2d');
+        ctx.fillStyle = '#e6d5a6'; ctx.fillRect(0,0,c.width,c.height);
+        ctx.drawImage(img, 0, 0, c.width, c.height);
+        URL.revokeObjectURL(url);
+        resolver(c.toDataURL('image/png'));
+      };
+      img.onerror = rechazar;
+      img.src = url;
+    });
+  }
+
+  /* ---------- Proveedor, clave y modelo ---------- */
+  function llenarModelos(){
+    const m = MODELOS[prov];
+    selModelo.innerHTML = m.lista.map(x=>`<option value="${x.v}">${x.t}</option>`).join('');
+    selModelo.value = m.def;
+    actualizarAviso();
+  }
+  function actualizarAviso(){
+    const m = MODELOS[prov];
+    if(ESTADO.tipo==='imagen' || ESTADO.tipo==='ejemplo'){
+      if(prov==='free') avisoModelo.textContent = 'Red Descartes no recibe imágenes: se enviará solo la descripción.';
+      else if(!m.vision.includes(selModelo.value)) avisoModelo.textContent = 'Este modelo puede no admitir imágenes; si falla, prueba Gemini 2.5 Flash o GPT 5 Mini.';
+      else avisoModelo.textContent = '';
+    } else avisoModelo.textContent = '';
+  }
+  function actualizarClave(){
+    const cfg = PROV[prov];
+    campoClave.classList.toggle('oculto', !cfg.clave);
+    etqClave.textContent = `API key de ${cfg.name}`;
+    inClave.placeholder = cfg.placeholder;
+    inClave.value = cfg.clave ? (localStorage.getItem(`${prov}_api_key`) || '') : '';
+  }
+  selProv.addEventListener('change', ()=>{
+    prov = selProv.value;
+    actualizarClave(); llenarModelos();
+  });
+  selModelo.addEventListener('change', actualizarAviso);
+  document.getElementById('guardar').addEventListener('click', ()=>{
+    const k = inClave.value.trim();
+    if(!k){ alert('Escribe la API key antes de guardar.'); return; }
+    localStorage.setItem(`${prov}_api_key`, k);
+    alert('API key guardada en este navegador.');
+  });
+  document.getElementById('borrar').addEventListener('click', ()=>{
+    localStorage.removeItem(`${prov}_api_key`); inClave.value = '';
+  });
+
+  /* ---------- Imagen subida ---------- */
+  document.getElementById('subir').addEventListener('click', ()=> archivo.click());
+  archivo.addEventListener('change', ()=>{
+    const f = archivo.files[0];
+    if(!f) return;
+    const lector = new FileReader();
+    lector.onload = ()=>{
+      ESTADO = {tipo:'imagen', dataUrl:lector.result, svg:null, descripcion:null};
+      vista.innerHTML = `<img src="${lector.result}" alt="Gráfico subido por el usuario">`;
+      actualizarAviso();
+    };
+    lector.readAsDataURL(f);
+  });
+  document.getElementById('ejemplo').addEventListener('click', ()=>{ mostrarEjemplo(); actualizarAviso(); });
+  document.getElementById('quitar').addEventListener('click', ()=>{
+    ESTADO = {tipo:null, dataUrl:null, svg:null, descripcion:null};
+    vista.innerHTML = '<p class="vacio">Sube una imagen de un gráfico o genera el gráfico de ejemplo.</p>';
+    archivo.value = ''; actualizarAviso();
+  });
+
+  /* ---------- Llamada al modelo ---------- */
+  async function consultar(usuario, imagen){
+    const clave = PROV[prov].clave ? (localStorage.getItem(`${prov}_api_key`) || '') : '';
+    const modelo = selModelo.value;
+    let url, headers, body;
+    if(prov==='free'){
+      url = 'https://node.proyectodescartes.org/api/ia/text';
+      headers = {'Content-Type':'application/json'};
+      body = JSON.stringify({prompt:usuario, system:SISTEMA, model:modelo, json:false});
+    } else {
+      if(!clave) throw new Error(`Falta la API key de ${PROV[prov].name}.`);
+      url = prov==='openrouter' ? 'https://openrouter.ai/api/v1/chat/completions' : 'https://gen.pollinations.ai/v1/chat/completions';
+      headers = {'Content-Type':'application/json', 'Authorization':`Bearer ${clave}`};
+      if(prov==='openrouter'){ headers['HTTP-Referer'] = location.origin; headers['X-Title'] = 'Tutor IA de gráficos'; }
+      const contenido = imagen
+        ? [{type:'text', text:usuario}, {type:'image_url', image_url:{url:imagen}}]
+        : usuario;
+      body = JSON.stringify({model:modelo, messages:[{role:'system', content:SISTEMA}, {role:'user', content:contenido}], temperature:0.3});
+    }
+    const res = await fetch(url, {method:'POST', headers, body});
+    if(!res.ok) throw new Error(`El proveedor respondió con error ${res.status}.`);
+    const data = await res.json();
+    if(typeof data === 'string') return data;
+    if(data.choices && data.choices[0] && data.choices[0].message) return data.choices[0].message.content;
+    if(Array.isArray(data)) return data.join('\n');
+    return data.text || JSON.stringify(data);
+  }
+
+  const escapar = t => t.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  const aParrafos = t => escapar(t).split(/\n{2,}/).map(p=>`<p>${p.replace(/\n/g,'<br>')}</p>`).join('');
+
+  btnInterpretar.addEventListener('click', async ()=>{
+    const preguntaTxt = pregunta.value.trim() || 'Interpreta este gráfico';
+    const descTxt = desc.value.trim();
+    if(!ESTADO.tipo && !descTxt){
+      respuesta.innerHTML = '<div class="respuesta error"><p>Sube una imagen, usa el gráfico de ejemplo o describe el gráfico.</p></div>';
+      return;
+    }
+    let texto = preguntaTxt;
+    if(ESTADO.tipo==='ejemplo') texto += `\n\nDescripción del gráfico de ejemplo: ${ESTADO.descripcion}`;
+    if(descTxt) texto += `\n\nDescripción aportada por el usuario: ${descTxt}`;
+
+    let imagen = null;
+    let nota = '';
+    try{
+      if(ESTADO.tipo==='imagen' && PROV[prov].imagen) imagen = ESTADO.dataUrl;
+      if(ESTADO.tipo==='imagen' && !PROV[prov].imagen) nota = 'Red Descartes no recibe imágenes: la respuesta se basa solo en tu descripción.';
+      if(ESTADO.tipo==='ejemplo' && PROV[prov].imagen) imagen = await svgAPng(ESTADO.svg);
+
+      btnInterpretar.disabled = true;
+      respuesta.innerHTML = '<p class="cargando">El tutor está mirando el gráfico…</p>';
+      const out = await consultar(texto, imagen);
+      respuesta.innerHTML = `<div class="respuesta">${nota?`<p class="ayuda">${nota}</p>`:''}${aParrafos(out)}</div>`;
+    } catch(err){
+      respuesta.innerHTML = `<div class="respuesta error"><p>No se pudo obtener la interpretación: ${escapar(err.message)}</p><p class="ayuda">Revisa la API key, el modelo elegido o tu conexión.</p></div>`;
+    } finally {
+      btnInterpretar.disabled = false;
+    }
+  });
+
+  llenarModelos();
+  actualizarClave();
+})();
+</script>
+</body>
+</html>

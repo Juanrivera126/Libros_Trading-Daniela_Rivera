@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cuestionario · Volumen y dinámica del mercado</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;700&family=Patrick+Hand&display=swap" rel="stylesheet">
+<style>
+:root{--papel:#fdfcf6;--linea:#a9cdea;--margen:#e0475b;--tinta:#1d2a4a;--azul:#1f5fbf;--rojo:#d62b2b;--cinta:rgba(240,226,150,.75)}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;padding:24px 12px;background:#d9d4c4;color:var(--tinta);font:20px/28px 'Patrick Hand',"Comic Sans MS",cursive}
+.hoja{position:relative;max-width:760px;margin:0 auto;padding:0 22px 26px 84px;min-height:560px;background-color:var(--papel);background-image:linear-gradient(to right,transparent 66px,var(--margen) 66px,var(--margen) 68px,transparent 68px),repeating-linear-gradient(to bottom,transparent 0,transparent 27px,var(--linea) 27px,var(--linea) 28px);background-position:0 0,0 56px;box-shadow:0 8px 22px rgba(60,50,20,.25);border-radius:3px}
+.cinta{position:absolute;width:92px;height:26px;background:var(--cinta);border-left:1px dashed rgba(160,140,60,.35);border-right:1px dashed rgba(160,140,60,.35);box-shadow:0 1px 2px rgba(0,0,0,.12);z-index:2;pointer-events:none}
+.c1{top:-10px;left:-22px;transform:rotate(-38deg)}
+.c2{top:-10px;right:-22px;transform:rotate(38deg)}
+.c3{bottom:-10px;left:-22px;transform:rotate(38deg)}
+.c4{bottom:-10px;right:-22px;transform:rotate(-38deg)}
+header{padding-top:14px}
+.tag{font-family:Caveat,cursive;font-weight:700;font-size:1.35rem;color:var(--azul);line-height:28px}
+h1{font-family:Caveat,cursive;font-size:2.6rem;line-height:56px;margin:0;color:var(--tinta);font-weight:700}
+.marcador{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-family:Caveat,cursive;font-size:1.5rem;color:var(--azul);font-weight:700;margin:4px 0 0}
+.bar{height:14px;margin:10px 0 0;border:2px solid var(--azul);border-radius:3px;overflow:hidden;background:transparent}
+.bar i{display:block;height:100%;width:0;background:repeating-linear-gradient(45deg,var(--azul) 0 6px,#4d82d8 6px 12px);transition:width .5s}
+.card{padding-top:14px;animation:in .45s}
+@keyframes in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+h2{font-family:Caveat,cursive;font-size:1.9rem;line-height:28px;margin:0 0 28px;font-weight:700;color:var(--tinta)}
+.opt{position:relative;display:flex;gap:12px;align-items:baseline;width:100%;text-align:left;font:20px/28px 'Patrick Hand',cursive;color:var(--tinta);background:transparent;border:0;padding:0 10px;margin:0;cursor:pointer;border-radius:4px}
+.opt:hover:not(:disabled){background:rgba(31,95,191,.07)}
+.opt b{flex:none;font-family:Caveat,cursive;font-size:1.4rem;color:var(--azul);font-weight:700;min-width:22px}
+.opt span{position:relative;flex:1}
+.opt.sel{background:rgba(31,95,191,.12)}
+.opt:disabled{cursor:default}
+.opt.ok{color:var(--azul)}
+.opt.ok::after{content:"";position:absolute;left:-10px;right:-14px;top:-6px;bottom:-4px;border:3px solid var(--azul);border-radius:48% 52% 46% 54%/55% 45% 55% 45%;transform:rotate(-2deg);pointer-events:none;animation:trazo .5s ease-out}
+.opt.no{color:var(--rojo)}
+.opt.no::after{content:"";position:absolute;left:4px;right:-6px;top:14px;height:3px;background:var(--rojo);border-radius:3px;transform:rotate(-3deg);pointer-events:none;animation:trazo .4s ease-out}
+.opt.no span{text-decoration:none}
+@keyframes trazo{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
+.fb{font-family:Caveat,cursive;font-size:1.55rem;line-height:28px;font-weight:700;margin:14px 0 0;padding:0 10px}
+.fb.ok{color:var(--azul)}
+.fb.no{color:var(--rojo)}
+.fb span{display:block;font-family:'Patrick Hand',cursive;font-size:20px;font-weight:400;color:var(--tinta)}
+.btn{font:700 1.45rem/28px Caveat,cursive;color:var(--azul);background:transparent;border:0;border-bottom:2px solid var(--azul);padding:0 4px;cursor:pointer}
+.btn:disabled{opacity:.35;cursor:default}
+.btn:hover:not(:disabled){background:rgba(31,95,191,.08)}
+.act{display:flex;justify-content:flex-end;gap:18px;margin-top:20px}
+.ring{--p:0;width:160px;height:160px;border-radius:50%;margin:14px auto;display:grid;place-content:center;font-family:Caveat,cursive;font-size:2.6rem;font-weight:700;color:var(--azul);background:conic-gradient(var(--azul) calc(var(--p)*1%),rgba(31,95,191,.15) 0)}
+.ring span{width:128px;height:128px;border-radius:50%;background:var(--papel);display:grid;place-content:center}
+.c{text-align:center}
+.rev{display:flex;gap:10px;padding:0 0 0 0;border-top:1px dashed rgba(31,95,191,.35);font-size:19px;line-height:28px}
+.rev em{font-style:normal;font-family:Caveat,cursive;font-weight:700;font-size:1.5rem;line-height:28px}
+.rev small{color:var(--rojo);font-size:18px}
+.res-msg{font-family:Caveat,cursive;font-size:1.8rem;line-height:28px;margin:0 0 4px;font-weight:700}
+canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+@media(max-width:560px){.hoja{padding-left:44px}.hoja{background-image:linear-gradient(to right,transparent 30px,var(--margen) 30px,var(--margen) 32px,transparent 32px),repeating-linear-gradient(to bottom,transparent 0,transparent 27px,var(--linea) 27px,var(--linea) 28px)}h1{font-size:2rem}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main class="hoja">
+<span class="cinta c1" aria-hidden="true"></span>
+<span class="cinta c2" aria-hidden="true"></span>
+<span class="cinta c3" aria-hidden="true"></span>
+<span class="cinta c4" aria-hidden="true"></span>
+<header>
+<div class="tag">Capítulo 6 de 12</div>
+<h1>Volumen y dinámica del mercado</h1>
+<div class="marcador"><span>Cuestionario</span><span id="pts" aria-live="polite">0 pts</span></div>
+</header>
+<div class="bar" role="progressbar" aria-label="Progreso"><i id="bar"></i></div>
+<div class="card" id="card"></div>
+</main>
+<canvas id="fx" aria-hidden="true"></canvas>
+<script>
+const Q=[["¿Qué mide el volumen en el mercado?", ["La actividad de negociación y la participación detrás de un movimiento", "La dirección futura exacta del precio", "El valor al que se cerró cada operación", "La ganancia media de los traders"], "El precio indica el valor de cierre; el volumen cuantifica la actividad durante un período."], ["¿Qué papel tiene el volumen frente a la predicción del precio?", ["Es un indicador de confirmación, no de predicción", "Predice con certeza la dirección del precio", "Anticipa siempre los giros de tendencia", "Sustituye al análisis de patrones gráficos"], "Por sí solo no indica el sentido del movimiento; ayuda a evaluar su solidez."], ["En una tendencia alcista sana, ¿cómo se comporta el volumen?", ["Aumenta en las subidas y disminuye en las correcciones", "Aumenta en las correcciones y disminuye en las subidas", "Permanece siempre constante", "Solo importa cuando el precio cae"], "Ese patrón muestra una fuerte participación compradora en la dirección de la tendencia."], ["¿Qué es una divergencia entre precio y volumen?", ["Que el precio marque nuevos máximos con volumen decreciente en cada empuje", "Que precio y volumen suban juntos con fuerza", "Que el volumen sea cero durante toda la sesión", "Que la plataforma muestre las barras de dos colores"], "Advierte de un posible agotamiento, pero no es un disparador automático de operaciones."], ["¿Qué sugiere una ruptura de resistencia realizada con volumen bajo?", ["Que es sospechosa y puede ser una ruptura falsa (fakeout)", "Que es una confirmación sólida de la nueva tendencia", "Que es una señal de compra garantizada", "Que el volumen no influye en las rupturas"], "Sin volumen que la respalde, la ruptura es una afirmación sin fundamento suficiente."], ["¿Por qué el volumen es menos fiable en criptomonedas que en acciones o futuros?", ["Puede estar inflado por prácticas como el wash trading", "Porque no se puede medir de ninguna forma", "Porque reemplaza la gestión del riesgo", "Porque siempre coincide con el volumen del Forex"], "El volumen es más fiable en mercados centralizados como las acciones y los futuros."]], $=id=>document.getElementById(id), L='ABCD';
+let i,score,sel,done,order,hist,streak;
+const shuffle=a=>{a=a.map((t,k)=>({t,ok:!k}));for(let j=a.length-1;j>0;j--){const r=Math.random()*(j+1)|0;[a[j],a[r]]=[a[r],a[j]]}return a};
+function start(){i=0;score=0;hist=[];streak=0;$('pts').textContent='0 pts';ask()}
+function ask(){
+  sel=-1;done=false;const [q]=Q[i];order=shuffle(Q[i][1]);
+  $('bar').style.width=(i/Q.length*100)+'%';
+  $('card').style.animation='none';$('card').offsetWidth;$('card').style.animation='';
+  $('card').innerHTML=`<div class="tag">Pregunta ${i+1} de ${Q.length}</div><h2>${q}</h2>`
+   +order.map((o,k)=>`<button class="opt" data-k="${k}"><b>${L[k]})</b><span>${o.t}</span></button>`).join('')
+   +`<div id="fb" aria-live="polite"></div><div class="act"><button class="btn" id="chk" disabled>Verificar</button><button class="btn" id="nx" hidden>${i==Q.length-1?'Ver resultados':'Siguiente'}</button></div>`;
+  document.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{if(done)return;sel=+b.dataset.k;document.querySelectorAll('.opt').forEach(x=>x.classList.toggle('sel',x==b));$('chk').disabled=false});
+  $('chk').onclick=check;$('nx').onclick=()=>{i++;i<Q.length?ask():end()};
+}
+function check(){
+  done=true;const ok=order[sel].ok;
+  document.querySelectorAll('.opt').forEach((b,k)=>{b.disabled=true;b.classList.remove('sel');if(order[k].ok)b.classList.add('ok');else if(k==sel)b.classList.add('no')});
+  let gain=0;if(ok){streak++;gain=10+Math.min(streak-1,3)*2;score+=gain}else streak=0;
+  hist.push({q:Q[i][0],ok,right:Q[i][1][0]});
+  $('pts').textContent=score+' pts';
+  $('fb').innerHTML=`<div class="fb ${ok?'ok':'no'}">${ok?`¡Correcto! +${gain} pts${streak>1?` · racha de ${streak}`:''}`:'No es esa.'}<span>${Q[i][2]}</span></div>`;
+  $('chk').hidden=true;$('nx').hidden=false;$('nx').focus();
+}
+function end(){
+  $('bar').style.width='100%';const n=hist.filter(h=>h.ok).length,pct=Math.round(n/Q.length*100);
+  const msg=n==6?'¡Dominas el capítulo!':n>=4?'Muy bien. Repasa lo que fallaste.':'Vale la pena releer el capítulo y volver a intentarlo.';
+  $('card').innerHTML=`<div class="c"><div class="tag">Resultados</div><div class="ring" id="ring"><span>${n}/${Q.length}</span></div><p class="res-msg">${msg}</p><p>${pct} % de aciertos · ${score} puntos</p></div>`
+   +hist.map((h,k)=>`<div class="rev"><em style="color:var(--${h.ok?'azul':'rojo'})">${h.ok?'✓':'✗'}</em><div>${k+1}. ${h.q}${h.ok?'':`<br><small>Respuesta correcta: ${h.right}</small>`}</div></div>`).join('')
+   +`<div class="act"><button class="btn" id="again">Intentar de nuevo</button></div>`;
+  $('again').onclick=start;
+  let p=0;const t=setInterval(()=>{p=Math.min(pct,p+3);$('ring').style.setProperty('--p',p);if(p>=pct)clearInterval(t)},20);
+  if(n>=5)confetti();
+}
+function confetti(){
+  if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+  const c=$('fx'),g=c.getContext('2d');c.width=innerWidth;c.height=innerHeight;
+  const ps=Array.from({length:90},()=>({x:Math.random()*c.width,y:-20-Math.random()*c.height/2,v:2+Math.random()*3,s:5+Math.random()*6,h:Math.random()*360,r:Math.random()*6}));
+  let f=0;(function a(){g.clearRect(0,0,c.width,c.height);ps.forEach(p=>{p.y+=p.v;p.x+=Math.sin(p.y/30);p.r+=.1;g.save();g.translate(p.x,p.y);g.rotate(p.r);g.fillStyle=`hsl(${p.h} 80% 55%)`;g.fillRect(-p.s/2,-p.s/2,p.s,p.s*.6);g.restore()});if(++f<260)requestAnimationFrame(a);else g.clearRect(0,0,c.width,c.height)})();
+}
+start();
+</script>
+</body>
+</html>

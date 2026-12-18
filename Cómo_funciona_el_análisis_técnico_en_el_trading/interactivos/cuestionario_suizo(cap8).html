@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cuestionario · Osciladores e indicadores de momentum</title>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f5f5f3;--paper:#ffffff;--ink:#0a0a0a;--mut:#5c5c5c;--acc:#e30613;--line:#0a0a0a}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:var(--bg);color:var(--ink);font:400 18px/1.5 Archivo,"Helvetica Neue",Arial,sans-serif}
+.wrap{max-width:1160px;margin:0 auto;padding:72px 56px 96px}
+.grid{display:grid;grid-template-columns:repeat(12,1fr);column-gap:24px}
+header{align-items:end;margin-bottom:56px}
+.tag{grid-column:1/-1;font-weight:700;font-size:14px;letter-spacing:.12em;text-transform:uppercase;margin-bottom:20px}
+h1{grid-column:1/10;font-weight:900;font-size:clamp(40px,6vw,72px);line-height:.98;letter-spacing:-.03em;margin:0}
+.pts{grid-column:10/13;justify-self:end;text-align:right;font-weight:900;font-size:clamp(28px,3vw,40px);letter-spacing:-.02em}
+.bar{height:6px;background:var(--line);margin:0 0 56px;position:relative}
+.bar i{position:absolute;left:0;top:0;height:100%;width:0;background:var(--acc);transition:width .5s}
+.card{background:var(--paper);border-top:2px solid var(--line);padding:40px 0 0}
+.num{grid-column:1/4;font-weight:900;font-size:clamp(96px,14vw,184px);line-height:.85;letter-spacing:-.05em;color:var(--acc)}
+.body{grid-column:4/13}
+.label{font-weight:700;font-size:14px;letter-spacing:.12em;text-transform:uppercase;color:var(--mut);margin-bottom:16px}
+h2{font-weight:900;font-size:clamp(26px,3.2vw,40px);line-height:1.12;letter-spacing:-.02em;margin:0 0 36px}
+.opt{display:grid;grid-template-columns:56px 1fr;align-items:center;width:100%;text-align:left;font:700 18px/1.35 Archivo,sans-serif;color:var(--ink);background:var(--paper);border:2px solid var(--line);border-radius:0;padding:16px 20px 16px 0;margin:0 0 -2px;cursor:pointer}
+.opt b{font-weight:900;font-size:22px;padding-left:20px}
+.opt:hover:not(:disabled){background:var(--bg)}
+.opt.sel{background:var(--ink);color:var(--paper)}
+.opt.sel b{color:var(--paper)}
+.opt.ok{background:var(--ink);color:var(--paper);border-color:var(--ink);position:relative;z-index:1}
+.opt.no{border-color:var(--acc);color:var(--acc);position:relative;z-index:1}
+.opt.no b{color:var(--acc)}
+.opt:disabled{cursor:default}
+.opt:focus-visible,.btn:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+.fb{border-top:4px solid var(--acc);margin:32px 0 0;padding:20px 0 0;font-weight:700;font-size:22px;letter-spacing:-.01em}
+.fb span{display:block;margin-top:10px;font-weight:400;font-size:17px;color:var(--mut);max-width:62ch}
+.act{display:flex;justify-content:flex-end;gap:16px;margin-top:40px}
+.btn{font:900 15px Archivo,sans-serif;text-transform:uppercase;letter-spacing:.1em;border:2px solid var(--ink);border-radius:0;padding:16px 30px;background:var(--ink);color:var(--paper);cursor:pointer}
+.btn:disabled{opacity:.25;cursor:default}
+.res{font-weight:900;font-size:clamp(120px,22vw,260px);line-height:.85;letter-spacing:-.06em;color:var(--acc)}
+.res small{font-size:.3em;letter-spacing:-.01em;color:var(--ink);margin-left:12px}
+.rev{display:grid;grid-template-columns:56px 1fr;gap:0;padding:18px 0;border-top:2px solid var(--line);font-size:17px}
+.rev em{font-style:normal;font-weight:900;font-size:20px;color:var(--ink)}
+.rev em.no{color:var(--acc)}
+.rev small{display:block;color:var(--mut);margin-top:4px}
+canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+@media(max-width:860px){
+  .wrap{padding:48px 24px 72px}
+  h1,.pts{grid-column:1/-1;justify-self:start;text-align:left;margin-bottom:24px}
+  .num,.body{grid-column:1/-1}
+  .num{margin-bottom:24px}
+  .body{padding-bottom:8px}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="grid">
+  <div class="tag">Capítulo 8 de 12</div>
+  <h1>Osciladores e indicadores de momentum</h1>
+  <div class="pts" id="pts" aria-live="polite">0 pts</div>
+</header>
+<div class="bar" role="progressbar" aria-label="Progreso"><i id="bar"></i></div>
+<section class="card grid" id="card"></section>
+</div>
+<canvas id="fx" aria-hidden="true"></canvas>
+<script>
+const Q=[["¿Qué miden los osciladores que los diferencia de los indicadores de tendencia?", ["La velocidad y la fuerza del cambio de precio, es decir, si el movimiento se acelera o se desacelera", "La dirección general del mercado a largo plazo", "El volumen exacto negociado en cada sesión", "El precio de apertura de cada día"], "Los osciladores evalúan qué tan rápido cambia el precio; los indicadores de tendencia, hacia dónde se dirige el mercado."], ["¿Quién desarrolló el Índice de Fuerza Relativa (RSI)?", ["J. Welles Wilder", "Gerald Appel", "George Lane", "Richard Donchian"], "El RSI mide la magnitud de los cambios recientes del precio comparando las ganancias y las pérdidas medias."], ["¿Qué período se utiliza habitualmente para calcular el RSI?", ["14 días", "3 días", "50 días", "200 días"], "El período comúnmente empleado es de 14 días, aunque puede ajustarse según el estilo de trading."], ["¿En qué niveles se sitúan habitualmente la sobrecompra y la sobreventa del RSI?", ["Por encima de 70 (sobrecompra) y por debajo de 30 (sobreventa)", "Por encima de 80 (sobrecompra) y por debajo de 20 (sobreventa)", "Por encima de 50 y por debajo de 50", "Por encima de 90 y por debajo de 10"], "Son referencias de posibles puntos de reversión o consolidación, no órdenes automáticas de compra o venta."], ["El precio marca máximos más altos, pero el RSI forma máximos más bajos. ¿Cómo se llama esta situación?", ["Divergencia bajista: la tendencia alcista podría estar perdiendo impulso", "Divergencia alcista: el precio subirá con más fuerza", "Confirmación alcista: ambos indicadores suben juntos", "Cruce de compra: señal de entrada inmediata"], "Las divergencias son señales de advertencia que a menudo preceden a reversiones de tendencia."], ["¿Cuál es una limitación importante de los osciladores?", ["Generan señales falsas en mercados laterales y pueden llegar con retraso", "Garantizan la dirección futura del precio", "Solo funcionan con datos de volumen", "Eliminan la necesidad de gestionar el riesgo"], "Por eso conviene combinarlos con otras herramientas, como la acción del precio o los niveles de soporte y resistencia."]],
+$=id=>document.getElementById(id), L='ABCD';
+let i,score,sel,done,order,hist,streak;
+const shuffle=a=>{a=a.map((t,k)=>({t,ok:!k}));for(let j=a.length-1;j>0;j--){const r=Math.random()*(j+1)|0;[a[j],a[r]]=[a[r],a[j]]}return a};
+function start(){i=0;score=0;hist=[];streak=0;$('pts').textContent='0 pts';ask()}
+function ask(){
+  sel=-1;done=false;const [q]=Q[i];order=shuffle(Q[i][1]);
+  $('bar').style.width=(i/Q.length*100)+'%';
+  $('card').style.animation='none';$('card').offsetWidth;$('card').style.animation='';
+  $('card').innerHTML=`<div class="num" aria-hidden="true">${String(i+1).padStart(2,'0')}</div><div class="body"><div class="label">Pregunta ${i+1} de ${Q.length}</div><h2>${q}</h2>`
+   +order.map((o,k)=>`<button class="opt" data-k="${k}"><b>${L[k]}</b><span>${o.t}</span></button>`).join('')
+   +`<div id="fb" aria-live="polite"></div><div class="act"><button class="btn" id="chk" disabled>Verificar</button><button class="btn" id="nx" hidden>${i==Q.length-1?'Ver resultados':'Siguiente'}</button></div></div>`;
+  document.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{if(done)return;sel=+b.dataset.k;document.querySelectorAll('.opt').forEach(x=>x.classList.toggle('sel',x==b));$('chk').disabled=false});
+  $('chk').onclick=check;$('nx').onclick=()=>{i++;i<Q.length?ask():end()};
+}
+function check(){
+  done=true;const ok=order[sel].ok;
+  document.querySelectorAll('.opt').forEach((b,k)=>{b.disabled=true;b.classList.remove('sel');if(order[k].ok)b.classList.add('ok');else if(k==sel)b.classList.add('no')});
+  let gain=0;if(ok){streak++;gain=10+Math.min(streak-1,3)*2;score+=gain}else streak=0;
+  hist.push({q:Q[i][0],ok,right:Q[i][1][0]});
+  $('pts').textContent=score+' pts';
+  $('fb').innerHTML=`<div class="fb">${ok?`¡Correcto! +${gain} pts${streak>1?` · racha de ${streak}`:''}`:'No es esa.'}<span>${Q[i][2]}</span></div>`;
+  $('chk').hidden=true;$('nx').hidden=false;$('nx').focus();
+}
+function end(){
+  $('bar').style.width='100%';const n=hist.filter(h=>h.ok).length,pct=Math.round(n/Q.length*100);
+  const msg=n==6?'¡Dominas el capítulo!':n>=4?'Muy bien. Repasa los detalles que fallaste.':'Vale la pena releer el capítulo y volver a intentarlo.';
+  $('card').innerHTML=`<div class="num res" style="grid-column:1/-1" aria-hidden="true">${n}<small>/ ${Q.length}</small></div><div class="body"><div class="label">Resultados</div><h2>${msg}</h2><p>${pct} % de aciertos · ${score} puntos</p>`
+   +hist.map((h,k)=>`<div class="rev"><em class="${h.ok?'':'no'}">${h.ok?'✓':'✗'}</em><div>${k+1}. ${h.q}${h.ok?'':`<small>Respuesta correcta: ${h.right}</small>`}</div></div>`).join('')
+   +`<div class="act"><button class="btn" id="again">Intentar de nuevo</button></div></div>`;
+  $('again').onclick=start;
+  if(n>=5)confetti();
+}
+function confetti(){
+  if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+  const c=$('fx'),g=c.getContext('2d');c.width=innerWidth;c.height=innerHeight;
+  const ps=Array.from({length:70},()=>({x:Math.random()*c.width,y:-20-Math.random()*c.height/2,v:2+Math.random()*3,s:6+Math.random()*6,c:Math.random()<.5?'#e30613':'#0a0a0a',r:Math.random()*6}));
+  let f=0;(function a(){g.clearRect(0,0,c.width,c.height);ps.forEach(p=>{p.y+=p.v;p.x+=Math.sin(p.y/30);p.r+=.1;g.save();g.translate(p.x,p.y);g.rotate(p.r);g.fillStyle=p.c;g.fillRect(-p.s/2,-p.s/2,p.s,p.s);g.restore()});if(++f<220)requestAnimationFrame(a);else g.clearRect(0,0,c.width,c.height)})();
+}
+start();
+</script>
+</body>
+</html>

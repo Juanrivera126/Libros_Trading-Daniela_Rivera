@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reconoce la vela</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Crimson+Pro:wght@400;600&family=IM+Fell+English:ital@0;1&display=swap" rel="stylesheet">
+<style>
+:root{
+  --umbra:#2a1c10; --umbra-2:#3b2a1a; --pergamino:#f1e4bf; --ocre:#e6d5a6;
+  --oro:#d2a94c; --oro-vivo:#f0c040; --viridian:#2f7a63; --carmin:#a32b3a; --ultramar:#26408b;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{
+  min-height:100vh; padding:20px 14px 30px; color:var(--pergamino);
+  background:radial-gradient(ellipse at 50% -10%, #4d3721 0%, #2a1c10 72%);
+  font-family:'Crimson Pro',Georgia,serif; font-size:18px; line-height:1.5;
+}
+.obra{max-width:1120px; margin:0 auto}
+header{display:flex; flex-wrap:wrap; gap:12px 24px; align-items:flex-end; justify-content:space-between; margin-bottom:18px}
+h1{font-family:'IM Fell English',Georgia,serif; font-style:italic; font-weight:400; font-size:clamp(28px,4.2vw,44px); line-height:1.1; margin:0}
+.sub{margin:6px 0 0; color:#dccb9f; max-width:50ch}
+.modos{display:flex; border:1px solid var(--oro); border-radius:3px; overflow:hidden}
+.modos button{
+  font:inherit; font-size:17px; color:var(--pergamino); background:transparent; border:0;
+  padding:8px 18px; cursor:pointer;
+}
+.modos button+button{border-left:1px solid var(--oro)}
+.modos button[aria-pressed="true"]{background:var(--oro); color:var(--umbra-2); font-weight:600}
+button:focus-visible{outline:3px solid var(--oro-vivo); outline-offset:2px}
+
+.escena{display:grid; grid-template-columns:minmax(0,1.75fr) minmax(280px,1fr); gap:24px; align-items:start}
+@media (max-width:860px){ .escena{grid-template-columns:1fr} }
+
+.marco{
+  padding:16px; background:linear-gradient(135deg,#c79a3e,#8a6420 45%,#d9b25a 100%);
+  box-shadow: inset 0 0 0 2px #5e4010, inset 0 0 0 7px #dcb764, inset 0 0 0 9px #6e4c14, 0 14px 34px rgba(0,0,0,.55);
+}
+.marco svg{display:block; width:100%; height:auto; box-shadow:inset 0 0 0 1px rgba(0,0,0,.5), 0 0 0 2px #5e4010; background:#e6d5a6}
+
+.hit{fill:transparent; stroke:transparent; cursor:pointer; pointer-events:all}
+.hit:hover{stroke:rgba(240,192,64,.95); stroke-width:2; fill:rgba(240,192,64,.16)}
+
+.cuaderno{
+  background:var(--pergamino); color:var(--umbra-2); padding:20px 22px 22px;
+  border:1px solid #b08a3a; box-shadow:0 10px 26px rgba(0,0,0,.4), inset 0 0 0 4px rgba(176,138,58,.18);
+  min-height:300px;
+}
+.cuaderno h2{font-family:'IM Fell English',Georgia,serif; font-weight:400; font-size:28px; line-height:1.15; margin:0 0 8px}
+.cuaderno p{margin:0 0 10px; max-width:60ch}
+.cuaderno .nota{font-style:italic; color:#5d4630; border-left:3px solid var(--oro); padding-left:10px}
+.cuaderno .ayuda{font-size:16px; color:#6a5238}
+.reglas{margin:0 0 12px; padding-left:20px; max-width:60ch}
+.reglas li{margin:0 0 2px}
+.tabla{width:100%; border-collapse:collapse; margin:12px 0 6px; font-size:17px}
+.tabla td{padding:3px 0; border-bottom:1px solid rgba(59,42,26,.2)}
+.tabla td:last-child{text-align:right; font-variant-numeric:tabular-nums; font-weight:600}
+.piezas{display:flex; flex-wrap:wrap; gap:8px; margin-top:14px}
+.piezas button{
+  font:inherit; font-size:16px; color:var(--umbra-2); background:#e9d9a8; border:1px solid #b08a3a; border-radius:3px;
+  padding:4px 10px 4px 8px; cursor:pointer; display:inline-flex; align-items:center; gap:7px;
+}
+.piezas button[aria-pressed="true"]{background:var(--umbra-2); color:var(--pergamino); border-color:var(--umbra-2)}
+.piezas button:disabled{opacity:.55; cursor:default}
+.piezas i{width:11px; height:11px; border-radius:50%; display:inline-block; border:1px solid rgba(0,0,0,.35)}
+.accion{
+  font:inherit; font-size:17px; font-weight:600; background:var(--umbra-2); color:var(--pergamino);
+  border:0; border-radius:3px; padding:8px 18px; cursor:pointer; margin:6px 10px 0 0;
+}
+.accion.sec{background:transparent; color:var(--umbra-2); border:1px solid var(--umbra-2)}
+.fb{padding:10px 12px; border-radius:3px; margin:10px 0 4px}
+.fb.ok{background:rgba(47,122,99,.16); border-left:4px solid var(--viridian)}
+.fb.mal{background:rgba(163,43,58,.12); border-left:4px solid var(--carmin)}
+.progreso{font-size:16px; color:#6a5238; margin-bottom:6px}
+.pie{margin-top:14px; color:#cdb98a; font-size:16px}
+@media (prefers-reduced-motion:reduce){ *{transition:none!important; animation:none!important} }
+</style>
+</head>
+<body>
+<main class="obra">
+  <header>
+    <div>
+      <h1>Reconoce la vela</h1>
+      <p class="sub">Doji, martillo, estrella fugaz y envolvente aparecen una y otra vez en los gráficos. Aprende a verlas y a leer en qué contexto cuentan.</p>
+    </div>
+    <div class="modos" role="group" aria-label="Modo de uso">
+      <button id="mExplorar" aria-pressed="true">Explorar</button>
+      <button id="mPrueba" aria-pressed="false">Poner a prueba</button>
+    </div>
+  </header>
+
+  <section class="escena">
+    <div class="marco">
+      <svg id="lienzo" viewBox="0 0 760 470" role="img" aria-label="Gráfico de velas japonesas con una figura marcada en dorado"></svg>
+    </div>
+    <aside class="cuaderno" id="panel" aria-live="polite"></aside>
+  </section>
+  <p class="pie">Los gráficos son ilustrativos: usan datos inventados para aprender a reconocer las figuras, no cotizaciones reales.</p>
+</main>
+
+<script>
+(function(){
+  /* ---------- Contenido de cada figura ---------- */
+  const PAT = {
+    doji:{n:'Doji', q:'un doji', c:'#5a4126',
+      t:'Es una vela casi sin cuerpo: la apertura y el cierre quedan en el mismo nivel, así que se parece a una cruz. Muestra que compradores y vendedores se equilibraron durante el periodo.',
+      e:'Por sí solo indica indecisión. Gana valor cuando aparece al final de una tendencia larga, porque sugiere que el impulso se agota.',
+      h:'Busca una cruz fina, casi sin cuerpo.',
+      r:['Cuerpo casi nulo','Apertura y cierre al mismo nivel','Mechas a uno y otro lado']},
+    martillo:{n:'Martillo', q:'un martillo', c:'#2f7a63',
+      t:'Tiene el cuerpo pequeño en la parte alta del rango y una mecha inferior larga, de al menos el doble del cuerpo. Los vendedores empujaron el precio muy abajo, pero los compradores lo recuperaron casi todo.',
+      e:'Solo cuenta después de una caída. Si aparece al final de una bajada, es una señal posible de giro alcista; conviene confirmarla con la vela siguiente.',
+      h:'Busca un cuerpo arriba y una mecha larga hacia abajo, tras una caída.',
+      r:['Cuerpo pequeño en la parte alta','Mecha inferior de al menos el doble del cuerpo','Casi sin mecha superior','Aparece después de una caída']},
+    estrella:{n:'Estrella fugaz', q:'una estrella fugaz', c:'#a32b3a',
+      t:'Es la imagen invertida del martillo: cuerpo pequeño en la parte baja y mecha superior larga. El precio subió mucho durante el periodo, pero los vendedores lo devolvieron casi al punto de partida.',
+      e:'Solo cuenta después de una subida. Es una señal posible de giro bajista, y el color de su cuerpo importa menos que su forma.',
+      h:'Busca un cuerpo abajo y una mecha larga hacia arriba, tras una subida.',
+      r:['Cuerpo pequeño en la parte baja','Mecha superior de al menos el doble del cuerpo','Casi sin mecha inferior','Aparece después de una subida']},
+    envolvente:{n:'Envolvente', q:'una envolvente', c:'#26408b',
+      t:'Son dos velas de colores opuestos. La segunda cuerpo cubre por completo el cuerpo de la anterior: abre igual o por debajo de su cierre y cierra igual o por encima de su apertura.',
+      e:'Si la segunda vela es alcista y viene después de una bajada, es una envolvente alcista. Si es bajista y viene después de una subida, es una envolvente bajista. Cuanto más grande sea la segunda vela, más fuerte es la señal.',
+      h:'Busca dos velas seguidas de colores opuestos, donde la segunda tapa por completo a la primera.',
+      r:['Dos velas de colores opuestos','El cuerpo de la segunda cubre el cuerpo completo de la primera','El sentido depende de la tendencia previa']}
+  };
+  const CLAVES = Object.keys(PAT);
+
+  /* ---------- Datos inventados (deterministas por semilla) ---------- */
+  function rng(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+  const N = 32;
+
+  function generar(tipo, seed){
+    const r = rng(seed);
+    const m = 19 + Math.floor(r()*5);
+    const variante = r()<.5 ? 'alcista' : 'bajista';
+    let ctx;
+    if(tipo==='martillo') ctx='bajada';
+    else if(tipo==='estrella') ctx='subida';
+    else if(tipo==='envolvente') ctx = variante==='alcista' ? 'bajada' : 'subida';
+    else ctx = r()<.5 ? 'bajada' : 'subida';
+    const drift = ctx==='subida' ? 0.3 : -0.3;
+    const D = [];
+    let p = 100, o1 = 0, c1 = 0, b1 = 0;
+    for(let i=0;i<N;i++){
+      const dr = i<m ? drift : 0;
+      let o = p, c, h, l;
+      if(tipo==='envolvente' && i===m-1){
+        b1 = 1.8 + r()*1.2;
+        if(variante==='alcista'){ c = o-b1; h = o+0.3+r()*0.4; l = c-0.3-r()*0.4; }
+        else { c = o+b1; h = c+0.3+r()*0.4; l = o-0.3-r()*0.4; }
+        o1 = o; c1 = c;
+      } else if(tipo==='envolvente' && i===m){
+        if(variante==='alcista'){ o = c1-0.6; c = o1+1.5*b1; h = c+0.3+r()*0.4; l = o-0.3-r()*0.4; }
+        else { o = c1+0.6; c = o1-0.5*b1; h = o+0.3+r()*0.4; l = c-0.3-r()*0.4; }
+      } else if(tipo==='martillo' && i===m){
+        const up = r()<.5, b = 0.5+r()*0.4;
+        c = up ? o+b : o-b;
+        h = Math.max(o,c)+0.1+r()*0.2; l = Math.min(o,c)-2.4-r()*0.8;
+      } else if(tipo==='estrella' && i===m){
+        const up = r()<.5, b = 0.5+r()*0.4;
+        c = up ? o+b : o-b;
+        h = Math.max(o,c)+2.4+r()*0.8; l = Math.min(o,c)-0.1-r()*0.2;
+      } else if(tipo==='doji' && i===m){
+        c = o+(r()-0.5)*0.3;
+        h = Math.max(o,c)+1.4+r()*0.8; l = Math.min(o,c)-1.4-r()*0.8;
+      } else {
+        c = o + dr + (r()+r()+r()-1.5)*2.2;
+        if(Math.abs(c-o)<1) c = o + (c>=o ? 1 : -1);
+        h = Math.max(o,c) + r()*0.9 + 0.1;
+        l = Math.min(o,c) - r()*0.9 - 0.1;
+      }
+      D.push({o,c,h,l}); p = c;
+    }
+    const M = tipo==='envolvente' ? [m-1,m] : tipo ? [m] : [];
+    return {D, M, variante};
+  }
+
+  /* ---------- Geometría y lienzo ---------- */
+  const W=760, H=470, L=58, R=64, PT=22, PB=392;
+  const slot=(W-L-R)/N, BW=12;
+  const VERDE='#2f7a63', VERDE_O='#1d4d3e', ROJO='#a32b3a', ROJO_O='#6e1824';
+  const X = i => L + slot*(i+0.5);
+  const nice = x => { const e=Math.pow(10,Math.floor(Math.log10(x))), f=x/e; return (f<1.5?1:f<3?2:f<7?5:10)*e; };
+  const fmt = n => n.toLocaleString('es-CO',{minimumFractionDigits:2,maximumFractionDigits:2});
+  const svg = document.getElementById('lienzo');
+  let G = null, SEL = null;
+
+  function pintar(){
+    const D = G.D, M = G.M;
+    const lo = Math.min(...D.map(d=>d.l)), hi = Math.max(...D.map(d=>d.h));
+    const step = nice((hi-lo)/6);
+    const pMin = Math.floor((lo-step*0.3)/step)*step, pMax = Math.ceil((hi+step*0.3)/step)*step;
+    const Y = v => PT + (pMax-v)/(pMax-pMin)*(PB-PT);
+    const fmtTick = n => n.toLocaleString('es-CO',{maximumFractionDigits:step<1?1:0});
+    let s = '';
+    s += `<defs>
+      <filter id="pincel" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency="0.05" numOctaves="3" seed="4" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="3.4" xChannelSelector="R" yChannelSelector="G"/></filter>
+      <filter id="mancha" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="0.018 0.03" numOctaves="4" seed="9" result="t"/><feDiffuseLighting in="t" lighting-color="#fff3d0" surfaceScale="2.2" diffuseConstant="1.05"><feDistantLight azimuth="225" elevation="58"/></feDiffuseLighting></filter>
+      <filter id="tejido" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="0.9 0.7" numOctaves="2" seed="2"/><feColorMatrix type="matrix" values="0 0 0 0 .25  0 0 0 0 .17  0 0 0 0 .08  0 0 0 1.6 -.55"/></filter>
+      <radialGradient id="vineta" cx="50%" cy="48%" r="75%"><stop offset="60%" stop-color="#5a3a12" stop-opacity="0"/><stop offset="100%" stop-color="#5a3a12" stop-opacity=".38"/></radialGradient>
+    </defs>`;
+    s += `<rect width="${W}" height="${H}" fill="#e6d5a6"/>`;
+    s += `<rect width="${W}" height="${H}" filter="url(#mancha)" opacity=".5" style="mix-blend-mode:multiply" pointer-events="none"/>`;
+    s += `<rect width="${W}" height="${H}" fill="url(#vineta)" pointer-events="none"/>`;
+
+    s += `<g filter="url(#pincel)" font-family="Crimson Pro, Georgia, serif" font-size="12" fill="#4a3520">`;
+    for(let v=pMin; v<=pMax+1e-9; v+=step){
+      const y = Y(v);
+      s += `<line x1="${L}" x2="${W-R}" y1="${y}" y2="${y}" stroke="rgba(80,55,25,.26)" stroke-width="1"/>`;
+      s += `<text x="${L-8}" y="${y+4}" text-anchor="end">${fmtTick(v)}</text>`;
+    }
+    s += `<line x1="${L}" x2="${L}" y1="${PT}" y2="${PB}" stroke="#4a3520" stroke-width="1.6"/>`;
+    s += `<text x="${L-8}" y="13" text-anchor="end" font-style="italic">Precio</text>`;
+    s += `</g>`;
+
+    M.forEach(i => { s += `<rect x="${X(i)-slot/2}" y="${PT}" width="${slot}" height="${PB-PT}" fill="rgba(240,192,64,.26)" pointer-events="none"/>`; });
+    if(SEL!==null) s += `<rect x="${X(SEL)-slot/2+1}" y="${PT+1}" width="${slot-2}" height="${PB-PT-2}" fill="none" stroke="#3b2a1a" stroke-width="1.6" stroke-dasharray="5 3" pointer-events="none"/>`;
+
+    s += `<g filter="url(#pincel)">`;
+    D.forEach((d,i)=>{
+      const up=d.c>=d.o, x=X(i), yo=Y(d.o), yc=Y(d.c), top=Math.min(yo,yc), bh=Math.max(Math.abs(yo-yc),2);
+      s += `<line x1="${x}" x2="${x}" y1="${Y(d.h)}" y2="${Y(d.l)}" stroke="${up?VERDE_O:ROJO_O}" stroke-width="1.9" stroke-linecap="round"/>`;
+      s += `<rect x="${x-BW/2}" y="${top}" width="${BW}" height="${bh}" fill="${up?VERDE:ROJO}" stroke="${up?VERDE_O:ROJO_O}" stroke-width="1"/>`;
+      s += `<rect x="${x-BW/2+1.5}" y="${top+1}" width="2.4" height="${Math.max(bh-2,1)}" fill="#fff3d0" opacity=".32"/>`;
+    });
+    s += `</g>`;
+
+    s += `<g filter="url(#pincel)" font-family="Crimson Pro, Georgia, serif" font-size="12" fill="#4a3520">`;
+    s += `<line x1="${L}" x2="${W-R}" y1="${PB+5}" y2="${PB+5}" stroke="#4a3520" stroke-width="1.6"/>`;
+    for(let i=0;i<N;i+=4){
+      s += `<line x1="${X(i)}" x2="${X(i)}" y1="${PB+5}" y2="${PB+11}" stroke="#4a3520" stroke-width="1.4"/>`;
+      s += `<text x="${X(i)}" y="${PB+27}" text-anchor="middle">Día ${i+1}</text>`;
+    }
+    s += `<text x="${(L+W-R)/2}" y="${PB+50}" text-anchor="middle" font-style="italic">Tiempo: cada vela es un día</text>`;
+    s += `</g>`;
+
+    s += `<g id="hits">`;
+    D.forEach((d,i)=>{ s += `<rect class="hit" data-i="${i}" x="${L+slot*i}" y="${PT}" width="${slot}" height="${PB-PT}"/>`; });
+    s += `</g>`;
+
+    s += `<rect width="${W}" height="${H}" filter="url(#tejido)" opacity=".4" style="mix-blend-mode:multiply" pointer-events="none"/>`;
+    svg.innerHTML = s;
+  }
+
+  /* ---------- Estado y panel ---------- */
+  const panel = document.getElementById('panel');
+  const bE = document.getElementById('mExplorar'), bP = document.getElementById('mPrueba');
+  let mode = 'explorar', TIPO = null, Q = null;
+
+  function mezclar(a){ a=a.slice(); for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]];} return a; }
+  function nuevoEjemplo(tipo){
+    G = generar(tipo, Math.floor(Math.random()*1e9)); SEL = null; pintar();
+  }
+  function botonesFiguras(deshabilitar){
+    return `<div class="piezas" role="group" aria-label="Figuras">` +
+      CLAVES.map(k=>`<button data-k="${k}" aria-pressed="${!deshabilitar && TIPO===k}" ${deshabilitar?'disabled':''}><i style="background:${PAT[k].c}"></i>${PAT[k].n}</button>`).join('') + `</div>`;
+  }
+  function tablaVela(i){
+    const d = G.D[i], up = d.c>=d.o;
+    return `<table class="tabla" aria-label="Precios de la vela del día ${i+1}">
+      <tr><td>Día</td><td>${i+1}</td></tr>
+      <tr><td>Apertura (Ap)</td><td>${fmt(d.o)}</td></tr>
+      <tr><td>Máximo (Máx)</td><td>${fmt(d.h)}</td></tr>
+      <tr><td>Mínimo (Mín)</td><td>${fmt(d.l)}</td></tr>
+      <tr><td>Cierre (Cie)</td><td>${fmt(d.c)}</td></tr></table>
+      <p>Es una vela ${up?'alcista':'bajista'}: cerró ${up?'por encima':'por debajo'} de la apertura.</p>`;
+  }
+
+  function renderExplorar(){
+    let h = '';
+    if(!TIPO){
+      h += `<h2>Elige una figura</h2>
+        <p>Elige una figura de la lista. El gráfico mostrará un ejemplo con sus velas marcadas en dorado. Toca cualquier vela para ver sus cuatro precios.</p>`;
+    } else {
+      const P = PAT[TIPO];
+      const nombre = TIPO==='envolvente' ? 'Envolvente ' + G.variante : P.n;
+      h += `<h2>${nombre}</h2><p>${P.t}</p><p class="nota">${P.e}</p>
+        <ul class="reglas">${P.r.map(x=>`<li>${x}</li>`).join('')}</ul>`;
+    }
+    if(SEL!==null) h += tablaVela(SEL);
+    else if(TIPO) h += `<p class="ayuda">Toca una vela del gráfico para ver sus precios.</p>`;
+    if(TIPO) h += `<button class="accion sec" id="otro">Otro ejemplo</button>`;
+    h += botonesFiguras(false);
+    panel.innerHTML = h;
+    panel.querySelectorAll('.piezas button').forEach(b=>b.addEventListener('click',()=>seleccionarTipo(b.dataset.k)));
+    const otro = panel.querySelector('#otro');
+    if(otro) otro.addEventListener('click',()=>{ nuevoEjemplo(TIPO); renderExplorar(); });
+  }
+
+  function seleccionarTipo(k){
+    TIPO = k; nuevoEjemplo(k); renderExplorar();
+  }
+
+  /* ---------- Poner a prueba ---------- */
+  function iniciarPrueba(){
+    Q = {lista: mezclar(CLAVES.concat(CLAVES)), n:0, ok:0, tries:0, fb:'', fbc:'', locked:false};
+    preparar(); renderPrueba();
+  }
+  function preparar(){
+    G = generar(Q.lista[Q.n], Math.floor(Math.random()*1e9)); SEL = null; pintar();
+  }
+  function nombreRespuesta(k){
+    return k==='envolvente' ? 'una envolvente ' + G.variante : PAT[k].q;
+  }
+  function renderPrueba(){
+    if(Q.n>=Q.lista.length){
+      const msg = Q.ok===Q.lista.length ? 'Reconoces las cuatro figuras en el gráfico.' : Q.ok>=Q.lista.length-2 ? 'Vas bien. Repasa en Explorar las figuras que fallaste.' : 'Conviene volver a explorar las figuras y repetir la prueba.';
+      panel.innerHTML = `<h2>Resultado</h2><p>Acertaste ${Q.ok} de ${Q.lista.length} a la primera.</p><p>${msg}</p>
+        <button class="accion" id="rep">Repetir la prueba</button><button class="accion sec" id="vol">Volver a explorar</button>`;
+      panel.querySelector('#rep').addEventListener('click',iniciarPrueba);
+      panel.querySelector('#vol').addEventListener('click',()=>setMode('explorar'));
+      return;
+    }
+    let h = `<div class="progreso">Pregunta ${Q.n+1} de ${Q.lista.length}</div>
+      <h2>¿Qué figura forman las velas marcadas?</h2>
+      <p>Mira la forma de las velas y hacia dónde venía el precio antes de ellas.</p>`;
+    if(Q.fb) h += `<div class="fb ${Q.fbc}">${Q.fb}</div>`;
+    h += botonesFiguras(Q.locked);
+    if(Q.locked) h += `<button class="accion" id="sig">${Q.n===Q.lista.length-1?'Ver resultado':'Siguiente'}</button>`;
+    panel.innerHTML = h;
+    panel.querySelectorAll('.piezas button').forEach(b=>b.addEventListener('click',()=>responder(b.dataset.k)));
+    const sig = panel.querySelector('#sig');
+    if(sig) sig.addEventListener('click',()=>{ Q.n++; Q.tries=0; Q.fb=''; Q.fbc=''; Q.locked=false; if(Q.n<Q.lista.length) preparar(); renderPrueba(); });
+  }
+  function responder(k){
+    if(!Q || Q.locked || Q.n>=Q.lista.length) return;
+    const target = Q.lista[Q.n];
+    if(k===target){
+      if(Q.tries===0) Q.ok++;
+      Q.locked=true; Q.fb = 'Correcto: es ' + nombreRespuesta(target) + '. ' + PAT[target].e; Q.fbc='ok';
+    } else {
+      Q.tries++;
+      if(Q.tries===1){
+        Q.fb = 'Eso no es ' + PAT[k].q + '. Pista: ' + PAT[target].h; Q.fbc='mal';
+      } else {
+        Q.locked=true;
+        Q.fb = 'Era ' + nombreRespuesta(target) + '. ' + PAT[target].h; Q.fbc='mal';
+      }
+    }
+    renderPrueba();
+  }
+
+  /* ---------- Modos y eventos ---------- */
+  function setMode(m){
+    mode = m;
+    bE.setAttribute('aria-pressed', m==='explorar'); bP.setAttribute('aria-pressed', m==='prueba');
+    if(m==='explorar'){ TIPO = null; nuevoEjemplo(null); renderExplorar(); }
+    else iniciarPrueba();
+  }
+  bE.addEventListener('click',()=>setMode('explorar'));
+  bP.addEventListener('click',()=>setMode('prueba'));
+
+  svg.addEventListener('click',e=>{
+    const t = e.target.closest('.hit');
+    if(!t || mode!=='explorar') return;
+    const i = +t.dataset.i;
+    SEL = SEL===i ? null : i;
+    pintar(); renderExplorar();
+  });
+
+  nuevoEjemplo(null);
+  renderExplorar();
+})();
+</script>
+</body>
+</html>

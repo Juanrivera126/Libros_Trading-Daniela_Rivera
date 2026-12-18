@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mapa de calor de zonas</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Crimson+Pro:wght@400;600&family=IM+Fell+English:ital@0;1&display=swap" rel="stylesheet">
+<style>
+:root{
+  --umbra:#2a1c10; --umbra-2:#3b2a1a; --pergamino:#f1e4bf; --ocre:#e6d5a6;
+  --oro:#d2a94c; --oro-vivo:#f0c040; --viridian:#2f7a63; --carmin:#a32b3a; --ultramar:#26408b;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{
+  min-height:100vh; padding:20px 14px 30px; color:var(--pergamino);
+  background:radial-gradient(ellipse at 50% -10%, #4d3721 0%, #2a1c10 72%);
+  font-family:'Crimson Pro',Georgia,serif; font-size:18px; line-height:1.5;
+}
+.obra{max-width:1120px; margin:0 auto}
+header{display:flex; flex-wrap:wrap; gap:12px 24px; align-items:flex-end; justify-content:space-between; margin-bottom:18px}
+h1{font-family:'IM Fell English',Georgia,serif; font-style:italic; font-weight:400; font-size:clamp(28px,4.2vw,44px); line-height:1.1; margin:0}
+.sub{margin:6px 0 0; color:#dccb9f; max-width:50ch}
+.modos{display:flex; border:1px solid var(--oro); border-radius:3px; overflow:hidden}
+.modos button{
+  font:inherit; font-size:17px; color:var(--pergamino); background:transparent; border:0;
+  padding:8px 18px; cursor:pointer;
+}
+.modos button+button{border-left:1px solid var(--oro)}
+.modos button[aria-pressed="true"]{background:var(--oro); color:var(--umbra-2); font-weight:600}
+button:focus-visible, input:focus-visible{outline:3px solid var(--oro-vivo); outline-offset:2px}
+
+.escena{display:grid; grid-template-columns:minmax(0,1.75fr) minmax(280px,1fr); gap:24px; align-items:start}
+@media (max-width:860px){ .escena{grid-template-columns:1fr} }
+
+.marco{
+  padding:16px; background:linear-gradient(135deg,#c79a3e,#8a6420 45%,#d9b25a 100%);
+  box-shadow: inset 0 0 0 2px #5e4010, inset 0 0 0 7px #dcb764, inset 0 0 0 9px #6e4c14, 0 14px 34px rgba(0,0,0,.55);
+}
+.marco svg{display:block; width:100%; height:auto; box-shadow:inset 0 0 0 1px rgba(0,0,0,.5), 0 0 0 2px #5e4010; background:#e6d5a6}
+
+.hit{fill:transparent; stroke:transparent; cursor:pointer; pointer-events:all}
+.hit:hover{stroke:rgba(240,192,64,.95); stroke-width:2; fill:rgba(240,192,64,.16)}
+
+.cuaderno{
+  background:var(--pergamino); color:var(--umbra-2); padding:20px 22px 22px;
+  border:1px solid #b08a3a; box-shadow:0 10px 26px rgba(0,0,0,.4), inset 0 0 0 4px rgba(176,138,58,.18);
+  min-height:300px;
+}
+.cuaderno h2{font-family:'IM Fell English',Georgia,serif; font-weight:400; font-size:28px; line-height:1.15; margin:0 0 8px}
+.cuaderno p{margin:0 0 10px; max-width:60ch}
+.cuaderno .nota{font-style:italic; color:#5d4630; border-left:3px solid var(--oro); padding-left:10px}
+.cuaderno .ayuda{font-size:16px; color:#6a5238}
+.cuaderno label{display:block; font-size:16px; color:#6a5238; margin:6px 0 2px}
+.piezas{display:flex; flex-wrap:wrap; gap:8px; margin:10px 0 0}
+.piezas button{
+  font:inherit; font-size:16px; color:var(--umbra-2); background:#e9d9a8; border:1px solid #b08a3a; border-radius:3px;
+  padding:4px 10px; cursor:pointer;
+}
+.piezas button[aria-pressed="true"]{background:var(--umbra-2); color:var(--pergamino); border-color:var(--umbra-2)}
+.accion{
+  font:inherit; font-size:17px; font-weight:600; background:var(--umbra-2); color:var(--pergamino);
+  border:0; border-radius:3px; padding:8px 18px; cursor:pointer; margin:6px 10px 0 0;
+}
+.accion.sec{background:transparent; color:var(--umbra-2); border:1px solid var(--umbra-2)}
+.fb{padding:10px 12px; border-radius:3px; margin:10px 0 4px}
+.fb.ok{background:rgba(47,122,99,.16); border-left:4px solid var(--viridian)}
+.fb.mal{background:rgba(163,43,58,.12); border-left:4px solid var(--carmin)}
+.progreso{font-size:16px; color:#6a5238; margin-bottom:6px}
+.pie{margin-top:14px; color:#cdb98a; font-size:16px}
+@media (prefers-reduced-motion:reduce){ *{transition:none!important; animation:none!important} }
+</style>
+</head>
+<body>
+<main class="obra">
+  <header>
+    <div>
+      <h1>Mapa de calor de zonas</h1>
+      <p class="sub">El sistema busca dónde el precio rebotó. Cada rebote pinta una capa translúcida, y donde se acumulan muchas, la zona se oscurece.</p>
+    </div>
+    <div class="modos" role="group" aria-label="Modo de uso">
+      <button id="mExplorar" aria-pressed="true">Explorar</button>
+      <button id="mPrueba" aria-pressed="false">Poner a prueba</button>
+    </div>
+  </header>
+
+  <section class="escena">
+    <div class="marco">
+      <svg id="lienzo" viewBox="0 0 760 470" role="img" aria-label="Gráfico de velas japonesas con zonas de rebote acumuladas como capas de color"></svg>
+    </div>
+    <aside class="cuaderno" id="panel" aria-live="polite"></aside>
+  </section>
+  <p class="pie">Los datos del gráfico son inventados y sirven para aprender a leer las zonas de rebote.</p>
+</main>
+
+<script>
+(function(){
+  /* ---------- Datos inventados (deterministas por semilla) ---------- */
+  function rng(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+  const N = 90;
+
+  function zonas(D){
+    const piv = [];
+    for(let i=2;i<D.length-2;i++){
+      const ls = [-2,-1,0,1,2].map(k=>D[i+k].l), hs = [-2,-1,0,1,2].map(k=>D[i+k].h);
+      if(D[i].l === Math.min(...ls)) piv.push({i, v:D[i].l, t:'soporte'});
+      if(D[i].h === Math.max(...hs)) piv.push({i, v:D[i].h, t:'resistencia'});
+    }
+    const lo = Math.min(...D.map(d=>d.l)), hi = Math.max(...D.map(d=>d.h));
+    const runs = []; let cur = null;
+    for(let q=lo; q<=hi; q+=0.25){
+      const n = piv.filter(p=>Math.abs(p.v-q)<=0.9).length;
+      if(n>=2){
+        if(!cur){ cur = {a:q-0.9, b:q+0.9}; runs.push(cur); }
+        else cur.b = q+0.9;
+      } else cur = null;
+    }
+    const zs = runs.map(z=>{
+      const ps = piv.filter(p=>p.v>=z.a && p.v<=z.b);
+      return {a:z.a, b:z.b, n:ps.length, sop:ps.filter(p=>p.t==='soporte').length,
+              res:ps.filter(p=>p.t==='resistencia').length, pivs:ps};
+    }).filter(z=>z.n>=2);
+    zs.sort((x,y)=>y.a-x.a);
+    zs.forEach((z,k)=>z.id=k);
+    return zs;
+  }
+
+  function generar(seed){
+    const r = rng(seed);
+    const niveles = []; let v = 96 + r()*3;
+    while(v < 128){ niveles.push(v); v += 4 + r()*3; }
+    let k = Math.floor(niveles.length/2), p = niveles[k], tIdx = k+1;
+    const D = [];
+    for(let i=0;i<N;i++){
+      const obj = niveles[tIdx], dist = obj - p, o = p;
+      let c, h, l;
+      if(Math.abs(dist) < 1.2){
+        const rebota = r() < 0.8, desdeAbajo = dist >= 0;
+        if(rebota){
+          if(desdeAbajo){ h = obj + 0.2 + r()*0.3; c = obj - 1.2 - r()*1.2; }
+          else { l = obj - 0.2 - r()*0.3; c = obj + 1.2 + r()*1.2; }
+          tIdx = desdeAbajo ? tIdx-1 : tIdx+1;
+        } else {
+          if(desdeAbajo){ h = obj + 0.3; c = obj + 1.5 + r(); tIdx = tIdx+1; }
+          else { l = obj - 0.3; c = obj - 1.5 - r(); tIdx = tIdx-1; }
+        }
+        tIdx = Math.max(0, Math.min(niveles.length-1, tIdx));
+        if(h===undefined) h = Math.max(o,c) + r()*0.4;
+        if(l===undefined) l = Math.min(o,c) - r()*0.4;
+      } else {
+        c = p + dist*(0.3 + r()*0.25) + (r()-0.5)*0.7;
+        h = Math.max(o,c) + r()*0.5;
+        l = Math.min(o,c) - r()*0.5;
+      }
+      D.push({o,c,h,l}); p = c;
+    }
+    const zs = zonas(D);
+    if(!zs.length) return generar(seed+1);
+    return {D, N, zonas:zs};
+  }
+
+  /* ---------- Geometría y lienzo ---------- */
+  const L=58, R=64, PT=22, PB=392, W_SVG=760, H_SVG=470;
+  const slot=(W_SVG-L-R)/N, BW=4.2;
+  const svg = document.getElementById('lienzo');
+  const VERDE='#2f7a63', VERDE_O='#1d4d3e', ROJO='#a32b3a', ROJO_O='#6e1824';
+  let SC = {pMin:0, pMax:1};
+  const X = i => L + slot*(i+0.5);
+  const Y = v => PT + (SC.pMax - v)/(SC.pMax - SC.pMin)*(PB-PT);
+  const nice = x => { const e=Math.pow(10,Math.floor(Math.log10(x))), f=x/e; return (f<1.5?1:f<3?2:f<7?5:10)*e; };
+  const fmt = n => n.toLocaleString('es-CO',{maximumFractionDigits:1});
+
+  function banda(p){
+    return `<rect x="${L}" y="${Y(p.v+0.9)}" width="${W_SVG-R-L}" height="${Y(p.v-0.9)-Y(p.v+0.9)}" fill="${p.t==='soporte'?VERDE:ROJO}" fill-opacity=".1"/>`;
+  }
+
+  function pintar(){
+    const D = G.D;
+    const lo = Math.min(...D.map(d=>d.l)), hi = Math.max(...D.map(d=>d.h));
+    const step = nice((hi-lo)/6);
+    SC = {pMin: Math.floor((lo-step*0.3)/step)*step, pMax: Math.ceil((hi+step*0.3)/step)*step};
+    const visibles = mode==='explorar' ? G.zonas.filter(z=>z.n>=MINZ) : (PR.revelado ? G.zonas : []);
+    let s = '';
+    s += `<defs>
+      <filter id="pincel" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency="0.05" numOctaves="3" seed="4" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="3.4" xChannelSelector="R" yChannelSelector="G"/></filter>
+      <filter id="mancha" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="0.018 0.03" numOctaves="4" seed="9" result="t"/><feDiffuseLighting in="t" lighting-color="#fff3d0" surfaceScale="2.2" diffuseConstant="1.05"><feDistantLight azimuth="225" elevation="58"/></feDiffuseLighting></filter>
+      <filter id="tejido" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="0.9 0.7" numOctaves="2" seed="2"/><feColorMatrix type="matrix" values="0 0 0 0 .25  0 0 0 0 .17  0 0 0 0 .08  0 0 0 1.6 -.55"/></filter>
+      <radialGradient id="vineta" cx="50%" cy="48%" r="75%"><stop offset="60%" stop-color="#5a3a12" stop-opacity="0"/><stop offset="100%" stop-color="#5a3a12" stop-opacity=".38"/></radialGradient>
+    </defs>`;
+    s += `<rect width="${W_SVG}" height="${H_SVG}" fill="#e6d5a6"/>`;
+    s += `<rect width="${W_SVG}" height="${H_SVG}" filter="url(#mancha)" opacity=".5" style="mix-blend-mode:multiply" pointer-events="none"/>`;
+    s += `<rect width="${W_SVG}" height="${H_SVG}" fill="url(#vineta)" pointer-events="none"/>`;
+
+    s += `<g filter="url(#pincel)" font-family="Crimson Pro, Georgia, serif" font-size="12" fill="#4a3520">`;
+    for(let v=SC.pMin; v<=SC.pMax+1e-9; v+=step){
+      const y = Y(v);
+      s += `<line x1="${L}" x2="${W_SVG-R}" y1="${y}" y2="${y}" stroke="rgba(80,55,25,.26)" stroke-width="1"/>`;
+      s += `<text x="${L-8}" y="${y+4}" text-anchor="end">${fmt(v)}</text>`;
+    }
+    s += `<line x1="${L}" x2="${L}" y1="${PT}" y2="${PB}" stroke="#4a3520" stroke-width="1.6"/>`;
+    s += `<text x="${L-8}" y="13" text-anchor="end" font-style="italic">Precio</text>`;
+    s += `</g>`;
+
+    s += `<g filter="url(#pincel)">`;
+    visibles.forEach(z=>{ z.pivs.forEach(p=>{ s += banda(p); }); });
+    s += `</g>`;
+
+    s += `<g filter="url(#pincel)">`;
+    D.forEach((d,i)=>{
+      const up=d.c>=d.o, x=X(i), yo=Y(d.o), yc=Y(d.c), top=Math.min(yo,yc), bh=Math.max(Math.abs(yo-yc),2);
+      s += `<line x1="${x}" x2="${x}" y1="${Y(d.h)}" y2="${Y(d.l)}" stroke="${up?VERDE_O:ROJO_O}" stroke-width="1.6" stroke-linecap="round"/>`;
+      s += `<rect x="${x-BW/2}" y="${top}" width="${BW}" height="${bh}" fill="${up?VERDE:ROJO}" stroke="${up?VERDE_O:ROJO_O}" stroke-width="0.8"/>`;
+    });
+    s += `</g>`;
+
+    s += `<g filter="url(#pincel)" font-family="Crimson Pro, Georgia, serif" font-size="12" font-weight="600" fill="#3b2a1a">`;
+    visibles.forEach(z=>{
+      const sel = mode==='explorar' ? ZSEL===z.id : PR.revelado;
+      const yA = Y(z.a), yB = Y(z.b);
+      s += `<rect x="${L}" y="${yB}" width="${W_SVG-R-L}" height="${yA-yB}" fill="none" stroke="#3b2a1a" stroke-width="${sel?2:1}" ${sel?'':'stroke-dasharray="4 3"'} opacity=".8"/>`;
+      s += `<text x="${W_SVG-R+6}" y="${(yA+yB)/2+4}" font-style="italic">Z${z.id+1} · ${z.n}</text>`;
+    });
+    if(mode==='explorar' && ZSEL!==null && G.zonas[ZSEL]){
+      G.zonas[ZSEL].pivs.forEach(p=>{
+        s += `<circle cx="${X(p.i)}" cy="${Y(p.v)}" r="4" fill="${p.t==='soporte'?VERDE:ROJO}" stroke="#fff3d0" stroke-width="1.4"/>`;
+      });
+    }
+    s += `</g>`;
+
+    if(mode==='prueba' && PR.revelado && PR.clic!==null){
+      s += `<line x1="${L}" x2="${W_SVG-R}" y1="${Y(PR.clic)}" y2="${Y(PR.clic)}" stroke="#26408b" stroke-width="2" stroke-dasharray="6 4" opacity=".85"/>`;
+    }
+
+    s += `<g filter="url(#pincel)" font-family="Crimson Pro, Georgia, serif" font-size="12" fill="#4a3520">`;
+    s += `<line x1="${L}" x2="${W_SVG-R}" y1="${PB+5}" y2="${PB+5}" stroke="#4a3520" stroke-width="1.6"/>`;
+    for(let i=0;i<N;i+=10){
+      s += `<line x1="${X(i)}" x2="${X(i)}" y1="${PB+5}" y2="${PB+11}" stroke="#4a3520" stroke-width="1.4"/>`;
+      s += `<text x="${X(i)}" y="${PB+27}" text-anchor="middle">Día ${i+1}</text>`;
+    }
+    s += `<text x="${(L+W_SVG-R)/2}" y="${PB+50}" text-anchor="middle" font-style="italic">Tiempo: cada vela es un día</text>`;
+    s += `</g>`;
+
+    if(mode==='explorar'){
+      s += `<g>`;
+      visibles.forEach(z=>{
+        s += `<rect class="hit" data-z="${z.id}" x="${L}" y="${Y(z.b)}" width="${W_SVG-R-L}" height="${Y(z.a)-Y(z.b)}"/>`;
+      });
+      s += `</g>`;
+    }
+
+    s += `<rect width="${W_SVG}" height="${H_SVG}" filter="url(#tejido)" opacity=".4" style="mix-blend-mode:multiply" pointer-events="none"/>`;
+    svg.innerHTML = s;
+  }
+
+  /* ---------- Estado y paneles ---------- */
+  const panel = document.getElementById('panel');
+  const bE = document.getElementById('mExplorar'), bP = document.getElementById('mPrueba');
+  const TOTAL = 5;
+  let G = generar(Math.floor(Math.random()*1e9));
+  let mode = 'explorar', MINZ = 2, ZSEL = null;
+  let PR = {k:0, aciertos:0, revelado:false, clic:null, acierta:false, dist:0};
+
+  function renderExplorar(){
+    const visibles = G.zonas.filter(z=>z.n>=MINZ);
+    let h = `<h2>Mapa de zonas</h2>
+      <p>Se marcan los mínimos desde los que el precio subió y los máximos desde los que cayó. Cada rebote pinta una capa verde (soporte) o carmín (resistencia): donde se apilan muchas, la zona es más fuerte.</p>
+      <label for="umbral">Rebotes mínimos para mostrar una zona: <strong id="umbralV">${MINZ}</strong></label>
+      <input id="umbral" type="range" min="2" max="6" value="${MINZ}" style="width:100%">`;
+    if(!visibles.length){
+      h += `<p class="ayuda">Ninguna zona llega a ${MINZ} rebotes. Baja el mínimo.</p>`;
+    } else {
+      h += `<div class="piezas" role="group" aria-label="Zonas">` +
+        visibles.map(z=>`<button data-z="${z.id}" aria-pressed="${ZSEL===z.id}">Zona ${z.id+1} · ${z.n} rebotes</button>`).join('') + `</div>`;
+      if(ZSEL!==null && G.zonas[ZSEL] && G.zonas[ZSEL].n>=MINZ){
+        const z = G.zonas[ZSEL];
+        h += `<p class="nota" style="margin-top:12px">Zona ${z.id+1}: entre ${fmt(z.a)} y ${fmt(z.b)}. Tiene ${z.sop} rebotes desde abajo (soporte) y ${z.res} desde arriba (resistencia).</p>`;
+      } else {
+        h += `<p class="ayuda" style="margin-top:12px">Toca una zona en el gráfico o en la lista para ver sus rebotes.</p>`;
+      }
+    }
+    h += `<button class="accion sec" id="otro">Otro gráfico</button>`;
+    panel.innerHTML = h;
+    panel.querySelectorAll('.piezas button').forEach(b=>b.addEventListener('click',()=>{
+      const id = +b.dataset.z;
+      ZSEL = ZSEL===id ? null : id;
+      pintar(); renderExplorar();
+    }));
+    const umbral = panel.querySelector('#umbral');
+    umbral.addEventListener('input', ()=>{
+      MINZ = +umbral.value;
+      panel.querySelector('#umbralV').textContent = MINZ;
+      if(ZSEL!==null && (!G.zonas[ZSEL] || G.zonas[ZSEL].n<MINZ)) ZSEL = null;
+      pintar();
+    });
+    umbral.addEventListener('change', renderExplorar);
+    panel.querySelector('#otro').addEventListener('click',()=>{
+      G = generar(Math.floor(Math.random()*1e9)); ZSEL = null; pintar(); renderExplorar();
+    });
+  }
+
+  function fuertes(){
+    const mx = Math.max(...G.zonas.map(z=>z.n));
+    return G.zonas.filter(z=>z.n===mx);
+  }
+
+  function renderPrueba(){
+    if(PR.k>=TOTAL){
+      const msg = PR.aciertos===TOTAL ? 'Localizas siempre las zonas más fuertes.'
+        : PR.aciertos>=3 ? 'Vas bien. Fíjate en los niveles donde el precio se detiene varias veces.'
+        : 'Conviene explorar varios gráficos y contar los rebotes en cada nivel.';
+      panel.innerHTML = `<h2>Resultado</h2><p>Acertaste ${PR.aciertos} de ${TOTAL} rondas.</p><p>${msg}</p>
+        <button class="accion" id="rep">Repetir la prueba</button><button class="accion sec" id="vol">Volver a explorar</button>`;
+      panel.querySelector('#rep').addEventListener('click',()=>setMode('prueba'));
+      panel.querySelector('#vol').addEventListener('click',()=>setMode('explorar'));
+      return;
+    }
+    let h = `<div class="progreso">Ronda ${PR.k+1} de ${TOTAL}</div><h2>¿Dónde rebotó más veces el precio?</h2>`;
+    if(!PR.revelado){
+      h += `<p>Toca el nivel de precio donde crees que el precio rebotó más veces. Mira los mínimos y máximos que se repiten en el gráfico.</p>`;
+    } else {
+      const fu = fuertes(), z = fu[0];
+      h += `<div class="fb ${PR.acierta?'ok':'mal'}">${PR.acierta
+        ? 'Acertaste: tu nivel cae dentro de la zona más fuerte.'
+        : `Te quedaste a ${fmt(PR.dist)} puntos de la zona más fuerte.`}</div>
+        <p>La zona más fuerte está entre ${fmt(z.a)} y ${fmt(z.b)}, con ${z.n} rebotes${fu.length>1?' (hay empate con otra zona)':''}.</p>
+        <button class="accion" id="sig">${PR.k===TOTAL-1?'Ver resultado':'Siguiente'}</button>`;
+    }
+    panel.innerHTML = h;
+    const sig = panel.querySelector('#sig');
+    if(sig) sig.addEventListener('click',()=>{
+      PR.k++; PR.revelado=false; PR.clic=null; PR.acierta=false;
+      if(PR.k<TOTAL) G = generar(Math.floor(Math.random()*1e9));
+      pintar(); renderPrueba();
+    });
+  }
+
+  function setMode(m){
+    mode = m;
+    bE.setAttribute('aria-pressed', m==='explorar'); bP.setAttribute('aria-pressed', m==='prueba');
+    G = generar(Math.floor(Math.random()*1e9));
+    ZSEL = null;
+    PR = {k:0, aciertos:0, revelado:false, clic:null, acierta:false, dist:0};
+    pintar();
+    if(m==='explorar') renderExplorar(); else renderPrueba();
+  }
+  bE.addEventListener('click',()=>setMode('explorar'));
+  bP.addEventListener('click',()=>setMode('prueba'));
+
+  svg.addEventListener('click', e=>{
+    if(mode==='explorar'){
+      const t = e.target.closest('.hit[data-z]');
+      if(!t) return;
+      const id = +t.dataset.z;
+      ZSEL = ZSEL===id ? null : id;
+      pintar(); renderExplorar();
+      return;
+    }
+    if(PR.revelado || PR.k>=TOTAL) return;
+    const rc = svg.getBoundingClientRect();
+    const sy = (e.clientY-rc.top)*H_SVG/rc.height;
+    const v = SC.pMax - (sy-PT)/(PB-PT)*(SC.pMax-SC.pMin);
+    const fu = fuertes();
+    let dist = Infinity;
+    fu.forEach(z=>{ dist = Math.min(dist, v<z.a ? z.a-v : v>z.b ? v-z.b : 0); });
+    PR.revelado = true; PR.clic = v; PR.dist = dist;
+    PR.acierta = dist===0;
+    if(PR.acierta) PR.aciertos++;
+    pintar(); renderPrueba();
+  });
+
+  pintar();
+  renderExplorar();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mini backtester</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Crimson+Pro:wght@400;600&family=IM+Fell+English:ital@0;1&display=swap" rel="stylesheet">
+<style>
+:root{
+  --umbra:#2a1c10; --umbra-2:#3b2a1a; --pergamino:#f1e4bf; --ocre:#e6d5a6;
+  --oro:#d2a94c; --oro-vivo:#f0c040; --viridian:#2f7a63; --carmin:#a32b3a; --ultramar:#26408b;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{
+  min-height:100vh; padding:20px 14px 30px; color:var(--pergamino);
+  background:radial-gradient(ellipse at 50% -10%, #4d3721 0%, #2a1c10 72%);
+  font-family:'Crimson Pro',Georgia,serif; font-size:18px; line-height:1.5;
+}
+.obra{max-width:1120px; margin:0 auto}
+header{margin-bottom:18px}
+h1{font-family:'IM Fell English',Georgia,serif; font-style:italic; font-weight:400; font-size:clamp(28px,4.2vw,44px); line-height:1.1; margin:0}
+.sub{margin:6px 0 0; color:#dccb9f; max-width:62ch}
+button:focus-visible, input:focus-visible, select:focus-visible{outline:3px solid var(--oro-vivo); outline-offset:2px}
+
+.escena{display:grid; grid-template-columns:minmax(0,1.75fr) minmax(280px,1fr); gap:24px; align-items:start}
+@media (max-width:860px){ .escena{grid-template-columns:1fr} }
+.izquierda{display:flex; flex-direction:column; gap:14px; min-width:0}
+
+.marco{
+  padding:16px; background:linear-gradient(135deg,#c79a3e,#8a6420 45%,#d9b25a 100%);
+  box-shadow: inset 0 0 0 2px #5e4010, inset 0 0 0 7px #dcb764, inset 0 0 0 9px #6e4c14, 0 14px 34px rgba(0,0,0,.55);
+}
+.marco svg{display:block; width:100%; height:auto; box-shadow:inset 0 0 0 1px rgba(0,0,0,.5), 0 0 0 2px #5e4010; background:#e6d5a6}
+
+.cuaderno{
+  background:var(--pergamino); color:var(--umbra-2); padding:20px 22px 22px;
+  border:1px solid #b08a3a; box-shadow:0 10px 26px rgba(0,0,0,.4), inset 0 0 0 4px rgba(176,138,58,.18);
+  min-height:300px;
+}
+.cuaderno h2{font-family:'IM Fell English',Georgia,serif; font-weight:400; font-size:28px; line-height:1.15; margin:0 0 8px}
+.cuaderno h3{font-size:19px; margin:14px 0 4px; font-weight:600}
+.cuaderno p{margin:0 0 10px; max-width:60ch}
+.cuaderno .nota{font-style:italic; color:#5d4630; border-left:3px solid var(--oro); padding-left:10px}
+.cuaderno .ayuda{font-size:16px; color:#6a5238}
+.tabla{width:100%; border-collapse:collapse; margin:10px 0 6px; font-size:16px}
+.tabla td{padding:3px 0; border-bottom:1px solid rgba(59,42,26,.2)}
+.tabla td:last-child{text-align:right; font-variant-numeric:tabular-nums; font-weight:600}
+.fb{padding:10px 12px; border-radius:3px; margin:10px 0 8px}
+.fb.ok{background:rgba(47,122,99,.16); border-left:4px solid var(--viridian)}
+.fb.mal{background:rgba(163,43,58,.12); border-left:4px solid var(--carmin)}
+.fb.medio{background:rgba(210,169,76,.2); border-left:4px solid var(--oro)}
+.ops{width:100%; border-collapse:collapse; font-size:14px; font-variant-numeric:tabular-nums}
+.ops th{text-align:left; font-weight:600; border-bottom:2px solid var(--umbra-2); padding:3px 4px; position:sticky; top:0; background:var(--pergamino)}
+.ops td{padding:3px 4px; border-bottom:1px solid rgba(59,42,26,.2)}
+.ops .g{color:var(--viridian); font-weight:600}
+.ops .r{color:var(--carmin); font-weight:600}
+.scroll{max-height:240px; overflow:auto; margin-top:6px}
+
+.barra{display:flex; align-items:center; gap:14px; flex-wrap:wrap; color:#dccb9f}
+.barra label{font-size:17px; min-width:9.5em}
+.barra select, .barra input[type=number]{
+  font:inherit; font-size:16px; padding:5px 8px; border-radius:3px; border:1px solid #b08a3a; background:var(--pergamino); color:var(--umbra-2);
+}
+.barra input[type=number]{width:9em}
+.barra input[type=range]{flex:1; min-width:160px}
+.barra output{font-weight:600; min-width:8em; color:var(--pergamino)}
+.accion{
+  font:inherit; font-size:17px; font-weight:600; background:var(--oro); color:var(--umbra-2);
+  border:0; border-radius:3px; padding:8px 18px; cursor:pointer;
+}
+.pie{margin-top:14px; color:#cdb98a; font-size:16px}
+@media (prefers-reduced-motion:reduce){ *{transition:none!important; animation:none!important} }
+</style>
+</head>
+<body>
+<main class="obra">
+  <header>
+    <h1>Mini backtester</h1>
+    <p class="sub">Elige una regla de entrada y salida, un periodo y un capital. El simulador la aplica al pasado de un mercado inventado y muestra cómo habría evolucionado tu capital, frente a comprar y mantener.</p>
+  </header>
+
+  <section class="escena">
+    <div class="izquierda">
+      <div class="marco">
+        <svg id="lienzo" viewBox="0 0 760 520" role="img" aria-label="Precio con las operaciones y curva de capital de la regla frente a comprar y mantener"></svg>
+      </div>
+      <div class="barra">
+        <label for="regla">Regla:</label>
+        <select id="regla">
+          <option value="cruce">Cruce de medias</option>
+          <option value="rsi">RSI: salir de sobreventa</option>
+          <option value="ruptura">Ruptura de máximos</option>
+        </select>
+      </div>
+      <div class="barra">
+        <label for="per">Periodo:</label>
+        <input id="per" type="range" min="5" max="100" step="1" value="20">
+        <output id="perV" for="per">20</output>
+      </div>
+      <div class="barra">
+        <label for="cap">Capital inicial:</label>
+        <input id="cap" type="number" min="100" max="1000000" step="100" value="10000">
+        <button class="accion" id="otro">Otro mercado</button>
+      </div>
+    </div>
+    <aside class="cuaderno" id="panel" aria-live="polite"></aside>
+  </section>
+
+  <p class="pie">Supuestos: el mercado y los precios son inventados; las órdenes se ejecutan al cierre de la vela de señal, sin comisiones, sin deslizamiento y comprando con todo el capital. Un resultado pasado no garantiza nada.</p>
+</main>
+
+<script>
+(function(){
+  const N = 500;
+  const W = 760, H = 520, L = 58, R = 64;
+  const PT = 22, PB = 200, ET = 240, EB = 430, AX = 448;
+  const VERDE = '#2f7a63', CARMIN = '#a32b3a', ULTRA = '#26408b', ORO = '#d2a94c';
+
+  function rng(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+
+  function mercado(seed){
+    const r = rng(seed), C = [];
+    let p = 100, i = 0;
+    while(i < N){
+      const len = 40 + Math.floor(r()*80), drift = (r()-0.45)*0.7, vol = 0.6 + r()*1.4;
+      for(let k=0; k<len && i<N; k++, i++){
+        p = Math.max(20, p + drift + (r()-0.5)*vol*2);
+        C.push(p);
+      }
+    }
+    return C;
+  }
+
+  function sma(arr, n){
+    const out = new Array(arr.length).fill(null); let s = 0;
+    for(let i=0;i<arr.length;i++){ s += arr[i]; if(i>=n) s -= arr[i-n]; if(i>=n-1) out[i] = s/n; }
+    return out;
+  }
+  function rsi(C, n){
+    const out = new Array(C.length).fill(null);
+    let g = 0, l = 0;
+    for(let i=1;i<=n;i++){ const d = C[i]-C[i-1]; if(d>0) g += d; else l -= d; }
+    let ag = g/n, al = l/n;
+    out[n] = al===0 ? 100 : 100 - 100/(1 + ag/al);
+    for(let i=n+1;i<C.length;i++){
+      const d = C[i]-C[i-1];
+      ag = (ag*(n-1) + Math.max(d,0))/n; al = (al*(n-1) + Math.max(-d,0))/n;
+      out[i] = al===0 ? 100 : 100 - 100/(1 + ag/al);
+    }
+    return out;
+  }
+
+  /* ---------- Señales: 'entrar', 'salir' o null, al cierre de cada vela ---------- */
+  function senales(C, regla, P){
+    const sig = new Array(N).fill(null);
+    if(regla==='cruce'){
+      const A = sma(C, P), Lg = sma(C, 3*P);
+      for(let i=3*P;i<N;i++){
+        if(A[i]>Lg[i] && A[i-1]<=Lg[i-1]) sig[i] = 'entrar';
+        else if(A[i]<Lg[i] && A[i-1]>=Lg[i-1]) sig[i] = 'salir';
+      }
+    } else if(regla==='rsi'){
+      const R = rsi(C, P);
+      for(let i=P+1;i<N;i++){
+        if(R[i-1]<30 && R[i]>=30) sig[i] = 'entrar';
+        else if(R[i-1]>=70 && R[i]<70) sig[i] = 'salir';
+      }
+    } else {
+      const m = Math.ceil(P/2);
+      for(let i=P;i<N;i++){
+        const max = Math.max(...C.slice(i-P, i));
+        if(C[i] > max){ sig[i] = 'entrar'; continue; }
+        if(i>=m){
+          const min = Math.min(...C.slice(i-m, i));
+          if(C[i] < min) sig[i] = 'salir';
+        }
+      }
+    }
+    return sig;
+  }
+
+  /* ---------- Simulación: todo el capital en cada entrada ---------- */
+  function simular(C, sig, capital){
+    let cash = capital, acciones = 0, dentro = false, eq = [], ops = [];
+    let entrada = null;
+    for(let i=0;i<N;i++){
+      if(!dentro && sig[i]==='entrar'){
+        entrada = {e:i, pe:C[i], inv:cash};
+        acciones = cash / C[i]; cash = 0; dentro = true;
+      } else if(dentro && sig[i]==='salir'){
+        cash = acciones*C[i];
+        const ret = C[i]/entrada.pe - 1;
+        ops.push({e:entrada.e, s:i, pe:entrada.pe, ps:C[i], ret, pl:entrada.inv*ret, abierta:false});
+        acciones = 0; dentro = false; entrada = null;
+      }
+      eq.push(cash + acciones*C[i]);
+    }
+    if(dentro){
+      const ret = C[N-1]/entrada.pe - 1;
+      ops.push({e:entrada.e, s:N-1, pe:entrada.pe, ps:C[N-1], ret, pl:entrada.inv*ret, abierta:true});
+    }
+    return {eq, ops};
+  }
+  function maxCaida(arr){
+    let pico = arr[0], peor = 0;
+    arr.forEach(v=>{ pico = Math.max(pico, v); peor = Math.max(peor, 1 - v/pico); });
+    return peor;
+  }
+
+  /* ---------- Estado ---------- */
+  const svg = document.getElementById('lienzo');
+  const panel = document.getElementById('panel');
+  const selRegla = document.getElementById('regla');
+  const rPer = document.getElementById('per'), oPer = document.getElementById('perV');
+  const inCap = document.getElementById('cap');
+  const REGLAS = {
+    cruce:{n:'Cruce de medias', d:'Compra cuando la media corta de P sesiones cruza por encima de la larga de 3P, y vende cuando cruza por debajo.', etiqueta:'Periodo corto (P)'},
+    rsi:{n:'RSI: salir de sobreventa', d:'Compra cuando el RSI de P sesiones sube por encima de 30, y vende cuando baja por debajo de 70.', etiqueta:'Periodo del RSI (P)'},
+    ruptura:{n:'Ruptura de máximos', d:'Compra cuando el cierre supera el máximo de las últimas P sesiones, y vende cuando cae por debajo del mínimo de las últimas P/2 sesiones.', etiqueta:'Ventana (P)'}
+  };
+  let C, REG = 'cruce', P = 20, CAP = 10000, RES = null;
+  const fmt = n => n.toLocaleString('es-CO',{maximumFractionDigits:0});
+  const fmt1 = n => n.toLocaleString('es-CO',{maximumFractionDigits:1});
+  const pct = x => (x>=0?'+':'−') + Math.abs(x*100).toFixed(1).replace('.',',') + ' %';
+  const X = i => L + (W-L-R)*i/(N-1);
+  let SP = {min:0,max:1}, SE = {min:0,max:1};
+  const YP = v => PT + (SP.max-v)/(SP.max-SP.min)*(PB-PT);
+  const YE = v => ET + (SE.max-v)/(SE.max-SE.min)*(EB-ET);
+  const nice = x => { const e=Math.pow(10,Math.floor(Math.log10(x))), f=x/e; return (f<1.5?1:f<3?2:f<7?5:10)*e; };
+
+  function calcular(){
+    const sig = senales(C, REG, P);
+    const r = simular(C, sig, CAP);
+    const bh = C.map(c => CAP*c/C[0]);
+    RES = {eq:r.eq, ops:r.ops, bh, sig,
+      caida: maxCaida(r.eq), caidaBH: maxCaida(bh),
+      final: r.eq[N-1], finalBH: bh[N-1]};
+  }
+
+  function pintar(){
+    const lo = Math.min(...C), hi = Math.max(...C), paso = nice((hi-lo)/4);
+    SP = {min: Math.floor(lo/paso)*paso, max: Math.ceil(hi/paso)*paso};
+    const todos = RES.eq.concat(RES.bh);
+    const elo = Math.min(...todos), ehi = Math.max(...todos), se = nice((ehi-elo)/4);
+    SE = {min: Math.floor(elo/se)*se, max: Math.ceil(ehi/se)*se};
+
+    let s = `<defs>
+      <filter id="pincel" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency="0.05" numOctaves="3" seed="4" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="3" xChannelSelector="R" yChannelSelector="G"/></filter>
+      <filter id="mancha" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="0.018 0.03" numOctaves="4" seed="9" result="t"/><feDiffuseLighting in="t" lighting-color="#fff3d0" surfaceScale="2.2" diffuseConstant="1.05"><feDistantLight azimuth="225" elevation="58"/></feDiffuseLighting></filter>
+      <filter id="tejido" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="0.9 0.7" numOctaves="2" seed="2"/><feColorMatrix type="matrix" values="0 0 0 0 .25  0 0 0 0 .17  0 0 0 0 .08  0 0 0 1.6 -.55"/></filter>
+      <radialGradient id="vineta" cx="50%" cy="48%" r="75%"><stop offset="60%" stop-color="#5a3a12" stop-opacity="0"/><stop offset="100%" stop-color="#5a3a12" stop-opacity=".38"/></radialGradient>
+    </defs>`;
+    s += `<rect width="${W}" height="${H}" fill="#e6d5a6"/>`;
+    s += `<rect width="${W}" height="${H}" filter="url(#mancha)" opacity=".5" style="mix-blend-mode:multiply" pointer-events="none"/>`;
+    s += `<rect width="${W}" height="${H}" fill="url(#vineta)" pointer-events="none"/>`;
+
+    const ejes = (sc, y, lista, fn) => {
+      let g = '';
+      lista.forEach(v=>{
+        const yy = fn(v);
+        g += `<line x1="${L}" x2="${W-R}" y1="${yy}" y2="${yy}" stroke="rgba(80,55,25,.22)" stroke-width="1"/>`;
+        g += `<text x="${L-8}" y="${yy+4}" text-anchor="end">${fmt(v)}</text>`;
+      });
+      return g;
+    };
+    const tickP = []; for(let v=SP.min; v<=SP.max+1e-9; v+=st(SP)) tickP.push(v);
+    const tickE = []; for(let v=SE.min; v<=SE.max+1e-9; v+=st(SE)) tickE.push(v);
+    s += `<g filter="url(#pincel)" font-family="Crimson Pro, Georgia, serif" font-size="12" fill="#4a3520">`;
+    s += ejes(SP, 0, tickP, YP);
+    s += `<line x1="${L}" x2="${L}" y1="${PT}" y2="${PB}" stroke="#4a3520" stroke-width="1.6"/>`;
+    s += `<text x="${L-8}" y="${PT-8}" text-anchor="end" font-style="italic">Precio</text>`;
+    s += ejes(SE, 0, tickE, YE);
+    s += `<line x1="${L}" x2="${L}" y1="${ET}" y2="${EB}" stroke="#4a3520" stroke-width="1.6"/>`;
+    s += `<text x="${L-8}" y="${ET-8}" text-anchor="end" font-style="italic">Capital</text>`;
+    s += `<line x1="${L}" x2="${W-R}" y1="${PB}" y2="${PB}" stroke="#4a3520" stroke-width="1.6"/>`;
+    s += `<line x1="${L}" x2="${W-R}" y1="${EB}" y2="${EB}" stroke="#4a3520" stroke-width="1.6"/>`;
+    for(let i=0;i<N;i+=100){ s += `<text x="${X(i)}" y="${AX}" text-anchor="middle">Sesión ${i+1}</text>`; }
+    s += `</g>`;
+
+    RES.ops.forEach(o=>{
+      const ok = o.ret>=0;
+      s += `<rect x="${X(o.e)}" y="${PT}" width="${Math.max(1,X(o.s)-X(o.e))}" height="${PB-PT}" fill="${ok?VERDE:CARMIN}" fill-opacity=".12"/>`;
+    });
+
+    s += `<g filter="url(#pincel)" fill="none" stroke-linejoin="round" stroke-linecap="round">`;
+    s += `<polyline points="${C.map((v,i)=>`${X(i).toFixed(1)},${YP(v).toFixed(1)}`).join(' ')}" stroke="#3b2a1a" stroke-width="1.3"/>`;
+    s += `<polyline points="${RES.bh.map((v,i)=>`${X(i).toFixed(1)},${YE(v).toFixed(1)}`).join(' ')}" stroke="${ORO}" stroke-width="2" stroke-dasharray="6 4"/>`;
+    s += `<polyline points="${RES.eq.map((v,i)=>`${X(i).toFixed(1)},${YE(v).toFixed(1)}`).join(' ')}" stroke="${ULTRA}" stroke-width="2.6"/>`;
+    s += `</g>`;
+
+    RES.ops.forEach(o=>{
+      s += `<polygon points="${X(o.e)},${YP(o.pe)-11} ${X(o.e)-6},${YP(o.pe)-1} ${X(o.e)+6},${YP(o.pe)-1}" fill="${VERDE}" stroke="#fff3d0" stroke-width="1"/>`;
+      if(!o.abierta) s += `<polygon points="${X(o.s)},${YP(o.ps)+11} ${X(o.s)-6},${YP(o.ps)+1} ${X(o.s)+6},${YP(o.ps)+1}" fill="${CARMIN}" stroke="#fff3d0" stroke-width="1"/>`;
+    });
+
+    s += `<g font-family="Crimson Pro, Georgia, serif" font-size="13" font-weight="600">`;
+    s += `<text x="${L+8}" y="${ET+16}" fill="${ULTRA}">Estrategia</text>`;
+    s += `<text x="${L+96}" y="${ET+16}" fill="#8a6420">Comprar y mantener</text>`;
+    s += `</g>`;
+
+    s += `<rect width="${W}" height="${H}" filter="url(#tejido)" opacity=".4" style="mix-blend-mode:multiply" pointer-events="none"/>`;
+    svg.innerHTML = s;
+  }
+
+  function st(sc){ return nice((sc.max-sc.min)/4); }
+
+  function renderPanel(){
+    const R_ = RES, n = R_.ops.length, g = R_.ops.filter(o=>o.ret>0).length;
+    const retE = R_.final/CAP - 1, retB = R_.finalBH/CAP - 1;
+    const dif = retE - retB;
+    const veredicto = n===0
+      ? 'La regla no generó ninguna operación con este periodo y mercado.'
+      : dif>=0 ? 'La regla superó a comprar y mantener con este periodo.' : 'La regla quedó por debajo de comprar y mantener con este periodo.';
+    const tipo = n===0 ? 'medio' : dif>=0 ? 'ok' : 'mal';
+    const filas = R_.ops.map(o=>`
+      <tr>
+        <td>${o.e+1} → ${o.abierta?'abierta':o.s+1}</td>
+        <td>${fmt1(o.pe)} → ${fmt1(o.ps)}</td>
+        <td class="${o.ret>=0?'g':'r'}">${pct(o.ret)}</td>
+        <td class="${o.pl>=0?'g':'r'}">${o.pl>=0?'+':'−'}${fmt(Math.abs(o.pl))}</td>
+      </tr>`).join('');
+    panel.innerHTML = `
+      <h2>${REGLAS[REG].n}</h2>
+      <p>${REGLAS[REG].d}</p>
+      <table class="tabla">
+        <tr><td>Capital final</td><td>${fmt(R_.final)}</td></tr>
+        <tr><td>Rentabilidad</td><td>${pct(retE)}</td></tr>
+        <tr><td>Comprar y mantener</td><td>${pct(retB)}</td></tr>
+        <tr><td>Operaciones (ganadoras)</td><td>${n} (${g})</td></tr>
+        <tr><td>Caída máxima del capital</td><td>${(R_.caida*100).toFixed(1).replace('.',',')} %</td></tr>
+        <tr><td>Caída máxima comprando y manteniendo</td><td>${(R_.caidaBH*100).toFixed(1).replace('.',',')} %</td></tr>
+      </table>
+      <div class="fb ${tipo}">${veredicto}</div>
+      ${n ? `<h3>Operaciones</h3>
+        <div class="scroll"><table class="ops">
+          <thead><tr><th>Sesiones</th><th>Precio</th><th>Resultado</th><th>Dinero</th></tr></thead>
+          <tbody>${filas}</tbody>
+        </table></div>` : ''}
+      <p class="nota" style="margin-top:12px">Una regla que gana en un mercado puede perder en otro. Prueba varios periodos y cambia de mercado antes de sacar conclusiones.</p>`;
+  }
+
+  function actualizar(){
+    calcular();
+    oPer.textContent = P + ' sesiones';
+    rPer.value = P;
+    document.querySelector('label[for="per"]').textContent = REGLAS[REG].etiqueta + ':';
+    pintar(); renderPanel();
+  }
+
+  selRegla.addEventListener('change', ()=>{ REG = selRegla.value; actualizar(); });
+  rPer.addEventListener('input', ()=>{ P = +rPer.value; actualizar(); });
+  inCap.addEventListener('change', ()=>{
+    const v = Math.max(100, Math.min(1000000, Math.round((+inCap.value||10000)/100)*100));
+    CAP = v; inCap.value = v; actualizar();
+  });
+  document.getElementById('otro').addEventListener('click', ()=>{
+    C = mercado(Math.floor(Math.random()*1e9)); actualizar();
+  });
+
+  C = mercado(202);
+  actualizar();
+})();
+</script>
+</body>
+</html>

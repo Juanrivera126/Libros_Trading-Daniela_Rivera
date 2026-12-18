@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bandas de Bollinger</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Crimson+Pro:wght@400;600&family=IM+Fell+English:ital@0;1&display=swap" rel="stylesheet">
+<style>
+:root{
+  --umbra:#2a1c10; --umbra-2:#3b2a1a; --pergamino:#f1e4bf; --ocre:#e6d5a6;
+  --oro:#d2a94c; --oro-vivo:#f0c040; --viridian:#2f7a63; --carmin:#a32b3a; --ultramar:#26408b;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{
+  min-height:100vh; padding:20px 14px 30px; color:var(--pergamino);
+  background:radial-gradient(ellipse at 50% -10%, #4d3721 0%, #2a1c10 72%);
+  font-family:'Crimson Pro',Georgia,serif; font-size:18px; line-height:1.5;
+}
+.obra{max-width:1120px; margin:0 auto}
+header{margin-bottom:18px}
+h1{font-family:'IM Fell English',Georgia,serif; font-style:italic; font-weight:400; font-size:clamp(28px,4.2vw,44px); line-height:1.1; margin:0}
+.sub{margin:6px 0 0; color:#dccb9f; max-width:62ch}
+button:focus-visible, input:focus-visible{outline:3px solid var(--oro-vivo); outline-offset:2px}
+
+.escena{display:grid; grid-template-columns:minmax(0,1.75fr) minmax(280px,1fr); gap:24px; align-items:start}
+@media (max-width:860px){ .escena{grid-template-columns:1fr} }
+.izquierda{display:flex; flex-direction:column; gap:14px; min-width:0}
+
+.marco{
+  padding:16px; background:linear-gradient(135deg,#c79a3e,#8a6420 45%,#d9b25a 100%);
+  box-shadow: inset 0 0 0 2px #5e4010, inset 0 0 0 7px #dcb764, inset 0 0 0 9px #6e4c14, 0 14px 34px rgba(0,0,0,.55);
+}
+.marco svg{display:block; width:100%; height:auto; box-shadow:inset 0 0 0 1px rgba(0,0,0,.5), 0 0 0 2px #5e4010; background:#e6d5a6; cursor:crosshair}
+
+.cuaderno{
+  background:var(--pergamino); color:var(--umbra-2); padding:20px 22px 22px;
+  border:1px solid #b08a3a; box-shadow:0 10px 26px rgba(0,0,0,.4), inset 0 0 0 4px rgba(176,138,58,.18);
+  min-height:300px;
+}
+.cuaderno h2{font-family:'IM Fell English',Georgia,serif; font-weight:400; font-size:28px; line-height:1.15; margin:0 0 8px}
+.cuaderno h3{font-size:19px; margin:14px 0 4px; font-weight:600}
+.cuaderno p{margin:0 0 10px; max-width:60ch}
+.cuaderno .nota{font-style:italic; color:#5d4630; border-left:3px solid var(--oro); padding-left:10px}
+.cuaderno .ayuda{font-size:16px; color:#6a5238}
+.tabla{width:100%; border-collapse:collapse; margin:10px 0 6px; font-size:16px}
+.tabla td{padding:3px 0; border-bottom:1px solid rgba(59,42,26,.2); vertical-align:top}
+.tabla td:last-child{text-align:right; font-variant-numeric:tabular-nums; font-weight:600}
+.est{font-weight:600}
+.est.sobre{color:var(--carmin)}
+.est.venta{color:var(--viridian)}
+
+.barra{display:flex; align-items:center; gap:14px; flex-wrap:wrap; color:#dccb9f}
+.barra label{font-size:17px; min-width:11em}
+.barra input[type=range]{flex:1; min-width:180px}
+.barra output{font-weight:600; min-width:6.5em; color:var(--pergamino)}
+.accion{
+  font:inherit; font-size:17px; font-weight:600; background:var(--oro); color:var(--umbra-2);
+  border:0; border-radius:3px; padding:8px 18px; cursor:pointer;
+}
+.preset{
+  font:inherit; font-size:16px; color:var(--pergamino); background:transparent; border:1px solid var(--oro);
+  border-radius:3px; padding:6px 12px; cursor:pointer;
+}
+.preset[aria-pressed="true"]{background:var(--oro); color:var(--umbra-2); font-weight:600}
+.pie{margin-top:14px; color:#cdb98a; font-size:16px}
+@media (prefers-reduced-motion:reduce){ *{transition:none!important; animation:none!important} }
+</style>
+</head>
+<body>
+<main class="obra">
+  <header>
+    <h1>Bandas de Bollinger</h1>
+    <p class="sub">Las bandas se separan de la media según la desviación estándar del precio. Cuando el mercado se calma, se comprimen; cuando se agita, se expanden. Cambia el número de desviaciones y el periodo para verlo.</p>
+  </header>
+
+  <section class="escena">
+    <div class="izquierda">
+      <div class="marco">
+        <svg id="lienzo" viewBox="0 0 760 560" role="img" aria-label="Precio con bandas de Bollinger y debajo el ancho de banda en el tiempo"></svg>
+      </div>
+      <div class="barra">
+        <label for="kk">Desviaciones (k):</label>
+        <input id="kk" type="range" min="1" max="3" step="0.1" value="2">
+        <output id="kkV" for="kk">2,0</output>
+      </div>
+      <div class="barra">
+        <label for="per">Periodo (velas):</label>
+        <input id="per" type="range" min="5" max="50" step="1" value="20">
+        <output id="perV" for="per">20</output>
+      </div>
+      <div class="barra" role="group" aria-label="Combinaciones">
+        <button class="preset" data-k="2" data-p="20">Clásico 20 y 2</button>
+        <button class="preset" data-k="1" data-p="20">Estrecho 20 y 1</button>
+        <button class="preset" data-k="3" data-p="20">Ancho 20 y 3</button>
+        <button class="accion" id="otro">Otro mercado</button>
+      </div>
+    </div>
+    <aside class="cuaderno" id="panel" aria-live="polite"></aside>
+  </section>
+
+  <p class="pie">Los precios son inventados, con tramos tranquilos y tramos agitados. Las bandas se calculan con cierres.</p>
+</main>
+
+<script>
+(function(){
+  const N = 220;
+  const W = 760, H = 560, L = 58, R = 64;
+  const P1 = {t:22, b:330}, P2 = {t:372, b:486}, AX = 500;
+  const CARMIN = '#a32b3a', VERDE = '#2f7a63', ULTRA = '#26408b', ORO = '#d2a94c';
+
+  function rng(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+
+  /* ---------- Mercado con tramos tranquilos y agitados ---------- */
+  function mercado(seed){
+    const r = rng(seed), C = [];
+    let p = 100, i = 0, calmo = true;
+    while(i < N){
+      const len = 30 + Math.floor(r()*40);
+      const vol = calmo ? 0.35 + r()*0.25 : 1.6 + r()*1.0;
+      calmo = !calmo;
+      for(let k=0; k<len && i<N; k++, i++){
+        p = Math.max(40, p + (100-p)*0.03 + (r()-0.5)*vol*2);
+        C.push(p);
+      }
+    }
+    return C;
+  }
+
+  /* ---------- Bandas ---------- */
+  function bollinger(C, n, k){
+    const mid = [], up = [], lo = [], bw = [], sd = [];
+    for(let i=0;i<C.length;i++){
+      if(i < n-1){ mid.push(null); up.push(null); lo.push(null); bw.push(null); sd.push(null); continue; }
+      const w = C.slice(i-n+1, i+1);
+      const m = w.reduce((a,b)=>a+b,0)/n;
+      const s = Math.sqrt(w.reduce((a,b)=>a+(b-m)*(b-m),0)/n);
+      mid.push(m); sd.push(s);
+      up.push(m + k*s); lo.push(m - k*s);
+      bw.push((2*k*s)/m*100);
+    }
+    return {mid, up, lo, bw, sd};
+  }
+
+  function erf(x){
+    const t = 1/(1+0.3275911*Math.abs(x));
+    const y = 1 - (((((1.061405429*t - 1.453152027)*t) + 1.421413741)*t - 0.284496736)*t + 0.254829592)*t*Math.exp(-x*x);
+    return x>=0 ? y : -y;
+  }
+
+  /* ---------- Estado ---------- */
+  const svg = document.getElementById('lienzo');
+  const panel = document.getElementById('panel');
+  const rK = document.getElementById('kk'), oK = document.getElementById('kkV');
+  const rP = document.getElementById('per'), oP = document.getElementById('perV');
+  const presets = document.querySelectorAll('.preset');
+  let C, K = 2, NP = 20, B, SEL = N-1, p20 = 0, p80 = 0, SC = {min:0, max:1}, BWmin = 0, BWmax = 1, SEED = 52;
+  const fmt = n => n.toLocaleString('es-CO',{maximumFractionDigits:2});
+  const fmt1 = n => n.toLocaleString('es-CO',{maximumFractionDigits:1});
+  const X = i => L + (W-L-R)*i/(N-1);
+  const Y = v => P1.t + (SC.max - v)/(SC.max - SC.min)*(P1.b - P1.t);
+  const YB = v => P2.t + (BWmax - v)/(BWmax - BWmin)*(P2.b - P2.t);
+  const nice = x => { const e=Math.pow(10,Math.floor(Math.log10(x))), f=x/e; return (f<1.5?1:f<3?2:f<7?5:10)*e; };
+
+  function trazo(arr, yfn){
+    let d = '', on = false;
+    arr.forEach((v,i)=>{
+      if(v===null){ on=false; return; }
+      d += (on?'L':'M') + X(i).toFixed(1) + ' ' + yfn(v).toFixed(1) + ' ';
+      on = true;
+    });
+    return d;
+  }
+  function area(arriba, abajo){
+    const idx = arriba.map((v,i)=>v===null?-1:i).filter(i=>i>=0);
+    if(!idx.length) return '';
+    const ida = idx.map(i=>`${X(i).toFixed(1)},${Y(arriba[i]).toFixed(1)}`);
+    const vuelta = idx.slice().reverse().map(i=>`${X(i).toFixed(1)},${Y(abajo[i]).toFixed(1)}`);
+    return `M${ida.join(' L')} L${vuelta.join(' L')} Z`;
+  }
+
+  function cargar(){
+    B = bollinger(C, NP, K);
+    const vals = B.bw.filter(v=>v!==null).slice().sort((a,b)=>a-b);
+    p20 = vals[Math.floor(vals.length*0.2)];
+    p80 = vals[Math.floor(vals.length*0.8)];
+    BWmin = Math.min(...vals) * 0.95;
+    BWmax = Math.max(...vals) * 1.05;
+    const pr = C.concat(B.up.filter(v=>v!==null), B.lo.filter(v=>v!==null));
+    const lo = Math.min(...pr), hi = Math.max(...pr);
+    const step = nice((hi-lo)/5);
+    SC = {min: Math.floor(lo/step)*step, max: Math.ceil(hi/step)*step};
+  }
+
+  function estadoBW(v){
+    if(v===null) return ['Sin datos', ''];
+    if(v<=p20) return ['Compresión: la volatilidad está muy baja', 'venta'];
+    if(v>=p80) return ['Expansión: la volatilidad está alta', 'sobre'];
+    return ['Volatilidad normal', ''];
+  }
+
+  function pintar(){
+    const step = nice((SC.max-SC.min)/5);
+    let s = `<defs>
+      <filter id="pincel" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency="0.05" numOctaves="3" seed="4" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="3" xChannelSelector="R" yChannelSelector="G"/></filter>
+      <filter id="mancha" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="0.018 0.03" numOctaves="4" seed="9" result="t"/><feDiffuseLighting in="t" lighting-color="#fff3d0" surfaceScale="2.2" diffuseConstant="1.05"><feDistantLight azimuth="225" elevation="58"/></feDiffuseLighting></filter>
+      <filter id="tejido" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="0.9 0.7" numOctaves="2" seed="2"/><feColorMatrix type="matrix" values="0 0 0 0 .25  0 0 0 0 .17  0 0 0 0 .08  0 0 0 1.6 -.55"/></filter>
+      <radialGradient id="vineta" cx="50%" cy="48%" r="75%"><stop offset="60%" stop-color="#5a3a12" stop-opacity="0"/><stop offset="100%" stop-color="#5a3a12" stop-opacity=".38"/></radialGradient>
+    </defs>`;
+    s += `<rect width="${W}" height="${H}" fill="#e6d5a6"/>`;
+    s += `<rect width="${W}" height="${H}" filter="url(#mancha)" opacity=".5" style="mix-blend-mode:multiply" pointer-events="none"/>`;
+    s += `<rect width="${W}" height="${H}" fill="url(#vineta)" pointer-events="none"/>`;
+
+    s += `<g filter="url(#pincel)" font-family="Crimson Pro, Georgia, serif" font-size="12" fill="#4a3520">`;
+    for(let v=SC.min; v<=SC.max+1e-9; v+=step){
+      const y = Y(v);
+      s += `<line x1="${L}" x2="${W-R}" y1="${y}" y2="${y}" stroke="rgba(80,55,25,.22)" stroke-width="1"/>`;
+      s += `<text x="${L-8}" y="${y+4}" text-anchor="end">${fmt1(v)}</text>`;
+    }
+    s += `<line x1="${L}" x2="${L}" y1="${P1.t}" y2="${P1.b}" stroke="#4a3520" stroke-width="1.6"/>`;
+    s += `<text x="${L-8}" y="${P1.t-6}" text-anchor="end" font-style="italic">Precio</text>`;
+    s += `</g>`;
+
+    s += `<path d="${area(B.up, B.lo)}" fill="${ULTRA}" fill-opacity=".1"/>`;
+    s += `<g filter="url(#pincel)" fill="none" stroke-linecap="round" stroke-linejoin="round">`;
+    s += `<path d="${trazo(B.up, Y)}" stroke="${ULTRA}" stroke-width="1.8"/>`;
+    s += `<path d="${trazo(B.lo, Y)}" stroke="${ULTRA}" stroke-width="1.8"/>`;
+    s += `<path d="${trazo(B.mid, Y)}" stroke="${ORO}" stroke-width="2" stroke-dasharray="6 4"/>`;
+    s += `<polyline points="${C.map((v,i)=>`${X(i).toFixed(1)},${Y(v).toFixed(1)}`).join(' ')}" stroke="#3b2a1a" stroke-width="1.5"/>`;
+    s += `</g>`;
+
+    s += `<g font-family="Crimson Pro, Georgia, serif" font-size="12" fill="#4a3520" filter="url(#pincel)">`;
+    s += `<text x="${W-R+4}" y="${Y(B.up[N-1])+4}" font-weight="600" fill="${ULTRA}">+${fmt1(K)}σ</text>`;
+    s += `<text x="${W-R+4}" y="${Y(B.lo[N-1])+4}" font-weight="600" fill="${ULTRA}">−${fmt1(K)}σ</text>`;
+    s += `</g>`;
+
+    s += `<g filter="url(#pincel)" font-family="Crimson Pro, Georgia, serif" font-size="12" fill="#4a3520">`;
+    s += `<text x="${L-8}" y="${P2.t+4}" text-anchor="end" font-style="italic">Ancho</text>`;
+    s += `<text x="${L-8}" y="${P2.t+18}" text-anchor="end" font-size="11">de banda</text>`;
+    s += `<line x1="${L}" x2="${L}" y1="${P2.t}" y2="${P2.b}" stroke="#4a3520" stroke-width="1.6"/>`;
+    s += `<line x1="${L}" x2="${W-R}" y1="${YB(p20)}" y2="${YB(p20)}" stroke="${VERDE}" stroke-width="1.4" stroke-dasharray="5 4"/>`;
+    s += `<line x1="${L}" x2="${W-R}" y1="${YB(p80)}" y2="${YB(p80)}" stroke="${CARMIN}" stroke-width="1.4" stroke-dasharray="5 4"/>`;
+    s += `<text x="${W-R+4}" y="${YB(p20)+4}" font-size="11" fill="${VERDE}">compresión</text>`;
+    s += `<text x="${W-R+4}" y="${YB(p80)+4}" font-size="11" fill="${CARMIN}">expansión</text>`;
+    s += `</g>`;
+    s += `<path d="${trazo(B.bw, YB)}" fill="none" stroke="${ULTRA}" stroke-width="2" filter="url(#pincel)"/>`;
+
+    s += `<g filter="url(#pincel)" font-family="Crimson Pro, Georgia, serif" font-size="12" fill="#4a3520">`;
+    for(let i=0;i<N;i+=40){
+      s += `<line x1="${X(i)}" x2="${X(i)}" y1="${AX-6}" y2="${AX}" stroke="#4a3520" stroke-width="1.4"/>`;
+      s += `<text x="${X(i)}" y="${AX+16}" text-anchor="middle">Sesión ${i+1}</text>`;
+    }
+    s += `</g>`;
+
+    const xs = X(SEL);
+    s += `<line x1="${xs}" x2="${xs}" y1="${P1.t}" y2="${P2.b}" stroke="#3b2a1a" stroke-width="1.4" stroke-dasharray="4 3" opacity=".8"/>`;
+    if(B.bw[SEL]!==null) s += `<circle cx="${xs}" cy="${YB(B.bw[SEL])}" r="4.5" fill="#f0c040" stroke="#3b2a1a" stroke-width="1.4"/>`;
+    s += `<circle cx="${xs}" cy="${Y(C[SEL])}" r="4.5" fill="#f0c040" stroke="#3b2a1a" stroke-width="1.4"/>`;
+
+    s += `<rect width="${W}" height="${H}" filter="url(#tejido)" opacity=".4" style="mix-blend-mode:multiply" pointer-events="none"/>`;
+    svg.innerHTML = s;
+  }
+
+  function renderPanel(){
+    const i = SEL;
+    const [est, cls] = estadoBW(B.bw[i]);
+    const cobertura = erf(K/Math.SQRT2)*100;
+    const tocaSup = C.filter((v,j)=>B.up[j]!==null && v>=B.up[j]).length;
+    const tocaInf = C.filter((v,j)=>B.lo[j]!==null && v<=B.lo[j]).length;
+    const comp = B.bw.filter(v=>v!==null && v<=p20).length;
+    const exp = B.bw.filter(v=>v!==null && v>=p80).length;
+    const ok = B.mid[i]!==null;
+    panel.innerHTML = `
+      <h2>Vela ${i+1}</h2>
+      ${ok ? `<table class="tabla">
+        <tr><td>Precio (cierre)</td><td>${fmt(C[i])}</td></tr>
+        <tr><td>Media de ${NP} velas</td><td>${fmt(B.mid[i])}</td></tr>
+        <tr><td>Desviación estándar</td><td>${fmt(B.sd[i])}</td></tr>
+        <tr><td>Banda superior</td><td>${fmt(B.up[i])}</td></tr>
+        <tr><td>Banda inferior</td><td>${fmt(B.lo[i])}</td></tr>
+        <tr><td>Ancho de banda</td><td>${fmt1(B.bw[i])} % <span class="est ${cls}">· ${est}</span></td></tr>
+      </table>` : `<p class="ayuda">Aún no hay suficientes velas para calcular las bandas con este periodo.</p>`}
+      <h3>Qué significa k = ${fmt1(K)}</h3>
+      <p>Con ${fmt1(K)} desviaciones, en un reparto normal las bandas contienen cerca del <strong>${cobertura.toFixed(1).replace('.',',')} %</strong> de los cierres. Subir k las ensancha; bajarlo las estrecha.</p>
+      <h3>En todo el gráfico</h3>
+      <p class="ayuda">Cierres sobre la banda superior: ${tocaSup} · bajo la inferior: ${tocaInf}. Velas en compresión: ${comp} · en expansión: ${exp}.</p>
+      <p class="nota">La compresión suele anticipar un movimiento fuerte, pero no dice hacia dónde. Tocar una banda no es una orden de compra o venta.</p>`;
+  }
+
+  function actualizar(){
+    cargar();
+    rK.value = K; oK.textContent = fmt1(K);
+    rP.value = NP; oP.textContent = NP + (NP===1?' vela':' velas');
+    presets.forEach(b=>b.setAttribute('aria-pressed', +b.dataset.k===K && +b.dataset.p===NP));
+    pintar(); renderPanel();
+  }
+
+  rK.addEventListener('input', ()=>{ K = +rK.value; actualizar(); });
+  rP.addEventListener('input', ()=>{ NP = +rP.value; actualizar(); });
+  presets.forEach(b=>b.addEventListener('click', ()=>{ K = +b.dataset.k; NP = +b.dataset.p; actualizar(); }));
+  document.getElementById('otro').addEventListener('click', ()=>{
+    SEED = Math.floor(Math.random()*1e9); C = mercado(SEED); SEL = N-1; actualizar();
+  });
+  svg.addEventListener('click', e=>{
+    const rc = svg.getBoundingClientRect();
+    const sx = (e.clientX-rc.left)*W/rc.width;
+    SEL = Math.max(0, Math.min(N-1, Math.round((sx-L)/(W-L-R)*(N-1))));
+    pintar(); renderPanel();
+  });
+
+  C = mercado(SEED);
+  SEL = N-1;
+  actualizar();
+})();
+</script>
+</body>
+</html>

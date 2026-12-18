@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cuestionario · Capítulo 9 · Volatilidad y medición del movimiento</title>
+<link href="https://fonts.googleapis.com/css2?family=Gochi+Hand&family=Patrick+Hand&display=swap" rel="stylesheet">
+<style>
+:root{--chalk:#f4f4ee;--ok:#9fe8b4;--no:#ff9f9f;--gold:#ffe27a}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;padding:16px;background:radial-gradient(circle at 50% 0,#4a2c16,#24150a 70%);font:20px/1.45 "Patrick Hand",cursive}
+.board{max-width:780px;margin:auto;padding:18px;border-radius:26px;background:linear-gradient(145deg,#9a6532,#5b3819 60%,#7a4a24);box-shadow:inset 0 0 0 3px #b98454,inset 0 0 22px rgba(0,0,0,.55),0 16px 34px rgba(0,0,0,.5)}
+.slate{position:relative;border-radius:12px;padding:22px 24px;color:var(--chalk);background:radial-gradient(circle at 18% 12%,rgba(255,255,255,.08),transparent 42%),radial-gradient(circle at 84% 88%,rgba(255,255,255,.06),transparent 46%),radial-gradient(rgba(255,255,255,.035) 1px,transparent 1px) 0 0/5px 5px,linear-gradient(160deg,#21402f,#152b20 65%,#0e1c15);box-shadow:inset 0 0 26px rgba(0,0,0,.6);text-shadow:0 0 2px rgba(255,255,255,.55),0 0 6px rgba(255,255,255,.18)}
+header{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
+.tag{font-family:"Gochi Hand",cursive;font-size:1.35rem;color:var(--gold);letter-spacing:.02em}
+h1{font-family:"Gochi Hand",cursive;font-weight:400;font-size:2.4rem;line-height:1.15;margin:2px 0 4px}
+.pts{font-family:"Gochi Hand",cursive;font-size:1.6rem;border:2px solid var(--chalk);border-radius:255px 18px 225px 20px/20px 225px 18px 255px;padding:4px 16px}
+.bar{height:14px;margin:14px 0 8px;border:2px solid rgba(244,244,238,.6);border-radius:6px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:repeating-linear-gradient(-45deg,rgba(244,244,238,.85) 0 6px,rgba(244,244,238,.4) 6px 12px);transition:width .5s}
+.card{animation:in .45s}
+h2{font-family:"Gochi Hand",cursive;font-weight:400;font-size:1.8rem;line-height:1.25;margin:6px 0 14px}
+.opt{display:flex;gap:12px;align-items:center;width:100%;text-align:left;font:inherit;font-size:20px;color:var(--chalk);background:transparent;border:2px dashed rgba(244,244,238,.55);border-radius:255px 14px 225px 16px/16px 225px 14px 255px;padding:10px 16px;margin:10px 0;cursor:pointer;transition:transform .15s,border-color .15s}
+.opt:hover:not(:disabled){transform:translateX(4px);border-color:var(--chalk)}
+.opt b{flex:none;width:34px;height:34px;display:grid;place-content:center;font-family:"Gochi Hand",cursive;font-weight:400;font-size:1.3rem;border:2px solid var(--chalk);border-radius:50%}
+.opt .t{position:relative}
+.opt.sel .t::after{content:"";position:absolute;left:-5px;right:-7px;bottom:-7px;height:5px;background:var(--chalk);border-radius:3px 2px 4px 1px/3px 4px 2px 3px;transform:rotate(-1.2deg);opacity:.92}
+.opt.sel{border-style:solid;border-color:var(--chalk)}
+.opt.ok{border:3px solid var(--ok);color:var(--ok);animation:pop .4s}
+.opt.no{border:3px solid var(--no);color:var(--no);animation:shake .4s}
+.opt:disabled{cursor:default}
+.fb{font-size:1.2rem;border:2px dashed currentColor;border-radius:14px 22px 12px 20px;padding:10px 14px;margin:12px 0}
+.fb.ok{color:var(--ok)}.fb.no{color:var(--no)}
+.fb span{display:block;color:var(--chalk);font-size:1.1rem;margin-top:4px}
+.btn{font-family:"Gochi Hand",cursive;font-size:1.4rem;color:var(--chalk);background:transparent;border:3px solid var(--chalk);border-radius:255px 16px 225px 18px/18px 225px 16px 255px;padding:6px 24px;cursor:pointer}
+.btn:hover:not(:disabled){background:rgba(244,244,238,.12)}
+.btn:disabled{opacity:.35;cursor:default}
+.act{display:flex;justify-content:flex-end;gap:10px;margin-top:12px}
+.ring{--p:0;width:160px;height:160px;border-radius:50%;margin:10px auto;display:grid;place-content:center;font-family:"Gochi Hand",cursive;font-size:2.4rem;background:conic-gradient(var(--gold) calc(var(--p)*1%),rgba(244,244,238,.2) 0)}
+.ring span{width:128px;height:128px;border-radius:50%;background:#183026;display:grid;place-content:center}
+.rev{display:flex;gap:10px;padding:10px 0;border-top:1px dashed rgba(244,244,238,.4);font-size:1.1rem}
+.rev em{font-style:normal;font-family:"Gochi Hand",cursive;font-size:1.4rem}
+.rev small{color:var(--gold)}
+.c{text-align:center}
+canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+@keyframes in{from{opacity:0;transform:translateX(30px)}to{opacity:1;transform:none}}
+@keyframes pop{50%{transform:scale(1.03)}}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main class="board">
+<div class="slate">
+<header><div><div class="tag">Capítulo 9 de 12</div><h1>Volatilidad y medición del movimiento</h1></div><div class="pts" id="pts" aria-live="polite">0 pts</div></header>
+<div class="bar" role="progressbar" aria-label="Progreso"><i id="bar"></i></div>
+<div class="card" id="card"></div>
+</div>
+</main>
+<canvas id="fx" aria-hidden="true"></canvas>
+<script>
+const Q=[["¿Qué mide la volatilidad en el trading?", ["La magnitud de las fluctuaciones del precio, sin importar su dirección", "La dirección en la que se moverá el precio", "El volumen total negociado en un período", "El precio medio de cierre de las últimas 14 sesiones"], "La volatilidad cuantifica cuánto se mueve el precio, no hacia dónde. Por eso no predice si subirá o bajará."], ["¿Por qué el True Range incluye la diferencia con el cierre de la barra anterior?", ["Para capturar movimientos fuera del rango intradiario, como los gaps", "Para calcular el volumen de la barra", "Para suavizar la línea de precio", "Para obtener la pendiente de la tendencia"], "Un gap nocturno o un evento noticioso puede mover el precio fuera del rango máximo-mínimo de la barra, y el TR lo recoge."], ["¿Cómo se calcula el True Range de una barra?", ["Como el máximo de tres valores: máximo menos mínimo, y los valores absolutos de máximo menos cierre anterior y mínimo menos cierre anterior", "Como la media entre máximo y mínimo", "Como la diferencia entre cierre y apertura", "Como el promedio de los últimos 14 cierres"], "El TR toma el mayor de tres valores, lo que garantiza un resultado siempre positivo."], ["¿Qué es el Average True Range (ATR)?", ["Una media suavizada del True Range, expresada en unidades de precio", "Un oscilador que se mueve entre 0 y 100", "Un porcentaje de cambio diario del activo", "El máximo True Range de los últimos 14 períodos"], "Con la fórmula de Wilder, el ATR da más peso a los datos recientes. El período típico es de 14 barras."], ["Un trader compra EURUSD en 1.1000 con un ATR de 50 pips y coloca el stop a 2 veces el ATR. ¿Dónde queda el stop?", ["En 1.0900", "En 1.0950", "En 1.1050", "En 1.0500"], "2 × 50 pips = 100 pips por debajo de 1.1000, es decir, 1.0900."], ["Si un activo tiene un ATR mayor y el trader quiere arriesgar lo mismo en cada operación, ¿qué tamaño de posición debe usar?", ["Un tamaño menor", "Un tamaño mayor", "El mismo tamaño, sin importar la volatilidad", "Un tamaño que duplique el riesgo"], "Al ser más volátil, cada movimiento cuesta más en dólares. Reducir el tamaño mantiene el riesgo constante."]], $=id=>document.getElementById(id), L='ABCD';
+let i,score,sel,done,order,hist,streak;
+const shuffle=a=>{a=a.map((t,k)=>({t,ok:!k}));for(let j=a.length-1;j>0;j--){const r=Math.random()*(j+1)|0;[a[j],a[r]]=[a[r],a[j]]}return a};
+function start(){i=0;score=0;hist=[];streak=0;$('pts').textContent='0 pts';ask()}
+function ask(){
+  sel=-1;done=false;const [q]=Q[i];order=shuffle(Q[i][1]);
+  $('bar').style.width=(i/Q.length*100)+'%';
+  $('card').style.animation='none';$('card').offsetWidth;$('card').style.animation='';
+  $('card').innerHTML=`<div class="tag">Pregunta ${i+1} de ${Q.length}</div><h2>${q}</h2>`
+   +order.map((o,k)=>`<button class="opt" data-k="${k}"><b>${L[k]}</b><span class="t">${o.t}</span></button>`).join('')
+   +`<div id="fb" aria-live="polite"></div><div class="act"><button class="btn" id="chk" disabled>Verificar</button><button class="btn" id="nx" hidden>${i==Q.length-1?'Ver resultados':'Siguiente'}</button></div>`;
+  document.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{if(done)return;sel=+b.dataset.k;document.querySelectorAll('.opt').forEach(x=>x.classList.toggle('sel',x==b));$('chk').disabled=false});
+  $('chk').onclick=check;$('nx').onclick=()=>{i++;i<Q.length?ask():end()};
+}
+function check(){
+  done=true;const ok=order[sel].ok;
+  document.querySelectorAll('.opt').forEach((b,k)=>{b.disabled=true;b.classList.remove('sel');if(order[k].ok)b.classList.add('ok');else if(k==sel)b.classList.add('no')});
+  let gain=0;if(ok){streak++;gain=10+Math.min(streak-1,3)*2;score+=gain}else streak=0;
+  hist.push({q:Q[i][0],ok,right:Q[i][1][0]});
+  $('pts').textContent=score+' pts';
+  $('fb').innerHTML=`<div class="fb ${ok?'ok':'no'}">${ok?`¡Correcto! +${gain} pts${streak>1?` · racha de ${streak}`:''}`:'No es esa.'}<span>${Q[i][2]}</span></div>`;
+  $('chk').hidden=true;$('nx').hidden=false;$('nx').focus();
+}
+function end(){
+  $('bar').style.width='100%';const n=hist.filter(h=>h.ok).length,pct=Math.round(n/Q.length*100);
+  const msg=n==6?'¡Dominas el capítulo!':n>=4?'Muy bien. Repasa los detalles que fallaste.':'Vale la pena releer el capítulo y volver a intentarlo.';
+  $('card').innerHTML=`<div class="c"><div class="tag">Resultados</div><div class="ring" id="ring"><span>${n}/${Q.length}</span></div><h2>${msg}</h2><p>${pct} % de aciertos · ${score} puntos</p></div>`
+   +hist.map((h,k)=>`<div class="rev"><em style="color:var(--${h.ok?'ok':'no'})">${h.ok?'✓':'✗'}</em><div>${k+1}. ${h.q}${h.ok?'':`<br><small>Respuesta correcta: ${h.right}</small>`}</div></div>`).join('')
+   +`<div class="act"><button class="btn" id="again">Intentar de nuevo</button></div>`;
+  $('again').onclick=start;
+  let p=0;const t=setInterval(()=>{p=Math.min(pct,p+3);$('ring').style.setProperty('--p',p);if(p>=pct)clearInterval(t)},20);
+  if(n>=5)confetti();
+}
+function confetti(){
+  if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+  const c=$('fx'),g=c.getContext('2d');c.width=innerWidth;c.height=innerHeight;
+  const ps=Array.from({length:90},()=>({x:Math.random()*c.width,y:-20-Math.random()*c.height/2,v:2+Math.random()*3,s:5+Math.random()*6,h:Math.random()*360,r:Math.random()*6}));
+  let f=0;(function a(){g.clearRect(0,0,c.width,c.height);ps.forEach(p=>{p.y+=p.v;p.x+=Math.sin(p.y/30);p.r+=.1;g.save();g.translate(p.x,p.y);g.rotate(p.r);g.fillStyle=`hsl(${p.h} 80% 70%)`;g.fillRect(-p.s/2,-p.s/2,p.s,p.s*.6);g.restore()});if(++f<260)requestAnimationFrame(a);else g.clearRect(0,0,c.width,c.height)})();
+}
+start();
+</script>
+</body>
+</html>

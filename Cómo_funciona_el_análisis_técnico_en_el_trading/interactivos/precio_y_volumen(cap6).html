@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Precio y volumen</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Crimson+Pro:wght@400;600&family=IM+Fell+English:ital@0;1&display=swap" rel="stylesheet">
+<style>
+:root{
+  --umbra:#2a1c10; --umbra-2:#3b2a1a; --pergamino:#f1e4bf; --ocre:#e6d5a6;
+  --oro:#d2a94c; --oro-vivo:#f0c040; --viridian:#2f7a63; --carmin:#a32b3a; --ultramar:#26408b;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{
+  min-height:100vh; padding:20px 14px 30px; color:var(--pergamino);
+  background:radial-gradient(ellipse at 50% -10%, #4d3721 0%, #2a1c10 72%);
+  font-family:'Crimson Pro',Georgia,serif; font-size:18px; line-height:1.5;
+}
+.obra{max-width:1120px; margin:0 auto}
+header{margin-bottom:18px}
+h1{font-family:'IM Fell English',Georgia,serif; font-style:italic; font-weight:400; font-size:clamp(28px,4.2vw,44px); line-height:1.1; margin:0}
+.sub{margin:6px 0 0; color:#dccb9f; max-width:58ch}
+button:focus-visible, input:focus-visible{outline:3px solid var(--oro-vivo); outline-offset:2px}
+
+.escena{display:grid; grid-template-columns:minmax(0,1.75fr) minmax(280px,1fr); gap:24px; align-items:start}
+@media (max-width:860px){ .escena{grid-template-columns:1fr} }
+
+.marco{
+  padding:16px; background:linear-gradient(135deg,#c79a3e,#8a6420 45%,#d9b25a 100%);
+  box-shadow: inset 0 0 0 2px #5e4010, inset 0 0 0 7px #dcb764, inset 0 0 0 9px #6e4c14, 0 14px 34px rgba(0,0,0,.55);
+}
+.marco svg{display:block; width:100%; height:auto; box-shadow:inset 0 0 0 1px rgba(0,0,0,.5), 0 0 0 2px #5e4010; background:#e6d5a6}
+
+.cuaderno{
+  background:var(--pergamino); color:var(--umbra-2); padding:20px 22px 22px;
+  border:1px solid #b08a3a; box-shadow:0 10px 26px rgba(0,0,0,.4), inset 0 0 0 4px rgba(176,138,58,.18);
+  min-height:300px;
+}
+.cuaderno h2{font-family:'IM Fell English',Georgia,serif; font-weight:400; font-size:28px; line-height:1.15; margin:0 0 8px}
+.cuaderno p{margin:0 0 10px; max-width:60ch}
+.cuaderno .nota{font-style:italic; color:#5d4630; border-left:3px solid var(--oro); padding-left:10px}
+.cuaderno .ayuda{font-size:16px; color:#6a5238}
+.tabla{width:100%; border-collapse:collapse; margin:12px 0 6px; font-size:17px}
+.tabla td{padding:3px 0; border-bottom:1px solid rgba(59,42,26,.2)}
+.tabla td:last-child{text-align:right; font-variant-numeric:tabular-nums; font-weight:600}
+.checks{margin:0 0 12px; padding-left:0; list-style:none}
+.checks li{margin:0 0 3px}
+.si{color:var(--viridian)}
+.no{color:var(--carmin)}
+.fb{padding:10px 12px; border-radius:3px; margin:10px 0 8px}
+.fb.ok{background:rgba(47,122,99,.16); border-left:4px solid var(--viridian)}
+.fb.mal{background:rgba(163,43,58,.12); border-left:4px solid var(--carmin)}
+.fb.medio{background:rgba(210,169,76,.2); border-left:4px solid var(--oro)}
+.medidor{height:14px; background:rgba(59,42,26,.15); border-radius:3px; overflow:hidden; margin:4px 0 12px}
+.medidor div{height:100%; background:var(--umbra-2); transition:width .25s ease}
+
+.izquierda{display:flex; flex-direction:column; gap:14px; min-width:0}
+.barra{display:flex; align-items:center; gap:14px; flex-wrap:wrap; color:#dccb9f}
+.barra label{font-size:17px}
+.barra input[type=range]{flex:1; min-width:200px}
+.barra output{font-weight:600; min-width:3.5em; color:var(--pergamino)}
+.preset{
+  font:inherit; font-size:16px; color:var(--pergamino); background:transparent; border:1px solid var(--oro);
+  border-radius:3px; padding:6px 12px; cursor:pointer;
+}
+.preset[aria-pressed="true"]{background:var(--oro); color:var(--umbra-2); font-weight:600}
+.pie{margin-top:14px; color:#cdb98a; font-size:16px}
+@media (prefers-reduced-motion:reduce){ *{transition:none!important; animation:none!important} }
+</style>
+</head>
+<body>
+<main class="obra">
+  <header>
+    <h1>Precio y volumen</h1>
+    <p class="sub">El precio dice hacia dónde va; el volumen dice con cuánta convicción. Cambia el volumen del movimiento y observa cómo cambia la fuerza de la subida.</p>
+  </header>
+
+  <section class="escena">
+    <div class="izquierda">
+      <div class="marco">
+        <svg id="lienzo" viewBox="0 0 760 470" role="img" aria-label="Gráfico de velas con volumen debajo y un movimiento alcista tras una ruptura"></svg>
+      </div>
+      <div class="barra">
+        <label for="vol">Volumen del movimiento:</label>
+        <input id="vol" type="range" min="0.3" max="3" step="0.1" value="1">
+        <output id="volV" for="vol">×1,0</output>
+      </div>
+      <div class="barra" role="group" aria-label="Escenarios">
+        <button class="preset" data-v="0.5">Sin volumen</button>
+        <button class="preset" data-v="1">Volumen habitual</button>
+        <button class="preset" data-v="2.2">Volumen fuerte</button>
+      </div>
+    </div>
+    <aside class="cuaderno" id="panel" aria-live="polite"></aside>
+  </section>
+
+  <p class="pie">Los precios y volúmenes son inventados para mostrar cómo se relacionan.</p>
+</main>
+
+<script>
+(function(){
+  const N = 50, MOV = 30, RES = 104;
+  const W = 760, H = 470, L = 58, R = 64, PT = 22, PB = 322, VT = 340, VB = 412;
+  const slot = (W-L-R)/N, BW = 9;
+  const VERDE='#2f7a63', VERDE_O='#1d4d3e', ROJO='#a32b3a', ROJO_O='#6e1824';
+
+  function rng(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+  const clamp = (x,a,b) => Math.max(a, Math.min(b, x));
+
+  /* ---------- Datos fijos: fase de rango y ruido del movimiento ---------- */
+  const r = rng(61);
+  const B = []; const vb = [];
+  let p = 100.5;
+  for(let i=0;i<MOV;i++){
+    const c = clamp(p + (100-p)*0.3 + (r()-0.5)*2.2, 96.5, 103.4);
+    const o = p, h = Math.max(o,c) + r()*0.6, l = Math.min(o,c) - r()*0.6;
+    B.push({o,c,h,l}); vb.push(1000 + (r()-0.5)*400); p = c;
+  }
+  const avgB = vb.reduce((a,b)=>a+b,0)/MOV;
+  const nz = [], vn = [], hw = [], lw = [];
+  for(let k=0;k<N-MOV;k++){ nz.push((r()-0.5)*1.0); vn.push(0.85+0.3*r()); hw.push(r()*0.5); lw.push(r()*0.5); }
+
+  /* ---------- Simulación según el volumen del movimiento ---------- */
+  function simular(s){
+    const g = clamp((s-0.8)/1.5, -0.6, 1);
+    const D = B.slice(), V = vb.slice();
+    let prev = B[MOV-1].c;
+    for(let k=0;k<N-MOV;k++){
+      const o = prev;
+      const c = k===0 ? RES + 0.3 + 0.8*g + nz[k]*0.3 : prev + (0.05 + 0.6*g) + nz[k]*0.5;
+      const h = Math.max(o,c) + hw[k], l = Math.min(o,c) - lw[k];
+      D.push({o,c,h,l}); V.push(avgB*s*vn[k]*(k===0?1.2:1)); prev = c;
+    }
+    const mv = V.slice(MOV);
+    const ratio = mv.reduce((a,b)=>a+b,0)/mv.length/avgB;
+    const sosten = D.slice(N-5).filter(d=>d.c>RES).length;
+    const final = D[N-1].c;
+    const score = Math.round(Math.min(1, ratio/2)*50 + sosten/5*50);
+    let tipo;
+    if(ratio>=1.5 && sosten>=4) tipo='fuerte';
+    else if(ratio<1 || sosten<=1) tipo='debil';
+    else tipo='moderada';
+    return {D, V, ratio, sosten, final, score, tipo};
+  }
+
+  /* ---------- Lienzo ---------- */
+  const svg = document.getElementById('lienzo');
+  const panel = document.getElementById('panel');
+  const rango = document.getElementById('vol'), volV = document.getElementById('volV');
+  const presets = document.querySelectorAll('.preset');
+  const nice = x => { const e=Math.pow(10,Math.floor(Math.log10(x))), f=x/e; return (f<1.5?1:f<3?2:f<7?5:10)*e; };
+  const fmt = n => n.toLocaleString('es-CO',{maximumFractionDigits:1});
+  const fmtVol = n => Math.round(n).toLocaleString('es-CO');
+  const X = i => L + slot*(i+0.5);
+  let SC = {pMin:0, pMax:1};
+  const Y = v => PT + (SC.pMax - v)/(SC.pMax - SC.pMin)*(PB-PT);
+  let S = null;
+  let SV = 1;
+
+  function pintar(){
+    const D = S.D, V = S.V;
+    const lo = Math.min(...D.map(d=>d.l)), hi = Math.max(...D.map(d=>d.h));
+    const step = nice((hi-lo)/6);
+    SC = {pMin: Math.floor((lo-step*0.3)/step)*step, pMax: Math.ceil((hi+step*0.3)/step)*step};
+    const vMax = Math.max(...V);
+    const Yv = v => VB - (v/vMax)*(VB-VT-4);
+    let s = `<defs>
+      <filter id="pincel" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency="0.05" numOctaves="3" seed="4" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="3.4" xChannelSelector="R" yChannelSelector="G"/></filter>
+      <filter id="mancha" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="0.018 0.03" numOctaves="4" seed="9" result="t"/><feDiffuseLighting in="t" lighting-color="#fff3d0" surfaceScale="2.2" diffuseConstant="1.05"><feDistantLight azimuth="225" elevation="58"/></feDiffuseLighting></filter>
+      <filter id="tejido" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="0.9 0.7" numOctaves="2" seed="2"/><feColorMatrix type="matrix" values="0 0 0 0 .25  0 0 0 0 .17  0 0 0 0 .08  0 0 0 1.6 -.55"/></filter>
+      <radialGradient id="vineta" cx="50%" cy="48%" r="75%"><stop offset="60%" stop-color="#5a3a12" stop-opacity="0"/><stop offset="100%" stop-color="#5a3a12" stop-opacity=".38"/></radialGradient>
+    </defs>`;
+    s += `<rect width="${W}" height="${H}" fill="#e6d5a6"/>`;
+    s += `<rect width="${W}" height="${H}" filter="url(#mancha)" opacity=".5" style="mix-blend-mode:multiply" pointer-events="none"/>`;
+    s += `<rect width="${W}" height="${H}" fill="url(#vineta)" pointer-events="none"/>`;
+
+    const zx = X(MOV) - slot/2;
+    s += `<rect x="${zx}" y="${PT}" width="${W-R-zx}" height="${VB-PT}" fill="rgba(210,169,76,.16)"/>`;
+
+    s += `<g filter="url(#pincel)" font-family="Crimson Pro, Georgia, serif" font-size="12" fill="#4a3520">`;
+    for(let v=SC.pMin; v<=SC.pMax+1e-9; v+=step){
+      const y = Y(v);
+      s += `<line x1="${L}" x2="${W-R}" y1="${y}" y2="${y}" stroke="rgba(80,55,25,.26)" stroke-width="1"/>`;
+      s += `<text x="${L-8}" y="${y+4}" text-anchor="end">${fmt(v)}</text>`;
+    }
+    s += `<line x1="${L}" x2="${L}" y1="${PT}" y2="${PB}" stroke="#4a3520" stroke-width="1.6"/>`;
+    s += `<text x="${L-8}" y="13" text-anchor="end" font-style="italic">Precio</text>`;
+    s += `</g>`;
+
+    s += `<line x1="${L}" x2="${W-R}" y1="${Y(RES)}" y2="${Y(RES)}" stroke="#26408b" stroke-width="2" stroke-dasharray="7 5" opacity=".8" filter="url(#pincel)"/>`;
+    s += `<text x="${W-R-6}" y="${Y(RES)-6}" text-anchor="end" font-family="Crimson Pro, Georgia, serif" font-size="13" font-weight="600" fill="#26408b">Resistencia ${fmt(RES)}</text>`;
+
+    s += `<g filter="url(#pincel)">`;
+    D.forEach((d,i)=>{
+      const up = d.c>=d.o, x = X(i), yo = Y(d.o), yc = Y(d.c), top = Math.min(yo,yc), bh = Math.max(Math.abs(yo-yc),2);
+      s += `<line x1="${x}" x2="${x}" y1="${Y(d.h)}" y2="${Y(d.l)}" stroke="${up?VERDE_O:ROJO_O}" stroke-width="1.8" stroke-linecap="round"/>`;
+      s += `<rect x="${x-BW/2}" y="${top}" width="${BW}" height="${bh}" fill="${up?VERDE:ROJO}" stroke="${up?VERDE_O:ROJO_O}" stroke-width="1"/>`;
+    });
+    s += `</g>`;
+
+    s += `<g filter="url(#pincel)">`;
+    s += `<line x1="${L}" x2="${W-R}" y1="${VB}" y2="${VB}" stroke="#4a3520" stroke-width="1.6"/>`;
+    s += `<line x1="${L}" x2="${L}" y1="${VT}" y2="${VB}" stroke="#4a3520" stroke-width="1.6"/>`;
+    const yMedia = Yv(avgB);
+    s += `<line x1="${L}" x2="${W-R}" y1="${yMedia}" y2="${yMedia}" stroke="#4a3520" stroke-width="1.2" stroke-dasharray="5 4" opacity=".7"/>`;
+    V.forEach((v,i)=>{
+      const d = D[i], up = d.c>=d.o, h = (v/vMax)*(VB-VT-4);
+      s += `<rect x="${X(i)-BW/2}" y="${VB-h}" width="${BW}" height="${h}" fill="${up?VERDE:ROJO}" opacity="${i>=MOV?.95:.45}"/>`;
+    });
+    s += `</g>`;
+
+    s += `<g filter="url(#pincel)" font-family="Crimson Pro, Georgia, serif" font-size="12" fill="#4a3520">`;
+    s += `<text x="${L-8}" y="${VT+10}" text-anchor="end" font-style="italic">Volumen</text>`;
+    s += `<text x="${L-8}" y="${yMedia+4}" text-anchor="end" font-size="11">media</text>`;
+    s += `<line x1="${L}" x2="${W-R}" y1="${VB+5}" y2="${VB+5}" stroke="#4a3520" stroke-width="1.6"/>`;
+    for(let i=0;i<N;i+=10){
+      s += `<line x1="${X(i)}" x2="${X(i)}" y1="${VB+5}" y2="${VB+11}" stroke="#4a3520" stroke-width="1.4"/>`;
+      s += `<text x="${X(i)}" y="${VB+27}" text-anchor="middle">Día ${i+1}</text>`;
+    }
+    s += `<text x="${X(MOV)+4}" y="${PT+16}" font-style="italic" font-weight="600" fill="#5d4630">Movimiento</text>`;
+    s += `<text x="${(L+W-R)/2}" y="${VB+50}" text-anchor="middle" font-style="italic">Tiempo: cada vela es un día</text>`;
+    s += `</g>`;
+
+    s += `<rect width="${W}" height="${H}" filter="url(#tejido)" opacity=".4" style="mix-blend-mode:multiply" pointer-events="none"/>`;
+    svg.innerHTML = s;
+  }
+
+  function renderPanel(){
+    const t = S.tipo;
+    const fb = t==='fuerte' ? 'ok' : t==='debil' ? 'mal' : 'medio';
+    const veredicto = t==='fuerte'
+      ? 'Movimiento fuerte. El volumen acompaña a la ruptura y el precio se sostiene por encima de la resistencia.'
+      : t==='debil'
+      ? 'Movimiento débil. Sin volumen, la ruptura pierde fuerza y el precio tiende a volver al rango.'
+      : 'Movimiento moderado. El precio sube, pero el volumen no lo respalda del todo: conviene esperar confirmación.';
+    const checks = [
+      {ok:S.ratio>=1.5, txt: S.ratio>=1.5 ? 'El volumen acompaña: supera la media previa.' : S.ratio>=1 ? 'El volumen está en la media previa: no destaca.' : 'El volumen no acompaña: queda por debajo de la media previa.'},
+      {ok:S.sosten>=4, txt: S.sosten>=4 ? `El precio se sostiene: ${S.sosten} de las últimas 5 velas cierran sobre la resistencia.` : `Solo ${S.sosten} de las últimas 5 velas cierran sobre la resistencia.`}
+    ];
+    panel.innerHTML = `
+      <h2>Fuerza del movimiento</h2>
+      <p>Compara la subida con el volumen habitual de la fase de rango. Mueve el control de abajo y mira cómo cambian el precio, el volumen y el veredicto.</p>
+      <table class="tabla">
+        <tr><td>Volumen relativo</td><td>×${S.ratio.toFixed(1).replace('.',',')}</td></tr>
+        <tr><td>Velas sobre la resistencia (últimas 5)</td><td>${S.sosten}</td></tr>
+        <tr><td>Precio final</td><td>${fmt(S.final)}</td></tr>
+      </table>
+      <p><strong>Índice de fuerza: ${S.score} / 100</strong></p>
+      <div class="medidor" role="img" aria-label="Índice de fuerza ${S.score} de 100"><div style="width:${S.score}%"></div></div>
+      <div class="fb ${fb}">${veredicto}</div>
+      <ul class="checks">${checks.map(c=>`<li class="${c.ok?'si':'no'}">${c.ok?'✓':'✗'} ${c.txt}</li>`).join('')}</ul>
+      <p class="nota">El precio marca la dirección; el volumen indica cuánta gente está detrás de ese movimiento.</p>`;
+  }
+
+  function actualizar(){
+    S = simular(SV);
+    pintar();
+    renderPanel();
+    volV.textContent = '×' + SV.toFixed(1).replace('.',',');
+    rango.value = SV;
+    presets.forEach(b=>b.setAttribute('aria-pressed', Math.abs(+b.dataset.v - SV) < 0.05));
+  }
+
+  rango.addEventListener('input', ()=>{ SV = +rango.value; actualizar(); });
+  presets.forEach(b=>b.addEventListener('click', ()=>{ SV = +b.dataset.v; actualizar(); }));
+
+  actualizar();
+})();
+</script>
+</body>
+</html>

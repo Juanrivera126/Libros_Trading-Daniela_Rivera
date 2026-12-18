@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cuestionario · Capítulo 4 · Soportes, resistencias y zonas de negociación</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800;900&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#14142b;--mut:#5b5f7a;--bg:#fff6ea;--card:#fff;--ok:#00a86b;--no:#ff3d5a;--line:#e4dff0;--sun:#ffd23f}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;padding:16px;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif}
+main{max-width:760px;margin:auto}
+.top{background:#4c6ef5;color:#fff;border-radius:28px;padding:22px;border:3px solid var(--ink);box-shadow:6px 6px 0 var(--ink)}
+.chap{display:inline-block;background:var(--sun);color:var(--ink);font-weight:800;border-radius:999px;padding:4px 14px;font-size:13px;text-transform:uppercase;letter-spacing:.06em}
+h1{font-size:1.6rem;line-height:1.2;margin:12px 0 18px;font-weight:900}
+.stats{display:flex;gap:12px}
+.stat{flex:1;background:rgba(255,255,255,.18);border-radius:18px;padding:10px 16px}
+.stat small{display:block;font-weight:800;text-transform:uppercase;font-size:12px;letter-spacing:.06em;opacity:.95}
+.stat strong{display:block;font-size:2.6rem;font-weight:900;line-height:1.1}
+.segs{display:flex;gap:8px;margin:22px 0 18px}
+.segs i{flex:1;height:16px;border-radius:8px;background:var(--line);border:2px solid var(--ink);transition:background .4s}
+.segs i.ok{background:var(--ok)}
+.segs i.no{background:var(--no)}
+.segs i.cur{background:var(--sun)}
+.card{background:var(--card);border-radius:28px;overflow:hidden;border:3px solid var(--ink);box-shadow:6px 6px 0 var(--ink);animation:in .45s}
+@keyframes in{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+.qhead{background:var(--c);color:#fff;padding:20px 22px;display:flex;gap:16px;align-items:center;border-bottom:3px solid var(--ink)}
+.qhead svg{width:68px;height:68px;flex:none;background:rgba(255,255,255,.22);border-radius:20px;padding:12px}
+.qn{font-weight:800;font-size:13px;letter-spacing:.06em;text-transform:uppercase}
+.qhead h2{margin:4px 0 0;font-size:1.2rem;line-height:1.3;font-weight:800}
+.qbody{padding:18px 22px 22px}
+.opt{display:flex;gap:12px;align-items:center;width:100%;text-align:left;font:inherit;font-weight:600;color:var(--ink);background:#fff;border:3px solid var(--ink);border-radius:18px;padding:12px 14px;margin:10px 0;cursor:pointer;transition:transform .15s,background .15s}
+.opt:hover:not(:disabled){transform:translateX(4px);background:#f1f4ff}
+.opt b{flex:none;width:36px;height:36px;border-radius:12px;display:grid;place-content:center;background:var(--ink);color:#fff;font-weight:900}
+.opt.sel{background:#eef2ff}
+.opt.sel b{background:var(--c)}
+.opt.ok{background:#d9f7ea;animation:pop .4s}
+.opt.ok b{background:var(--ok)}
+.opt.no{background:#ffe0e5;animation:shake .4s}
+.opt.no b{background:var(--no)}
+.opt:disabled{cursor:default}
+@keyframes pop{50%{transform:scale(1.03)}}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.fb{border-radius:18px;padding:12px 16px;margin:14px 0;font-weight:800;border:3px solid var(--ink)}
+.fb.ok{background:#d9f7ea;color:#00714a}
+.fb.no{background:#ffe0e5;color:#b3152e}
+.fb span{display:block;font-weight:500;color:var(--ink);margin-top:4px}
+.act{display:flex;justify-content:flex-end;gap:10px;margin-top:12px}
+.btn{font:800 16px Inter,system-ui,sans-serif;border:3px solid var(--ink);border-radius:14px;padding:11px 24px;background:var(--ink);color:#fff;cursor:pointer;box-shadow:3px 3px 0 var(--c,#4c6ef5)}
+.btn:disabled{opacity:.35;cursor:default;box-shadow:none}
+.btn[hidden]{display:none}
+.res{text-align:center;padding:26px 22px 8px;background:var(--c);color:#fff;border-bottom:3px solid var(--ink)}
+.big{font-size:5rem;font-weight:900;line-height:1}
+.big small{font-size:2rem;font-weight:800}
+.res h2{font-size:1.3rem;margin:10px 0 4px}
+.res p{margin:0;font-weight:600}
+.chart{display:flex;align-items:flex-end;gap:10px;height:150px;padding:0 22px;margin-top:18px;border-bottom:3px solid var(--ink)}
+.chart div{flex:1;border:3px solid var(--ink);border-bottom:0;border-radius:12px 12px 0 0;height:0;transition:height .6s}
+.chart div.ok{background:var(--ok)}
+.chart div.no{background:var(--no)}
+.labels{display:flex;gap:10px;padding:6px 22px 0}
+.labels span{flex:1;text-align:center;font-weight:800;font-size:13px;color:var(--mut)}
+.rev{display:flex;gap:12px;padding:12px 22px;border-top:2px solid var(--line);font-size:15px}
+.rev em{flex:none;font-style:normal;width:28px;height:28px;border-radius:9px;display:grid;place-content:center;color:#fff;font-weight:900;border:2px solid var(--ink)}
+.rev em.ok{background:var(--ok)}
+.rev em.no{background:var(--no)}
+.rev small{display:block;color:var(--mut)}
+.res-act{display:flex;justify-content:center;padding:18px 22px 24px}
+canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+<header class="top">
+  <span class="chap">Capítulo 4 de 12</span>
+  <h1>Soportes, resistencias y zonas de negociación</h1>
+  <div class="stats">
+    <div class="stat"><small>Puntos</small><strong id="pts" aria-live="polite">0</strong></div>
+    <div class="stat"><small>Racha</small><strong id="streak">0</strong></div>
+  </div>
+</header>
+<div class="segs" id="segs" role="progressbar" aria-label="Progreso"></div>
+<section class="card" id="card"></section>
+</main>
+<canvas id="fx" aria-hidden="true"></canvas>
+<script>
+const Q=[
+{q:"¿Qué es la estructura del mercado?",o:["La secuencia de máximos y mínimos que un activo forma a lo largo del tiempo","El volumen total negociado en una sesión","El precio de cierre de una única vela","La lista de activos que ofrece un bróker"],e:"Esa secuencia revela la dirección predominante del precio y la fuerza relativa entre compradores y vendedores.",i:"chart",c:"#4c6ef5"},
+{q:"En una estructura bajista, ¿cómo evolucionan los máximos y mínimos?",o:["Son cada vez más bajos (decrecientes)","Son cada vez más altos (crecientes)","Se mantienen en niveles similares","Alternan sin ningún patrón"],e:"Los máximos y mínimos decrecientes señalan el dominio de los vendedores.",i:"down",c:"#ff7a1a"},
+{q:"En una estructura alcista, ¿cuándo se confirma una ruptura de estructura?",o:["Cuando el precio cierra por debajo del último mínimo creciente relevante","Cuando el precio perfora un mínimo por un instante","Cuando el precio supera el máximo previo","Cuando sube el volumen en una sola operación"],e:"Hay que esperar al cierre de la vela: un precio puede perforar un nivel temporalmente y recuperarse antes del cierre.",i:"break",c:"#e0218a"},
+{q:"¿Qué es un soporte?",o:["Una zona bajo el precio donde la presión compradora suele frenar una caída","Un nivel por encima del precio donde los vendedores frenan una subida","Una línea exacta que el precio nunca atraviesa","El precio máximo histórico de un activo"],e:"Los soportes y resistencias son zonas de probabilidad, no líneas exactas ni garantías.",i:"floor",c:"#00a86b"},
+{q:"¿Qué establece el principio de polaridad?",o:["Una resistencia rota con fuerza suele convertirse en soporte, y viceversa","Un nivel desaparece después de su primer toque","Los soportes son siempre más fiables que las resistencias","Los niveles solo son válidos en marcos temporales semanales"],e:"Las órdenes que defendían el nivel original se alinean con el nuevo movimiento del precio.",i:"swap",c:"#8a4dff"},
+{q:"¿Para qué sirven soportes y resistencias en la gestión del riesgo?",o:["Para situar el stop-loss en el punto de invalidación si el precio cierra al otro lado del nivel","Para garantizar que la operación termine con beneficios","Para eliminar la necesidad de dimensionar la posición","Para anticipar noticias y eventos inesperados"],e:"Si el precio cierra por debajo de un soporte o por encima de una resistencia, la premisa de la operación puede considerarse fallida.",i:"shield",c:"#0ea5e9"}
+],ICON={
+chart:'<path d="M4 40 L16 24 L26 32 L44 10"/><path d="M34 10 H44 V20"/>',
+down:'<path d="M6 12 L18 26 L28 18 L42 36"/><path d="M32 36 H42 V26"/>',
+break:'<path d="M6 18 H42"/><path d="M14 8 L24 28 L34 38"/>',
+floor:'<path d="M6 40 H42"/><path d="M10 14 Q24 46 38 14"/>',
+swap:'<path d="M10 18 H38 L30 10"/><path d="M38 30 H10 L18 38"/>',
+shield:'<path d="M24 6 L40 12 V24 C40 34 32 40 24 43 C16 40 8 34 8 24 V12 Z"/><path d="M17 24 L22 29 L32 19"/>'
+},$=id=>document.getElementById(id),L='ABCD';
+let i,score,sel,done,order,hist,streak;
+const shuffle=a=>{a=a.map((t,k)=>({t,ok:!k}));for(let j=a.length-1;j>0;j--){const r=Math.random()*(j+1)|0;[a[j],a[r]]=[a[r],a[j]]}return a};
+const svg=k=>`<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[k]}</svg>`;
+function segs(){$('segs').innerHTML=Q.map((_,k)=>`<i class="${hist[k]?(hist[k].ok?'ok':'no'):k===i?'cur':''}"></i>`).join('')}
+function start(){i=0;score=0;hist=[];streak=0;$('pts').textContent='0';$('streak').textContent='0';ask()}
+function ask(){
+  sel=-1;done=false;const q=Q[i];order=shuffle(q.o);
+  $('card').style.setProperty('--c',q.c);
+  segs();
+  $('card').innerHTML=`<div class="qhead">${svg(q.i)}<div><div class="qn">Pregunta ${i+1} de ${Q.length}</div><h2>${q.q}</h2></div></div>`
+   +`<div class="qbody">`+order.map((o,k)=>`<button class="opt" data-k="${k}"><b>${L[k]}</b><span>${o.t}</span></button>`).join('')
+   +`<div id="fb" aria-live="polite"></div><div class="act"><button class="btn" id="chk" disabled>Verificar</button><button class="btn" id="nx" hidden>${i==Q.length-1?'Ver resultados':'Siguiente'}</button></div></div>`;
+  document.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{if(done)return;sel=+b.dataset.k;document.querySelectorAll('.opt').forEach(x=>x.classList.toggle('sel',x==b));$('chk').disabled=false});
+  $('chk').onclick=check;$('nx').onclick=()=>{i++;i<Q.length?ask():end()};
+}
+function check(){
+  done=true;const ok=order[sel].ok;
+  document.querySelectorAll('.opt').forEach((b,k)=>{b.disabled=true;b.classList.remove('sel');if(order[k].ok)b.classList.add('ok');else if(k==sel)b.classList.add('no')});
+  let gain=0;if(ok){streak++;gain=10+Math.min(streak-1,3)*2;score+=gain}else streak=0;
+  hist.push({q:Q[i].q,ok,right:Q[i].o[0],e:Q[i].e});
+  $('pts').textContent=score;$('streak').textContent=streak;
+  $('fb').innerHTML=`<div class="fb ${ok?'ok':'no'}">${ok?`¡Correcto! +${gain} pts${streak>1?` · racha de ${streak}`:''}`:'No es esa.'}<span>${Q[i].e}</span></div>`;
+  segs();
+  $('chk').hidden=true;$('nx').hidden=false;$('nx').focus();
+}
+function end(){
+  const n=hist.filter(h=>h.ok).length,pct=Math.round(n/Q.length*100);
+  const msg=n==6?'¡Dominas el capítulo!':n>=4?'Muy bien. Repasa los detalles que fallaste.':'Vale la pena releer el capítulo y volver a intentarlo.';
+  $('card').style.setProperty('--c',n>=4?'#00a86b':'#ff7a1a');
+  $('segs').innerHTML=hist.map(h=>`<i class="${h.ok?'ok':'no'}"></i>`).join('');
+  $('card').innerHTML=`<div class="res"><div class="qn">Resultados</div><div class="big">${n}<small>/${Q.length}</small></div><h2>${msg}</h2><p>${pct} % de aciertos · ${score} puntos</p></div>`
+   +`<div class="chart">${hist.map(h=>`<div class="${h.ok?'ok':'no'}" data-h="${h.ok?100:12}"></div>`).join('')}</div>`
+   +`<div class="labels">${hist.map((h,k)=>`<span>P${k+1}</span>`).join('')}</div>`
+   +hist.map((h,k)=>`<div class="rev"><em class="${h.ok?'ok':'no'}">${h.ok?'✓':'✗'}</em><div>${k+1}. ${h.q}${h.ok?'':`<small>Respuesta correcta: ${h.right}</small>`}<small>${h.e}</small></div></div>`).join('')
+   +`<div class="res-act"><button class="btn" id="again">Intentar de nuevo</button></div>`;
+  $('again').onclick=start;
+  requestAnimationFrame(()=>document.querySelectorAll('.chart div').forEach(d=>d.style.height=d.dataset.h+'%'));
+  if(n>=5)confetti();
+}
+function confetti(){
+  if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+  const c=$('fx'),g=c.getContext('2d');c.width=innerWidth;c.height=innerHeight;
+  const ps=Array.from({length:90},()=>({x:Math.random()*c.width,y:-20-Math.random()*c.height/2,v:2+Math.random()*3,s:6+Math.random()*6,h:Math.random()*360,r:Math.random()*6}));
+  let f=0;(function a(){g.clearRect(0,0,c.width,c.height);ps.forEach(p=>{p.y+=p.v;p.x+=Math.sin(p.y/30);p.r+=.1;g.save();g.translate(p.x,p.y);g.rotate(p.r);g.fillStyle=`hsl(${p.h} 90% 55%)`;g.fillRect(-p.s/2,-p.s/2,p.s,p.s*.6);g.restore()});if(++f<260)requestAnimationFrame(a);else g.clearRect(0,0,c.width,c.height)})();
+}
+start();
+</script>
+</body>
+</html>

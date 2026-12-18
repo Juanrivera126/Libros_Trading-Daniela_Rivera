@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dibuja la tendencia</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Crimson+Pro:wght@400;600&family=IM+Fell+English:ital@0;1&display=swap" rel="stylesheet">
+<style>
+:root{
+  --umbra:#2a1c10; --umbra-2:#3b2a1a; --pergamino:#f1e4bf; --ocre:#e6d5a6;
+  --oro:#d2a94c; --oro-vivo:#f0c040; --viridian:#2f7a63; --carmin:#a32b3a; --ultramar:#26408b;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{
+  min-height:100vh; padding:20px 14px 30px; color:var(--pergamino);
+  background:radial-gradient(ellipse at 50% -10%, #4d3721 0%, #2a1c10 72%);
+  font-family:'Crimson Pro',Georgia,serif; font-size:18px; line-height:1.5;
+}
+.obra{max-width:1120px; margin:0 auto}
+header{display:flex; flex-wrap:wrap; gap:12px 24px; align-items:flex-end; justify-content:space-between; margin-bottom:18px}
+h1{font-family:'IM Fell English',Georgia,serif; font-style:italic; font-weight:400; font-size:clamp(28px,4.2vw,44px); line-height:1.1; margin:0}
+.sub{margin:6px 0 0; color:#dccb9f; max-width:50ch}
+.modos{display:flex; border:1px solid var(--oro); border-radius:3px; overflow:hidden}
+.modos button{
+  font:inherit; font-size:17px; color:var(--pergamino); background:transparent; border:0;
+  padding:8px 18px; cursor:pointer;
+}
+.modos button+button{border-left:1px solid var(--oro)}
+.modos button[aria-pressed="true"]{background:var(--oro); color:var(--umbra-2); font-weight:600}
+button:focus-visible{outline:3px solid var(--oro-vivo); outline-offset:2px}
+
+.escena{display:grid; grid-template-columns:minmax(0,1.75fr) minmax(280px,1fr); gap:24px; align-items:start}
+@media (max-width:860px){ .escena{grid-template-columns:1fr} }
+
+.marco{
+  padding:16px; background:linear-gradient(135deg,#c79a3e,#8a6420 45%,#d9b25a 100%);
+  box-shadow: inset 0 0 0 2px #5e4010, inset 0 0 0 7px #dcb764, inset 0 0 0 9px #6e4c14, 0 14px 34px rgba(0,0,0,.55);
+}
+.marco svg{display:block; width:100%; height:auto; box-shadow:inset 0 0 0 1px rgba(0,0,0,.5), 0 0 0 2px #5e4010; background:#e6d5a6; touch-action:none; cursor:crosshair}
+
+.cuaderno{
+  background:var(--pergamino); color:var(--umbra-2); padding:20px 22px 22px;
+  border:1px solid #b08a3a; box-shadow:0 10px 26px rgba(0,0,0,.4), inset 0 0 0 4px rgba(176,138,58,.18);
+  min-height:300px;
+}
+.cuaderno h2{font-family:'IM Fell English',Georgia,serif; font-weight:400; font-size:28px; line-height:1.15; margin:0 0 8px}
+.cuaderno p{margin:0 0 10px; max-width:60ch}
+.cuaderno .nota{font-style:italic; color:#5d4630; border-left:3px solid var(--oro); padding-left:10px}
+.cuaderno .ayuda{font-size:16px; color:#6a5238}
+.checks{margin:0 0 12px; padding-left:0; list-style:none; max-width:60ch}
+.checks li{margin:0 0 3px; padding-left:4px}
+.si{color:var(--viridian)}
+.no{color:var(--carmin)}
+.piezas{display:flex; flex-wrap:wrap; gap:8px; margin:10px 0 0}
+.piezas button{
+  font:inherit; font-size:16px; color:var(--umbra-2); background:#e9d9a8; border:1px solid #b08a3a; border-radius:3px;
+  padding:4px 10px 4px 8px; cursor:pointer; display:inline-flex; align-items:center; gap:7px;
+}
+.piezas button[aria-pressed="true"]{background:var(--umbra-2); color:var(--pergamino); border-color:var(--umbra-2)}
+.piezas i{width:11px; height:11px; border-radius:50%; display:inline-block; border:1px solid rgba(0,0,0,.35)}
+.accion{
+  font:inherit; font-size:17px; font-weight:600; background:var(--umbra-2); color:var(--pergamino);
+  border:0; border-radius:3px; padding:8px 18px; cursor:pointer; margin:6px 10px 0 0;
+}
+.accion.sec{background:transparent; color:var(--umbra-2); border:1px solid var(--umbra-2)}
+.traza{padding:8px 10px 6px; border-left:4px solid; margin:10px 0 0; border-radius:3px}
+.traza.ok{border-color:var(--viridian); background:rgba(47,122,99,.12)}
+.traza.mal{border-color:var(--carmin); background:rgba(163,43,58,.1)}
+.traza strong{font-weight:600}
+.traza .checks{margin:4px 0 0; font-size:16px}
+.traza .checks li{margin:0 0 1px}
+.pie{margin-top:14px; color:#cdb98a; font-size:16px}
+@media (prefers-reduced-motion:reduce){ *{transition:none!important; animation:none!important} }
+</style>
+</head>
+<body>
+<main class="obra">
+  <header>
+    <div>
+      <h1>Dibuja la tendencia</h1>
+      <p class="sub">Traza líneas de tendencia y canales sobre el gráfico. El simulador revisa si son válidos y explica por qué.</p>
+    </div>
+    <div class="modos" role="group" aria-label="Modo de uso">
+      <button id="mExplorar" aria-pressed="true">Explorar</button>
+      <button id="mPrueba" aria-pressed="false">Poner a prueba</button>
+    </div>
+  </header>
+
+  <section class="escena">
+    <div class="marco">
+      <svg id="lienzo" viewBox="0 0 760 470" role="img" aria-label="Gráfico de velas japonesas para trazar líneas de tendencia y canales"></svg>
+    </div>
+    <aside class="cuaderno" id="panel" aria-live="polite"></aside>
+  </section>
+  <p class="pie">Los gráficos son ilustrativos: usan datos inventados para aprender a trazar tendencias, no cotizaciones reales.</p>
+</main>
+
+<script>
+(function(){
+  /* ---------- Textos de los ejemplos ---------- */
+  const EXPL = {
+    linea:{n:'Línea de tendencia', c:'#26408b',
+      t:'Une al menos dos mínimos en una tendencia alcista, o dos máximos en una bajista. Ningún cierre debe atravesarla del lado equivocado.',
+      e:'Dos toques bien elegidos bastan para trazarla, pero cuantos más toques, más confianza.'},
+    canal:{n:'Canal', c:'#2f7a63',
+      t:'Es una línea de tendencia más una paralela que toca los extremos del lado opuesto. El precio rebota entre las dos rectas.',
+      e:'Sirve para ver en qué zona suelen aparecer compradores y vendedores dentro de la tendencia.'},
+    error:{n:'Línea que corta', c:'#a32b3a',
+      t:'Esta línea toca dos puntos, pero es más empinada que la tendencia real. El precio la atraviesa varias veces y termina rompiéndola.',
+      e:'Una línea válida acompaña al precio; una que corta sus cierres no describe la tendencia.'}
+  };
+
+  /* ---------- Datos inventados (deterministas por semilla) ---------- */
+  function rng(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+  const N = 36, W = 5.6, A = W/2 - 0.4;
+
+  function generar(seed){
+    const r = rng(seed);
+    const dir = r()<.5 ? 1 : -1;
+    const b = dir*(0.24+r()*0.08);
+    const a = dir>0 ? 90+r()*2 : 121+r()*2;
+    const T = i => a + b*i;
+    const O = i => a + b*i + dir*W;
+    const lower = i => Math.min(T(i), O(i));
+    const upper = i => Math.max(T(i), O(i));
+    const ph = r()*6.28, per = 8.2 + r()*1.2;
+    const D = [], piv = [];
+    let p = (lower(0)+upper(0))/2;
+    for(let i=0;i<N;i++){
+      const mid = (lower(i)+upper(i))/2;
+      const s = Math.sin(2*Math.PI*i/per + ph);
+      let c = mid + A*s + (r()-0.5)*0.3;
+      c = Math.min(upper(i)-0.4, Math.max(lower(i)+0.4, c));
+      const o = p;
+      let h = Math.max(o,c) + r()*0.35, l = Math.min(o,c) - r()*0.35;
+      if(s < -0.85) l = Math.min(l, lower(i)+0.05);
+      if(s > 0.85) h = Math.max(h, upper(i)-0.05);
+      if(dir>0 ? s < -0.85 : s > 0.85) piv.push(i);
+      D.push({o,c,h,l}); p = c;
+    }
+    const lo = Math.min(...D.map(d=>d.l)), hi = Math.max(...D.map(d=>d.h));
+    return {D, N, dir, b, T, O, piv, tol:(hi-lo)*0.035};
+  }
+
+  /* ---------- Geometría y lienzo ---------- */
+  const L=58, R=64, PT=22, PB=392, W_SVG=760, H_SVG=470;
+  const slot=(W_SVG-L-R)/N;
+  const svg = document.getElementById('lienzo');
+  const VERDE='#2f7a63', VERDE_O='#1d4d3e', ROJO='#a32b3a', ROJO_O='#6e1824', AZUL='#26408b';
+  const BW=12;
+  let SC = {pMin:0, pMax:1};
+  const X = i => L + slot*(i+0.5);
+  const Y = v => PT + (SC.pMax - v)/(SC.pMax - SC.pMin)*(PB-PT);
+  const nice = x => { const e=Math.pow(10,Math.floor(Math.log10(x))), f=x/e; return (f<1.5?1:f<3?2:f<7?5:10)*e; };
+  const fmtTick = n => n.toLocaleString('es-CO',{maximumFractionDigits:1});
+
+  /* ---------- Análisis de trazos ---------- */
+  function toques(fn, lado, ini, fin){
+    const out=[];
+    for(let i=ini;i<=fin;i++){
+      const v = lado==='bajo' ? G.D[i].l : G.D[i].h;
+      if(Math.abs(v-fn(i)) <= G.tol) out.push(i);
+    }
+    return out;
+  }
+  function grupos(arr){ let n=0; arr.forEach((i,k)=>{ if(k===0 || i-arr[k-1]>1) n++; }); return n; }
+  function rupturas(fn, lado, ini, fin){
+    const out=[];
+    for(let i=ini;i<=fin;i++){
+      const c=G.D[i].c, f=fn(i);
+      if(lado==='bajo' ? c < f-G.tol : c > f+G.tol) out.push(i);
+    }
+    return out;
+  }
+  function analizar(t){
+    const sl = (t.y2-t.y1)/(t.x2-t.x1);
+    const base = i => t.y1 + sl*(i-t.x1);
+    const xa = Math.min(t.x1,t.x2), xb = Math.max(t.x1,t.x2);
+    const ini = Math.max(0, Math.ceil(xa)), fin = G.N-1;
+    const sube = sl>0, dirOk = Math.abs(sl)>=0.12;
+    const span = xb-xa;
+    const checks = [
+      {ok:dirOk, txt: !dirOk ? 'Es casi horizontal: describe un rango, no una tendencia.' : sube ? 'Sube con claridad.' : 'Baja con claridad.'},
+      {ok:span>=8, txt: span>=8 ? `Abarca ${Math.round(span)} velas.` : 'Es demasiado corta: debe abarcar al menos 8 velas.'}
+    ];
+    const res = {checks, puntos:[], valid:false, nombre:''};
+    if(t.tipo==='linea'){
+      const lado = sube ? 'bajo' : 'alto';
+      const tc = toques(base, lado, ini, fin), rp = rupturas(base, lado, ini, fin);
+      const k = grupos(tc);
+      checks.push({ok:k>=2, txt: k>=2 ? `Toca el precio en ${k} puntos.` : `Toca el precio en ${k} punto(s): hacen falta al menos 2.`});
+      checks.push({ok:rp.length===0, txt: rp.length===0 ? 'Ningún cierre la atraviesa.' : `Un cierre la atraviesa en ${rp.length} velas: la línea se rompe.`});
+      res.puntos = tc.map(i=>({x:i, v:lado==='bajo'?G.D[i].l:G.D[i].h, k:'toque'}))
+        .concat(rp.map(i=>({x:i, v:G.D[i].c, k:'rotura'})));
+      res.nombre = !dirOk ? 'Línea horizontal' : sube ? 'Línea alcista' : 'Línea bajista';
+    } else {
+      const lower = t.d>=0 ? base : i=>base(i)+t.d;
+      const upper = t.d>=0 ? i=>base(i)+t.d : base;
+      const tl = toques(lower,'bajo',ini,fin), th = toques(upper,'alto',ini,fin);
+      const rl = rupturas(lower,'bajo',ini,fin), ru = rupturas(upper,'alto',ini,fin);
+      const kl = grupos(tl), kh = grupos(th), ancho = Math.abs(t.d);
+      checks.push({ok:ancho>=3*G.tol, txt: ancho>=3*G.tol ? 'Las dos rectas están separadas lo suficiente.' : 'Las dos rectas están casi juntas: no encierran el movimiento.'});
+      checks.push({ok:kl>=2, txt: kl>=2 ? `La recta inferior toca mínimos en ${kl} puntos.` : `La recta inferior toca mínimos en ${kl} punto(s): hacen falta 2.`});
+      checks.push({ok:kh>=2, txt: kh>=2 ? `La recta superior toca máximos en ${kh} puntos.` : `La recta superior toca máximos en ${kh} punto(s): hacen falta 2.`});
+      checks.push({ok:rl.length===0, txt: rl.length===0 ? 'Ningún cierre queda por debajo de la recta inferior.' : `Hay ${rl.length} cierres por debajo de la recta inferior.`});
+      checks.push({ok:ru.length===0, txt: ru.length===0 ? 'Ningún cierre queda por encima de la recta superior.' : `Hay ${ru.length} cierres por encima de la recta superior.`});
+      res.puntos = tl.map(i=>({x:i, v:G.D[i].l, k:'toque'}))
+        .concat(th.map(i=>({x:i, v:G.D[i].h, k:'toque'})))
+        .concat(rl.concat(ru).map(i=>({x:i, v:G.D[i].c, k:'rotura'})));
+      res.nombre = !dirOk ? 'Canal lateral' : sube ? 'Canal alcista' : 'Canal bajista';
+    }
+    res.valid = checks.every(c=>c.ok);
+    return res;
+  }
+
+  /* ---------- Dibujo ---------- */
+  function trazoSVG(t, an, previa){
+    const sl = (t.y2-t.y1)/(t.x2-t.x1);
+    const base = i => t.y1 + sl*(i-t.x1);
+    const x0 = -0.5, x1 = G.N-0.5;
+    const col = previa ? AZUL : (an && an.valid ? AZUL : ROJO);
+    const linea = (fn, dash) => `<line x1="${X(x0)}" y1="${Y(fn(x0))}" x2="${X(x1)}" y2="${Y(fn(x1))}" stroke="${col}" stroke-width="${previa?2:3}" stroke-linecap="round" ${dash?'stroke-dasharray="7 5"':''} opacity="${previa?.7:.9}" filter="url(#pincel)"/>`;
+    let s = '';
+    if(t.tipo==='canal'){
+      const lower = t.d>=0 ? base : i=>base(i)+t.d;
+      const upper = t.d>=0 ? i=>base(i)+t.d : base;
+      s += `<polygon points="${X(x0)},${Y(lower(x0))} ${X(x1)},${Y(lower(x1))} ${X(x1)},${Y(upper(x1))} ${X(x0)},${Y(upper(x0))}" fill="${col}" opacity=".08"/>`;
+      s += linea(lower, previa) + linea(upper, previa);
+    } else {
+      s += linea(base, previa);
+    }
+    if(an && !previa){
+      an.puntos.forEach(p=>{
+        const v = p.v;
+        s += p.k==='toque'
+          ? `<circle cx="${X(p.x)}" cy="${Y(v)}" r="4.5" fill="#f0c040" stroke="#3b2a1a" stroke-width="1.2"/>`
+          : `<circle cx="${X(p.x)}" cy="${Y(v)}" r="4.5" fill="${ROJO}" stroke="#fff3d0" stroke-width="1.4"/>`;
+      });
+    }
+    return s;
+  }
+
+  function pintar(){
+    const D = G.D;
+    const lo = Math.min(...D.map(d=>d.l)), hi = Math.max(...D.map(d=>d.h));
+    const step = nice((hi-lo)/6);
+    SC = {pMin: Math.floor((lo-step*0.3)/step)*step, pMax: Math.ceil((hi+step*0.3)/step)*step};
+    let s = '';
+    s += `<defs>
+      <filter id="pincel" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency="0.05" numOctaves="3" seed="4" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="3.4" xChannelSelector="R" yChannelSelector="G"/></filter>
+      <filter id="mancha" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="0.018 0.03" numOctaves="4" seed="9" result="t"/><feDiffuseLighting in="t" lighting-color="#fff3d0" surfaceScale="2.2" diffuseConstant="1.05"><feDistantLight azimuth="225" elevation="58"/></feDiffuseLighting></filter>
+      <filter id="tejido" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="0.9 0.7" numOctaves="2" seed="2"/><feColorMatrix type="matrix" values="0 0 0 0 .25  0 0 0 0 .17  0 0 0 0 .08  0 0 0 1.6 -.55"/></filter>
+      <radialGradient id="vineta" cx="50%" cy="48%" r="75%"><stop offset="60%" stop-color="#5a3a12" stop-opacity="0"/><stop offset="100%" stop-color="#5a3a12" stop-opacity=".38"/></radialGradient>
+    </defs>`;
+    s += `<rect width="${W_SVG}" height="${H_SVG}" fill="#e6d5a6"/>`;
+    s += `<rect width="${W_SVG}" height="${H_SVG}" filter="url(#mancha)" opacity=".5" style="mix-blend-mode:multiply" pointer-events="none"/>`;
+    s += `<rect width="${W_SVG}" height="${H_SVG}" fill="url(#vineta)" pointer-events="none"/>`;
+
+    s += `<g filter="url(#pincel)" font-family="Crimson Pro, Georgia, serif" font-size="12" fill="#4a3520">`;
+    for(let v=SC.pMin; v<=SC.pMax+1e-9; v+=step){
+      const y = Y(v);
+      s += `<line x1="${L}" x2="${W_SVG-R}" y1="${y}" y2="${y}" stroke="rgba(80,55,25,.26)" stroke-width="1"/>`;
+      s += `<text x="${L-8}" y="${y+4}" text-anchor="end">${fmtTick(v)}</text>`;
+    }
+    s += `<line x1="${L}" x2="${L}" y1="${PT}" y2="${PB}" stroke="#4a3520" stroke-width="1.6"/>`;
+    s += `<text x="${L-8}" y="13" text-anchor="end" font-style="italic">Precio</text>`;
+    s += `</g>`;
+
+    s += `<g filter="url(#pincel)">`;
+    D.forEach((d,i)=>{
+      const up=d.c>=d.o, x=X(i), yo=Y(d.o), yc=Y(d.c), top=Math.min(yo,yc), bh=Math.max(Math.abs(yo-yc),2);
+      s += `<line x1="${x}" x2="${x}" y1="${Y(d.h)}" y2="${Y(d.l)}" stroke="${up?VERDE_O:ROJO_O}" stroke-width="1.9" stroke-linecap="round"/>`;
+      s += `<rect x="${x-BW/2}" y="${top}" width="${BW}" height="${bh}" fill="${up?VERDE:ROJO}" stroke="${up?VERDE_O:ROJO_O}" stroke-width="1"/>`;
+      s += `<rect x="${x-BW/2+1.5}" y="${top+1}" width="2.4" height="${Math.max(bh-2,1)}" fill="#fff3d0" opacity=".32"/>`;
+    });
+    s += `</g>`;
+
+    if(mode==='explorar'){
+      if(EX) s += trazoSVG(EX, analizar(EX), false);
+    } else {
+      TRAZOS.forEach(t=>{ s += trazoSVG(t, analizar(t), false); });
+      if(PEND) s += trazoSVG(PEND, null, true);
+      if(PREVIA) s += trazoSVG(PREVIA, null, true);
+    }
+
+    s += `<g filter="url(#pincel)" font-family="Crimson Pro, Georgia, serif" font-size="12" fill="#4a3520">`;
+    s += `<line x1="${L}" x2="${W_SVG-R}" y1="${PB+5}" y2="${PB+5}" stroke="#4a3520" stroke-width="1.6"/>`;
+    for(let i=0;i<N;i+=4){
+      s += `<line x1="${X(i)}" x2="${X(i)}" y1="${PB+5}" y2="${PB+11}" stroke="#4a3520" stroke-width="1.4"/>`;
+      s += `<text x="${X(i)}" y="${PB+27}" text-anchor="middle">Día ${i+1}</text>`;
+    }
+    s += `<text x="${(L+W_SVG-R)/2}" y="${PB+50}" text-anchor="middle" font-style="italic">Tiempo: cada vela es un día</text>`;
+    s += `</g>`;
+
+    s += `<rect width="${W_SVG}" height="${H_SVG}" filter="url(#tejido)" opacity=".4" style="mix-blend-mode:multiply" pointer-events="none"/>`;
+    svg.innerHTML = s;
+  }
+
+  /* ---------- Estado y paneles ---------- */
+  const panel = document.getElementById('panel');
+  const bE = document.getElementById('mExplorar'), bP = document.getElementById('mPrueba');
+  let G = generar(Math.floor(Math.random()*1e9));
+  let mode = 'explorar', EX = null, TIPO_EX = null;
+  let TRAZOS = [], PEND = null, PREVIA = null, DRAG = null, TOOL = 'linea';
+
+  function checklist(an){
+    return `<ul class="checks">${an.checks.map(c=>`<li class="${c.ok?'si':'no'}">${c.ok?'✓':'✗'} ${c.txt}</li>`).join('')}</ul>`;
+  }
+  function construirEjemplo(tipo){
+    const {T, O, piv, b, dir} = G;
+    const i0 = piv[0], i1 = piv[piv.length-1];
+    if(tipo==='linea') return {tipo:'linea', x1:i0, y1:T(i0), x2:i1, y2:T(i1)};
+    if(tipo==='canal') return {tipo:'canal', x1:i0, y1:T(i0), x2:i1, y2:T(i1), d: dir*W};
+    const j = piv[1], x2 = Math.min(G.N-1, j+10);
+    return {tipo:'linea', x1:j, y1:T(j), x2, y2:T(j) + 2*b*(x2-j)};
+  }
+  function renderExplorar(){
+    let h = '';
+    if(!EX){
+      h += `<h2>Elige un ejemplo</h2>
+        <p>Elige un ejemplo para ver cómo se traza una línea de tendencia o un canal válidos, y qué hace que una línea no sirva.</p>`;
+    } else {
+      const P = EXPL[TIPO_EX], an = analizar(EX);
+      h += `<h2>${P.n}</h2><p>${P.t}</p><p class="nota">${P.e}</p>
+        <p><strong>Veredicto del simulador: ${an.valid?'válida':'no válida'}</strong> (${an.nombre.toLowerCase()}).</p>`;
+      h += checklist(an);
+    }
+    h += `<div class="piezas" role="group" aria-label="Ejemplos">` +
+      Object.keys(EXPL).map(k=>`<button data-k="${k}" aria-pressed="${TIPO_EX===k}"><i style="background:${EXPL[k].c}"></i>${EXPL[k].n}</button>`).join('') + `</div>`;
+    h += `<button class="accion sec" id="otro">Otro gráfico</button>`;
+    panel.innerHTML = h;
+    panel.querySelectorAll('.piezas button').forEach(b=>b.addEventListener('click',()=>{
+      TIPO_EX = b.dataset.k; EX = construirEjemplo(TIPO_EX); pintar(); renderExplorar();
+    }));
+    panel.querySelector('#otro').addEventListener('click',()=>{
+      G = generar(Math.floor(Math.random()*1e9));
+      if(TIPO_EX) EX = construirEjemplo(TIPO_EX);
+      pintar(); renderExplorar();
+    });
+  }
+
+  function renderPrueba(){
+    const estado = PEND ? 'Mueve el cursor y haz clic para fijar la paralela.'
+      : TOOL==='canal' ? 'Arrastra para trazar la base del canal.'
+      : 'Arrastra sobre el gráfico para trazar la línea.';
+    let h = `<h2>Traza y valida</h2>
+      <p>Elige una herramienta y arrastra sobre el gráfico. Con el canal, primero trazas la base y después haces clic donde quieras la paralela. El simulador revisa cada trazo.</p>
+      <div class="piezas" role="group" aria-label="Herramientas">
+        <button data-t="linea" aria-pressed="${TOOL==='linea'}">Línea</button>
+        <button data-t="canal" aria-pressed="${TOOL==='canal'}">Canal</button>
+      </div>
+      <p class="ayuda" style="margin-top:10px">${estado}</p>
+      <div>
+        <button class="accion sec" id="des">Deshacer</button>
+        <button class="accion sec" id="nuevo">Nuevo gráfico</button>
+      </div>`;
+    TRAZOS.forEach((t,k)=>{
+      const an = analizar(t);
+      h += `<div class="traza ${an.valid?'ok':'mal'}"><strong>${an.nombre} ${k+1}</strong> · ${an.valid?'válido':'no válido'}${checklist(an)}</div>`;
+    });
+    panel.innerHTML = h;
+    panel.querySelectorAll('.piezas button[data-t]').forEach(b=>b.addEventListener('click',()=>{
+      TOOL = b.dataset.t; PEND = null; PREVIA = null; DRAG = null; renderPrueba(); pintar();
+    }));
+    panel.querySelector('#des').addEventListener('click',()=>{
+      if(PEND) PEND = null; else TRAZOS.pop();
+      PREVIA = null; renderPrueba(); pintar();
+    });
+    panel.querySelector('#nuevo').addEventListener('click',()=>{
+      G = generar(Math.floor(Math.random()*1e9)); TRAZOS = []; PEND = null; PREVIA = null; DRAG = null;
+      pintar(); renderPrueba();
+    });
+  }
+
+  function setMode(m){
+    mode = m;
+    bE.setAttribute('aria-pressed', m==='explorar'); bP.setAttribute('aria-pressed', m==='prueba');
+    G = generar(Math.floor(Math.random()*1e9));
+    EX = null; TIPO_EX = null; TRAZOS = []; PEND = null; PREVIA = null; DRAG = null;
+    if(m==='explorar'){ pintar(); renderExplorar(); }
+    else { pintar(); renderPrueba(); }
+  }
+  bE.addEventListener('click',()=>setMode('explorar'));
+  bP.addEventListener('click',()=>setMode('prueba'));
+
+  /* ---------- Puntero: trazar sobre el gráfico ---------- */
+  function pos(e){
+    const rc = svg.getBoundingClientRect();
+    const sx = (e.clientX-rc.left)*W_SVG/rc.width, sy = (e.clientY-rc.top)*H_SVG/rc.height;
+    const i = Math.min(G.N-1, Math.max(0, (sx-L)/slot - 0.5));
+    const v = SC.pMax - (sy-PT)/(PB-PT)*(SC.pMax-SC.pMin);
+    return {x:i, y:v};
+  }
+  function lineaEn(t, x){ return t.y1 + (t.y2-t.y1)/(t.x2-t.x1)*(x-t.x1); }
+
+  svg.addEventListener('pointerdown', e=>{
+    if(mode!=='prueba') return;
+    svg.setPointerCapture(e.pointerId);
+    DRAG = {p: pos(e), px:e.clientX, py:e.clientY, moved:false};
+  });
+  svg.addEventListener('pointermove', e=>{
+    if(mode!=='prueba') return;
+    const p = pos(e);
+    if(DRAG && !DRAG.moved && Math.hypot(e.clientX-DRAG.px, e.clientY-DRAG.py) > 5) DRAG.moved = true;
+    if(TOOL==='canal' && PEND){
+      PREVIA = {tipo:'canal', x1:PEND.x1, y1:PEND.y1, x2:PEND.x2, y2:PEND.y2, d: p.y - lineaEn(PEND, p.x)};
+    } else if(DRAG && DRAG.moved){
+      PREVIA = {tipo:'linea', x1:DRAG.p.x, y1:DRAG.p.y, x2:p.x, y2:p.y};
+    } else PREVIA = null;
+    pintar();
+  });
+  svg.addEventListener('pointerup', e=>{
+    if(mode!=='prueba' || !DRAG) return;
+    const p = pos(e), d0 = DRAG.p, moved = DRAG.moved;
+    DRAG = null;
+    if(TOOL==='canal' && PEND){
+      TRAZOS.push({tipo:'canal', x1:PEND.x1, y1:PEND.y1, x2:PEND.x2, y2:PEND.y2, d: p.y - lineaEn(PEND, p.x)});
+      PEND = null;
+    } else if(moved && Math.abs(p.x-d0.x) >= 2){
+      const t = {tipo:'linea', x1:d0.x, y1:d0.y, x2:p.x, y2:p.y};
+      if(TOOL==='canal') PEND = t; else TRAZOS.push(t);
+    }
+    PREVIA = null;
+    renderPrueba(); pintar();
+  });
+  svg.addEventListener('pointercancel', ()=>{ DRAG = null; PREVIA = null; pintar(); });
+
+  pintar();
+  renderExplorar();
+})();
+</script>
+</body>
+</html>

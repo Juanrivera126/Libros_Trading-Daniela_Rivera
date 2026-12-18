@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cuestionario · ¿Cómo funciona el análisis técnico en el trading?</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Crimson+Pro:wght@400;600&family=IM+Fell+English:ital@0;1&display=swap" rel="stylesheet">
+<style>
+:root{
+  --umbra:#2a1c10; --umbra-2:#3b2a1a; --pergamino:#f1e4bf; --ocre:#e6d5a6;
+  --oro:#d2a94c; --oro-vivo:#f0c040; --viridian:#2f7a63; --carmin:#a32b3a;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{
+  position:relative; min-height:100vh; padding:20px 14px 30px; color:var(--pergamino);
+  background:radial-gradient(ellipse at 50% -10%, #4d3721 0%, #2a1c10 72%);
+  font-family:'Crimson Pro',Georgia,serif; font-size:18px; line-height:1.5;
+}
+body::before{
+  content:""; position:fixed; inset:0; pointer-events:none; z-index:0; opacity:.35; mix-blend-mode:multiply;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='t'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9 0.7' numOctaves='2' seed='2'/%3E%3CfeColorMatrix values='0 0 0 0 .25 0 0 0 0 .17 0 0 0 0 .08 0 0 0 1.6 -.55'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23t)'/%3E%3C/svg%3E");
+}
+main{position:relative; z-index:1; max-width:760px; margin:0 auto}
+button:focus-visible{outline:3px solid var(--oro-vivo); outline-offset:2px}
+
+.marco{
+  padding:16px; background:linear-gradient(135deg,#c79a3e,#8a6420 45%,#d9b25a 100%);
+  box-shadow: inset 0 0 0 2px #5e4010, inset 0 0 0 7px #dcb764, inset 0 0 0 9px #6e4c14, 0 14px 34px rgba(0,0,0,.55);
+}
+
+header{display:flex; flex-wrap:wrap; gap:12px 24px; align-items:flex-end; justify-content:space-between; margin-bottom:16px}
+.tag{font-size:16px; letter-spacing:.06em; text-transform:uppercase; color:#dccb9f; font-weight:600}
+h1{font-family:'IM Fell English',Georgia,serif; font-style:italic; font-weight:400; font-size:clamp(26px,4vw,40px); line-height:1.12; margin:4px 0 0}
+.pts{font-size:18px; font-weight:600; color:var(--umbra-2); background:var(--oro); border:1px solid #8a6420; border-radius:3px; padding:6px 16px; box-shadow:inset 0 0 0 2px rgba(255,255,255,.2)}
+
+.bar{height:12px; background:var(--umbra-2); border:1px solid var(--oro); border-radius:2px; margin:0 0 18px; overflow:hidden}
+.bar i{display:block; height:100%; width:0; background:linear-gradient(90deg,#8a6420,var(--oro),var(--oro-vivo)); transition:width .5s}
+
+.cuaderno{
+  background:var(--pergamino); color:var(--umbra-2); padding:22px 24px 24px; border:1px solid #b08a3a;
+  box-shadow:0 10px 26px rgba(0,0,0,.4), inset 0 0 0 4px rgba(176,138,58,.18);
+  min-height:300px; animation:in .45s;
+}
+@keyframes in{from{opacity:0; transform:translateX(24px)}to{opacity:1; transform:none}}
+.cuaderno .tag{color:#6a5238}
+.cuaderno h2{font-family:'IM Fell English',Georgia,serif; font-weight:400; font-size:28px; line-height:1.2; margin:6px 0 14px}
+
+.opt{
+  display:flex; gap:12px; align-items:center; width:100%; text-align:left; font:inherit; font-size:18px; color:var(--umbra-2);
+  background:#e9d9a8; border:1px solid #b08a3a; border-radius:3px; padding:10px 14px; margin:8px 0; cursor:pointer;
+  transition:transform .15s, border-color .15s, background .15s;
+}
+.opt:hover:not(:disabled){transform:translateX(4px); border-color:var(--umbra-2)}
+.opt b{
+  flex:none; width:30px; height:30px; border-radius:50%; display:grid; place-content:center;
+  background:var(--umbra-2); color:var(--pergamino); font-weight:600;
+}
+.opt.sel{border-color:var(--umbra-2); box-shadow:inset 0 0 0 2px var(--umbra-2)}
+.opt.ok{background:rgba(47,122,99,.22); border-color:var(--viridian); animation:pop .4s}
+.opt.ok b{background:var(--viridian)}
+.opt.no{background:rgba(163,43,58,.16); border-color:var(--carmin); animation:shake .4s}
+.opt.no b{background:var(--carmin)}
+.opt:disabled{cursor:default}
+@keyframes pop{50%{transform:scale(1.02)}}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+
+.fb{padding:10px 12px; border-radius:3px; margin:12px 0 4px; font-weight:600; font-size:18px}
+.fb.ok{background:rgba(47,122,99,.16); border-left:4px solid var(--viridian); color:var(--viridian)}
+.fb.no{background:rgba(163,43,58,.12); border-left:4px solid var(--carmin); color:var(--carmin)}
+.fb span{display:block; font-weight:400; color:var(--umbra-2); margin-top:4px}
+
+.act{display:flex; justify-content:flex-end; gap:10px; margin-top:12px; flex-wrap:wrap}
+.btn{
+  font:inherit; font-size:17px; font-weight:600; border:0; border-radius:3px; padding:8px 18px; cursor:pointer;
+  background:var(--umbra-2); color:var(--pergamino);
+}
+.btn:disabled{opacity:.35; cursor:default}
+.btn.sec{background:transparent; color:var(--umbra-2); border:1px solid var(--umbra-2)}
+
+.c{text-align:center}
+.ring{--p:0; width:160px; height:160px; border-radius:50%; margin:10px auto; display:grid; place-content:center; font-family:'IM Fell English',Georgia,serif; font-size:2.3rem; background:conic-gradient(var(--oro) calc(var(--p)*1%),#d8c592 0)}
+.ring span{width:128px; height:128px; border-radius:50%; background:var(--pergamino); display:grid; place-content:center; border:1px solid #b08a3a}
+.rev{display:flex; gap:10px; padding:10px 0; border-top:1px solid rgba(59,42,26,.25); font-size:17px}
+.rev em{font-style:normal; font-weight:600}
+.rev small{color:#5d4630; font-style:italic}
+.pie{margin-top:14px; color:#cdb98a; font-size:16px; text-align:center}
+
+canvas{position:fixed; inset:0; width:100%; height:100%; pointer-events:none; z-index:2}
+@media (prefers-reduced-motion:reduce){ *{animation:none!important; transition:none!important} }
+</style>
+</head>
+<body>
+<main>
+<header>
+  <div>
+    <div class="tag">Capítulo 1 de 12</div>
+    <h1>¿Cómo funciona el análisis técnico en el trading?</h1>
+  </div>
+  <div class="pts" id="pts" aria-live="polite">0 pts</div>
+</header>
+<div class="bar" role="progressbar" aria-label="Progreso"><i id="bar"></i></div>
+<div class="marco">
+  <div class="cuaderno" id="card"></div>
+</div>
+<p class="pie">Cuestionario sobre el capítulo 1 del libro.</p>
+</main>
+<canvas id="fx" aria-hidden="true"></canvas>
+<script>
+const Q=[
+["¿Cuál es la premisa central del análisis técnico?", ["Que el precio actual ya refleja toda la información relevante del activo", "Que el valor de una empresa depende solo de sus balances contables", "Que los precios se mueven al azar y no guardan memoria", "Que solo importan las noticias económicas del momento"], "El AT parte de la idea de que el precio lo descuenta todo, así que basta con estudiar la acción del precio."],
+["¿En qué se diferencia el análisis técnico del análisis fundamental?", ["El AT se enfoca en la acción del precio y los patrones gráficos; el fundamental, en factores económicos y de la empresa", "El AT estudia balances contables; el fundamental, los gráficos de precios", "Ambos usan exclusivamente los mismos indicadores matemáticos", "El AT solo se aplica a las acciones de bolsa"], "El análisis fundamental examina factores económicos y de la empresa; el técnico se centra exclusivamente en el precio y el volumen."],
+["¿Qué indicador mide la velocidad y el cambio de los movimientos de precios y detecta sobrecompra o sobreventa?", ["El Índice de Fuerza Relativa (RSI)", "Las Bandas de Bollinger", "El patrón de cabeza y hombros", "Las medias móviles simples (SMA)"], "El RSI oscila entre 0 y 100 y ayuda a detectar condiciones de sobrecompra o sobreventa."],
+["¿Qué es un cruce dorado?", ["Una media móvil de corto plazo que cruza por encima de una de largo plazo, interpretado como señal de compra", "Una media de largo plazo que cruza por encima de una de corto plazo, interpretado como señal de venta", "Un patrón de triángulo que anticipa una caída", "Un máximo histórico del RSI por encima de 70"], "Un cruce dorado se interpreta como señal de compra; su opuesto, el cruce de la muerte, sugiere venta."],
+["Según el capítulo, ¿qué indica un RSI por encima de 70?", ["Que el activo está sobrecomprado y podría sufrir una corrección a la baja", "Que el activo está sobrevendido y es una oportunidad de compra", "Que la volatilidad del mercado es nula", "Que se ha formado un cruce dorado"], "Un RSI por debajo de 30 indica sobreventa; por encima de 70, sobrecompra."],
+["¿Cuál de las siguientes es una limitación del análisis técnico?", ["Las señales pueden ser falsas (ruido) y la interpretación de los gráficos puede ser subjetiva", "Solo funciona en el mercado de divisas", "Garantiza el resultado si se combinan tres indicadores", "Ignora por completo el volumen de negociación"], "El capítulo señala que el AT no es infalible: las señales pueden ser ruido y la lectura de gráficos varía según el trader."]
+];
+const $=id=>document.getElementById(id), L='ABCD';
+let i,score,sel,done,order,hist,streak;
+const shuffle=a=>{a=a.map((t,k)=>({t,ok:!k}));for(let j=a.length-1;j>0;j--){const r=Math.random()*(j+1)|0;[a[j],a[r]]=[a[r],a[j]]}return a};
+function start(){i=0;score=0;hist=[];streak=0;$('pts').textContent='0 pts';ask()}
+function ask(){
+  sel=-1;done=false;const [q]=Q[i];order=shuffle(Q[i][1]);
+  $('bar').style.width=(i/Q.length*100)+'%';
+  $('card').style.animation='none';$('card').offsetWidth;$('card').style.animation='';
+  $('card').innerHTML=`<div class="tag">Pregunta ${i+1} de ${Q.length}</div><h2>${q}</h2>`
+   +order.map((o,k)=>`<button class="opt" data-k="${k}"><b>${L[k]}</b><span>${o.t}</span></button>`).join('')
+   +`<div id="fb" aria-live="polite"></div><div class="act"><button class="btn" id="chk" disabled>Verificar</button><button class="btn" id="nx" hidden>${i==Q.length-1?'Ver resultados':'Siguiente'}</button></div>`;
+  document.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{if(done)return;sel=+b.dataset.k;document.querySelectorAll('.opt').forEach(x=>x.classList.toggle('sel',x==b));$('chk').disabled=false});
+  $('chk').onclick=check;$('nx').onclick=()=>{i++;i<Q.length?ask():end()};
+}
+function check(){
+  done=true;const ok=order[sel].ok;
+  document.querySelectorAll('.opt').forEach((b,k)=>{b.disabled=true;b.classList.remove('sel');if(order[k].ok)b.classList.add('ok');else if(k==sel)b.classList.add('no')});
+  let gain=0;if(ok){streak++;gain=10+Math.min(streak-1,3)*2;score+=gain}else streak=0;
+  hist.push({q:Q[i][0],ok,right:Q[i][1][0]});
+  $('pts').textContent=score+' pts';
+  $('fb').innerHTML=`<div class="fb ${ok?'ok':'no'}">${ok?`¡Correcto! +${gain} pts${streak>1?` · racha de ${streak}`:''}`:'No es esa.'}<span>${Q[i][2]}</span></div>`;
+  $('chk').hidden=true;$('nx').hidden=false;$('nx').focus();
+}
+function end(){
+  $('bar').style.width='100%';const n=hist.filter(h=>h.ok).length,pct=Math.round(n/Q.length*100);
+  const msg=n==6?'¡Dominas el capítulo!':n>=4?'Muy bien. Repasa los detalles que fallaste.':'Vale la pena releer el capítulo y volver a intentarlo.';
+  $('card').innerHTML=`<div class="c"><div class="tag">Resultados</div><div class="ring" id="ring"><span>${n}/${Q.length}</span></div><h2>${msg}</h2><p>${pct} % de aciertos · ${score} puntos</p></div>`
+   +hist.map((h,k)=>`<div class="rev"><em style="color:${h.ok?'var(--viridian)':'var(--carmin)'}">${h.ok?'✓':'✗'}</em><div>${k+1}. ${h.q}${h.ok?'':`<br><small>Respuesta correcta: ${h.right}</small>`}</div></div>`).join('')
+   +`<div class="act"><button class="btn" id="again">Intentar de nuevo</button></div>`;
+  $('again').onclick=start;
+  let p=0;const t=setInterval(()=>{p=Math.min(pct,p+3);$('ring').style.setProperty('--p',p);if(p>=pct)clearInterval(t)},20);
+  if(n>=5)confetti();
+}
+function confetti(){
+  if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+  const c=$('fx'),g=c.getContext('2d');c.width=innerWidth;c.height=innerHeight;
+  const ps=Array.from({length:90},()=>({x:Math.random()*c.width,y:-20-Math.random()*c.height/2,v:2+Math.random()*3,s:5+Math.random()*6,h:30+Math.random()*30,r:Math.random()*6}));
+  let f=0;(function a(){g.clearRect(0,0,c.width,c.height);ps.forEach(p=>{p.y+=p.v;p.x+=Math.sin(p.y/30);p.r+=.1;g.save();g.translate(p.x,p.y);g.rotate(p.r);g.fillStyle=`hsl(${p.h} 65% 50%)`;g.fillRect(-p.s/2,-p.s/2,p.s,p.s*.6);g.restore()});if(++f<260)requestAnimationFrame(a);else g.clearRect(0,0,c.width,c.height)})();
+}
+start();
+</script>
+</body>
+</html>

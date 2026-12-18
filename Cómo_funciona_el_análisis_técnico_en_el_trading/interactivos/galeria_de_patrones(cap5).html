@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Galería de patrones</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Crimson+Pro:wght@400;600&family=IM+Fell+English:ital@0;1&display=swap" rel="stylesheet">
+<style>
+:root{
+  --umbra:#2a1c10; --umbra-2:#3b2a1a; --pergamino:#f1e4bf; --ocre:#e6d5a6;
+  --oro:#d2a94c; --oro-vivo:#f0c040; --viridian:#2f7a63; --carmin:#a32b3a; --ultramar:#26408b;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{
+  min-height:100vh; padding:20px 14px 30px; color:var(--pergamino);
+  background:radial-gradient(ellipse at 50% -10%, #4d3721 0%, #2a1c10 72%);
+  font-family:'Crimson Pro',Georgia,serif; font-size:18px; line-height:1.5;
+}
+.obra{max-width:1120px; margin:0 auto}
+header{display:flex; flex-wrap:wrap; gap:12px 24px; align-items:flex-end; justify-content:space-between; margin-bottom:18px}
+h1{font-family:'IM Fell English',Georgia,serif; font-style:italic; font-weight:400; font-size:clamp(28px,4.2vw,44px); line-height:1.1; margin:0}
+.sub{margin:6px 0 0; color:#dccb9f; max-width:56ch}
+button:focus-visible, input:focus-visible{outline:3px solid var(--oro-vivo); outline-offset:2px}
+
+.escena{display:grid; grid-template-columns:minmax(0,1.75fr) minmax(280px,1fr); gap:24px; align-items:start}
+@media (max-width:860px){ .escena{grid-template-columns:1fr} }
+
+.marco{
+  padding:16px; background:linear-gradient(135deg,#c79a3e,#8a6420 45%,#d9b25a 100%);
+  box-shadow: inset 0 0 0 2px #5e4010, inset 0 0 0 7px #dcb764, inset 0 0 0 9px #6e4c14, 0 14px 34px rgba(0,0,0,.55);
+}
+.marco svg{display:block; width:100%; height:auto; box-shadow:inset 0 0 0 1px rgba(0,0,0,.5), 0 0 0 2px #5e4010; background:#e6d5a6}
+
+.cuaderno{
+  background:var(--pergamino); color:var(--umbra-2); padding:20px 22px 22px;
+  border:1px solid #b08a3a; box-shadow:0 10px 26px rgba(0,0,0,.4), inset 0 0 0 4px rgba(176,138,58,.18);
+  min-height:300px;
+}
+.cuaderno h2{font-family:'IM Fell English',Georgia,serif; font-weight:400; font-size:28px; line-height:1.15; margin:0 0 8px}
+.cuaderno p{margin:0 0 10px; max-width:60ch}
+.cuaderno .nota{font-style:italic; color:#5d4630; border-left:3px solid var(--oro); padding-left:10px}
+.cuaderno .ayuda{font-size:16px; color:#6a5238}
+.etiqueta{font-size:16px; color:#6a5238}
+
+.izquierda{display:flex; flex-direction:column; gap:14px; min-width:0}
+.barra{display:flex; align-items:center; gap:14px; flex-wrap:wrap; color:#dccb9f}
+.barra label{font-size:17px}
+.barra input[type=range]{flex:1; min-width:180px}
+.accion{
+  font:inherit; font-size:17px; font-weight:600; background:var(--oro); color:var(--umbra-2);
+  border:0; border-radius:3px; padding:8px 18px; cursor:pointer;
+}
+.accion.sec{background:transparent; color:var(--pergamino); border:1px solid var(--oro)}
+
+.galeria{display:grid; grid-template-columns:repeat(auto-fill,minmax(160px,1fr)); gap:12px; margin-top:24px}
+.tarjeta{
+  font:inherit; text-align:left; color:var(--umbra-2); background:var(--pergamino);
+  border:2px solid transparent; border-radius:4px; padding:8px; cursor:pointer;
+  box-shadow:0 6px 16px rgba(0,0,0,.3);
+}
+.tarjeta[aria-pressed="true"]{border-color:var(--oro-vivo); box-shadow:0 0 0 2px var(--umbra-2), 0 6px 16px rgba(0,0,0,.3)}
+.tarjeta svg{display:block; width:100%; height:auto; background:#e6d5a6}
+.tarjeta span{display:block; margin-top:6px; font-weight:600; font-size:16px}
+.tarjeta small{display:block; color:#6a5238; font-size:14px}
+.pie{margin-top:14px; color:#cdb98a; font-size:16px}
+@media (prefers-reduced-motion:reduce){ *{transition:none!important; animation:none!important} }
+</style>
+</head>
+<body>
+<main class="obra">
+  <header>
+    <div>
+      <h1>Galería de patrones</h1>
+      <p class="sub">Mira cómo se forma cada figura vela a vela y qué ocurre cuando el precio la rompe. Elige una figura en la galería de abajo.</p>
+    </div>
+  </header>
+
+  <section class="escena">
+    <div class="izquierda">
+      <div class="marco">
+        <svg id="lienzo" viewBox="0 0 760 470" role="img" aria-label="Gráfico de velas que muestra la formación y la ruptura de un patrón"></svg>
+      </div>
+      <div class="barra">
+        <button id="play" class="accion">Pausar</button>
+        <button id="reset" class="accion sec">Reiniciar</button>
+        <label for="vela">Vela <span id="velaV">0</span> de 60</label>
+        <input id="vela" type="range" min="0" max="60" value="0">
+      </div>
+    </div>
+    <aside class="cuaderno" id="panel" aria-live="polite"></aside>
+  </section>
+
+  <section class="galeria" id="galeria" aria-label="Galería de patrones"></section>
+
+  <p class="pie">Los precios son inventados y sirven para aprender a reconocer cada patrón.</p>
+</main>
+
+<script>
+(function(){
+  const N = 60;
+  const P = (i,v,t,label) => ({i, v, t:t||null, label:label||null});
+  const LN = (i0,v0,i1,v1,estilo,ext) => ({p0:{i:i0,v:v0}, p1:{i:i1,v:v1}, estilo, ext:!!ext});
+
+  /* ---------- Patrones ---------- */
+  const PATRONES = [
+    {n:'Hombro-cabeza-hombro', tipo:'bajista', b:52, nivel:102, obj:88,
+      pivotes:[P(0,100), P(12,110,'H','Hombro izq.'), P(20,102,'L'), P(28,116,'H','Cabeza'), P(36,102,'L'), P(44,110,'H','Hombro der.'), P(52,101,'L'), P(59,90)],
+      lineas:[LN(20,102,36,102,'cuello',true)],
+      formacion:'Aparecen tres máximos: un hombro, una cabeza más alta y otro hombro de altura parecida al primero. Los dos mínimos entre ellos forman la línea de cuello.',
+      ruptura:'El precio cierra por debajo de la línea de cuello. Se confirma el cambio: los compradores dejan de empujar y los vendedores toman el control.',
+      objetivo:'Se mide la altura de la cabeza sobre el cuello y se resta desde el punto de ruptura. Aquí el objetivo queda cerca de 88.'},
+    {n:'Doble techo', tipo:'bajista', b:42, nivel:99.75, obj:89.5,
+      pivotes:[P(0,96), P(10,110,'H','Techo 1'), P(20,100,'L','Valle'), P(30,110.5,'H','Techo 2'), P(40,99.5,'L'), P(48,94), P(59,88)],
+      lineas:[LN(10,110,30,110.5,'tendencia'), LN(20,100,40,99.5,'cuello',true)],
+      formacion:'Dos máximos al mismo nivel, separados por un valle. El precio intentó dos veces superar la misma resistencia y no pudo.',
+      ruptura:'El precio cierra por debajo del valle. La línea que une los dos valles, la línea de cuello, deja de sostener el precio.',
+      objetivo:'Se mide la distancia entre los techos y la línea de cuello, y se resta desde esa línea. Aquí el objetivo queda cerca de 89,5.'},
+    {n:'Triángulo simétrico', tipo:'neutral', b:44, nivel:106.8, obj:124.8,
+      pivotes:[P(0,98), P(6,112,'H','Máx.'), P(12,94,'L','Mín.'), P(20,110.4,'H'), P(26,95.8,'L'), P(34,108.2,'H'), P(38,97.4,'L'), P(44,108), P(52,118), P(59,124)],
+      lineas:[LN(6,112,34,108.2,'tendencia',true), LN(12,94,38,97.4,'tendencia',true)],
+      formacion:'Los máximos bajan y los mínimos suben hasta encontrarse. El precio se comprime y cada oscilación es más pequeña.',
+      ruptura:'El precio sale por encima de la recta superior. Es la señal de que el equilibrio se rompe, aquí hacia arriba.',
+      objetivo:'La altura de la base del triángulo se suma desde el punto de ruptura. Aquí el objetivo queda cerca de 124,8.'},
+    {n:'Triángulo ascendente', tipo:'alcista', b:46, nivel:110, obj:126,
+      pivotes:[P(0,100), P(6,110.2,'H','Techo'), P(12,94,'L','Mín.'), P(20,109.8,'H'), P(26,98,'L'), P(34,110.1,'H'), P(38,102,'L'), P(46,111.2), P(53,118), P(59,123)],
+      lineas:[LN(6,110,34,110,'tendencia',true), LN(12,94,38,102,'tendencia',true)],
+      formacion:'Un techo horizontal que el precio prueba una y otra vez, mientras los mínimos suben. Los compradores llegan cada vez más altos.',
+      ruptura:'El precio cierra por encima del techo horizontal. Se confirma el impulso alcista.',
+      objetivo:'Se suma la altura del triángulo al techo. Aquí el objetivo queda cerca de 126.'},
+    {n:'Bandera alcista', tipo:'alcista', b:40, nivel:116.3, obj:136,
+      pivotes:[P(0,100,null,'Inicio'), P(12,120,'H','Fin del mástil'), P(18,116.5,'L'), P(22,119,'H'), P(27,115,'L'), P(31,117.5,'H'), P(36,113.5,'L'), P(40,118.5), P(48,126), P(59,131)],
+      lineas:[LN(0,100,12,120,'mastil'), LN(12,120,31,117.5,'tendencia',true), LN(18,116.5,36,113.5,'tendencia',true)],
+      formacion:'Primero llega un movimiento fuerte, el mástil. Después el precio corrige dentro de un canal inclinado hacia abajo, la bandera, con menos impulso.',
+      ruptura:'El precio sale por encima de la bandera y retoma el movimiento del mástil.',
+      objetivo:'Se suma la altura del mástil al punto de ruptura. Aquí el objetivo queda cerca de 136.'},
+    {n:'Cuña ascendente', tipo:'bajista', b:46, nivel:110.5, obj:102.5,
+      pivotes:[P(0,100), P(6,108,'H'), P(11,101,'L'), P(18,111,'H'), P(23,104.5,'L'), P(30,113.5,'H'), P(35,107.5,'L'), P(42,115.5,'H'), P(46,108), P(53,101), P(59,97)],
+      lineas:[LN(6,108,42,115.5,'tendencia',true), LN(11,101,35,107.5,'tendencia',true)],
+      formacion:'Las dos rectas suben, pero la inferior sube más rápido. El precio avanza con menos fuerza y las velas se estrechan hacia el vértice.',
+      ruptura:'El precio cierra por debajo de la recta inferior. El ascenso pierde su soporte y suele seguir una caída.',
+      objetivo:'Se mide la anchura de la cuña en su inicio y se resta desde el punto de ruptura. Aquí el objetivo queda cerca de 102,5.'}
+  ];
+
+  const ESTILO = {
+    cuello:{c:'#a32b3a', w:2.4, d:'6 4'},
+    tendencia:{c:'#26408b', w:2.6, d:''},
+    mastil:{c:'#c79a3e', w:3.4, d:''}
+  };
+
+  /* ---------- Datos inventados (deterministas por semilla) ---------- */
+  function rng(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+
+  function construir(pt, seed){
+    const r = rng(seed);
+    const piv = pt.pivotes.slice().sort((a,b)=>a.i-b.i);
+    const base = i => {
+      for(let k=0;k<piv.length-1;k++){
+        const a=piv[k], b=piv[k+1];
+        if(i>=a.i && i<=b.i) return a.v + (b.v-a.v)*(i-a.i)/(b.i-a.i);
+      }
+      return piv[piv.length-1].v;
+    };
+    const D = []; let prev = piv[0].v;
+    for(let i=0;i<N;i++){
+      const pv = piv.find(q=>q.i===i);
+      const c = pv ? pv.v : base(i) + (r()-0.5)*0.7;
+      const o = prev;
+      let h = Math.max(o,c) + r()*0.35 + 0.05, l = Math.min(o,c) - r()*0.35 - 0.05;
+      if(pv && pv.t==='H') h = c + 0.5;
+      if(pv && pv.t==='L') l = c - 0.5;
+      D.push({o,c,h,l}); prev = c;
+    }
+    return D;
+  }
+  PATRONES.forEach((pt,k)=>{
+    pt.D = construir(pt, 31 + k*7);
+    pt.lo = Math.min(...pt.D.map(d=>d.l), pt.obj);
+    pt.hi = Math.max(...pt.D.map(d=>d.h), pt.obj);
+  });
+
+  /* ---------- Geometría y lienzo ---------- */
+  const L=58, R=64, PT=22, PB=392, W_SVG=760, H_SVG=470;
+  const slot=(W_SVG-L-R)/N, BW=7;
+  const VERDE='#2f7a63', VERDE_O='#1d4d3e', ROJO='#a32b3a', ROJO_O='#6e1824';
+  const svg = document.getElementById('lienzo');
+  let SC = {pMin:0, pMax:1};
+  const X = i => L + slot*(i+0.5);
+  const Y = v => PT + (SC.pMax - v)/(SC.pMax - SC.pMin)*(PB-PT);
+  const nice = x => { const e=Math.pow(10,Math.floor(Math.log10(x))), f=x/e; return (f<1.5?1:f<3?2:f<7?5:10)*e; };
+  const fmt = n => n.toLocaleString('es-CO',{maximumFractionDigits:1});
+  const chip = (x,y,t) => {
+    const w = t.length*6.6+12;
+    return `<g><rect x="${x}" y="${y}" width="${w}" height="17" rx="8.5" fill="#f4e7c1" stroke="#3b2a1a" stroke-width="1"/><text x="${x+w/2}" y="${y+12.4}" text-anchor="middle" font-family="Crimson Pro, Georgia, serif" font-size="12" font-weight="600" fill="#3b2a1a">${t}</text></g>`;
+  };
+
+  /* ---------- Estado ---------- */
+  const panel = document.getElementById('panel');
+  const btnPlay = document.getElementById('play'), btnReset = document.getElementById('reset');
+  const rango = document.getElementById('vela'), velaV = document.getElementById('velaV');
+  const galeria = document.getElementById('galeria');
+  let ACT = 0, T = 0, playing = false, timer = null, faseMostrada = null;
+
+  function fase(t){ return t-1 >= PATRONES[ACT].b ? 'ruptura' : 'formacion'; }
+
+  function pintar(){
+    const pt = PATRONES[ACT], D = pt.D, V = T;
+    const step = nice((pt.hi-pt.lo)/6);
+    SC = {pMin: Math.floor((pt.lo-step*0.3)/step)*step, pMax: Math.ceil((pt.hi+step*0.3)/step)*step};
+    let s = `<defs>
+      <filter id="pincel" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency="0.05" numOctaves="3" seed="4" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="3.4" xChannelSelector="R" yChannelSelector="G"/></filter>
+      <filter id="mancha" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="0.018 0.03" numOctaves="4" seed="9" result="t"/><feDiffuseLighting in="t" lighting-color="#fff3d0" surfaceScale="2.2" diffuseConstant="1.05"><feDistantLight azimuth="225" elevation="58"/></feDiffuseLighting></filter>
+      <filter id="tejido" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="0.9 0.7" numOctaves="2" seed="2"/><feColorMatrix type="matrix" values="0 0 0 0 .25  0 0 0 0 .17  0 0 0 0 .08  0 0 0 1.6 -.55"/></filter>
+      <radialGradient id="vineta" cx="50%" cy="48%" r="75%"><stop offset="60%" stop-color="#5a3a12" stop-opacity="0"/><stop offset="100%" stop-color="#5a3a12" stop-opacity=".38"/></radialGradient>
+    </defs>`;
+    s += `<rect width="${W_SVG}" height="${H_SVG}" fill="#e6d5a6"/>`;
+    s += `<rect width="${W_SVG}" height="${H_SVG}" filter="url(#mancha)" opacity=".5" style="mix-blend-mode:multiply" pointer-events="none"/>`;
+    s += `<rect width="${W_SVG}" height="${H_SVG}" fill="url(#vineta)" pointer-events="none"/>`;
+
+    s += `<g filter="url(#pincel)" font-family="Crimson Pro, Georgia, serif" font-size="12" fill="#4a3520">`;
+    for(let v=SC.pMin; v<=SC.pMax+1e-9; v+=step){
+      const y = Y(v);
+      s += `<line x1="${L}" x2="${W_SVG-R}" y1="${y}" y2="${y}" stroke="rgba(80,55,25,.26)" stroke-width="1"/>`;
+      s += `<text x="${L-8}" y="${y+4}" text-anchor="end">${fmt(v)}</text>`;
+    }
+    s += `<line x1="${L}" x2="${L}" y1="${PT}" y2="${PB}" stroke="#4a3520" stroke-width="1.6"/>`;
+    s += `<text x="${L-8}" y="13" text-anchor="end" font-style="italic">Precio</text>`;
+    s += `</g>`;
+
+    s += `<g filter="url(#pincel)">`;
+    for(let i=0;i<V;i++){
+      const d = D[i], up = d.c>=d.o, x = X(i), yo = Y(d.o), yc = Y(d.c), top = Math.min(yo,yc), bh = Math.max(Math.abs(yo-yc),2);
+      s += `<line x1="${x}" x2="${x}" y1="${Y(d.h)}" y2="${Y(d.l)}" stroke="${up?VERDE_O:ROJO_O}" stroke-width="1.8" stroke-linecap="round"/>`;
+      s += `<rect x="${x-BW/2}" y="${top}" width="${BW}" height="${bh}" fill="${up?VERDE:ROJO}" stroke="${up?VERDE_O:ROJO_O}" stroke-width="1"/>`;
+    }
+    s += `</g>`;
+
+    pt.lineas.forEach(ln=>{
+      const x0 = ln.p0.i, y0 = ln.p0.v, x1 = ln.p1.i, y1 = ln.p1.v;
+      if(V-1 < x0) return;
+      const sl = (y1-y0)/(x1-x0), xe = Math.min(V-1, ln.ext ? N-1 : x1);
+      const est = ESTILO[ln.estilo];
+      s += `<line x1="${X(x0)}" y1="${Y(y0)}" x2="${X(xe)}" y2="${Y(y0+sl*(xe-x0))}" stroke="${est.c}" stroke-width="${est.w}" ${est.d?`stroke-dasharray="${est.d}"`:''} stroke-linecap="round" filter="url(#pincel)"/>`;
+    });
+
+    s += `<g font-family="Crimson Pro, Georgia, serif" font-size="14" font-style="italic" fill="#3b2a1a">`;
+    pt.pivotes.forEach(p=>{
+      if(!p.label || p.i > V-1) return;
+      const d = D[p.i];
+      const ya = p.t==='L' ? Y(d.l)+18 : Y(d.h)-10;
+      s += `<circle cx="${X(p.i)}" cy="${Y(p.t==='L'?d.l:d.h)}" r="3.5" fill="#f0c040" stroke="#3b2a1a" stroke-width="1.2"/>`;
+      s += `<text x="${X(p.i)}" y="${ya}" text-anchor="middle">${p.label}</text>`;
+    });
+    s += `</g>`;
+
+    if(V-1 >= pt.b){
+      const xe = V-1, yb = pt.nivel, yo = pt.obj;
+      const yEnd = yb + (yo-yb)*(xe-pt.b)/(N-1-pt.b);
+      s += `<line x1="${X(pt.b)}" y1="${Y(yb)}" x2="${X(xe)}" y2="${Y(yEnd)}" stroke="#d2a94c" stroke-width="2.6" stroke-dasharray="6 4" stroke-linecap="round" filter="url(#pincel)"/>`;
+      s += `<circle cx="${X(pt.b)}" cy="${Y(D[pt.b].c)}" r="5" fill="none" stroke="#f0c040" stroke-width="2.4"/>`;
+      s += `<text x="${X(xe)-6}" y="${Y(yEnd)-10}" text-anchor="end" font-family="Crimson Pro, Georgia, serif" font-size="13" font-weight="600" fill="#3b2a1a">Objetivo ≈ ${fmt(yo)}</text>`;
+    }
+
+    const etiqueta = fase(V) === 'ruptura' ? 'Ruptura' : 'Formación';
+    s += chip(L+8, PT+8, etiqueta);
+
+    s += `<g filter="url(#pincel)" font-family="Crimson Pro, Georgia, serif" font-size="12" fill="#4a3520">`;
+    s += `<line x1="${L}" x2="${W_SVG-R}" y1="${PB+5}" y2="${PB+5}" stroke="#4a3520" stroke-width="1.6"/>`;
+    for(let i=0;i<N;i+=10){
+      s += `<line x1="${X(i)}" x2="${X(i)}" y1="${PB+5}" y2="${PB+11}" stroke="#4a3520" stroke-width="1.4"/>`;
+      s += `<text x="${X(i)}" y="${PB+27}" text-anchor="middle">Vela ${i+1}</text>`;
+    }
+    s += `<text x="${(L+W_SVG-R)/2}" y="${PB+50}" text-anchor="middle" font-style="italic">Tiempo: cada vela es un día</text>`;
+    s += `</g>`;
+
+    s += `<rect width="${W_SVG}" height="${H_SVG}" filter="url(#tejido)" opacity=".4" style="mix-blend-mode:multiply" pointer-events="none"/>`;
+    svg.innerHTML = s;
+  }
+
+  function renderPanel(){
+    const pt = PATRONES[ACT], f = fase(T);
+    faseMostrada = f;
+    let h = `<h2>${pt.n}</h2>
+      <p class="etiqueta">Sesgo: ${pt.tipo} · Fase: <strong>${f==='ruptura'?'Ruptura':'Formación'}</strong> · Vela ${T} de ${N}</p>
+      <p>${pt.formacion}</p>`;
+    if(f==='ruptura') h += `<p>${pt.ruptura}</p><p class="nota">${pt.objetivo}</p>`;
+    else h += `<p class="ayuda">Mira cómo aparecen las líneas y las etiquetas a medida que se forma la figura. La ruptura llega cuando el precio cruza la línea clave.</p>`;
+    panel.innerHTML = h;
+  }
+
+  function sincronizar(){
+    btnPlay.textContent = playing ? 'Pausar' : (T>=N ? 'Repetir' : 'Reproducir');
+    rango.value = T;
+    velaV.textContent = T;
+    galeria.querySelectorAll('.tarjeta').forEach((b,k)=>b.setAttribute('aria-pressed', k===ACT));
+  }
+
+  function pausa(){ playing = false; clearInterval(timer); timer = null; }
+  function play(){
+    if(T>=N) T = 0;
+    playing = true; clearInterval(timer);
+    timer = setInterval(paso, 110);
+    sincronizar();
+  }
+  function paso(){
+    T++;
+    if(T>=N){ T = N; pausa(); }
+    pintar();
+    if(fase(T) !== faseMostrada) renderPanel();
+    sincronizar();
+  }
+  function elegir(k){
+    pausa(); ACT = k; T = 0;
+    pintar(); renderPanel(); play();
+  }
+
+  function miniatura(pt){
+    const x = i => 6 + i/(N-1)*188;
+    const y = v => 6 + (pt.hi-v)/(pt.hi-pt.lo)*98;
+    const pts = pt.D.map((d,i)=>`${x(i).toFixed(1)},${y(d.c).toFixed(1)}`).join(' ');
+    return `<svg viewBox="0 0 200 110" aria-hidden="true"><rect width="200" height="110" fill="#e6d5a6"/>
+      <polyline points="${pts}" fill="none" stroke="#3b2a1a" stroke-width="1.6" stroke-linejoin="round"/>
+      <circle cx="${x(pt.b).toFixed(1)}" cy="${y(pt.D[pt.b].c).toFixed(1)}" r="3" fill="#f0c040" stroke="#3b2a1a" stroke-width="1"/></svg>`;
+  }
+  galeria.innerHTML = PATRONES.map((pt,k)=>`
+    <button class="tarjeta" data-k="${k}" aria-pressed="${k===0}">
+      ${miniatura(pt)}
+      <span>${pt.n}</span><small>${pt.tipo}</small>
+    </button>`).join('');
+  galeria.querySelectorAll('.tarjeta').forEach(b=>b.addEventListener('click',()=>elegir(+b.dataset.k)));
+
+  btnPlay.addEventListener('click',()=>{
+    if(playing){ pausa(); sincronizar(); }
+    else play();
+  });
+  btnReset.addEventListener('click',()=>{
+    pausa(); T = 0; pintar(); renderPanel(); sincronizar();
+  });
+  rango.addEventListener('input',()=>{
+    pausa(); T = +rango.value; pintar(); renderPanel(); sincronizar();
+  });
+
+  pintar();
+  renderPanel();
+  play();
+})();
+</script>
+</body>
+</html>

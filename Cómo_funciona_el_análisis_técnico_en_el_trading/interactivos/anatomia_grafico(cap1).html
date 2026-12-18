@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Anatomía de un gráfico</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Crimson+Pro:wght@400;600&family=IM+Fell+English:ital@0;1&display=swap" rel="stylesheet">
+<style>
+:root{
+  --umbra:#2a1c10; --umbra-2:#3b2a1a; --pergamino:#f1e4bf; --ocre:#e6d5a6;
+  --oro:#d2a94c; --oro-vivo:#f0c040; --viridian:#2f7a63; --carmin:#a32b3a; --ultramar:#26408b;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{
+  min-height:100vh; padding:20px 14px 30px; color:var(--pergamino);
+  background:radial-gradient(ellipse at 50% -10%, #4d3721 0%, #2a1c10 72%);
+  font-family:'Crimson Pro',Georgia,serif; font-size:18px; line-height:1.5;
+}
+.obra{max-width:1120px; margin:0 auto}
+header{display:flex; flex-wrap:wrap; gap:12px 24px; align-items:flex-end; justify-content:space-between; margin-bottom:18px}
+h1{font-family:'IM Fell English',Georgia,serif; font-style:italic; font-weight:400; font-size:clamp(28px,4.2vw,44px); line-height:1.1; margin:0}
+.sub{margin:6px 0 0; color:#dccb9f; max-width:46ch}
+.modos{display:flex; border:1px solid var(--oro); border-radius:3px; overflow:hidden}
+.modos button{
+  font:inherit; font-size:17px; color:var(--pergamino); background:transparent; border:0;
+  padding:8px 18px; cursor:pointer;
+}
+.modos button+button{border-left:1px solid var(--oro)}
+.modos button[aria-pressed="true"]{background:var(--oro); color:var(--umbra-2); font-weight:600}
+button:focus-visible{outline:3px solid var(--oro-vivo); outline-offset:2px}
+
+.escena{display:grid; grid-template-columns:minmax(0,1.75fr) minmax(280px,1fr); gap:24px; align-items:start}
+@media (max-width:860px){ .escena{grid-template-columns:1fr} }
+
+.marco{
+  padding:16px; background:linear-gradient(135deg,#c79a3e,#8a6420 45%,#d9b25a 100%);
+  box-shadow: inset 0 0 0 2px #5e4010, inset 0 0 0 7px #dcb764, inset 0 0 0 9px #6e4c14, 0 14px 34px rgba(0,0,0,.55);
+}
+.marco svg{display:block; width:100%; height:auto; box-shadow:inset 0 0 0 1px rgba(0,0,0,.5), 0 0 0 2px #5e4010; background:#e6d5a6}
+
+.hit{fill:transparent; stroke:transparent; cursor:pointer; pointer-events:all}
+.hit:hover{stroke:rgba(240,192,64,.95); stroke-width:2; fill:rgba(240,192,64,.16)}
+.hit.on{stroke:var(--oro-vivo); stroke-width:2.5; fill:rgba(240,192,64,.26)}
+.hit.linea{fill:none}
+.hit.linea:hover{stroke:rgba(240,192,64,.5)}
+.hit.linea.on{stroke:rgba(240,192,64,.65)}
+
+.cuaderno{
+  background:var(--pergamino); color:var(--umbra-2); padding:20px 22px 22px;
+  border:1px solid #b08a3a; box-shadow:0 10px 26px rgba(0,0,0,.4), inset 0 0 0 4px rgba(176,138,58,.18);
+  min-height:300px;
+}
+.cuaderno h2{font-family:'IM Fell English',Georgia,serif; font-weight:400; font-size:28px; line-height:1.15; margin:0 0 8px}
+.cuaderno p{margin:0 0 10px; max-width:60ch}
+.cuaderno .nota{font-style:italic; color:#5d4630; border-left:3px solid var(--oro); padding-left:10px}
+.tabla{width:100%; border-collapse:collapse; margin:12px 0 6px; font-size:17px}
+.tabla td{padding:3px 0; border-bottom:1px solid rgba(59,42,26,.2)}
+.tabla td:last-child{text-align:right; font-variant-numeric:tabular-nums; font-weight:600}
+.piezas{display:flex; flex-wrap:wrap; gap:8px; margin-top:14px}
+.piezas button{
+  font:inherit; font-size:16px; color:var(--umbra-2); background:#e9d9a8; border:1px solid #b08a3a; border-radius:3px;
+  padding:4px 10px 4px 8px; cursor:pointer; display:inline-flex; align-items:center; gap:7px;
+}
+.piezas button[aria-pressed="true"]{background:var(--umbra-2); color:var(--pergamino); border-color:var(--umbra-2)}
+.piezas i{width:11px; height:11px; border-radius:50%; display:inline-block; border:1px solid rgba(0,0,0,.35)}
+.accion{
+  font:inherit; font-size:17px; font-weight:600; background:var(--umbra-2); color:var(--pergamino);
+  border:0; border-radius:3px; padding:8px 18px; cursor:pointer; margin:6px 10px 0 0;
+}
+.accion.sec{background:transparent; color:var(--umbra-2); border:1px solid var(--umbra-2)}
+.fb{padding:10px 12px; border-radius:3px; margin:10px 0 4px}
+.fb.ok{background:rgba(47,122,99,.16); border-left:4px solid var(--viridian)}
+.fb.mal{background:rgba(163,43,58,.12); border-left:4px solid var(--carmin)}
+.progreso{font-size:16px; color:#6a5238; margin-bottom:6px}
+.pie{margin-top:14px; color:#cdb98a; font-size:16px}
+@media (prefers-reduced-motion:reduce){ *{transition:none!important; animation:none!important} }
+</style>
+</head>
+<body>
+<main class="obra">
+  <header>
+    <div>
+      <h1>Anatomía de un gráfico</h1>
+      <p class="sub">Un gráfico de precios tiene partes con nombre y función. Toca el lienzo para conocerlas.</p>
+    </div>
+    <div class="modos" role="group" aria-label="Modo de uso">
+      <button id="mExplorar" aria-pressed="true">Explorar</button>
+      <button id="mPrueba" aria-pressed="false">Poner a prueba</button>
+    </div>
+  </header>
+
+  <section class="escena">
+    <div class="marco">
+      <svg id="lienzo" viewBox="0 0 760 470" role="img" aria-label="Gráfico de velas japonesas con eje de precio, eje de tiempo, volumen y línea de tendencia"></svg>
+    </div>
+    <aside class="cuaderno" id="panel" aria-live="polite"></aside>
+  </section>
+  <p class="pie">Los datos del lienzo son inventados y sirven solo para aprender a leer un gráfico.</p>
+</main>
+
+<script>
+(function(){
+  /* ---------- Contenido de cada pieza ---------- */
+  const PIEZAS = [
+    {k:'precio', n:'Eje del precio', q:'el eje del precio', c:'#5a4126',
+     t:'El eje vertical dice cuánto vale el activo. Arriba está el precio más alto y abajo el más bajo. Cuando las velas suben por el lienzo, el precio sube.',
+     e:'Lee este eje antes de juzgar un movimiento: la misma altura puede ser mucho o poco según la escala.',
+     h:'Busca los números del borde izquierdo.'},
+    {k:'tiempo', n:'Eje del tiempo', q:'el eje del tiempo', c:'#5a4126',
+     t:'El eje horizontal ordena los hechos: el pasado queda a la izquierda y lo más reciente a la derecha. Cada vela ocupa un periodo; aquí, un día.',
+     e:'Si cambias el periodo a minutos, horas o semanas, el mismo mercado se ve distinto.',
+     h:'Mira los días de la parte inferior.'},
+    {k:'alcista', n:'Vela alcista', q:'una vela alcista', c:'#2f7a63',
+     t:'Su cuerpo es verde porque el precio cerró más arriba de donde abrió. La base del cuerpo es la apertura y el techo es el cierre. Los compradores ganaron ese periodo.',
+     e:'Toca una vela para ver sus cuatro precios: apertura, máximo, mínimo y cierre.',
+     h:'Busca un cuerpo verde.'},
+    {k:'bajista', n:'Vela bajista', q:'una vela bajista', c:'#a32b3a',
+     t:'Su cuerpo es carmín porque el precio cerró más abajo de donde abrió. El techo del cuerpo es la apertura y la base es el cierre. Los vendedores ganaron ese periodo.',
+     e:'El color cuenta quién ganó el periodo, no si el precio está alto o bajo.',
+     h:'Busca un cuerpo carmín.'},
+    {k:'mecha', n:'Mechas', q:'una mecha', c:'#3b2a1a',
+     t:'Las líneas finas sobre y bajo el cuerpo marcan los extremos del periodo: la punta de arriba es el máximo y la de abajo, el mínimo. Una mecha larga cuenta que el precio llegó lejos, pero no se quedó allí.',
+     e:'También se llaman sombras.',
+     h:'Son las líneas finas que sobresalen del cuerpo.'},
+    {k:'volumen', n:'Volumen', q:'el volumen', c:'#c79a3e',
+     t:'Las barras de la franja inferior miden cuánto se negoció en cada periodo. Una barra alta indica mucha participación; una baja, poco interés. Cada barra comparte el color de su vela.',
+     e:'Un movimiento con mucho volumen suele tener más peso que uno con poco.',
+     h:'Son las barras de la franja inferior.'},
+    {k:'tendencia', n:'Tendencia', q:'la tendencia', c:'#26408b',
+     t:'', e:'Las velas oscilan, pero lo que importa para el análisis es la dirección del conjunto.',
+     h:'Es la pincelada azul que cruza el gráfico.'},
+    {k:'ultimo', n:'Último precio', q:'el último precio', c:'#d2a94c',
+     t:'La etiqueta del borde derecho marca la cotización más reciente: el precio al que se negoció por última vez. Su color indica si la última vela fue alcista o bajista.',
+     e:'Es el punto de partida de cualquier decisión: lo que ocurra después empieza aquí.',
+     h:'Está en el borde derecho, con un número dentro de una etiqueta.'}
+  ];
+  const byKey = Object.fromEntries(PIEZAS.map(p=>[p.k,p]));
+
+  /* ---------- Datos inventados (deterministas) ---------- */
+  function rng(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+  const r = rng(11), N = 36, D = [];
+  let p = 100;
+  for(let i=0;i<N;i++){
+    const o=p, c=o+0.3+(r()+r()+r()-1.5)*2.6;
+    const h=Math.max(o,c)+r()*1.6+0.2, l=Math.min(o,c)-r()*1.6-0.2;
+    const v=30+Math.abs(c-o)*28+r()*45;
+    D.push({o,c,h,l,v}); p=c;
+  }
+
+  /* ---------- Geometría ---------- */
+  const W=760, H=470, L=58, R=64, PT=22, PB=322, VT=340, VB=412;
+  const slot=(W-L-R)/N, BW=10;
+  const X = i => L + slot*(i+0.5);
+  const nice = x => { const e=Math.pow(10,Math.floor(Math.log10(x))), f=x/e; return (f<1.5?1:f<3?2:f<7?5:10)*e; };
+  const lo = Math.min(...D.map(d=>d.l)), hi = Math.max(...D.map(d=>d.h));
+  const step = nice((hi-lo)/6);
+  const pMin = Math.floor((lo-step*0.3)/step)*step, pMax = Math.ceil((hi+step*0.3)/step)*step;
+  const Y = v => PT + (pMax-v)/(pMax-pMin)*(PB-PT);
+  const vMax = Math.max(...D.map(d=>d.v));
+  const fmt = n => n.toLocaleString('es-CO',{minimumFractionDigits:2,maximumFractionDigits:2});
+  const fmtTick = n => n.toLocaleString('es-CO',{maximumFractionDigits:step<1?1:0});
+
+  // tendencia: regresión lineal sobre los cierres
+  const mx=(N-1)/2, my=D.reduce((s,d)=>s+d.c,0)/N;
+  let sxy=0,sxx=0; D.forEach((d,i)=>{sxy+=(i-mx)*(d.c-my); sxx+=(i-mx)*(i-mx)});
+  const slope=sxy/sxx;
+  const tY = i => my + slope*(i-mx);
+  const dir = slope>0.08 ? 'alcista' : slope<-0.08 ? 'bajista' : 'lateral';
+  byKey.tendencia.t = dir==='lateral'
+    ? 'Esta pincelada azul resume hacia dónde se inclina el precio en conjunto. En este gráfico casi no se inclina: el precio se mueve de lado.'
+    : 'Esta pincelada azul resume hacia dónde se inclina el precio en conjunto. En este gráfico la tendencia es ' + dir + ': el precio ' + (dir==='alcista'?'sube':'baja') + ' con altibajos.';
+
+  const VERDE='#2f7a63', VERDE_O='#1d4d3e', ROJO='#a32b3a', ROJO_O='#6e1824';
+
+  /* ---------- Dibujo del lienzo ---------- */
+  const svg = document.getElementById('lienzo');
+  let s = '';
+  s += `<defs>
+    <filter id="pincel" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency="0.05" numOctaves="3" seed="4" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="3.4" xChannelSelector="R" yChannelSelector="G"/></filter>
+    <filter id="mancha" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="0.018 0.03" numOctaves="4" seed="9" result="t"/><feDiffuseLighting in="t" lighting-color="#fff3d0" surfaceScale="2.2" diffuseConstant="1.05"><feDistantLight azimuth="225" elevation="58"/></feDiffuseLighting></filter>
+    <filter id="tejido" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="0.9 0.7" numOctaves="2" seed="2"/><feColorMatrix type="matrix" values="0 0 0 0 .25  0 0 0 0 .17  0 0 0 0 .08  0 0 0 1.6 -.55"/></filter>
+    <radialGradient id="vineta" cx="50%" cy="48%" r="75%"><stop offset="60%" stop-color="#5a3a12" stop-opacity="0"/><stop offset="100%" stop-color="#5a3a12" stop-opacity=".38"/></radialGradient>
+  </defs>`;
+  s += `<rect width="${W}" height="${H}" fill="#e6d5a6"/>`;
+  s += `<rect width="${W}" height="${H}" filter="url(#mancha)" opacity=".5" style="mix-blend-mode:multiply" pointer-events="none"/>`;
+  s += `<rect width="${W}" height="${H}" fill="url(#vineta)" pointer-events="none"/>`;
+
+  // cuadrícula y eje de precios
+  s += `<g filter="url(#pincel)" font-family="Crimson Pro, Georgia, serif" font-size="12" fill="#4a3520">`;
+  for(let v=pMin; v<=pMax+1e-9; v+=step){
+    const y=Y(v);
+    s += `<line x1="${L}" x2="${W-R}" y1="${y}" y2="${y}" stroke="rgba(80,55,25,.26)" stroke-width="1"/>`;
+    s += `<text x="${L-8}" y="${y+4}" text-anchor="end">${fmtTick(v)}</text>`;
+  }
+  s += `<line x1="${L}" x2="${L}" y1="${PT}" y2="${PB}" stroke="#4a3520" stroke-width="1.6"/>`;
+  s += `<text x="${L-8}" y="13" text-anchor="end" font-style="italic">Precio</text>`;
+  s += `<text x="${L-8}" y="${VT+10}" text-anchor="end" font-style="italic">Volumen</text>`;
+  s += `</g>`;
+
+  // columna de selección (se mueve por código)
+  s += `<rect id="col" x="0" y="${PT}" width="${slot}" height="${VB-PT}" fill="rgba(240,192,64,.22)" display="none" pointer-events="none"/>`;
+
+  // volumen
+  s += `<g filter="url(#pincel)">`;
+  s += `<line x1="${L}" x2="${W-R}" y1="${VB}" y2="${VB}" stroke="#4a3520" stroke-width="1.6"/>`;
+  D.forEach((d,i)=>{
+    const h=(d.v/vMax)*(VB-VT-4), up=d.c>=d.o;
+    s += `<rect x="${X(i)-BW/2}" y="${VB-h}" width="${BW}" height="${h}" fill="${up?VERDE:ROJO}" opacity=".72"/>`;
+  });
+  s += `</g>`;
+
+  // velas
+  s += `<g filter="url(#pincel)">`;
+  D.forEach((d,i)=>{
+    const up=d.c>=d.o, x=X(i), yo=Y(d.o), yc=Y(d.c), top=Math.min(yo,yc), bh=Math.max(Math.abs(yo-yc),2);
+    s += `<line x1="${x}" x2="${x}" y1="${Y(d.h)}" y2="${Y(d.l)}" stroke="${up?VERDE_O:ROJO_O}" stroke-width="1.9" stroke-linecap="round"/>`;
+    s += `<rect x="${x-BW/2}" y="${top}" width="${BW}" height="${bh}" fill="${up?VERDE:ROJO}" stroke="${up?VERDE_O:ROJO_O}" stroke-width="1"/>`;
+    s += `<rect x="${x-BW/2+1.5}" y="${top+1}" width="2.4" height="${Math.max(bh-2,1)}" fill="#fff3d0" opacity=".32"/>`;
+  });
+  s += `</g>`;
+
+  // tendencia
+  s += `<path d="M${X(0)} ${Y(tY(0))} L${X(N-1)} ${Y(tY(N-1))}" filter="url(#pincel)" stroke="${'#26408b'}" stroke-width="3.4" stroke-linecap="round" fill="none" opacity=".82" pointer-events="none"/>`;
+
+  // último precio
+  const last=D[N-1], yl=Y(last.c), lastUp=last.c>=last.o;
+  s += `<g filter="url(#pincel)">`;
+  s += `<line x1="${X(N-1)+BW}" x2="${W-R}" y1="${yl}" y2="${yl}" stroke="#4a3520" stroke-width="1.4" stroke-dasharray="4 3"/>`;
+  s += `<rect x="${W-R+2}" y="${yl-10}" width="58" height="20" rx="3" fill="${lastUp?VERDE:ROJO}"/>`;
+  s += `<text x="${W-R+31}" y="${yl+4.5}" text-anchor="middle" font-family="Crimson Pro, Georgia, serif" font-size="13" font-weight="600" fill="#fff3d0">${fmt(last.c)}</text>`;
+  s += `</g>`;
+
+  // eje de tiempo
+  s += `<g filter="url(#pincel)" font-family="Crimson Pro, Georgia, serif" font-size="12" fill="#4a3520">`;
+  s += `<line x1="${L}" x2="${W-R}" y1="${VB+5}" y2="${VB+5}" stroke="#4a3520" stroke-width="1.6"/>`;
+  for(let i=0;i<N;i+=5){
+    s += `<line x1="${X(i)}" x2="${X(i)}" y1="${VB+5}" y2="${VB+11}" stroke="#4a3520" stroke-width="1.4"/>`;
+    s += `<text x="${X(i)}" y="${VB+27}" text-anchor="middle">Día ${i+1}</text>`;
+  }
+  s += `<text x="${(L+W-R)/2}" y="${VB+50}" text-anchor="middle" font-style="italic">Tiempo: cada vela es un día</text>`;
+  s += `</g>`;
+
+  // marcas de la vela seleccionada
+  s += `<g id="chips" pointer-events="none"></g>`;
+
+  // zonas táctiles
+  s += `<g id="hits">`;
+  s += `<rect class="hit" data-k="precio" x="2" y="${PT-8}" width="${L-4}" height="${PB-PT+16}" rx="3"/>`;
+  s += `<rect class="hit" data-k="tiempo" x="${L}" y="${VB+7}" width="${W-R-L}" height="${H-VB-9}" rx="3"/>`;
+  D.forEach((d,i)=>{ s += `<rect class="hit" data-k="volumen" data-i="${i}" x="${X(i)-BW/2-1}" y="${VB-(d.v/vMax)*(VB-VT-4)-1}" width="${BW+2}" height="${(d.v/vMax)*(VB-VT-4)+1}"/>`; });
+  s += `<rect class="hit" data-k="ultimo" x="${W-R}" y="${yl-13}" width="62" height="26" rx="3"/>`;
+  s += `<line class="hit linea" data-k="ultimo" x1="${X(N-1)+BW}" x2="${W-R}" y1="${yl}" y2="${yl}" stroke-width="14"/>`;
+  D.forEach((d,i)=>{
+    const up=d.c>=d.o, yo=Y(d.o), yc=Y(d.c), top=Math.min(yo,yc), bh=Math.max(Math.abs(yo-yc),3);
+    s += `<rect class="hit" data-k="mecha" data-i="${i}" x="${X(i)-4}" y="${Y(d.h)}" width="8" height="${Y(d.l)-Y(d.h)}"/>`;
+    s += `<rect class="hit" data-k="${up?'alcista':'bajista'}" data-i="${i}" x="${X(i)-BW/2-1}" y="${top-1}" width="${BW+2}" height="${bh+2}"/>`;
+  });
+  s += `<line class="hit linea" data-k="tendencia" x1="${X(0)}" x2="${X(N-1)}" y1="${Y(tY(0))}" y2="${Y(tY(N-1))}" stroke-width="12" stroke-linecap="round"/>`;
+  s += `</g>`;
+
+  // textura de tela por encima de todo
+  s += `<rect width="${W}" height="${H}" filter="url(#tejido)" opacity=".4" style="mix-blend-mode:multiply" pointer-events="none"/>`;
+  svg.innerHTML = s;
+
+  const col = svg.querySelector('#col'), chips = svg.querySelector('#chips');
+
+  /* ---------- Estado y panel ---------- */
+  const panel = document.getElementById('panel');
+  const bE = document.getElementById('mExplorar'), bP = document.getElementById('mPrueba');
+  let mode = 'explorar', K = null, I = null;
+  let Q = null;
+
+  function marcar(k){
+    svg.querySelectorAll('.hit.on').forEach(e=>e.classList.remove('on'));
+    if(k) svg.querySelectorAll('.hit[data-k="'+k+'"]').forEach(e=>e.classList.add('on'));
+  }
+  function chip(x,y,t){
+    const w = t.length*6.6+12;
+    return `<g><rect x="${x}" y="${y}" width="${w}" height="17" rx="8.5" fill="#f4e7c1" stroke="#3b2a1a" stroke-width="1"/><text x="${x+w/2}" y="${y+12.4}" text-anchor="middle" font-family="Crimson Pro, Georgia, serif" font-size="12" font-weight="600" fill="#3b2a1a">${t}</text></g>`;
+  }
+  function dibujarVela(){
+    if(I===null || mode!=='explorar'){ col.setAttribute('display','none'); chips.innerHTML=''; return; }
+    const d=D[I], x=X(I);
+    col.setAttribute('x', x-slot/2); col.setAttribute('display','inline');
+    const wA='Ap'.length*6.6+12, wM='Máx'.length*6.6+12;
+    chips.innerHTML =
+      chip(x-wM/2, Math.max(Y(d.h)-22,2), 'Máx') +
+      chip(x-wM/2, Y(d.l)+5, 'Mín') +
+      chip(x-BW/2-4-wA, Y(d.o)-8.5, 'Ap') +
+      chip(x+BW/2+4, Y(d.c)-8.5, 'Cie');
+  }
+  const esc = t => t;
+
+  function renderExplorar(){
+    let h = '';
+    if(!K){
+      h += `<h2>Elige una parte del gráfico</h2>
+        <p>Toca el lienzo o elige una pieza de la lista. Si tocas una vela, verás sus cuatro precios.</p>`;
+    } else {
+      const P = byKey[K];
+      h += `<h2>${P.n}</h2><p>${P.t}</p><p class="nota">${P.e}</p>`;
+      if(I!==null){
+        const d=D[I], pct=(d.c-d.o)/d.o*100, up=d.c>=d.o;
+        h += `<table class="tabla" aria-label="Precios de la vela del día ${I+1}">
+          <tr><td>Día</td><td>${I+1}</td></tr>
+          <tr><td>Apertura (Ap)</td><td>${fmt(d.o)}</td></tr>
+          <tr><td>Máximo (Máx)</td><td>${fmt(d.h)}</td></tr>
+          <tr><td>Mínimo (Mín)</td><td>${fmt(d.l)}</td></tr>
+          <tr><td>Cierre (Cie)</td><td>${fmt(d.c)}</td></tr>
+          <tr><td>Volumen</td><td>${Math.round(d.v)} mil</td></tr></table>
+          <p>Cerró ${fmt(Math.abs(d.c-d.o))} ${up?'por encima':'por debajo'} de la apertura (${pct>=0?'+':'−'}${Math.abs(pct).toFixed(1).replace('.',',')} %): es una vela ${up?'alcista':'bajista'}.</p>`;
+      }
+    }
+    h += `<div class="piezas" role="group" aria-label="Piezas del gráfico">` +
+      PIEZAS.map(P=>`<button data-k="${P.k}" aria-pressed="${K===P.k}"><i style="background:${P.c}"></i>${P.n}</button>`).join('') + `</div>`;
+    panel.innerHTML = h;
+    panel.querySelectorAll('.piezas button').forEach(b=>b.addEventListener('click',()=>seleccionar(b.dataset.k,null)));
+  }
+
+  function seleccionar(k,i){
+    K=k; I=(i===undefined?null:i);
+    marcar(K); dibujarVela(); renderExplorar();
+  }
+
+  /* ---------- Poner a prueba ---------- */
+  function mezclar(a){ a=a.slice(); for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]];} return a; }
+  function iniciarPrueba(){
+    Q = {lista:mezclar(PIEZAS.map(p=>p.k)).slice(0,6), n:0, ok:0, tries:0, fb:'', fbc:'', locked:false};
+    marcar(null); renderPrueba();
+  }
+  function renderPrueba(){
+    if(Q.n>=Q.lista.length){
+      const msg = Q.ok===6 ? 'Reconoces todas las partes del gráfico.' : Q.ok>=4 ? 'Vas bien. Repasa las piezas que fallaste en el modo Explorar.' : 'Conviene volver a explorar el lienzo y repetir la prueba.';
+      panel.innerHTML = `<h2>Resultado</h2><p>Acertaste ${Q.ok} de ${Q.lista.length} a la primera.</p><p>${msg}</p>
+        <button class="accion" id="rep">Repetir la prueba</button><button class="accion sec" id="vol">Volver a explorar</button>`;
+      panel.querySelector('#rep').addEventListener('click',iniciarPrueba);
+      panel.querySelector('#vol').addEventListener('click',()=>setMode('explorar'));
+      return;
+    }
+    const P = byKey[Q.lista[Q.n]];
+    let h = `<div class="progreso">Pregunta ${Q.n+1} de ${Q.lista.length}</div><h2>Toca ${P.q}</h2><p>Búscalo en el lienzo.</p>`;
+    if(Q.fb) h += `<div class="fb ${Q.fbc}">${Q.fb}</div>`;
+    if(Q.locked) h += `<button class="accion" id="sig">${Q.n===Q.lista.length-1?'Ver resultado':'Siguiente'}</button>`;
+    panel.innerHTML = h;
+    const sig = panel.querySelector('#sig');
+    if(sig) sig.addEventListener('click',()=>{ Q.n++; Q.tries=0; Q.fb=''; Q.fbc=''; Q.locked=false; marcar(null); renderPrueba(); });
+  }
+  function responder(k){
+    if(!Q || Q.locked || Q.n>=Q.lista.length) return;
+    const target = Q.lista[Q.n];
+    if(k===target){
+      if(Q.tries===0) Q.ok++;
+      Q.locked=true; Q.fb='Correcto: es ' + byKey[k].q + '.'; Q.fbc='ok'; marcar(target);
+    } else {
+      Q.tries++;
+      if(Q.tries===1){
+        Q.fb='Eso es ' + byKey[k].q + '. Pista: ' + byKey[target].h; Q.fbc='mal';
+      } else {
+        Q.locked=true; marcar(target);
+        Q.fb='Era ' + byKey[target].q + '; quedó marcado en dorado. ' + byKey[target].h; Q.fbc='mal';
+      }
+    }
+    renderPrueba();
+  }
+
+  /* ---------- Modos y eventos ---------- */
+  function setMode(m){
+    mode=m;
+    bE.setAttribute('aria-pressed', m==='explorar'); bP.setAttribute('aria-pressed', m==='prueba');
+    K=null; I=null; marcar(null); dibujarVela();
+    if(m==='explorar') renderExplorar(); else iniciarPrueba();
+  }
+  bE.addEventListener('click',()=>setMode('explorar'));
+  bP.addEventListener('click',()=>setMode('prueba'));
+
+  svg.addEventListener('click',e=>{
+    const t = e.target.closest('.hit'); if(!t) return;
+    const k=t.dataset.k, i=t.dataset.i;
+    if(mode==='prueba') responder(k);
+    else seleccionar(k, (i!==undefined && (k==='alcista'||k==='bajista'||k==='mecha'||k==='volumen')) ? +i : null);
+  });
+
+  renderExplorar();
+})();
+</script>
+</body>
+</html>

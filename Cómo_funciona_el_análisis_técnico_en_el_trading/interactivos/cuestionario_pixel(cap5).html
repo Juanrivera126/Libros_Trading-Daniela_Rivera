@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cuestionario · Patrones gráficos</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#000;--panel:#0b0b1a;--ink:#f5f5f5;--mut:#8f9bb3;--gold:#ffd23f;--cyan:#3ff0ff;--pink:#ff3ea5;--green:#3dff7a;--red:#ff4d4d;--violet:#7b5cff}
+*{box-sizing:border-box}
+html,body{background:var(--bg)}
+body{margin:0;min-height:100vh;padding:16px;color:var(--ink);font-family:VT323,monospace;font-size:24px;line-height:1.2;image-rendering:pixelated;background:radial-gradient(circle at 50% 0,#14142b 0,#000 60%)}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(255,255,255,.035) 0 2px,transparent 2px 4px);z-index:5}
+main{max-width:760px;margin:0 auto}
+.px{--c:#fff;background:var(--panel);box-shadow:0 -4px 0 0 var(--c),0 4px 0 0 var(--c),-4px 0 0 0 var(--c),4px 0 0 0 var(--c)}
+.hud{display:grid;grid-template-columns:1fr auto 1fr;gap:12px;align-items:center;margin:14px 4px 18px}
+.hud div{font-family:"Press Start 2P",monospace;font-size:11px;line-height:1.6;text-align:center}
+.hud .lbl{color:var(--cyan);text-shadow:2px 2px 0 #004a52}
+.hud .val{color:var(--gold);font-size:16px;margin-top:6px;text-shadow:2px 2px 0 #7a5a00}
+.hud .l{text-align:left}.hud .r{text-align:right}
+.hud .l .lbl{color:var(--pink);text-shadow:2px 2px 0 #5c0030}
+h1{font-family:"Press Start 2P",monospace;font-weight:400;font-size:clamp(14px,3.4vw,20px);line-height:1.5;color:var(--green);text-shadow:3px 3px 0 #0a5a22;margin:0 0 6px;text-align:center}
+.tag{font-family:"Press Start 2P",monospace;font-size:10px;color:var(--gold);letter-spacing:1px;text-align:center;margin:0 0 14px}
+.blocks{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin:18px auto 22px;max-width:520px}
+.blocks i{display:block;height:22px;background:#1a1a33;box-shadow:inset 0 -4px 0 #0c0c1f,0 0 0 3px #2a2a55}
+.blocks i.ok{background:var(--green);box-shadow:inset 0 -4px 0 #1f9a40,0 0 0 3px #0f3d1c}
+.blocks i.no{background:var(--red);box-shadow:inset 0 -4px 0 #a02222,0 0 0 3px #4a0f0f}
+.blocks i.cur{background:var(--gold);box-shadow:inset 0 -4px 0 #b08a10,0 0 0 3px #4a3a06;animation:blink .8s steps(2,start) infinite}
+@keyframes blink{50%{opacity:.35}}
+.card{--c:var(--cyan);padding:22px 22px 26px;margin:0 4px}
+.q-tag{font-family:"Press Start 2P",monospace;font-size:10px;color:var(--violet);margin-bottom:12px;color:#b9a8ff}
+h2{font-family:"Press Start 2P",monospace;font-weight:400;font-size:clamp(11px,2.4vw,14px);line-height:1.7;margin:0 0 18px;color:var(--ink)}
+.opt{display:flex;gap:14px;align-items:center;width:100%;text-align:left;font-family:VT323,monospace;font-size:26px;line-height:1.1;color:var(--ink);background:#06060f;border:0;padding:12px 14px;margin:10px 0;cursor:pointer;box-shadow:0 -3px 0 0 #3a3a6a,0 3px 0 0 #3a3a6a,-3px 0 0 0 #3a3a6a,3px 0 0 0 #3a3a6a,0 6px 0 0 #000;transform:translateY(0);transition:transform .08s}
+.opt:hover:not(:disabled){box-shadow:0 -3px 0 0 var(--cyan),0 3px 0 0 var(--cyan),-3px 0 0 0 var(--cyan),3px 0 0 0 var(--cyan),0 6px 0 0 #000;transform:translateX(3px)}
+.opt:focus-visible{outline:3px dashed var(--gold);outline-offset:6px}
+.opt b{flex:none;font-family:"Press Start 2P",monospace;font-weight:400;font-size:12px;width:36px;height:36px;display:grid;place-content:center;background:var(--violet);color:#fff;box-shadow:inset -3px -3px 0 #3d2a99}
+.opt.sel{background:#16163a;box-shadow:0 -3px 0 0 var(--gold),0 3px 0 0 var(--gold),-3px 0 0 0 var(--gold),3px 0 0 0 var(--gold),0 6px 0 0 #000}
+.opt.sel b{background:var(--gold);color:#000;box-shadow:inset -3px -3px 0 #b08a10}
+.opt.ok{background:#0b2a16;box-shadow:0 -3px 0 0 var(--green),0 3px 0 0 var(--green),-3px 0 0 0 var(--green),3px 0 0 0 var(--green),0 6px 0 0 #000;color:var(--green);animation:pop .35s steps(3)}
+.opt.ok b{background:var(--green);color:#000;box-shadow:inset -3px -3px 0 #1f9a40}
+.opt.no{background:#2a0b0b;box-shadow:0 -3px 0 0 var(--red),0 3px 0 0 var(--red),-3px 0 0 0 var(--red),3px 0 0 0 var(--red),0 6px 0 0 #000;color:#ff9a9a;animation:shake .35s steps(4)}
+.opt.no b{background:var(--red);color:#000;box-shadow:inset -3px -3px 0 #a02222}
+.opt:disabled{cursor:default}
+@keyframes pop{50%{transform:scale(1.03)}}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.fb{margin:16px 0 4px;padding:12px 14px;background:#06060f;font-size:24px;box-shadow:0 -3px 0 0 var(--c),0 3px 0 0 var(--c),-3px 0 0 0 var(--c),3px 0 0 0 var(--c)}
+.fb.ok{--c:var(--green);color:var(--green)}
+.fb.no{--c:var(--red);color:#ff9a9a}
+.fb span{display:block;color:var(--ink);margin-top:6px}
+.act{display:flex;justify-content:flex-end;gap:14px;margin-top:20px;flex-wrap:wrap}
+.btn{font-family:"Press Start 2P",monospace;font-size:12px;border:0;padding:14px 18px 12px;background:var(--gold);color:#000;cursor:pointer;box-shadow:inset -4px -4px 0 #b08a10,inset 4px 4px 0 #fff6b0,0 6px 0 0 #6b5207;transform:translateY(0)}
+.btn.alt{background:var(--cyan);box-shadow:inset -4px -4px 0 #1f8f98,inset 4px 4px 0 #c9fbff,0 6px 0 0 #0c4b50}
+.btn:active:not(:disabled){transform:translateY(6px);box-shadow:inset -4px -4px 0 #b08a10,inset 4px 4px 0 #fff6b0,0 0 0 0 #6b5207}
+.btn:disabled{opacity:.3;cursor:default}
+.btn:focus-visible{outline:3px dashed var(--pink);outline-offset:4px}
+.c{text-align:center}
+.score-big{font-family:"Press Start 2P",monospace;font-size:clamp(28px,7vw,44px);color:var(--gold);text-shadow:4px 4px 0 #7a5a00;margin:16px 0 10px}
+.ring-msg{font-family:"Press Start 2P",monospace;font-size:12px;line-height:1.8;color:var(--cyan);margin:14px 0}
+.rev{display:flex;gap:12px;padding:10px 0;border-top:3px dotted #2a2a55;font-size:22px;text-align:left}
+.rev em{font-style:normal;font-family:"Press Start 2P",monospace;font-size:12px;min-width:20px;padding-top:4px}
+.rev small{color:var(--mut)}
+#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:6}
+.insert{animation:pop .4s steps(3)}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media(max-width:560px){.hud{grid-template-columns:1fr 1fr}.hud .mid{grid-column:1/-1;order:-1}body{font-size:22px}}
+</style>
+</head>
+<body>
+<main>
+  <header class="hud">
+    <div class="l"><div class="lbl">1UP</div><div class="val" id="pts" aria-live="polite">0</div></div>
+    <div class="mid"><div class="lbl">HI-SCORE</div><div class="val" id="hi">0</div></div>
+    <div class="r"><div class="lbl">INSERT COIN</div><div class="val" id="streakHud">x0</div></div>
+  </header>
+  <div class="tag">Capítulo 5 de 12</div>
+  <h1>Patrones gráficos</h1>
+  <div class="blocks" id="blocks" role="progressbar" aria-label="Progreso" aria-valuemin="0" aria-valuemax="6"></div>
+  <div class="px card" id="card"></div>
+</main>
+<canvas id="fx" aria-hidden="true"></canvas>
+<script>
+const Q=[["¿Cómo se clasifican principalmente los patrones gráficos?", ["Reversión, continuación y neutrales", "Alcistas, bajistas y laterales", "Simples, dobles y triples", "Diarios, semanales y mensuales"], "Los patrones de reversión señalan un posible cambio de tendencia, los de continuación indican que el precio seguirá su dirección previa y los neutrales dejan la dirección incierta."], ["¿Qué premisa sustenta el funcionamiento de los patrones gráficos?", ["La historia tiende a repetirse y el pasado puede anticipar movimientos futuros", "El precio sigue siempre una trayectoria aleatoria", "Los patrones garantizan el resultado de cada operación", "Solo funcionan con el volumen del último día"], "Las formaciones reflejan la psicología colectiva del mercado, como el miedo y la codicia, que se repite en configuraciones similares."], ["¿Qué formación indica que el precio intentó superar un nivel de resistencia dos veces sin éxito?", ["Doble Techo", "Doble Suelo", "Triángulo ascendente", "Bandera alcista"], "El Doble Techo es un patrón de reversión bajista que refleja una fuerte presión vendedora."], ["¿Qué patrones suelen formarse tras un movimiento brusco y anticipar que la tendencia se reanude?", ["Banderas y banderines", "Doble Techo y Doble Suelo", "Patrones de reversión bajista", "Formaciones neutrales de lateralidad"], "Son patrones de continuación: tras una pausa de consolidación, el precio suele retomar la dirección original."], ["¿Qué suele validar la ruptura de un patrón gráfico?", ["Un aumento del volumen de negociación", "Una disminución del spread del broker", "Que el gráfico sea de líneas", "Que el patrón aparezca en un marco temporal diario"], "Una ruptura con alto volumen refuerza la probabilidad de que el movimiento anticipado se cumpla."], ["¿Qué afirma el capítulo sobre la fiabilidad de los patrones gráficos?", ["Ningún patrón es 100 % infalible y su efectividad varía según el mercado y el marco temporal", "Un patrón confirmado siempre se cumple", "Todos tienen un porcentaje de acierto fijo del 70 %", "Su efectividad es idéntica en todos los marcos temporales"], "Por eso deben usarse con precaución y en conjunto con otras herramientas y metodologías."]],
+$=id=>document.getElementById(id),L='ABCD',HI_KEY='cap5_pixel_hi';
+let i,score,sel,done,order,hist,streak,hi=0;
+try{hi=+localStorage.getItem(HI_KEY)||0}catch(e){}
+const shuffle=a=>{a=a.map((t,k)=>({t,ok:!k}));for(let j=a.length-1;j>0;j--){const r=Math.random()*(j+1)|0;[a[j],a[r]]=[a[r],a[j]]}return a};
+function setHud(){$('pts').textContent=score;$('hi').textContent=Math.max(hi,score);$('streakHud').textContent='x'+streak}
+function drawBlocks(cur){
+  $('blocks').innerHTML=hist.map(h=>`<i class="${h.ok?'ok':'no'}"></i>`).join('')+Q.slice(hist.length).map((_,k)=>`<i class="${k===0&&cur?'cur':''}"></i>`).join('');
+  $('blocks').setAttribute('aria-valuenow',hist.length);
+}
+function start(){i=0;score=0;hist=[];streak=0;setHud();ask()}
+function ask(){
+  sel=-1;done=false;const [q]=Q[i];order=shuffle(Q[i][1]);
+  drawBlocks(true);
+  $('card').style.animation='none';$('card').offsetWidth;$('card').style.animation='';
+  $('card').innerHTML=`<div class="q-tag">PREGUNTA ${i+1} DE ${Q.length}</div><h2>${q}</h2>`
+   +order.map((o,k)=>`<button class="opt" data-k="${k}"><b>${L[k]}</b><span>${o.t}</span></button>`).join('')
+   +`<div id="fb" aria-live="polite"></div><div class="act"><button class="btn" id="chk" disabled>VERIFICAR</button><button class="btn alt" id="nx" hidden>${i==Q.length-1?'VER RESULTADOS':'SIGUIENTE'}</button></div>`;
+  document.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{if(done)return;sel=+b.dataset.k;document.querySelectorAll('.opt').forEach(x=>x.classList.toggle('sel',x==b));$('chk').disabled=false});
+  $('chk').onclick=check;$('nx').onclick=()=>{i++;i<Q.length?ask():end()};
+}
+function check(){
+  done=true;const ok=order[sel].ok;
+  document.querySelectorAll('.opt').forEach((b,k)=>{b.disabled=true;b.classList.remove('sel');if(order[k].ok)b.classList.add('ok');else if(k==sel)b.classList.add('no')});
+  let gain=0;if(ok){streak++;gain=10+Math.min(streak-1,3)*2;score+=gain}else streak=0;
+  hist.push({q:Q[i][0],ok,right:Q[i][1][0]});
+  if(score>hi){hi=score;try{localStorage.setItem(HI_KEY,hi)}catch(e){}}
+  setHud();drawBlocks(false);
+  $('fb').innerHTML=`<div class="fb ${ok?'ok':'no'}">${ok?`¡CORRECTO! +${gain} PTS${streak>1?` · RACHA x${streak}`:''}`:'¡NO ES ESA!'}<span>${Q[i][2]}</span></div>`;
+  $('chk').hidden=true;$('nx').hidden=false;$('nx').focus();
+}
+function end(){
+  const n=hist.filter(h=>h.ok).length,pct=Math.round(n/Q.length*100);
+  const msg=n==6?'¡DOMINAS EL CAPÍTULO!':n>=4?'MUY BIEN. REPASA LO QUE FALLASTE.':'VALE LA PENA RELEER Y REINTENTAR.';
+  $('card').innerHTML=`<div class="c"><div class="q-tag">RESULTADOS</div><div class="score-big">${n}/${Q.length}</div><div class="ring-msg">${msg}</div><p>${pct} % DE ACIERTOS · ${score} PUNTOS</p></div>`
+   +hist.map((h,k)=>`<div class="rev"><em style="color:var(--${h.ok?'green':'red'})">${h.ok?'OK':'XX'}</em><div>${k+1}. ${h.q}${h.ok?'':`<br><small>Respuesta correcta: ${h.right}</small>`}</div></div>`).join('')
+   +`<div class="act"><button class="btn" id="again">INTENTAR DE NUEVO</button></div>`;
+  $('again').onclick=start;
+  $('again').focus();
+  if(n>=5)confetti();
+}
+function confetti(){
+  if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+  const c=$('fx'),g=c.getContext('2d');c.width=innerWidth;c.height=innerHeight;
+  const cols=['#ffd23f','#3ff0ff','#ff3ea5','#3dff7a','#7b5cff'];
+  const ps=Array.from({length:90},()=>({x:Math.random()*c.width,y:-20-Math.random()*c.height/2,v:2+Math.random()*3,s:6+(Math.random()*3|0)*3,c:cols[Math.random()*cols.length|0]}));
+  let f=0;(function a(){g.clearRect(0,0,c.width,c.height);ps.forEach(p=>{p.y+=p.v;p.x+=Math.sin(p.y/30)*2;g.fillStyle=p.c;g.fillRect(Math.round(p.x/3)*3,Math.round(p.y/3)*3,p.s,p.s)});if(++f<260)requestAnimationFrame(a);else g.clearRect(0,0,c.width,c.height)})();
+}
+start();
+</script>
+</body>
+</html>
