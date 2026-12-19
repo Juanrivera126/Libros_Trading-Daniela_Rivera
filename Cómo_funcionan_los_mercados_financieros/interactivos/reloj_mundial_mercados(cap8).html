@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reloj mundial de mercados</title>
+<style>
+:root{--bg:#eef3f4;--grid:#dbe5e8;--card:#fbfdfd;--tx:#14273a;--mu:#52687a;--bd:#c6d4da;--ring:#dde7ea;
+--c0:#17907f;--c1:#c2417a;--c2:#2f5da8;--c3:#c98a12}
+@media (prefers-color-scheme:dark){:root{--bg:#0c1f2b;--grid:#143040;--card:#112938;--tx:#e8f1f5;--mu:#93aebd;--bd:#25465a;--ring:#1a3a4c;
+--c0:#3fc2ad;--c1:#ec6fa4;--c2:#6f9cf0;--c3:#f0b43f}}
+*{box-sizing:border-box}
+body{margin:0;padding:16px;color:var(--tx);background-color:var(--bg);
+background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);
+background-size:24px 24px;font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:880px;margin:0 auto}
+h1{font:700 1.7rem/1.2 "Iowan Old Style",Palatino,Georgia,serif;margin:0 0 4px}
+.sub{margin:0 0 16px;color:var(--mu);max-width:60ch}
+.wrap{display:grid;grid-template-columns:minmax(0,340px) 1fr;gap:20px;align-items:start}
+@media (max-width:700px){.wrap{grid-template-columns:1fr}}
+.clock{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:10px}
+svg{width:100%;height:auto;display:block}
+.hand{stroke:var(--tx);stroke-width:2.2;stroke-linecap:round}
+.t-main{font:700 30px "Iowan Old Style",Palatino,Georgia,serif;fill:var(--tx);text-anchor:middle}
+.t-sm{font:12px system-ui,sans-serif;fill:var(--mu);text-anchor:middle}
+.lab{font:11px system-ui,sans-serif;fill:var(--mu);text-anchor:middle;dominant-baseline:middle}
+.ctrl{display:flex;gap:10px;align-items:center;padding:8px 6px 4px}
+input[type=range]{flex:1;accent-color:var(--c2);min-width:0}
+button{font:inherit;padding:6px 12px;border:1px solid var(--bd);border-radius:8px;background:var(--card);color:var(--tx);cursor:pointer}
+button:hover{border-color:var(--c2)}
+:focus-visible{outline:3px solid var(--c2);outline-offset:2px}
+.list{display:grid;gap:10px}
+.m{display:grid;grid-template-columns:12px 1fr auto;gap:2px 12px;align-items:center;background:var(--card);border:1px solid var(--bd);border-left-width:6px;border-radius:10px;padding:10px 12px}
+.m .nm{font-weight:650}
+.m .st{font-weight:650;text-align:right}
+.m .d{color:var(--mu);font-size:.88rem;grid-column:2/4}
+.dot{width:12px;height:12px;border-radius:50%;background:var(--bd)}
+.open .dot{background:var(--c0);box-shadow:0 0 0 4px color-mix(in srgb,var(--c0) 25%,transparent)}
+.ov{background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:10px 12px;font-weight:600}
+.note{color:var(--mu);font-size:.85rem;margin-top:14px;max-width:75ch}
+</style>
+</head>
+<body>
+<main>
+<h1>Reloj mundial de mercados</h1>
+<p class="sub">Las bolsas no abren todas a la vez. Mueve el control para ver qué plazas están abiertas a cada hora de tu día y cuándo se solapan.</p>
+<div class="wrap">
+ <div class="clock">
+  <svg viewBox="0 0 340 340" role="img" aria-label="Reloj de 24 horas con las sesiones de Sídney, Tokio, Londres y Nueva York">
+   <g id="tracks"></g><g id="arcs"></g><g id="ticks"></g>
+   <line id="hand" class="hand" x1="170" y1="170" x2="170" y2="20"/>
+   <circle cx="170" cy="170" r="4" fill="var(--tx)"/>
+   <text id="tm" class="t-main" x="170" y="156"></text>
+   <text id="tz" class="t-sm" x="170" y="196"></text>
+  </svg>
+  <div class="ctrl">
+   <input id="sl" type="range" min="0" max="1439" step="5" aria-label="Hora de tu día">
+   <button id="now" type="button">Ahora</button>
+  </div>
+ </div>
+ <div>
+  <div class="list" id="list"></div>
+  <p class="ov" id="ov" aria-live="polite"></p>
+ </div>
+</div>
+<p class="note">Horario de operación continua de cada bolsa principal (Sídney 10:00–16:00, Tokio 9:00–15:30, Londres 8:00–16:30, Nueva York 9:30–16:00, hora local), de lunes a viernes. No incluye festivos ni pausas de mediodía, y el horario de verano se ajusta solo. Contenido educativo; no constituye asesoría financiera.</p>
+</main>
+<script>
+const M=[
+ {n:"Sídney",tz:"Australia/Sydney",o:[600,960],c:"var(--c0)"},
+ {n:"Tokio",tz:"Asia/Tokyo",o:[540,930],c:"var(--c1)"},
+ {n:"Londres",tz:"Europe/London",o:[480,990],c:"var(--c2)"},
+ {n:"Nueva York",tz:"America/New_York",o:[570,960],c:"var(--c3)"}];
+const R=[140,118,96,74],C=170,STEP=300000;
+const mine=Intl.DateTimeFormat().resolvedOptions().timeZone||"tu zona";
+const F={};
+const fmt=tz=>F[tz]||(F[tz]=new Intl.DateTimeFormat("en-US",{timeZone:tz,hourCycle:"h23",weekday:"short",hour:"numeric",minute:"numeric"}));
+function loc(tz,t){const p={};fmt(tz).formatToParts(t).forEach(x=>p[x.type]=x.value);return{wd:p.weekday,min:(+p.hour)*60+(+p.minute)}}
+function isOpen(m,t){const l=loc(m.tz,t);return l.wd!=="Sat"&&l.wd!=="Sun"&&l.min>=m.o[0]&&l.min<m.o[1]}
+function next(m,t){const s=isOpen(m,t);for(let k=1;k<=864;k++)if(isOpen(m,t+k*STEP)!==s)return{s,mins:k*5};return{s,mins:null}}
+const hm=x=>{const h=Math.floor(x/60),n=x%60;return(h?h+" h ":"")+(n||!h?n+" min":"")};
+const pad=n=>String(n).padStart(2,"0");
+const ang=min=>min/1440*2*Math.PI-Math.PI/2;
+const pt=(r,a)=>[C+r*Math.cos(a),C+r*Math.sin(a)];
+const $=id=>document.getElementById(id);
+const NS="http://www.w3.org/2000/svg";
+function el(tag,at,parent){const e=document.createElementNS(NS,tag);for(const k in at)e.setAttribute(k,at[k]);parent&&parent.appendChild(e);return e}
+
+R.forEach(r=>el("circle",{cx:C,cy:C,r,fill:"none",stroke:"var(--ring)","stroke-width":16},$("tracks")));
+for(let h=0;h<24;h++){const a=ang(h*60),big=h%6===0,p1=pt(150,a),p2=pt(big?158:154,a);
+ el("line",{x1:p1[0],y1:p1[1],x2:p2[0],y2:p2[1],stroke:"var(--mu)","stroke-width":big?1.5:1},$("ticks"));
+ if(big){const q=pt(166,a);const t=el("text",{x:q[0],y:q[1],class:"lab"},$("ticks"));t.textContent=pad(h)+" h"}}
+
+let base=0;
+function dayStart(){const d=new Date();d.setHours(0,0,0,0);return d.getTime()}
+function build(){
+ $("arcs").innerHTML="";
+ M.forEach((m,i)=>{let run=null;
+  for(let k=0;k<=288;k++){
+   const o=k<288&&isOpen(m,base+k*STEP);
+   if(o&&run===null)run=k;
+   if(!o&&run!==null){
+    const a0=ang(run*5),a1=ang(k*5),p0=pt(R[i],a0),p1=pt(R[i],a1);
+    el("path",{d:`M${p0[0]} ${p0[1]} A${R[i]} ${R[i]} 0 ${(k-run)*5>720?1:0} 1 ${p1[0]} ${p1[1]}`,fill:"none",stroke:m.c,"stroke-width":16},$("arcs"));
+    run=null}}});
+}
+function update(){
+ const min=+$("sl").value,t=base+min*60000;
+ const a=ang(min),p=pt(150,a);
+ $("hand").setAttribute("x2",p[0]);$("hand").setAttribute("y2",p[1]);
+ $("tm").textContent=pad(Math.floor(min/60))+":"+pad(min%60);
+ $("tz").textContent=mine.replace(/_/g," ");
+ const open=[];
+ $("list").innerHTML=M.map(m=>{
+  const o=isOpen(m,t),n=next(m,t),l=loc(m.tz,t);
+  if(o)open.push(m.n);
+  const when=n.mins===null?"":(o?"Cierra en ":"Abre en ")+hm(n.mins);
+  return `<div class="m ${o?"open":""}" style="border-left-color:${m.c}"><span class="dot"></span><span class="nm">${m.n}</span><span class="st">${o?"Abierta":"Cerrada"}</span><span class="d">Allí son las ${pad(Math.floor(l.min/60))}:${pad(l.min%60)} · ${when}</span></div>`}).join("");
+ $("ov").textContent=open.length>1?"Solapamiento ahora: "+open.join(" + ")
+  :open.length===1?"Solo está abierta "+open[0]+".":"Todas las bolsas están cerradas.";
+}
+let live=true;
+function goNow(){const d=new Date(),b=dayStart();if(b!==base){base=b;build()}$("sl").value=Math.floor((d.getHours()*60+d.getMinutes())/5)*5;live=true;update()}
+$("sl").addEventListener("input",()=>{live=false;update()});
+$("now").addEventListener("click",goNow);
+base=dayStart();build();goNow();
+setInterval(()=>{if(live)goNow()},30000);
+</script>
+</body>
+</html>

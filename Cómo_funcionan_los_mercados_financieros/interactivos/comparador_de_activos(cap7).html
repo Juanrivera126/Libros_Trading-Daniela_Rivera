@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Comparador de activos</title>
+<style>
+:root{color-scheme:light;--ink:#2b4aa0;--red:#d23b3b;--pen:#2a2a2e;--mu:#5d5b66;--ruled:#bcd3ee;--hand:"Segoe Print","Bradley Hand","Chalkboard SE","Comic Neue","Comic Sans MS",cursive}
+*{box-sizing:border-box}
+body{margin:0;padding:16px;background:#d9d3c4;color:var(--pen);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.page{position:relative;max-width:980px;margin:0 auto;padding:22px 20px 26px 96px;box-shadow:0 6px 18px rgba(0,0,0,.25);border-radius:4px;
+background:repeating-linear-gradient(#fbfaf4 0 27px,var(--ruled) 27px 28px)}
+.page::before{content:"";position:absolute;left:72px;top:0;bottom:0;width:2px;background:#e07a7a}
+.holes{position:absolute;left:0;top:0;bottom:0;width:40px;background:radial-gradient(circle at 20px 28px,#6e6a60 0 6px,#25241f 7px 9px,transparent 10px) 0 0/40px 56px repeat-y}
+@media (max-width:640px){.page{padding-left:58px;padding-right:12px}.page::before{left:44px}.holes{width:30px;background-size:30px 56px;background-position:-4px 0}}
+h1{font:400 2rem/1.2 var(--hand);color:var(--ink);margin:0}
+.ul{display:block;width:min(340px,80%);height:10px;margin:0 0 6px}
+.sub{margin:0 0 14px;max-width:62ch}
+.box{position:relative;background:rgba(251,250,244,.94);border:2px solid var(--pen);border-radius:6px;padding:12px 14px;margin-bottom:18px}
+h2{font:400 1.15rem var(--hand);color:var(--red);margin:0 0 6px}
+.tape{position:absolute;top:-12px;left:24px;width:92px;height:24px;background:rgba(255,200,87,.75);transform:rotate(-4deg);clip-path:polygon(0 8%,4% 0,8% 10%,12% 0,100% 0,96% 50%,100% 100%,12% 100%,8% 90%,4% 100%,0 92%,4% 50%)}
+.ctl{display:flex;flex-wrap:wrap;gap:12px 22px;align-items:center}
+.ctl label{font:400 1rem var(--hand)}
+.pills{display:flex;gap:6px}
+.pills button,.go{font:400 1rem var(--hand);padding:4px 12px;border:2px solid var(--pen);border-radius:6px 14px 8px 12px;background:#fff;color:var(--pen);cursor:pointer}
+.pills button[aria-pressed=true]{background:#fff27a}
+.go{background:var(--ink);color:#fff;border-color:var(--ink)}
+input[type=range]{accent-color:var(--ink);vertical-align:middle}
+.tg{display:flex;gap:14px;flex-wrap:wrap}
+.tg label{display:inline-flex;align-items:center;gap:6px;cursor:pointer}
+.sw{width:22px;height:5px;border-radius:3px;display:inline-block}
+svg{width:100%;height:auto;display:block}
+.hand{font-family:var(--hand)}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th{font:400 .95rem var(--hand);color:var(--ink);text-align:left;padding:4px 8px;border-bottom:2px solid var(--pen)}
+td{padding:7px 8px;border-bottom:1px dashed #9aa6bd;vertical-align:middle}
+td b{font-family:var(--hand);font-weight:400;font-size:1.05rem}
+.vb{display:inline-block;height:9px;border-radius:5px;vertical-align:middle;margin-right:6px}
+.neg{color:var(--red)}
+.sticky{position:relative;background:#fff27a;padding:14px 16px;transform:rotate(-1.2deg);box-shadow:3px 4px 8px rgba(0,0,0,.22);font:400 1.05rem/1.4 var(--hand);margin:0 8px 18px 0}
+.warn{border:2px solid var(--red);border-radius:6px;padding:10px 12px;background:rgba(255,235,235,.9);font-size:.9rem}
+.draw .ln{stroke-dasharray:1;stroke-dashoffset:1;animation:dr 1.1s ease forwards}
+@keyframes dr{to{stroke-dashoffset:0}}
+@media (prefers-reduced-motion:reduce){.draw .ln{animation:none;stroke-dashoffset:0}}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+</style>
+</head>
+<body>
+<div class="page"><div class="holes"></div>
+<h1>Comparador de activos</h1>
+<svg class="ul" viewBox="0 0 340 10" preserveAspectRatio="none" aria-hidden="true"><path d="M2 6 Q80 1 170 6 T338 4" fill="none" stroke="#d23b3b" stroke-width="3" stroke-linecap="round"/></svg>
+<p class="sub">Tres activos, el mismo punto de partida. Compara cuánto se mueve cada uno y qué tan fuertes pueden ser sus caídas.</p>
+
+<section class="box"><span class="tape"></span>
+ <div class="ctl">
+  <div><label>Horizonte:</label> <span class="pills" id="hz" role="group" aria-label="Horizonte en días"></span></div>
+  <div><label for="kk">Mercado:</label> calmo <input id="kk" type="range" min="0.5" max="2" step="0.1" value="1"> tormentoso <b id="ko">×1,0</b></div>
+  <button class="go" id="nw" type="button">Nueva simulación</button>
+ </div>
+ <div class="tg" id="tg" style="margin-top:10px"></div>
+</section>
+
+<section class="box" style="padding-top:16px"><span class="tape" style="left:auto;right:30px;transform:rotate(3deg)"></span>
+ <h2>Cómo se movió el valor de cada uno (inicio = 100)</h2>
+ <svg id="ch" viewBox="0 0 660 320" role="img" aria-label="Evolución simulada de una acción, una divisa y una criptomoneda"></svg>
+ <div style="font-size:.85rem" id="sim"></div>
+</section>
+
+<section class="box"><h2>Lo que anoté en el cuaderno</h2>
+ <div style="overflow-x:auto"><table id="tb"></table></div>
+</section>
+
+<div class="sticky" id="st" aria-live="polite"></div>
+<p class="warn"><b>Datos simulados, no reales.</b> Los tres activos son ficticios y sus movimientos se generan al azar, sin tendencia a favor de ninguno. No representan resultados pasados ni futuros. Las criptomonedas son un activo de alto riesgo y pueden perder gran parte de su valor. Contenido educativo; no constituye asesoría financiera.</p>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const A=[{id:"ac",n:"Acción",vol:.012,c:"#2b4aa0"},{id:"di",n:"Divisa",vol:.004,c:"#2f8f5b"},{id:"cr",n:"Cripto",vol:.035,c:"#e0592a"}];
+const fm=(n,d=1)=>n.toLocaleString("es-CO",{minimumFractionDigits:d,maximumFractionDigits:d});
+const sg=(n,d=1)=>(n>0.0004?"+":n<-0.0004?"−":"")+fm(Math.abs(n),d);
+function rng(s){return()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function gauss(r){let u=0;while(!u)u=r();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*r())}
+let seed=7,n=1,H=90,K=1,Z={},vis={ac:true,di:true,cr:true};
+function gen(){const r=rng(seed);A.forEach(a=>{Z[a.id]=Array.from({length:180},()=>gauss(r))})}
+function series(){return A.map(a=>{let p=100;const s=[100];for(let i=0;i<H;i++){p=Math.max(1,p*(1+a.vol*K*Z[a.id][i]));s.push(p)}return s})}
+function stats(s){const r=[];for(let i=1;i<s.length;i++)r.push(s[i]/s[i-1]-1);
+ const m=r.reduce((a,b)=>a+b,0)/r.length,sd=Math.sqrt(r.reduce((a,b)=>a+(b-m)**2,0)/r.length);
+ let pk=s[0],dd=0;s.forEach(v=>{pk=Math.max(pk,v);dd=Math.min(dd,v/pk-1)});
+ return{sd,worst:Math.min(...r),best:Math.max(...r),dd,fin:s[s.length-1]}}
+function render(anim){
+ const S=series(),T=S.map(stats),svg=$("ch"),vs=A.map((a,i)=>i).filter(i=>vis[A[i].id]);
+ svg.setAttribute("class",anim?"draw":"");
+ const all=vs.flatMap(i=>S[i]),mn=all.length?Math.min(...all,100):90,mx=all.length?Math.max(...all,100):110,pad=(mx-mn)*.06||5,lo=mn-pad,hi=mx+pad;
+ const x=i=>50+i/H*480,y=v=>290-(v-lo)/(hi-lo)*270;
+ let g=`<defs><filter id="pen"><feTurbulence baseFrequency=".05" numOctaves="2" seed="3"/><feDisplacementMap in="SourceGraphic" scale="1.8"/></filter></defs>
+ <rect x="50" y="20" width="480" height="270" fill="#fff" stroke="#9aa6bd" stroke-width="1.5"/>`;
+ for(let i=1;i<12;i++)g+=`<line x1="${50+i*40}" y1="20" x2="${50+i*40}" y2="290" stroke="#dbe4f2"/>`;
+ for(let j=1;j<7;j++)g+=`<line x1="50" y1="${20+j*270/7}" x2="530" y2="${20+j*270/7}" stroke="#dbe4f2"/>`;
+ g+=`<line x1="50" y1="${y(100)}" x2="530" y2="${y(100)}" stroke="#2a2a2e" stroke-dasharray="4 5" stroke-width="1.5"/>
+ <text x="44" y="${y(100)+4}" text-anchor="end" font-size="13" class="hand" fill="#2a2a2e">100</text>
+ <text x="44" y="${y(hi-pad*.5)+4}" text-anchor="end" font-size="12" class="hand" fill="#5d5b66">${fm(hi-pad*.5,0)}</text>
+ <text x="44" y="${y(lo+pad*.5)+4}" text-anchor="end" font-size="12" class="hand" fill="#5d5b66">${fm(lo+pad*.5,0)}</text>
+ <text x="50" y="310" font-size="13" class="hand" fill="#5d5b66">día 0</text><text x="530" y="310" text-anchor="end" font-size="13" class="hand" fill="#5d5b66">día ${H}</text>`;
+ if(!vs.length)g+=`<text x="290" y="160" text-anchor="middle" font-size="16" class="hand" fill="#d23b3b">Marca al menos un activo</text>`;
+ const ends=[];g+='<g filter="url(#pen)" fill="none" stroke-linejoin="round" stroke-linecap="round">';
+ vs.forEach(i=>{const pts=S[i].map((v,k)=>`${x(k).toFixed(1)},${y(v).toFixed(1)}`).join(" ");
+  g+=`<polyline class="ln" pathLength="1" points="${pts}" stroke="${A[i].c}" stroke-width="3"/>`;
+  ends.push({i,y:y(S[i][H])})});
+ g+="</g>";
+ ends.sort((a,b)=>a.y-b.y);for(let k=1;k<ends.length;k++)if(ends[k].y-ends[k-1].y<15)ends[k].y=ends[k-1].y+15;
+ ends.forEach(e=>{const ch=S[e.i][H]-100;g+=`<text x="538" y="${e.y+4}" font-size="13" class="hand" fill="${A[e.i].c}">${A[e.i].n} ${sg(ch,0)} %</text>`});
+ svg.innerHTML=g;
+ $("sim").textContent=`Simulación n.º ${n} · ${H} días · mercado ×${fm(K)}`;
+ let t=`<tr><th>Activo</th><th>Cuánto se mueve por día</th><th>Peor día</th><th>Mejor día</th><th>Mayor caída</th><th>$1.000 se vuelven…</th></tr>`;
+ const mxv=Math.max(...T.map(s=>s.sd));
+ A.forEach((a,i)=>{const s=T[i];t+=`<tr><td><b style="color:${a.c}">${a.n}</b></td><td><span class="vb" style="width:${Math.max(6,s.sd/mxv*90)}px;background:${a.c}"></span>${fm(s.sd*100)} %</td>
+  <td class="neg">${sg(s.worst*100)} %</td><td>${sg(s.best*100)} %</td><td class="neg">${sg(s.dd*100)} %</td><td><b>$${fm(s.fin*10,0)}</b></td></tr>`});
+ $("tb").innerHTML=t;
+ const dd=T[2].dd;
+ $("st").innerHTML=Math.abs(dd)<.005?"En esta simulación la cripto casi no cayó, pero no siempre será así. Prueba otra simulación o sube la intensidad del mercado."
+  :`Ojo: la cripto llegó a caer ${fm(Math.abs(dd)*100)} %. Para volver al punto de partida desde ahí necesitaría subir <u>+${fm((1/(1+dd)-1)*100,0)} %</u>. Perder cuesta menos que recuperar.`;
+}
+$("hz").innerHTML=[30,90,180].map(d=>`<button type="button" data-d="${d}" aria-pressed="${d===H}">${d} días</button>`).join("");
+$("hz").querySelectorAll("button").forEach(b=>b.onclick=()=>{H=+b.dataset.d;$("hz").querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b));render(true)});
+$("kk").oninput=e=>{K=+e.target.value;$("ko").textContent="×"+fm(K);render(false)};
+$("nw").onclick=()=>{seed=Math.floor(Math.random()*1e9);n++;gen();render(true)};
+$("tg").innerHTML=A.map(a=>`<label><input type="checkbox" data-i="${a.id}" checked><span class="sw" style="background:${a.c}"></span>${a.n}</label>`).join("");
+$("tg").querySelectorAll("input").forEach(c=>c.onchange=()=>{vis[c.dataset.i]=c.checked;render(false)});
+gen();render(true);
+</script>
+</body>
+</html>

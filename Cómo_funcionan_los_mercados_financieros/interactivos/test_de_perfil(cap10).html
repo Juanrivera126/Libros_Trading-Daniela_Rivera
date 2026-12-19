@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Test de perfil</title>
+<style>
+:root{color-scheme:light;--paper:#fbf8f1;--tx:#2f3550;--mu:#5f6580;--ul:#5b7be0;--ro:#e2799f;--gr:#6fb58a;--oc:#e0b65a;--vi:#9a82d6;--btn:#3f5bc4;--f:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif}
+*{box-sizing:border-box}
+body{margin:0;padding:18px;background:var(--paper);color:var(--tx);font:17px/1.55 var(--f);min-height:100vh;position:relative}
+.bg{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;mix-blend-mode:multiply}
+.grain{position:fixed;inset:0;width:100%;height:100%;z-index:1;pointer-events:none;mix-blend-mode:multiply;opacity:.3}
+main{position:relative;z-index:2;max-width:720px;margin:0 auto}
+h1{font:italic 400 2.2rem/1.15 var(--f);color:#34479e;margin:4px 0 0}
+.brush{display:block;width:min(300px,70%);height:14px;margin:0 0 8px}
+.sub{margin:0 0 18px;color:var(--mu);max-width:56ch}
+.card{position:relative;background:rgba(255,254,250,.9);padding:22px 24px;border-radius:30px 42px 32px 46px/44px 30px 46px 32px;box-shadow:0 12px 34px rgba(91,108,160,.2),inset 0 0 0 1.5px rgba(91,123,224,.18)}
+.drops{display:flex;gap:8px;margin-bottom:12px}
+.drops i{width:16px;height:16px;border-radius:50% 50% 50% 8%;border:2px solid rgba(91,123,224,.45);transform:rotate(-45deg)}
+.drops i.on{background:radial-gradient(circle at 35% 35%,#8da6f0,var(--ul));border-color:var(--ul)}
+h2{font:italic 400 1.45rem/1.3 var(--f);margin:0 0 14px}
+fieldset{border:0;padding:0;margin:0}
+.opt{display:block;position:relative;margin-bottom:10px;cursor:pointer}
+.opt input{position:absolute;opacity:0}
+.opt span{display:block;padding:12px 16px;border-radius:22px 30px 24px 32px/30px 22px 32px 24px;border:2px solid rgba(91,123,224,.28);transition:background .3s,border-color .3s}
+.opt:hover span{border-color:rgba(91,123,224,.6)}
+.opt input:checked+span{border-color:var(--ul);background:radial-gradient(ellipse at 25% 40%,rgba(91,123,224,.38),rgba(226,121,159,.2) 62%,rgba(255,255,255,0) 100%)}
+.opt input:focus-visible+span{outline:3px solid var(--btn);outline-offset:3px}
+.nav{display:flex;justify-content:space-between;align-items:center;margin-top:14px}
+button{font:inherit;cursor:pointer}
+.nx{padding:9px 24px;border:0;border-radius:26px 20px 28px 22px;color:#fff;font-weight:700;background:radial-gradient(ellipse at 30% 30%,#5876dd,var(--btn));box-shadow:0 5px 14px rgba(63,91,196,.35)}
+.nx:disabled{opacity:.4;cursor:not-allowed;box-shadow:none}
+.bk{background:none;border:0;color:var(--mu);text-decoration:underline;padding:6px}
+:focus-visible{outline:3px solid var(--btn);outline-offset:3px}
+.hero{position:relative;padding:18px 6px 6px;margin-bottom:8px}
+.hero svg{position:absolute;inset:-20px -10px auto -10px;width:calc(100% + 20px);height:150px;z-index:-1}
+.hero h2{font-size:1.9rem;margin:0 0 6px}
+.mk{display:grid;grid-template-columns:150px 112px 1fr;gap:4px 12px;align-items:center;padding:7px 0;border-bottom:1px dashed rgba(91,123,224,.3)}
+@media (max-width:600px){.mk{grid-template-columns:1fr auto}.mk small{grid-column:1/3}}
+.mk b{font-weight:700}
+.dots{display:flex;gap:5px}
+.dots i{width:14px;height:14px;border-radius:50%;border:2px solid rgba(91,123,224,.4)}
+.dots i.f{background:radial-gradient(circle at 35% 35%,#e6a3bd,var(--ro));border-color:var(--ro)}
+.mk small{color:var(--mu);font-size:.88rem;line-height:1.35}
+h3{font:italic 400 1.2rem var(--f);margin:18px 0 6px;color:#34479e}
+ul{margin:0;padding-left:20px}
+.warn{margin-top:16px;padding:12px 14px;border-radius:20px 26px 22px 28px;background:rgba(224,182,90,.25);border:2px solid rgba(224,182,90,.7);font-size:.92rem}
+.note{color:var(--mu);font-size:.85rem;margin-top:14px}
+</style>
+</head>
+<body>
+<svg class="bg" viewBox="0 0 1000 800" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+ <defs><filter id="wc" x="-20%" y="-20%" width="140%" height="140%"><feTurbulence type="fractalNoise" baseFrequency="0.012" numOctaves="3" seed="11" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="60"/><feGaussianBlur stdDeviation="2.2"/></filter></defs>
+ <g filter="url(#wc)">
+  <ellipse cx="90" cy="90" rx="260" ry="190" fill="#5b7be0" fill-opacity=".3" stroke="#5b7be0" stroke-opacity=".4" stroke-width="3"/>
+  <ellipse cx="930" cy="150" rx="210" ry="160" fill="#e2799f" fill-opacity=".28" stroke="#e2799f" stroke-opacity=".4" stroke-width="3"/>
+  <ellipse cx="880" cy="720" rx="280" ry="170" fill="#6fb58a" fill-opacity=".28" stroke="#6fb58a" stroke-opacity=".4" stroke-width="3"/>
+  <ellipse cx="120" cy="700" rx="230" ry="150" fill="#e0b65a" fill-opacity=".3" stroke="#e0b65a" stroke-opacity=".4" stroke-width="3"/>
+  <ellipse cx="500" cy="420" rx="170" ry="110" fill="#9a82d6" fill-opacity=".12"/>
+ </g>
+</svg>
+<svg class="grain" aria-hidden="true"><filter id="g"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="5"/><feColorMatrix type="saturate" values="0"/></filter><rect width="100%" height="100%" filter="url(#g)" opacity=".35"/></svg>
+<main>
+ <h1>Test de perfil</h1>
+ <svg class="brush" viewBox="0 0 300 14" preserveAspectRatio="none" aria-hidden="true"><path d="M2 8 Q60 1 130 8 T298 6" fill="none" stroke="#e2799f" stroke-width="5" stroke-linecap="round" stroke-opacity=".75"/></svg>
+ <p class="sub">Cinco preguntas para conocer tu relación con el tiempo, el riesgo y el dinero, y ver qué mercados encajan mejor con tu forma de ser.</p>
+ <section class="card" id="card" aria-live="polite"></section>
+ <p class="note">Test educativo y orientativo: no es asesoría financiera ni un perfil de inversionista regulado. Las puntuaciones de encaje son didácticas. Contenido educativo; no constituye asesoría financiera.</p>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const Q=[
+ {q:"¿Cuánto tiempo puedes dedicar a seguir los mercados?",o:["Pocos minutos al día","Cerca de una hora diaria","Varias horas al día"]},
+ {q:"¿En cuánto tiempo necesitarías ese dinero?",o:["En menos de un año","Entre uno y cinco años","En más de cinco años"]},
+ {q:"Si tu inversión cayera un 20 % en un mes, ¿qué harías?",o:["Vendería para evitar más pérdidas","Esperaría y revisaría la situación con calma","Lo vería como parte del riesgo y mantendría mi plan"]},
+ {q:"¿Qué experiencia tienes en los mercados?",o:["Ninguna todavía","Algo: he leído o practicado en simulador","Ya he operado con dinero real"]},
+ {q:"¿Qué parte de tus ahorros podrías perder sin afectar tus gastos básicos?",o:["Prefiero no arriesgar nada que necesite","Una parte pequeña","Una parte moderada, de dinero que no necesito pronto"]}];
+const MK=[
+ ["Índices bursátiles","Reparten el riesgo entre muchas empresas."],
+ ["Acciones","Exigen elegir bien y pueden moverse con fuerza."],
+ ["Divisas (forex)","Se mueven rápido y piden seguimiento frecuente."],
+ ["Materias primas","Dependen de la oferta, la demanda y las noticias del mundo."],
+ ["Criptomonedas","Muy volátiles: pueden perder gran parte de su valor."]];
+const P={
+ Prudente:{c:"#6fb58a",d:"Valoras la tranquilidad y la estabilidad. En este perfil, aprender y practicar primero pesa más que buscar rendimiento.",s:["Practica en una cuenta demo antes de usar dinero real.","Estudia la gestión del riesgo y los fraudes más comunes.","Si das el paso, empieza solo con montos que no necesites."]},
+ Equilibrado:{c:"#5b7be0",d:"Aceptas cierta oscilación a cambio de crecer con paciencia, y quieres entender antes de decidir.",s:["Define por escrito cuánto arriesgar por operación y cuándo salir.","Practica en demo con el mercado que más te interese.","Lleva un diario para revisar tus decisiones."]},
+ Dinámico:{c:"#e2799f",d:"Toleras bien las subidas y bajadas y cuentas con margen de tiempo. Eso también exige más disciplina y más gestión del riesgo.",s:["Pon límites claros a las pérdidas antes de operar.","Opera solo con dinero que puedas perder por completo.","Repasa los capítulos de gestión del riesgo y de psicología."]}};
+const A=Array(5).fill(null);let step=0;
+const cl=(v,a,b)=>Math.max(a,Math.min(b,v));
+function fits(){const[t,h,n,e,c]=A,r=(n+c)/2;
+ return[cl(3+.6*h+.4*(2-r),1,5),cl(2.6+.4*h+.5*r+.3*e,1,5),cl(1+.7*t+.5*r+.5*e+.3*(2-h),1,5),cl(1.2+.5*r+.5*e+.3*t+.3*h,1,5),cl(.6+.8*r+.5*e+.3*c+.2*t,1,4)].map(Math.round)}
+function profile(){const[,h,n,,c]=A,r=h+n+c;return n===0||r<=2?"Prudente":r<=4?"Equilibrado":"Dinámico"}
+function drops(k){return`<div class="drops" aria-hidden="true">${[0,1,2,3,4].map(i=>`<i class="${i<k?"on":""}"></i>`).join("")}</div>`}
+function render(){
+ const card=$("card");
+ if(step<5){const q=Q[step];
+  card.innerHTML=`${drops(step)}<fieldset><legend><h2>${step+1}. ${q.q}</h2></legend>${q.o.map((t,i)=>`<label class="opt"><input type="radio" name="q" value="${i}" ${A[step]===i?"checked":""}><span>${t}</span></label>`).join("")}</fieldset>
+  <div class="nav"><button class="bk" id="bk" type="button" ${step?"":"hidden"}>← Atrás</button><button class="nx" id="nx" type="button" ${A[step]===null?"disabled":""}>${step===4?"Ver mi perfil":"Siguiente"}</button></div>`;
+  card.querySelectorAll("input").forEach(r=>r.onchange=()=>{A[step]=+r.value;$("nx").disabled=false});
+  $("nx").onclick=()=>{step++;render();card.scrollIntoView({behavior:"smooth",block:"start"})};
+  $("bk").onclick=()=>{step--;render()};
+ }else{
+  const pf=profile(),p=P[pf],f=fits(),rows=MK.map((m,i)=>({n:m[0],t:m[1],f:f[i]})).sort((a,b)=>b.f-a.f);
+  card.innerHTML=`${drops(5)}<div class="hero"><svg viewBox="0 0 400 150" preserveAspectRatio="none" aria-hidden="true"><defs><filter id="wr"><feTurbulence type="fractalNoise" baseFrequency=".02" numOctaves="3" seed="4" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="22"/><feGaussianBlur stdDeviation="1.5"/></filter></defs><ellipse cx="200" cy="72" rx="175" ry="52" fill="${p.c}" fill-opacity=".32" stroke="${p.c}" stroke-opacity=".5" stroke-width="3" filter="url(#wr)"/></svg>
+   <p style="margin:0;font-size:.9rem;color:var(--mu)">Tu perfil</p><h2>${pf}</h2><p style="margin:0">${p.d}</p></div>
+  <h3>Cómo encajan los mercados con tu perfil</h3>
+  ${rows.map(r=>`<div class="mk"><b>${r.n}</b><span class="dots" role="img" aria-label="Encaje ${r.f} de 5">${[1,2,3,4,5].map(k=>`<i class="${k<=r.f?"f":""}"></i>`).join("")}</span><small>${r.t}</small></div>`).join("")}
+  <h3>Tus próximos pasos</h3><ul>${p.s.map(s=>`<li>${s}</li>`).join("")}</ul>
+  <p class="warn"><b>Importante:</b> invertir implica riesgo de pérdida. Las criptomonedas y los productos con apalancamiento son de alto riesgo. Practica primero en una cuenta demo y usa solo dinero que no necesites.</p>
+  <div class="nav"><button class="bk" id="bk" type="button">← Cambiar respuestas</button><button class="nx" id="rp" type="button">Repetir el test</button></div>`;
+  $("bk").onclick=()=>{step=4;render()};
+  $("rp").onclick=()=>{A.fill(null);step=0;render()};
+ }}
+render();
+</script>
+</body>
+</html>

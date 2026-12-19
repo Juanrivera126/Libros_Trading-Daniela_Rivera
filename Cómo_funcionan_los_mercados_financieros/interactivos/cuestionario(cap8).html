@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cuestionario · Capítulo 8 · Cuaderno escolar</title>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#243a5e;--acc:#2f5d9e;--card:#fffef7;--bg:#f3efe0;--line:#9cc3e6;--ok:#2e8b57;--no:#d62828;--red:#e85d5d}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;padding:14px;color:var(--ink);font:24px/1.35 Caveat,cursive;background:var(--bg)}
+main{max-width:720px;margin:auto}
+header{display:flex;justify-content:space-between;align-items:flex-end;gap:10px;border-bottom:3px double var(--acc);padding-bottom:6px}
+.tag{color:var(--no);font-weight:700;font-size:24px;transform:rotate(-2deg);display:inline-block}
+h1{font-size:2.3rem;margin:0;font-weight:700;color:var(--acc)}
+.pts{font-weight:700;font-size:26px;color:var(--no);border:3px solid var(--no);border-radius:12px 6px 14px 8px;padding:0 12px;transform:rotate(2deg)}
+.bar{height:16px;margin:14px 0;background:#fff;border:2px solid var(--acc);border-radius:4px 10px 6px 12px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:repeating-linear-gradient(-30deg,var(--acc) 0 6px,#5a86c4 6px 9px);transition:width .5s}
+.card{position:relative;background:var(--card);padding:26px 26px 26px 64px;border-radius:4px 14px 4px 10px;box-shadow:0 2px 0 #d7d0b8,0 10px 24px #3a3a2a22;animation:in .4s;background-image:repeating-linear-gradient(transparent 0 35px,var(--line) 35px 36px);background-position:0 12px;background-attachment:local}
+.card::before{content:"";position:absolute;top:0;bottom:0;left:48px;width:2px;background:var(--red);opacity:.7}
+.card::after{content:"";position:absolute;top:-10px;left:50%;width:120px;height:26px;margin-left:-60px;background:#f7e9a8cc;transform:rotate(-2deg);box-shadow:0 1px 2px #0002}
+@keyframes in{from{opacity:0;transform:rotate(-1deg) translateY(10px)}to{opacity:1;transform:none}}
+h2{font-size:1.9rem;line-height:1.35;margin:4px 0 14px;font-weight:700;color:#14284a}
+.opt{display:flex;gap:12px;align-items:center;width:100%;text-align:left;font:inherit;font-size:23px;color:var(--ink);background:transparent;border:2px dashed #7d9cc6;border-radius:255px 15px 225px 15px/15px 225px 15px 255px;padding:6px 16px;margin:8px 0;cursor:pointer;transform:rotate(-.4deg);transition:transform .15s,background .15s}
+.opt:nth-child(even){transform:rotate(.5deg)}
+.opt:hover:not(:disabled){background:#e7f0fb;transform:rotate(0) translateX(4px)}
+.opt b{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-content:center;border:2px solid var(--acc);color:var(--acc);font-size:22px;font-weight:700;background:#fff}
+.opt.sel{border-style:solid;border-color:var(--acc);background:#e7f0fb}
+.opt.ok{border:3px solid var(--ok);color:var(--ok);background:#eaf7ef;animation:pop .4s}
+.opt.no{border:3px solid var(--no);color:var(--no);background:#fbe9e9;animation:shake .4s}
+.opt.ok b{border-color:var(--ok);color:var(--ok)}.opt.no b{border-color:var(--no);color:var(--no)}
+.opt:disabled{cursor:default}
+@keyframes pop{50%{transform:scale(1.02)}}@keyframes shake{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+.fb{font-size:24px;font-weight:700;margin:14px 0;padding:6px 12px;border:2px dashed;border-radius:8px 14px 8px 12px;transform:rotate(-1deg)}
+.fb.ok{color:var(--ok);border-color:var(--ok);background:#eaf7ef}.fb.no{color:var(--no);border-color:var(--no);background:#fbe9e9}
+.fb span{display:block;font-weight:500;color:var(--ink);margin-top:2px;font-size:22px}
+.btn{font:700 24px Caveat,cursive;border:2px solid var(--acc);border-radius:14px 6px 16px 8px;padding:4px 22px;background:#fff;color:var(--acc);cursor:pointer;box-shadow:3px 3px 0 var(--acc)}
+.btn:hover:not(:disabled){background:var(--acc);color:#fff}
+.btn:disabled{opacity:.35;cursor:default;box-shadow:none}
+.act{display:flex;justify-content:flex-end;gap:12px;margin-top:14px}
+.ring{--p:0;width:170px;height:170px;border-radius:50%;margin:10px auto;display:grid;place-content:center;font-size:2.6rem;font-weight:700;color:var(--acc);background:conic-gradient(var(--acc) calc(var(--p)*1%),#e6e0cc 0);transform:rotate(-3deg)}
+.ring span{width:132px;height:132px;border-radius:50%;background:var(--card);display:grid;place-content:center;border:2px dashed var(--acc)}
+.rev{display:flex;gap:10px;padding:8px 0;border-bottom:1px dotted var(--line);font-size:22px}.rev em{font-style:normal;font-weight:700;font-size:26px}
+.c{text-align:center}
+.c .tag{transform:none}
+canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+<header><div><div class="tag">Capítulo 8 de 10 ✎</div><h1>Horarios, liquidez y volatilidad</h1></div><div class="pts" id="pts" aria-live="polite">0 pts</div></header>
+<div class="bar" role="progressbar" aria-label="Progreso"><i id="bar"></i></div>
+<div class="card" id="card"></div>
+</main>
+<canvas id="fx" aria-hidden="true"></canvas>
+<script>
+const Q=[["¿Qué significa liquidez en un mercado?", ["Facilidad para comprar o vender sin afectar significativamente el precio", "Ganancia garantizada en cada operación", "Hora en la que el mercado cierra", "Número de empresas listadas"], "Es una característica clave que los mercados deben proporcionar."],
+["¿Qué tiende a ocurrir con la liquidez durante las horas extendidas de negociación?", ["Tiende a ser menor y la volatilidad puede aumentar", "Siempre es mayor que en horario central", "No cambia nunca", "El volumen desaparece por completo"], "La participación de los creadores de mercado designados es opcional en esas horas."],
+["¿Cómo reaccionan los traders algorítmicos ante noticias inesperadas, como los tuits presidenciales?", ["Ajustan cotizaciones en tiempo real, incluso fuera del horario central", "No reaccionan hasta el día siguiente", "Solo reaccionan en la apertura de Nueva York", "Ignoran las noticias políticas"], "Monitorean fuentes de información en tiempo real."],
+["¿Cuándo alcanzan su máximo la actividad, la volatilidad y la iliquidez en las criptomonedas?", ["Alrededor de las 16:00-17:00 UTC", "A medianoche UTC", "Solo los fines de semana", "A las 3:00 UTC"], "Coincide con la superposición de los mercados bursátiles de EE. UU. y Europa."],
+["¿Qué sugiere la teoría sobre los horarios de negociación?", ["Que tiempos de operación más largos son preferibles, ceteris paribus", "Que cuanto más cortos, mejor para la liquidez", "Que el horario no influye en los precios", "Que los mercados deben cerrar los fines de semana"], "La evidencia empírica indica que las extensiones se han asociado con más volumen."],
+["¿Qué caso real ilustra el riesgo de extender el horario sin liquidez suficiente?", ["La extensión de horario en la Bolsa de Moscú para RUB/USD, con más volatilidad", "La apertura de la Bolsa de Tokio en 1990", "El cierre de Wall Street en 2008", "La creación del Ibex 35 en 1992"], "Frömmel y Kadioglu (2023) lo documentan."]],
+$=id=>document.getElementById(id), L='ABCD';
+let i,score,sel,done,order,hist,streak;
+const shuffle=a=>{a=a.map((t,k)=>({t,ok:!k}));for(let j=a.length-1;j>0;j--){const r=Math.random()*(j+1)|0;[a[j],a[r]]=[a[r],a[j]]}return a};
+function start(){i=0;score=0;hist=[];streak=0;$('pts').textContent='0 pts';ask()}
+function ask(){
+  sel=-1;done=false;const [q]=Q[i];order=shuffle(Q[i][1]);
+  $('bar').style.width=(i/Q.length*100)+'%';
+  $('card').style.animation='none';$('card').offsetWidth;$('card').style.animation='';
+  $('card').innerHTML=`<div class="tag">Pregunta ${i+1} de ${Q.length}</div><h2>${q}</h2>`
+   +order.map((o,k)=>`<button class="opt" data-k="${k}"><b>${L[k]}</b><span>${o.t}</span></button>`).join('')
+   +`<div id="fb" aria-live="polite"></div><div class="act"><button class="btn" id="chk" disabled>Verificar</button><button class="btn" id="nx" hidden>${i==Q.length-1?'Ver resultados':'Siguiente'}</button></div>`;
+  document.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{if(done)return;sel=+b.dataset.k;document.querySelectorAll('.opt').forEach(x=>x.classList.toggle('sel',x==b));$('chk').disabled=false});
+  $('chk').onclick=check;$('nx').onclick=()=>{i++;i<Q.length?ask():end()};
+}
+function check(){
+  done=true;const ok=order[sel].ok;
+  document.querySelectorAll('.opt').forEach((b,k)=>{b.disabled=true;b.classList.remove('sel');if(order[k].ok)b.classList.add('ok');else if(k==sel)b.classList.add('no')});
+  let gain=0;if(ok){streak++;gain=10+Math.min(streak-1,3)*2;score+=gain}else streak=0;
+  hist.push({q:Q[i][0],ok,right:Q[i][1][0]});
+  $('pts').textContent=score+' pts';
+  $('fb').innerHTML=`<div class="fb ${ok?'ok':'no'}">${ok?`¡Muy bien! +${gain} pts${streak>1?` · racha de ${streak} ✎`:''}`:'Uy, no es esa.'}<span>${Q[i][2]}</span></div>`;
+  $('chk').hidden=true;$('nx').hidden=false;$('nx').focus();
+}
+function end(){
+  $('bar').style.width='100%';const n=hist.filter(h=>h.ok).length,pct=Math.round(n/Q.length*100);
+  const msg=n==6?'¡Excelente! Dominas el capítulo.':n>=4?'¡Muy bien! Repasa lo que fallaste.':'Vuelve a leer el capítulo y prueba otra vez.';
+  $('card').innerHTML=`<div class="c"><div class="tag">Resultados</div><div class="ring" id="ring"><span>${n}/${Q.length}</span></div><h2>${msg}</h2><p>${pct} % de aciertos · ${score} puntos</p></div>`
+   +hist.map((h,k)=>`<div class="rev"><em style="color:var(--${h.ok?'ok':'no'})">${h.ok?'✓':'✗'}</em><div>${k+1}. ${h.q}${h.ok?'':`<br><small>Respuesta correcta: ${h.right}</small>`}</div></div>`).join('')
+   +`<div class="act"><button class="btn" id="again">Otra vez</button></div>`;
+  $('again').onclick=start;
+  let p=0;const t=setInterval(()=>{p=Math.min(pct,p+3);$('ring').style.setProperty('--p',p);if(p>=pct)clearInterval(t)},20);
+  if(n>=5)confetti();
+}
+function confetti(){
+  if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+  const c=$('fx'),g=c.getContext('2d');c.width=innerWidth;c.height=innerHeight;
+  const ps=Array.from({length:90},()=>({x:Math.random()*c.width,y:-20-Math.random()*c.height/2,v:2+Math.random()*3,s:5+Math.random()*6,c:['#2f5d9e','#d62828','#2e8b57'][Math.random()*3|0],r:Math.random()*6}));
+  let f=0;(function a(){g.clearRect(0,0,c.width,c.height);ps.forEach(p=>{p.y+=p.v;p.x+=Math.sin(p.y/30);p.r+=.1;g.save();g.translate(p.x,p.y);g.rotate(p.r);g.fillStyle=p.c;g.fillRect(-p.s/2,-p.s/2,p.s,p.s*.6);g.restore()});if(++f<260)requestAnimationFrame(a);else g.clearRect(0,0,c.width,c.height)})();
+}
+start();
+</script>
+</body>
+</html>

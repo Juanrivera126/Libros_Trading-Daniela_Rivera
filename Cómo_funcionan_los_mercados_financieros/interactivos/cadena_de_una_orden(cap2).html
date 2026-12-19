@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cadena de una orden</title>
+<style>
+:root{--ink:#111;--red:#ee2a3a;--yel:#ffd51f;--blu:#1f6fe0;--disp:Impact,Haettenschweiler,"Arial Narrow Bold","Franklin Gothic Heavy",sans-serif}
+*{box-sizing:border-box}
+body{margin:0;padding:16px;color:var(--ink);background:radial-gradient(#f0b400 22%,transparent 23%) 0 0/14px 14px,var(--yel);
+font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:900px;margin:0 auto}
+.ban{display:inline-block;background:var(--red);color:#fff;border:4px solid var(--ink);box-shadow:6px 6px 0 var(--ink);
+padding:6px 18px;transform:rotate(-1.2deg);margin:4px 0 8px}
+h1{font:400 2.3rem/1.1 var(--disp);letter-spacing:.5px;margin:0;text-shadow:3px 3px 0 var(--ink)}
+.sub{background:#fff;border:3px solid var(--ink);padding:8px 12px;max-width:64ch;margin:6px 0 16px;box-shadow:4px 4px 0 var(--ink);font-weight:600}
+.box{background:#fff;border:4px solid var(--ink);box-shadow:6px 6px 0 var(--ink);border-radius:6px;padding:12px;margin-bottom:18px}
+.form{display:flex;flex-wrap:wrap;gap:12px 18px;align-items:flex-end}
+label{display:block;font-weight:800;font-size:.9rem;margin-bottom:2px}
+input,select{font:inherit;font-weight:700;padding:6px 8px;border:3px solid var(--ink);border-radius:4px;background:#fff;color:var(--ink);width:130px}
+input:disabled{background:#ddd;color:#777}
+.cash{font-weight:800;margin:0 0 0 auto}
+button{font:400 1.15rem var(--disp);letter-spacing:.5px;padding:8px 16px;border:4px solid var(--ink);border-radius:6px;background:var(--red);color:#fff;
+box-shadow:4px 4px 0 var(--ink);cursor:pointer;text-shadow:2px 2px 0 var(--ink)}
+button.alt{background:var(--blu)}
+button:active:not(:disabled){transform:translate(3px,3px);box-shadow:1px 1px 0 var(--ink)}
+button:disabled{background:#bbb;text-shadow:none;color:#555;cursor:not-allowed}
+:focus-visible{outline:4px solid var(--blu);outline-offset:3px}
+.chain{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:18px}
+@media (max-width:640px){.chain{grid-template-columns:repeat(2,1fr)}}
+@media (max-width:380px){.chain{grid-template-columns:1fr}}
+.p{position:relative;text-align:left;font:inherit;color:var(--ink);text-shadow:none;letter-spacing:0;
+background:radial-gradient(rgba(0,0,0,.16) 22%,transparent 23%) 0 0/10px 10px,var(--c);padding:12px 12px 14px}
+.p .e{font-size:2.3rem;line-height:1}
+.p .n{display:block;font:400 1.25rem/1.15 var(--disp);margin-top:4px}
+.p .d{display:block;font-weight:600;font-size:.88rem;margin-top:4px}
+.p .num{position:absolute;top:-12px;left:-10px;width:32px;height:32px;border-radius:50%;background:var(--ink);color:#fff;font:400 1.05rem/32px var(--disp);text-align:center}
+.p .b{position:absolute;top:-14px;right:-10px;font-size:1.7rem;display:none}
+.p.now{transform:scale(1.04) rotate(-1deg);box-shadow:9px 9px 0 var(--red);animation:pop .35s}
+.p.done .b,.p.stop .b{display:block}
+.p.idle{opacity:.55}
+.p.watch{outline:4px dashed var(--ink);outline-offset:3px}
+@keyframes pop{0%{transform:scale(.94)}60%{transform:scale(1.09)}100%{transform:scale(1.04) rotate(-1deg)}}
+@media (prefers-reduced-motion:reduce){.p.now{animation:none}}
+.say{position:relative;background:#fff;border:4px solid var(--ink);border-radius:24px;padding:14px 18px;font-weight:650;margin-bottom:26px;box-shadow:6px 6px 0 var(--ink)}
+.say::after{content:"";position:absolute;left:36px;bottom:-22px;border:12px solid transparent;border-top:18px solid var(--ink);border-bottom:0}
+.say h2{font:400 1.2rem var(--disp);margin:0 0 4px;color:var(--red);text-shadow:1px 1px 0 var(--ink)}
+.say.ficha{background:#cfe6ff;border-radius:6px}
+.say.ficha::after{display:none}
+.row{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+.note{background:#fff;border:3px solid var(--ink);padding:8px 12px;font-size:.85rem;max-width:80ch}
+</style>
+</head>
+<body>
+<main>
+<div class="ban"><h1>¡Pum! La cadena de una orden</h1></div>
+<p class="sub">Cuando pulsas “comprar”, tu orden pasa por varias manos antes de ser tuya. Envía una y síguela paso a paso.</p>
+
+<section class="box" aria-label="Tu orden">
+ <div class="form">
+  <div><label for="q">Cantidad de acciones</label><input id="q" type="number" min="1" max="100" value="10"></div>
+  <div><label for="t">Tipo de orden</label><select id="t"><option value="m">A mercado</option><option value="l">Limitada</option></select></div>
+  <div><label for="lim">Precio límite</label><input id="lim" type="number" min="1" max="300" value="98" disabled></div>
+  <button id="send" type="button">¡Enviar orden!</button>
+  <p class="cash">ALFA cotiza a $100 · Saldo: $1.000</p>
+ </div>
+</section>
+
+<div class="chain" id="chain"></div>
+
+<div class="say" id="say" aria-live="polite"></div>
+<div class="row"><button id="next" class="alt" type="button">Siguiente paso</button></div>
+<div class="say ficha" id="ficha"></div>
+
+<p class="note">Ejemplo con acción ficticia y cifras simplificadas. “A mercado” compra al mejor precio disponible; “limitada” solo compra al límite indicado o a un precio menor. Los plazos de liquidación y las comisiones varían según el mercado y el bróker. Contenido educativo; no constituye asesoría financiera.</p>
+</main>
+<script>
+const $=id=>document.getElementById(id),PRICE=100,CASH=1000;
+const m$=n=>"$"+n.toLocaleString("es-CO");
+const A=[
+{n:"Tú, el inversor",e:"🙋",c:"#19c3e6",d:"Decides y envías la orden.",f:"Eres quien decide qué comprar y cuánto. No entras solo a la bolsa: necesitas a un bróker que actúe como tu puente."},
+{n:"El bróker",e:"🧑‍💼",c:"#ff6bb5",d:"Revisa tu saldo y enruta la orden.",f:"Es el intermediario autorizado que te da acceso al mercado. Comprueba que tengas fondos, transmite tu orden y puede cobrar una comisión por ello."},
+{n:"La bolsa",e:"🏛️",c:"#ffffff",d:"Cruza compradores y vendedores.",f:"Es el lugar (hoy casi siempre electrónico) donde se encuentran las ofertas de compra y de venta. Si los precios son compatibles, la operación se cierra."},
+{n:"La cámara de compensación",e:"🤝",c:"#8fb5ff",d:"Garantiza que ambos cumplan.",f:"Se interpone entre comprador y vendedor. Así, si alguno falla, la operación no se cae: la cámara responde para que el otro reciba lo pactado."},
+{n:"Banco y depositario",e:"🏦",c:"#ff9a3d",d:"Mueven el dinero y registran tus acciones.",f:"El banco transfiere el dinero y el depositario anota que las acciones ahora están a tu nombre. Este cierre se llama liquidación."},
+{n:"El regulador",e:"🛡️",c:"#b6f26b",d:"Vigila todo el recorrido.",f:"Es la autoridad que supervisa a brókers, bolsas y demás participantes para que cumplan las reglas y los inversores estén protegidos."}];
+const chain=$("chain");
+A.forEach((a,i)=>{const b=document.createElement("button");b.type="button";b.className="p";b.style.setProperty("--c",a.c);
+ b.innerHTML=(i<5?`<span class="num">${i+1}</span>`:"")+`<span class="b"></span><span class="e">${a.e}</span><span class="n">${a.n}</span><span class="d">${a.d}</span>`;
+ b.onclick=()=>{$("ficha").innerHTML=`<h2>${a.n}</h2>${a.f}`};chain.appendChild(b)});
+const P=[...chain.children];
+const S={step:-1,stop:null,q:10,lim:null,cost:0};
+function read(){const q=Math.max(1,Math.min(100,Math.round(+$("q").value)||1));S.q=q;
+ S.lim=$("t").value==="l"?Math.max(1,Math.min(300,Math.round(+$("lim").value)||1)):null;
+ S.cost=q*(S.lim??PRICE);
+ S.stop=S.cost>CASH?1:(S.lim!==null&&S.lim<PRICE?2:null)}
+function msg(i){const{q,lim,cost}=S;
+ if(i===0)return`Decides comprar ${q} acciones de ALFA ${lim!==null?"con un precio límite de "+m$(lim):"a precio de mercado"} y pulsas “comprar”.`;
+ if(i===1)return S.stop===1?`¡Alto! Esta orden necesita ${m$(cost)} y tu saldo es ${m$(CASH)}. El bróker la rechaza antes de que llegue al mercado. Baja la cantidad y vuelve a enviarla.`
+  :`Tu bróker comprueba que tengas fondos (${m$(cost)} de ${m$(CASH)}) y envía la orden al mercado. Puede cobrarte una comisión.`;
+ if(i===2)return S.stop===2?`Nadie vende a ${m$(lim)} o menos: ALFA ronda ${m$(PRICE)}. Tu orden queda en espera en el libro de órdenes. Sube el límite o cámbiala a mercado y vuelve a enviarla.`
+  :`En la bolsa aparece un vendedor a ${m$(PRICE)}. Las dos ofertas se cruzan y la operación se cierra a ${m$(PRICE)} por acción.`;
+ if(i===3)return"La cámara de compensación se pone en medio del comprador y del vendedor y garantiza que ambos cumplan, incluso si uno falla.";
+ if(i===4)return`Tu dinero (${m$(q*PRICE)}) sale hacia el vendedor y las acciones quedan registradas a tu nombre. Esta liquidación puede tardar desde segundos hasta un par de días, según el mercado.`;
+ return`¡Operación completa! Ahora eres dueño de ${q} acciones de ALFA. Mientras tanto, el regulador vigiló que todos jugaran con las mismas reglas.`}
+function render(){
+ const s=S.step;
+ P.forEach((p,i)=>{p.className="p";const b=p.querySelector(".b");b.textContent="";
+  if(i===5){if(s>=0&&s<=5)p.classList.add("watch");return}
+  if(s<0)return;
+  if(s>i||s===5){p.classList.add("done");b.textContent="✅"}
+  else if(s===i){p.classList.add("now");if(S.stop===i){p.classList.add("stop");b.textContent=i===1?"❌":"⏳"}}
+  else p.classList.add("idle")});
+ $("say").innerHTML=s<0?`<h2>¿Listo?</h2>Configura tu orden y pulsa “¡Enviar orden!”. También puedes tocar cualquier personaje para conocer su papel.`
+  :`<h2>${s===5?"¡Hecho!":"Paso "+(s+1)+": "+A[s].n}</h2>${msg(s)}`;
+ const n=$("next");n.disabled=s<0||(S.stop!==null&&s===S.stop);n.textContent=s===5?"Volver a empezar":"Siguiente paso"}
+$("send").onclick=()=>{read();S.step=0;render()};
+$("next").onclick=()=>{if(S.step<0)return;S.step=S.step>=5?-1:S.step+1;render()};
+$("t").onchange=()=>{$("lim").disabled=$("t").value!=="l";S.step=-1;render()};
+["q","lim"].forEach(id=>$(id).oninput=()=>{S.step=-1;render()});
+$("ficha").innerHTML="<h2>Ficha del personaje</h2>Toca a cualquiera de ellos para saber qué hace.";
+read();render();
+</script>
+</body>
+</html>

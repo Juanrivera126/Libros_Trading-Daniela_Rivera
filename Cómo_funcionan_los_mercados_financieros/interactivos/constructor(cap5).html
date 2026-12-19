@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Constructor de índices</title>
+<style>
+:root{color-scheme:light;--wa:#f1e7d0;--wa2:#e8dbbd;--ai:#1f3b5c;--shu:#c8321f;--oc:#d9a441;--key:#1a1a1a;
+--f:"Hiragino Mincho ProN","Yu Mincho","Noto Serif JP","Iowan Old Style",Palatino,Georgia,serif}
+*{box-sizing:border-box}
+body{margin:0;padding:16px;color:var(--key);font:17px/1.5 var(--f);
+background:repeating-linear-gradient(90deg,rgba(120,90,40,.05) 0 2px,transparent 2px 7px),var(--wa)}
+main{max-width:980px;margin:0 auto}
+.cart{display:inline-flex;align-items:center;gap:14px;border:3px solid var(--key);outline:2px solid var(--key);outline-offset:3px;background:var(--wa2);padding:8px 16px;margin:6px 5px 10px}
+h1{font:700 1.7rem/1.15 var(--f);margin:0;letter-spacing:.5px}
+.seal{width:42px;height:42px;background:var(--shu);color:var(--wa);display:grid;place-items:center;font:700 1rem/1 var(--f);border-radius:3px;border:2px solid var(--key);transform:rotate(-4deg)}
+.sub{margin:0 0 16px;max-width:62ch}
+.wrap{display:grid;grid-template-columns:minmax(0,.95fr) minmax(0,1.25fr);gap:20px;align-items:start}
+@media (max-width:780px){.wrap{grid-template-columns:1fr}.right{order:-1}}
+.right{position:sticky;top:10px}
+@media (max-width:780px){.right{position:static}}
+.co,.plate{background:var(--wa2);border:2px solid var(--key);padding:10px 12px;margin-bottom:12px;position:relative}
+.co::before{content:"";position:absolute;left:-2px;top:-2px;bottom:-2px;width:8px;background:var(--ai)}
+.co{padding-left:20px}
+.hd{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.hd b{font-size:1.1rem}.sz{font-size:.85rem}
+.line{display:grid;grid-template-columns:1fr;margin-top:6px}
+.line label{display:flex;justify-content:space-between;font-size:.92rem}
+input[type=range]{width:100%;accent-color:var(--shu)}
+select{font:inherit;font-weight:700;padding:6px 8px;border:2px solid var(--key);background:var(--wa);color:var(--key);width:100%}
+.ft{display:flex;justify-content:space-between;margin-top:6px;font-weight:700;font-variant-numeric:tabular-nums}
+.cw[hidden]{display:none}
+svg{width:100%;height:auto;display:block;border:2px solid var(--key);background:var(--wa)}
+.msg{margin:10px 0 0;font-weight:600;min-height:4.4em}
+.pills{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.pill{flex:1;min-width:120px;border:2px solid var(--key);background:var(--wa);padding:4px 8px;text-align:center;font-variant-numeric:tabular-nums}
+.pill small{display:block}
+.pill.on{background:var(--ai);color:var(--wa)}
+:focus-visible{outline:3px solid var(--shu);outline-offset:2px}
+.note{font-size:.85rem;max-width:80ch}
+</style>
+</head>
+<body>
+<main>
+<div class="cart"><h1>Constructor de índices</h1><span class="seal" aria-hidden="true">指数</span></div>
+<p class="sub">Un índice no cuenta empresas: las pesa. Cambia cuánto sube o baja cada una y elige cómo se reparte el peso. Observa cómo la más grande arrastra el resultado.</p>
+
+<div class="wrap">
+ <div class="left">
+  <div class="co" style="padding-left:20px"><label for="mode" style="font-weight:700">Cómo se reparte el peso</label>
+   <select id="mode">
+    <option value="cap">Por tamaño de la empresa</option>
+    <option value="eq">Pesos iguales</option>
+    <option value="cu">Pesos propios</option>
+   </select></div>
+  <div id="rows"></div>
+ </div>
+ <div class="right"><div class="plate">
+  <svg viewBox="0 0 560 330" role="img" aria-label="Cinco estandartes cuya altura representa el peso de cada empresa en el índice">
+   <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7b9dbb"/><stop offset=".45" stop-color="#d9e4e8"/><stop offset="1" stop-color="#f1e7d0"/></linearGradient>
+    <pattern id="sg" width="40" height="20" patternUnits="userSpaceOnUse"><rect width="40" height="20" fill="#1f3b5c"/>
+     <g fill="none" stroke="#e9f0f2" stroke-width="1.6"><circle cx="20" cy="20" r="18"/><circle cx="20" cy="20" r="12"/><circle cx="20" cy="20" r="6"/><circle cx="0" cy="10" r="18"/><circle cx="0" cy="10" r="12"/><circle cx="0" cy="10" r="6"/><circle cx="40" cy="10" r="18"/><circle cx="40" cy="10" r="12"/><circle cx="40" cy="10" r="6"/></g></pattern>
+   </defs>
+   <rect width="560" height="330" fill="url(#sky)"/>
+   <polygon points="400,290 470,200 498,150 522,148 548,190 560,210 560,290" fill="#8ea8be" stroke="#1a1a1a" stroke-width="2"/>
+   <polygon points="498,150 522,148 534,168 520,162 510,172 500,162 488,170" fill="#f7f4ea" stroke="#1a1a1a" stroke-width="1.5"/>
+   <line x1="10" y1="40" x2="430" y2="40" stroke="#1a1a1a" stroke-width="6" stroke-linecap="round"/>
+   <g id="bn"></g>
+   <circle id="sun" cx="470" cy="72" r="42" fill="#c8321f" stroke="#1a1a1a" stroke-width="3"/>
+   <text id="st" x="470" y="76" text-anchor="middle" font-size="18" font-weight="700" fill="#f1e7d0" font-family="serif"></text>
+   <text x="470" y="96" text-anchor="middle" font-size="11" fill="#f1e7d0" font-family="serif">índice</text>
+   <rect y="285" width="560" height="45" fill="url(#sg)" stroke="#1a1a1a" stroke-width="2"/>
+  </svg>
+  <p class="msg" id="msg" aria-live="polite"></p>
+  <div class="pills" id="pills"></div>
+ </div></div>
+</div>
+<p class="note">Empresas ficticias y cifras simplificadas, con fines didácticos. Los índices reales usan métodos más detallados. Contenido educativo; no constituye asesoría financiera.</p>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const C=[{n:"Tecnova",cap:500,r:-4},{n:"Banco Aurora",cap:250,r:2},{n:"EnerSol",cap:150,r:4},{n:"Agrocorp",cap:70,r:6},{n:"Comercia",cap:30,r:8}];
+C.forEach(c=>c.raw=c.cap/10);
+const fm=(n,d=1)=>n.toLocaleString("es-CO",{minimumFractionDigits:d,maximumFractionDigits:d});
+const sg=(n,d=1)=>(n>0.0004?"+":n<-0.0004?"−":"")+fm(Math.abs(n),d);
+const W=m=>{const k=m==="cap"?"cap":m==="eq"?null:"raw",t=k?C.reduce((s,c)=>s+c[k],0):0;
+ return C.map(c=>k&&t>0?c[k]/t*100:20)};
+const R=w=>C.reduce((s,c,i)=>s+w[i]*c.r/100,0);
+const rows=$("rows");
+C.forEach((c,i)=>{const a=document.createElement("article");a.className="co";
+ a.innerHTML=`<div class="hd"><b>${c.n}</b><span class="sz">Tamaño: ${c.cap}</span></div>
+ <div class="line"><label for="r${i}">Variación del día <output id="ro${i}"></output></label><input id="r${i}" type="range" min="-10" max="10" step="0.5" value="${c.r}"></div>
+ <div class="line cw" id="cw${i}" hidden><label for="w${i}">Peso propio <output id="wo${i}"></output></label><input id="w${i}" type="range" min="0" max="100" step="1" value="${c.raw}"></div>
+ <div class="ft"><span id="wt${i}"></span><span id="ct${i}"></span></div>`;
+ rows.appendChild(a);
+ $("r"+i).oninput=e=>{c.r=+e.target.value;update()};
+ $("w"+i).oninput=e=>{c.raw=+e.target.value;update()}});
+$("mode").onchange=update;
+function update(){
+ const m=$("mode").value,w=W(m),r=R(w);
+ $("sun").setAttribute("fill",r>=0?"#c8321f":"#1f3b5c");
+ $("st").textContent=sg(r,2)+" %";
+ let bn="";
+ C.forEach((c,i)=>{const x=16+i*82,h=24+w[i]*2,up=c.r>=0,col=up?"#c8321f":"#1f3b5c",ct=w[i]*c.r/100;
+  bn+=`<rect x="${x+30}" y="34" width="14" height="10" fill="#1a1a1a"/><rect x="${x}" y="44" width="74" height="${h}" fill="${col}" stroke="#1a1a1a" stroke-width="2.5"/>
+  <text x="${x+37}" y="60" text-anchor="middle" font-size="10.5" font-weight="700" fill="#f1e7d0" font-family="serif">${c.n}</text>
+  <text x="${x+37}" y="${44+h/2+8}" text-anchor="middle" font-size="15" font-weight="700" fill="#f1e7d0" font-family="serif">${fm(w[i],0)} %</text>
+  <text x="${x+37}" y="${44+h+16}" text-anchor="middle" font-size="12" font-weight="700" fill="#1a1a1a" font-family="serif">${up?"▲":"▼"} ${sg(ct,2)}</text>`;
+  $("ro"+i).textContent=sg(c.r)+" %";$("wo"+i).textContent=fm(c.raw,0);
+  $("cw"+i).hidden=m!=="cu";
+  $("wt"+i).textContent="Peso: "+fm(w[i],0)+" %";
+  $("ct"+i).textContent="Aporte: "+sg(ct,2)+" pts"});
+ $("bn").innerHTML=bn;
+ const up=C.filter(c=>c.r>0).length,hi=w.indexOf(Math.max(...w)),H=C[hi],ch=w[hi]*H.r/100;
+ const dir=Math.abs(r)<.005?"se queda igual":r>0?"sube":"baja";
+ let t=`El índice ${dir}${Math.abs(r)<.005?"":" "+fm(Math.abs(r),2)+" %"}.`;
+ if((r>0.005&&up<3)||(r<-0.005&&up>=3))t+=` ${up} de las 5 empresas suben, pero ${H.n}, con ${fm(w[hi],0)} % del peso, ${H.r>0?"sube":H.r<0?"baja":"no cambia"}${H.r?" "+fm(Math.abs(H.r),1)+" %":""} y decide el resultado.`;
+ else t+=` La que más pesa es ${H.n} (${fm(w[hi],0)} %) y aporta ${sg(ch,2)} puntos.`;
+ $("msg").textContent=t;
+ const wc=W("cap"),we=W("eq"),items=[["cap","Por tamaño",R(wc)],["eq","Pesos iguales",R(we)]];
+ if(m==="cu")items.push(["cu","Tus pesos",r]);
+ $("pills").innerHTML=items.map(([k,l,v])=>`<div class="pill ${k===m?"on":""}"><small>${l}</small><b>${sg(v,2)} %</b></div>`).join("");
+}
+update();
+</script>
+</body>
+</html>

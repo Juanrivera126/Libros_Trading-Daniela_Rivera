@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cuestionario · Capítulo 9 · Pop art</title>
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Archivo:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#111;--acc:#1d4ed8;--card:#fff;--bg:#ef3b2d;--line:#111;--ok:#16a34a;--no:#ef4444;--yel:#ffe600}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;padding:14px;color:var(--ink);font:17px/1.45 Archivo,Arial,sans-serif;background:radial-gradient(circle,#ffe600 22%,transparent 23%) 0 0/22px 22px,var(--bg)}
+main{max-width:720px;margin:auto}
+header{display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--yel);border:5px solid var(--line);padding:12px 16px;box-shadow:8px 8px 0 var(--line)}
+.tag{font-family:'Archivo Black',sans-serif;font-size:13px;letter-spacing:.08em;text-transform:uppercase;background:var(--acc);color:#fff;padding:3px 10px;display:inline-block;border:3px solid var(--line)}
+h1{font-family:'Archivo Black',sans-serif;font-size:1.6rem;margin:8px 0 0;text-transform:uppercase;line-height:1.05}
+.pts{font-family:'Archivo Black',sans-serif;font-size:1.3rem;background:#fff;border:4px solid var(--line);padding:6px 14px;transform:rotate(3deg);box-shadow:4px 4px 0 var(--line)}
+.bar{height:26px;background:#fff;border:4px solid var(--line);margin:18px 0;box-shadow:6px 6px 0 var(--line);position:relative;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:repeating-linear-gradient(45deg,var(--acc) 0 10px,#2563eb 10px 20px);border-right:4px solid var(--line);transition:width .5s}
+.card{background:var(--card);border:6px solid var(--line);box-shadow:12px 12px 0 var(--line);padding:24px;animation:in .4s}
+@keyframes in{from{opacity:0;transform:scale(.94)}to{opacity:1;transform:none}}
+h2{font-family:'Archivo Black',sans-serif;font-size:1.5rem;line-height:1.2;margin:12px 0 18px;text-transform:uppercase}
+.opt{display:flex;gap:14px;align-items:center;width:100%;text-align:left;font:inherit;font-weight:700;color:var(--ink);background:#fff;border:4px solid var(--line);padding:10px 14px;margin:12px 6px 12px 0;cursor:pointer;box-shadow:5px 5px 0 var(--line);transition:transform .1s,box-shadow .1s,background .1s}
+.opt:hover:not(:disabled){background:var(--yel);transform:translate(-2px,-2px);box-shadow:7px 7px 0 var(--line)}
+.opt b{flex:none;width:36px;height:36px;display:grid;place-content:center;font-family:'Archivo Black',sans-serif;background:var(--acc);color:#fff;border:3px solid var(--line);border-radius:50%}
+.opt.sel{background:var(--yel)}
+.opt.ok{background:#bbf7d0;animation:pop .4s}
+.opt.no{background:#fecaca;animation:shake .4s}
+.opt.ok b{background:var(--ok)}.opt.no b{background:var(--no)}
+.opt:disabled{cursor:default}
+@keyframes pop{50%{transform:scale(1.03)}}@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.fb{border:4px solid var(--line);padding:12px 16px;margin:18px 0 8px;font-weight:700;font-size:18px;box-shadow:5px 5px 0 var(--line)}
+.fb.ok{background:#bbf7d0;color:#14532d}.fb.no{background:#fecaca;color:#7f1d1d}
+.fb span{display:block;font-weight:500;color:var(--ink);margin-top:4px}
+.btn{font-family:'Archivo Black',sans-serif;font-size:15px;text-transform:uppercase;letter-spacing:.04em;border:4px solid var(--line);padding:10px 22px;background:var(--acc);color:#fff;cursor:pointer;box-shadow:5px 5px 0 var(--line)}
+.btn:hover:not(:disabled){background:var(--yel);color:var(--ink)}
+.btn:active{transform:translate(4px,4px);box-shadow:1px 1px 0 var(--line)}
+.btn:disabled{opacity:.4;cursor:default;box-shadow:none}
+.act{display:flex;justify-content:flex-end;gap:14px;margin-top:16px;flex-wrap:wrap}
+.ring{--p:0;width:180px;height:180px;border-radius:50%;margin:12px auto;display:grid;place-content:center;font-family:'Archivo Black',sans-serif;font-size:2.4rem;border:5px solid var(--line);background:conic-gradient(var(--acc) calc(var(--p)*1%),#fff 0);box-shadow:8px 8px 0 var(--line)}
+.ring span{width:140px;height:140px;border-radius:50%;background:#fff;display:grid;place-content:center;border:4px solid var(--line)}
+.rev{display:flex;gap:10px;padding:10px 0;border-top:3px solid var(--line);font-size:16px}.rev em{font-style:normal;font-family:'Archivo Black',sans-serif;font-size:20px}
+.c{text-align:center}
+.c .tag{margin-bottom:6px}
+canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+<header><div><div class="tag">Capítulo 9 de 10</div><h1>Cómo se conectan los mercados</h1></div><div class="pts" id="pts" aria-live="polite">0 pts</div></header>
+<div class="bar" role="progressbar" aria-label="Progreso"><i id="bar"></i></div>
+<div class="card" id="card"></div>
+</main>
+<canvas id="fx" aria-hidden="true"></canvas>
+<script>
+const Q=[["¿Qué es un shock sistemático?", ["Un factor global que afecta a todos los mercados", "Un evento específico de un único activo", "Un error técnico en una plataforma", "Una subida de dividendos de una empresa"], "Un shock idiosincrático, en cambio, es específico de un mercado o activo."],
+["En el ejemplo del petróleo, ¿cómo puede afectar una subida a otros mercados?", ["Eleva los costos de empresas, afectando sus cotizaciones y las decisiones de los bancos centrales", "No afecta a ningún otro mercado", "Solo afecta al precio de las criptomonedas", "Reduce a cero la volatilidad bursátil"], "Así se transmiten los efectos entre bolsas, divisas y bonos."],
+["¿Qué son los movimientos 'basados en hábitat'?", ["Inversores que limitan su negociación a ciertas clases de activos", "Inversores que reaccionan de forma coordinada a un sector", "Movimientos de capital entre países vecinos", "Cambios de domicilio de las empresas"], "Los movimientos basados en categorías son reacciones coordinadas ante un sector o clase de activo."],
+["¿Qué diferencia se señala entre la pandemia de COVID-19 y el conflicto ruso-ucraniano?", ["La pandemia generó una interconexión más generalizada; la guerra tuvo un impacto más localizado", "La guerra generó una interconexión global; la pandemia, solo regional", "Ambos tuvieron efectos idénticos en todo el mundo", "Ninguno afectó a los mercados"], "El impacto de la guerra fue mayor en las regiones cercanas al conflicto."],
+["¿Cómo se comporta la interdependencia entre mercados durante las crisis?", ["Puede ser baja en tiempos normales pero aumentar mucho en crisis, con contagio", "Desaparece por completo durante las crisis", "Es siempre constante en cualquier periodo", "Solo existe en tiempos de bonanza"], "Este fenómeno se asocia con el contagio financiero."],
+["¿Para qué sirve analizar la conectividad de los mercados a los reguladores?", ["Para identificar riesgos sistémicos y diseñar políticas de estabilidad financiera", "Para eliminar toda la volatilidad de los mercados", "Para fijar el precio de las acciones", "Para decidir qué empresas cotizan"], "Permite prever cómo se transmiten los shocks."]],
+$=id=>document.getElementById(id), L='ABCD';
+let i,score,sel,done,order,hist,streak;
+const shuffle=a=>{a=a.map((t,k)=>({t,ok:!k}));for(let j=a.length-1;j>0;j--){const r=Math.random()*(j+1)|0;[a[j],a[r]]=[a[r],a[j]]}return a};
+function start(){i=0;score=0;hist=[];streak=0;$('pts').textContent='0 pts';ask()}
+function ask(){
+  sel=-1;done=false;const [q]=Q[i];order=shuffle(Q[i][1]);
+  $('bar').style.width=(i/Q.length*100)+'%';
+  $('card').style.animation='none';$('card').offsetWidth;$('card').style.animation='';
+  $('card').innerHTML=`<div class="tag">Pregunta ${i+1} de ${Q.length}</div><h2>${q}</h2>`
+   +order.map((o,k)=>`<button class="opt" data-k="${k}"><b>${L[k]}</b><span>${o.t}</span></button>`).join('')
+   +`<div id="fb" aria-live="polite"></div><div class="act"><button class="btn" id="chk" disabled>Verificar</button><button class="btn" id="nx" hidden>${i==Q.length-1?'Ver resultados':'Siguiente'}</button></div>`;
+  document.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{if(done)return;sel=+b.dataset.k;document.querySelectorAll('.opt').forEach(x=>x.classList.toggle('sel',x==b));$('chk').disabled=false});
+  $('chk').onclick=check;$('nx').onclick=()=>{i++;i<Q.length?ask():end()};
+}
+function check(){
+  done=true;const ok=order[sel].ok;
+  document.querySelectorAll('.opt').forEach((b,k)=>{b.disabled=true;b.classList.remove('sel');if(order[k].ok)b.classList.add('ok');else if(k==sel)b.classList.add('no')});
+  let gain=0;if(ok){streak++;gain=10+Math.min(streak-1,3)*2;score+=gain}else streak=0;
+  hist.push({q:Q[i][0],ok,right:Q[i][1][0]});
+  $('pts').textContent=score+' pts';
+  $('fb').innerHTML=`<div class="fb ${ok?'ok':'no'}">${ok?`¡POW! Correcto +${gain} pts${streak>1?` · racha de ${streak}`:''}`:'¡BAM! No es esa.'}<span>${Q[i][2]}</span></div>`;
+  $('chk').hidden=true;$('nx').hidden=false;$('nx').focus();
+}
+function end(){
+  $('bar').style.width='100%';const n=hist.filter(h=>h.ok).length,pct=Math.round(n/Q.length*100);
+  const msg=n==6?'¡ICÓNICO! Dominas el capítulo.':n>=4?'¡Muy bien! Repasa los detalles que fallaste.':'¡Vuelve a intentarlo!';
+  $('card').innerHTML=`<div class="c"><div class="tag">Resultados</div><div class="ring" id="ring"><span>${n}/${Q.length}</span></div><h2>${msg}</h2><p>${pct} % de aciertos · ${score} puntos</p></div>`
+   +hist.map((h,k)=>`<div class="rev"><em style="color:var(--${h.ok?'ok':'no'})">${h.ok?'✓':'✗'}</em><div>${k+1}. ${h.q}${h.ok?'':`<br><small>Respuesta correcta: ${h.right}</small>`}</div></div>`).join('')
+   +`<div class="act"><button class="btn" id="again">Otra vez</button></div>`;
+  $('again').onclick=start;
+  let p=0;const t=setInterval(()=>{p=Math.min(pct,p+3);$('ring').style.setProperty('--p',p);if(p>=pct)clearInterval(t)},20);
+  if(n>=5)confetti();
+}
+function confetti(){
+  if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+  const c=$('fx'),g=c.getContext('2d');c.width=innerWidth;c.height=innerHeight;
+  const cols=['#ef3b2d','#ffe600','#1d4ed8'];
+  const ps=Array.from({length:90},()=>({x:Math.random()*c.width,y:-20-Math.random()*c.height/2,v:2+Math.random()*3,s:6+Math.random()*6,c:cols[Math.random()*3|0],r:Math.random()*6}));
+  let f=0;(function a(){g.clearRect(0,0,c.width,c.height);ps.forEach(p=>{p.y+=p.v;p.x+=Math.sin(p.y/30);p.r+=.1;g.save();g.translate(p.x,p.y);g.rotate(p.r);g.fillStyle=p.c;g.fillRect(-p.s/2,-p.s/2,p.s,p.s);g.restore()});if(++f<260)requestAnimationFrame(a);else g.clearRect(0,0,c.width,c.height)})();
+}
+start();
+</script>
+</body>
+</html>

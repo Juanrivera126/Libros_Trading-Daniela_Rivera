@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cuestionario · Capítulo 1 · Óleo</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,700;1,600&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#2b1d12;--acc:#8a4b1f;--card:#efe2c4;--bg:#4a2f1c;--soft:#e2cfa6;--line:#b8976a;--ok:#3d6b2c;--no:#9b2b1f}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;padding:14px;color:var(--ink);font:19px/1.45 'Cormorant Garamond',Georgia,serif;background:radial-gradient(ellipse at 15% 5%,#d9a25d88,transparent 55%),radial-gradient(ellipse at 90% 95%,#3e5b3a99,transparent 55%),linear-gradient(160deg,#8a5a2e,#4a2f1c 60%,#2b1d12);background-attachment:fixed}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.45;mix-blend-mode:multiply;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='260' height='260'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)' opacity='.6'/></svg>")}
+main{max-width:720px;margin:auto;position:relative}
+header{display:flex;justify-content:space-between;align-items:center;gap:10px;color:#f5e6c8}
+.tag{font-weight:700;color:var(--acc);letter-spacing:.12em;text-transform:uppercase;font-size:14px;font-style:italic}
+header .tag{color:#e8c886}
+h1{font-size:2rem;margin:2px 0;font-weight:700;font-style:italic}
+.pts{font-weight:700;background:#e8c886;color:#2b1d12;border-radius:6px;padding:6px 14px;box-shadow:inset 0 0 0 2px #8a5a2e}
+.bar{height:12px;background:#2b1d1277;border:1px solid #e8c886;margin:14px 0;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#b5772b,#e8c886,#3e5b3a);transition:width .5s}
+.card{position:relative;background:var(--card);padding:26px 24px;box-shadow:inset 0 0 0 6px var(--card),inset 0 0 0 8px #8a5a2e,0 18px 40px #0009;animation:in .45s}
+.card::before{content:"";position:absolute;inset:-14px;border:1px solid #8a5a2e55;pointer-events:none}
+@keyframes in{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:none}}
+h2{font-size:1.6rem;line-height:1.25;margin:6px 0 16px;font-weight:700}
+.opt{display:flex;gap:12px;align-items:center;width:100%;text-align:left;font:inherit;color:var(--ink);background:linear-gradient(135deg,#f6ecd3,#e7d3a5);border:2px solid #9a7444;border-radius:18px 6px 20px 8px;padding:10px 14px;margin:9px 0;cursor:pointer;transition:transform .15s,box-shadow .15s}
+.opt:hover:not(:disabled){transform:translateX(4px);box-shadow:0 0 0 3px #b5772b66}
+.opt b{flex:none;width:32px;height:32px;border-radius:50%;display:grid;place-content:center;background:#8a4b1f;color:#f5e6c8;font-style:italic}
+.opt.sel{border-color:#8a4b1f;box-shadow:inset 0 0 0 2px #8a4b1f}
+.opt.ok{border-color:var(--ok);background:#cfe0bb;animation:pop .4s}
+.opt.no{border-color:var(--no);background:#ecc3ae;animation:shake .4s}
+.opt.ok b{background:var(--ok)}.opt.no b{background:var(--no)}
+.opt:disabled{cursor:default}
+@keyframes pop{50%{transform:scale(1.02)}}@keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.fb{border-radius:8px;padding:10px 14px;margin:12px 0;font-weight:700;border:2px solid}
+.fb.ok{background:#cfe0bb;color:var(--ok);border-color:var(--ok)}.fb.no{background:#ecc3ae;color:var(--no);border-color:var(--no)}
+.fb span{display:block;font-weight:400;color:var(--ink);font-style:italic}
+.btn{font:700 18px 'Cormorant Garamond',serif;border:2px solid #2b1d12;border-radius:4px;padding:10px 24px;background:#8a4b1f;color:#f5e6c8;cursor:pointer;box-shadow:3px 3px 0 #2b1d12}
+.btn:disabled{opacity:.4;cursor:default;box-shadow:none}
+.act{display:flex;justify-content:flex-end;gap:10px;margin-top:12px}
+.ring{--p:0;width:160px;height:160px;border-radius:50%;margin:10px auto;display:grid;place-content:center;font-size:2.3rem;font-weight:700;background:conic-gradient(var(--acc) calc(var(--p)*1%),#c9b08a 0)}
+.ring span{width:128px;height:128px;border-radius:50%;background:var(--card);display:grid;place-content:center;box-shadow:inset 0 0 0 3px #8a5a2e}
+.rev{display:flex;gap:10px;padding:10px 0;border-top:1px solid var(--line);font-size:17px}.rev em{font-style:normal;font-weight:700}
+.c{text-align:center}
+canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+<header><div><div class="tag">Capítulo 1 de 10</div><h1>¿Qué es un mercado financiero?</h1></div><div class="pts" id="pts" aria-live="polite">0 pts</div></header>
+<div class="bar" role="progressbar" aria-label="Progreso"><i id="bar"></i></div>
+<div class="card" id="card"></div>
+</main>
+<canvas id="fx" aria-hidden="true"></canvas>
+<script>
+const Q=[["¿Cuál es la función principal de un mercado financiero?", ["Conectar a quienes tienen fondos excedentes con quienes los necesitan", "Fijar el precio del dinero por decreto", "Eliminar por completo el riesgo de inversión", "Sustituir a los bancos centrales"], "Canaliza el ahorro hacia inversiones productivas mediante la intermediación."],
+["¿Cuáles son los tres componentes principales de un mercado financiero?", ["Emisores, inversores e intermediarios", "Bancos, gobiernos y turistas", "Brókers, notarios y auditores", "Acciones, bonos y divisas"], "Los emisores necesitan financiación, los inversores aportan ahorro y los intermediarios facilitan las transacciones."],
+["¿Qué principio rige fundamentalmente la determinación de los precios de los activos?", ["La ley de la oferta y la demanda", "El precio fijado por el gobierno cada mes", "El número de empleados de cada empresa", "El precio de cierre del año anterior"], "Otros factores, como la política monetaria o el sentimiento, influyen en la volatilidad, pero el principio base es la oferta y la demanda."],
+["¿Qué es la liquidez de un activo?", ["La facilidad para convertirlo en dinero sin pérdidas significativas", "La rentabilidad garantizada que ofrece", "El tiempo que el mercado permanece abierto", "El precio máximo al que puede cotizar"], "Un activo muy líquido se puede vender rápido y a un precio justo."],
+["¿Qué tipo de instrumento obtiene su valor de un activo subyacente?", ["Los derivados", "Los bonos del Estado", "Las acciones con dividendos", "Las divisas de reserva"], "Se utilizan para gestionar riesgos o para especular."],
+["¿Qué mercado se encarga de la gestión del efectivo a corto plazo?", ["Los mercados monetarios", "Los mercados de capitales", "El mercado de materias primas", "El mercado de criptomonedas"], "Los mercados de capitales, en cambio, sostienen la inversión en renta variable."]],
+$=id=>document.getElementById(id), L='ABCD';
+let i,score,sel,done,order,hist,streak;
+const shuffle=a=>{a=a.map((t,k)=>({t,ok:!k}));for(let j=a.length-1;j>0;j--){const r=Math.random()*(j+1)|0;[a[j],a[r]]=[a[r],a[j]]}return a};
+function start(){i=0;score=0;hist=[];streak=0;$('pts').textContent='0 pts';ask()}
+function ask(){
+  sel=-1;done=false;const [q]=Q[i];order=shuffle(Q[i][1]);
+  $('bar').style.width=(i/Q.length*100)+'%';
+  $('card').style.animation='none';$('card').offsetWidth;$('card').style.animation='';
+  $('card').innerHTML=`<div class="tag">Pregunta ${i+1} de ${Q.length}</div><h2>${q}</h2>`
+   +order.map((o,k)=>`<button class="opt" data-k="${k}"><b>${L[k]}</b><span>${o.t}</span></button>`).join('')
+   +`<div id="fb" aria-live="polite"></div><div class="act"><button class="btn" id="chk" disabled>Verificar</button><button class="btn" id="nx" hidden>${i==Q.length-1?'Ver resultados':'Siguiente'}</button></div>`;
+  document.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{if(done)return;sel=+b.dataset.k;document.querySelectorAll('.opt').forEach(x=>x.classList.toggle('sel',x==b));$('chk').disabled=false});
+  $('chk').onclick=check;$('nx').onclick=()=>{i++;i<Q.length?ask():end()};
+}
+function check(){
+  done=true;const ok=order[sel].ok;
+  document.querySelectorAll('.opt').forEach((b,k)=>{b.disabled=true;b.classList.remove('sel');if(order[k].ok)b.classList.add('ok');else if(k==sel)b.classList.add('no')});
+  let gain=0;if(ok){streak++;gain=10+Math.min(streak-1,3)*2;score+=gain}else streak=0;
+  hist.push({q:Q[i][0],ok,right:Q[i][1][0]});
+  $('pts').textContent=score+' pts';
+  $('fb').innerHTML=`<div class="fb ${ok?'ok':'no'}">${ok?`¡Correcto! +${gain} pts${streak>1?` · racha de ${streak}`:''}`:'No es esa.'}<span>${Q[i][2]}</span></div>`;
+  $('chk').hidden=true;$('nx').hidden=false;$('nx').focus();
+}
+function end(){
+  $('bar').style.width='100%';const n=hist.filter(h=>h.ok).length,pct=Math.round(n/Q.length*100);
+  const msg=n==6?'¡Dominas el capítulo!':n>=4?'Muy bien. Repasa los detalles que fallaste.':'Vale la pena releer el capítulo y volver a intentarlo.';
+  $('card').innerHTML=`<div class="c"><div class="tag">Resultados</div><div class="ring" id="ring"><span>${n}/${Q.length}</span></div><h2>${msg}</h2><p>${pct} % de aciertos · ${score} puntos</p></div>`
+   +hist.map((h,k)=>`<div class="rev"><em style="color:var(--${h.ok?'ok':'no'})">${h.ok?'✓':'✗'}</em><div>${k+1}. ${h.q}${h.ok?'':`<br><small>Respuesta correcta: ${h.right}</small>`}</div></div>`).join('')
+   +`<div class="act"><button class="btn" id="again">Intentar de nuevo</button></div>`;
+  $('again').onclick=start;
+  let p=0;const t=setInterval(()=>{p=Math.min(pct,p+3);$('ring').style.setProperty('--p',p);if(p>=pct)clearInterval(t)},20);
+  if(n>=5)confetti();
+}
+function confetti(){
+  if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+  const c=$('fx'),g=c.getContext('2d');c.width=innerWidth;c.height=innerHeight;
+  const ps=Array.from({length:90},()=>({x:Math.random()*c.width,y:-20-Math.random()*c.height/2,v:2+Math.random()*3,s:5+Math.random()*6,h:Math.random()*360,r:Math.random()*6}));
+  let f=0;(function a(){g.clearRect(0,0,c.width,c.height);ps.forEach(p=>{p.y+=p.v;p.x+=Math.sin(p.y/30);p.r+=.1;g.save();g.translate(p.x,p.y);g.rotate(p.r);g.fillStyle=`hsl(${p.h} 60% 45%)`;g.fillRect(-p.s/2,-p.s/2,p.s,p.s*.6);g.restore()});if(++f<260)requestAnimationFrame(a);else g.clearRect(0,0,c.width,c.height)})();
+}
+start();
+</script>
+</body>
+</html>

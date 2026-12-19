@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Red de dominós</title>
+<style>
+:root{color-scheme:dark;--bp:#0a3d73;--ln:#e8f4ff;--cy:#7fe9ff;--or:#ff9a57;--mu:#a9c9e8;--mono:ui-monospace,"SFMono-Regular",Menlo,Consolas,"Liberation Mono",monospace}
+*{box-sizing:border-box}
+body{margin:0;padding:14px;color:var(--ln);font:15px/1.5 var(--mono);background-color:var(--bp);
+background-image:linear-gradient(rgba(255,255,255,.17) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.17) 1px,transparent 1px),linear-gradient(rgba(255,255,255,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.07) 1px,transparent 1px);
+background-size:100px 100px,100px 100px,20px 20px,20px 20px}
+.sheet{max-width:980px;margin:0 auto;border:2px solid var(--ln);outline:1px solid var(--ln);outline-offset:-9px;padding:20px 22px;background:rgba(10,61,115,.55)}
+.tag{font-size:.78rem;letter-spacing:.18em;color:var(--cy);margin:0}
+h1{font:700 1.6rem/1.2 var(--mono);margin:2px 0 4px;letter-spacing:.02em}
+.sub{margin:0 0 14px;max-width:64ch;color:var(--mu)}
+.grid{display:grid;grid-template-columns:230px minmax(0,1fr);gap:18px;align-items:start}
+@media (max-width:760px){.grid{grid-template-columns:1fr}}
+.ctl{border:1.5px solid var(--ln);padding:10px 12px;background:rgba(5,40,80,.6)}
+.ctl h2,.notes h2{font:700 .8rem var(--mono);letter-spacing:.16em;color:var(--cy);margin:0 0 8px}
+label{display:block;font-size:.85rem;margin:10px 0 3px}
+select{width:100%;font:inherit;font-size:.9rem;padding:6px;border:1.5px solid var(--ln);background:#06305c;color:var(--ln);border-radius:0}
+input[type=range]{width:100%;accent-color:var(--cy)}
+.big{font:700 1.3rem var(--mono)}
+button{width:100%;margin-top:12px;font:700 .9rem var(--mono);letter-spacing:.08em;padding:8px;border:1.5px solid var(--cy);background:transparent;color:var(--cy);cursor:pointer;border-radius:0}
+button:hover{background:var(--cy);color:#06305c}
+:focus-visible{outline:3px solid var(--or);outline-offset:2px}
+.leg{margin-top:12px;font-size:.78rem;color:var(--mu)}
+svg{width:100%;height:auto;max-width:620px;display:block;margin:0 auto;border:1.5px solid rgba(232,244,255,.5)}
+.nd{cursor:pointer}
+.nd circle.m{fill:#0a3d73;stroke:var(--ln);stroke-width:2.5}
+.nd.up circle.m{stroke:var(--cy);stroke-width:3.5}.nd.dn circle.m{stroke:var(--or);stroke-width:3.5}
+.nd.src circle.m{fill:#12508f}
+.nd text{fill:var(--ln);text-anchor:middle;font-family:var(--mono)}
+.nd .v{font-size:15px;font-weight:700}.nd.up .v{fill:var(--cy)}.nd.dn .v{fill:var(--or)}.nd.pend .v{fill:var(--mu)}
+.ed path{fill:none;stroke:rgba(232,244,255,.4);stroke-width:1.3}
+.ed.neg path{stroke-dasharray:6 5}
+.ed .gl circle{fill:#0a3d73;stroke:rgba(232,244,255,.4)}.ed .gl text{fill:rgba(232,244,255,.6);font:700 12px var(--mono);text-anchor:middle}
+.ed.on path{stroke:#fff;stroke-width:2.6}.ed.on .gl circle{stroke:#fff}.ed.on .gl text{fill:#fff}
+.notes{margin-top:16px;border:1.5px solid var(--ln);padding:10px 14px;background:rgba(5,40,80,.6)}
+#out p{margin:0 0 6px}
+.tb{display:grid;grid-template-columns:repeat(4,1fr);border:1.5px solid var(--ln);margin-top:16px;font-size:.78rem}
+.tb div{padding:6px 8px;border-right:1px solid var(--ln)}.tb div:last-child{border-right:0}
+.tb small{display:block;color:var(--cy);letter-spacing:.12em}
+@media (max-width:640px){.tb{grid-template-columns:1fr 1fr}.tb div{border-bottom:1px solid var(--ln)}}
+.gn{font-size:.82rem;color:var(--mu);margin:10px 0 0}
+</style>
+</head>
+<body>
+<div class="sheet">
+<p class="tag">PLANO N.º 9 · MERCADOS CONECTADOS</p>
+<h1>Red de dominós</h1>
+<p class="sub">Los mercados no viven aislados: cuando una ficha cae, empuja a las siguientes. Elige un eslabón, muévelo y observa la reacción en cadena.</p>
+
+<div class="grid">
+ <div class="ctl">
+  <h2>PANEL DE MANDO</h2>
+  <label for="src">Eslabón que se mueve</label>
+  <select id="src"></select>
+  <label for="sh">Variación: <span class="big" id="so"></span></label>
+  <input id="sh" type="range" min="-10" max="10" step="1" value="5">
+  <button id="go" type="button">EMPUJAR LA FICHA</button>
+  <div class="leg">
+   <div>━━ se mueven en el mismo sentido (+)</div>
+   <div>╌╌ se mueven en sentido contrario (−)</div>
+   <div style="color:#7fe9ff">■ sube &nbsp; <span style="color:#ff9a57">■ baja</span></div>
+   <div>Toca un nodo del plano para elegirlo.</div>
+  </div>
+ </div>
+ <div>
+  <svg id="map" viewBox="0 0 560 440" role="img" aria-label="Red de relaciones entre dólar, tasas de interés, bolsas, oro, petróleo y peso colombiano">
+   <defs>
+    <marker id="mA" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="rgba(232,244,255,.55)"/></marker>
+    <marker id="mB" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#fff"/></marker>
+   </defs>
+   <g id="eg"></g><g id="ng"></g>
+  </svg>
+ </div>
+</div>
+
+<div class="notes"><h2>MEMORIA DE CÁLCULO</h2><div id="out" aria-live="polite"></div></div>
+<div class="tb"><div><small>PROYECTO</small>Libro de mercados financieros</div><div><small>CAPÍTULO</small>9 · Cómo se conectan</div><div><small>ESCALA</small>Didáctica</div><div><small>REV.</small>A · Hoja 1/1</div></div>
+<p class="gn">NOTAS GENERALES: (1) Relaciones típicas y simplificadas; en la realidad cambian según el momento del mercado. (2) Cada eslabón se muestra con su primer impacto, sin retroalimentación. (3) Cifras ilustrativas. Contenido educativo; no constituye asesoría financiera.</p>
+</div>
+<script>
+const $=id=>document.getElementById(id),NS="http://www.w3.org/2000/svg",R=40,DEC=.8;
+const N=[{id:"us",n:"Dólar",f:"Dólar",x:280,y:62},{id:"ta",n:"Tasas",f:"Tasas de interés",x:470,y:150},{id:"bo",n:"Bolsas",f:"Bolsas",x:470,y:320},{id:"or",n:"Oro",f:"Oro",x:280,y:385},{id:"pe",n:"Petróleo",f:"Petróleo",x:90,y:320},{id:"co",n:"Peso COP",f:"Peso colombiano",x:90,y:150}];
+const E=[["us","pe",-.5],["us","or",-.5],["us","co",-.7],["us","bo",-.2],["pe","co",.4],["pe","ta",.3],["ta","bo",-.5],["ta","or",-.4],["ta","us",.5],["bo","or",-.2],["bo","co",.3],["bo","us",-.2]];
+const G=Object.fromEntries(N.map(n=>[n.id,n]));
+const fm=(n,d=1)=>n.toLocaleString("es-CO",{minimumFractionDigits:d,maximumFractionDigits:d});
+const sg=n=>(n>0.04?"+":n<-0.04?"−":"")+fm(Math.abs(n))+" %";
+const calm=matchMedia("(prefers-reduced-motion:reduce)").matches;
+function mk(t,a,p){const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);p&&p.appendChild(e);return e}
+const EL={};
+E.forEach(([a,b,w],i)=>{const A=G[a],B=G[b],dx=B.x-A.x,dy=B.y-A.y,L=Math.hypot(dx,dy),ux=dx/L,uy=dy/L;
+ const s=[A.x+ux*R,A.y+uy*R],e=[B.x-ux*(R+7),B.y-uy*(R+7)],c=[(s[0]+e[0])/2-uy*24,(s[1]+e[1])/2+ux*24];
+ const g=mk("g",{class:"ed"+(w<0?" neg":"")},$("eg")),p=mk("path",{d:`M${s[0]} ${s[1]}Q${c[0]} ${c[1]} ${e[0]} ${e[1]}`,"marker-end":"url(#mA)"},g);
+ const lx=.25*s[0]+.5*c[0]+.25*e[0],ly=.25*s[1]+.5*c[1]+.25*e[1],gl=mk("g",{class:"gl"},g);
+ mk("circle",{cx:lx,cy:ly,r:9},gl);mk("text",{x:lx,y:ly+4.5},gl).textContent=w>0?"+":"−";
+ EL[a+b]={g,p}});
+N.forEach((n,i)=>{const g=mk("g",{class:"nd pend",tabindex:0,role:"button","aria-label":n.f},$("ng"));
+ mk("line",{x1:n.x-R-12,y1:n.y,x2:n.x+R+12,y2:n.y,stroke:"rgba(232,244,255,.3)","stroke-dasharray":"10 3 2 3"},g);
+ mk("line",{x1:n.x,y1:n.y-R-12,x2:n.x,y2:n.y+R+12,stroke:"rgba(232,244,255,.3)","stroke-dasharray":"10 3 2 3"},g);
+ mk("circle",{class:"m",cx:n.x,cy:n.y,r:R},g);
+ mk("text",{x:n.x,y:n.y-6,"font-size":13},g).textContent=n.n;
+ const v=mk("text",{class:"v",x:n.x,y:n.y+14},g);v.textContent="—";
+ mk("circle",{cx:n.x+R*.72,cy:n.y-R*.72,r:10,fill:"#0a3d73",stroke:"#e8f4ff","stroke-width":1.5},g);
+ mk("text",{x:n.x+R*.72,y:n.y-R*.72+4,"font-size":11},g).textContent=i+1;
+ n.g=g;n.v=v;
+ g.onclick=()=>{$("src").value=n.id;run()};
+ g.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();$("src").value=n.id;run()}}});
+$("src").innerHTML=N.map((n,i)=>`<option value="${n.id}">${i+1}. ${n.f}</option>`).join("");
+function cascade(src,s){const val={[src]:s},lv=[[{id:src,v:s}]],eds=[[]];let fr=[src];
+ while(fr.length){const add={},used=[];
+  E.forEach(([a,b,w])=>{if(fr.includes(a)&&!(b in val)){add[b]=(add[b]||0)+val[a]*w*DEC;used.push(a+b)}});
+  const ids=Object.keys(add);if(!ids.length)break;
+  ids.forEach(k=>val[k]=add[k]);lv.push(ids.map(k=>({id:k,v:add[k]})));eds.push(used);fr=ids}
+ return{lv,eds}}
+let timers=[];
+function paint(id,v,src){const n=G[id];n.g.setAttribute("class","nd "+(src?"src ":"")+(v>0.04?"up":v<-0.04?"dn":""));n.v.textContent=v===null?"—":sg(v)}
+function show(L,upto,anim){}
+function run(anim=true){
+ timers.forEach(clearTimeout);timers=[];
+ const src=$("src").value,s=+$("sh").value,{lv,eds}=cascade(src,s);
+ N.forEach(n=>{n.g.setAttribute("class","nd pend");n.v.textContent="—"});
+ Object.values(EL).forEach(o=>{o.g.classList.remove("on");o.p.setAttribute("marker-end","url(#mA)")});
+ $("out").innerHTML="";
+ lv.forEach((arr,L)=>{
+  const f=()=>{arr.forEach(o=>paint(o.id,o.v,L===0));
+   eds[L].forEach(k=>{EL[k].g.classList.add("on");EL[k].p.setAttribute("marker-end","url(#mB)")});
+   const p=document.createElement("p");
+   p.textContent=L===0?`Origen: ${G[src].f} ${s>0?"sube":s<0?"baja":"no se mueve"} ${fm(Math.abs(s),0)} %.`
+    :`Ola ${L}: ${arr.map(o=>G[o.id].f+" "+sg(o.v)).join(" · ")}.`;
+   $("out").appendChild(p)};
+  if(anim&&!calm&&L>0)timers.push(setTimeout(f,L*750));else f()});
+}
+$("sh").oninput=()=>{$("so").textContent=(+$("sh").value>0?"+":+$("sh").value<0?"−":"")+Math.abs($("sh").value)+" %"};
+$("sh").onchange=()=>run();$("src").onchange=()=>run();$("go").onclick=()=>run();
+$("sh").oninput();run(false);
+</script>
+</body>
+</html>

@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cuestionario · Capítulo 4 · Infográfico</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#1b2a3a;--acc:#0a7e8c;--card:#fff;--bg:#f1f5f9;--soft:#e0f2f1;--line:#cbd5e1;--ok:#2a9d8f;--no:#e76f51;--alt:#f4a261}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;padding:14px;color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;background-color:var(--bg);background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:32px 32px;background-position:-1px -1px}
+main{max-width:720px;margin:auto}
+header{display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--acc);color:#fff;padding:14px 18px;border-radius:14px 14px 0 0}
+.tag{font-weight:800;letter-spacing:.12em;text-transform:uppercase;font-size:12px;opacity:.9}
+h1{font-size:1.45rem;margin:2px 0 0;font-weight:800}
+.pts{font-weight:800;background:#fff;color:var(--acc);border-radius:999px;padding:6px 14px;font-size:15px}
+.bar{display:flex;gap:4px;background:#fff;padding:12px 14px;border-left:1px solid var(--line);border-right:1px solid var(--line)}
+.bar i{flex:1;height:10px;background:var(--line);border-radius:3px;transition:background .4s}
+.bar i.done{background:var(--acc)}
+.card{background:var(--card);border-radius:0 0 14px 14px;padding:22px;box-shadow:0 8px 24px #1b2a3a14;animation:in .4s}
+@keyframes in{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+.tag{display:inline-block;background:var(--soft);color:var(--acc);border-radius:6px;padding:4px 10px;margin-bottom:6px}
+h2{font-size:1.3rem;line-height:1.3;margin:10px 0 16px;font-weight:800}
+.opt{display:flex;gap:14px;align-items:center;width:100%;text-align:left;font:inherit;color:var(--ink);background:#fff;border:1.5px solid var(--line);border-radius:10px;padding:12px 14px;margin:8px 0;cursor:pointer;transition:border-color .15s,background .15s}
+.opt:hover:not(:disabled){border-color:var(--acc);background:var(--soft)}
+.opt b{flex:none;width:30px;height:30px;border-radius:8px;display:grid;place-content:center;background:var(--bg);color:var(--acc);font-weight:800;font-size:14px;border:1px solid var(--line)}
+.opt.sel{border-color:var(--acc);box-shadow:0 0 0 3px #0a7e8c22}
+.opt.ok{border-color:var(--ok);background:#e6f6f3}.opt.ok b{background:var(--ok);color:#fff;border-color:var(--ok)}
+.opt.no{border-color:var(--no);background:#fbeae5}.opt.no b{background:var(--no);color:#fff;border-color:var(--no)}
+.opt:disabled{cursor:default}
+.fb{border-radius:10px;padding:12px 14px;margin:14px 0;font-weight:700;border-left:5px solid}
+.fb.ok{background:#e6f6f3;color:#1d7a6f;border-color:var(--ok)}.fb.no{background:#fbeae5;color:#b84a2a;border-color:var(--no)}
+.fb span{display:block;font-weight:400;color:var(--ink);margin-top:4px}
+.btn{font:800 15px Inter,sans-serif;border:0;border-radius:8px;padding:11px 22px;background:var(--acc);color:#fff;cursor:pointer}
+.btn:disabled{opacity:.35;cursor:default}
+.act{display:flex;justify-content:flex-end;gap:10px;margin-top:12px}
+.ring{--p:0;width:170px;height:170px;border-radius:50%;margin:10px auto;display:grid;place-content:center;font-size:2.2rem;font-weight:800;background:conic-gradient(var(--acc) calc(var(--p)*1%),var(--line) 0)}
+.ring span{width:132px;height:132px;border-radius:50%;background:#fff;display:grid;place-content:center}
+.rev{display:flex;gap:10px;padding:10px 0;border-top:1px solid var(--line);font-size:15px}.rev em{font-style:normal;font-weight:800;width:24px;height:24px;border-radius:6px;display:grid;place-content:center;color:#fff}
+.rev em[style*="ok"]{background:var(--ok)}.rev em[style*="no"]{background:var(--no)}
+.c{text-align:center}
+.c .tag{margin-bottom:0}
+canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+<header><div><div class="tag">Capítulo 4 de 10</div><h1>El mercado de divisas (forex)</h1></div><div class="pts" id="pts" aria-live="polite">0 pts</div></header>
+<div class="bar" role="progressbar" aria-label="Progreso" id="segs"></div>
+<div class="card" id="card"></div>
+</main>
+<canvas id="fx" aria-hidden="true"></canvas>
+<script>
+const Q=[["¿Cómo opera principalmente el mercado de divisas?", ["De forma descentralizada y extrabursátil (OTC), entre dos partes", "En una única bolsa central con horario fijo", "Solo a través de los bancos centrales", "En subastas semanales públicas"], "Las transacciones se realizan por redes electrónicas y mesas de negociación bancarias."],
+["¿Cuál era el volumen diario aproximado del mercado FX en 2022, según el capítulo?", ["Más de 2 billones de dólares", "Unos 2 millones de dólares", "Unos 200 000 millones de euros", "Menos de 100 millones de dólares"], "Es el mercado financiero más grande y líquido del mundo."],
+["¿Qué es un 'flash event' en el mercado de divisas?", ["Una depreciación abrupta del tipo de cambio seguida de una recuperación", "Un cierre anticipado del mercado por fallo técnico", "La apertura de una cuenta en menos de 24 horas", "Un acuerdo entre bancos centrales"], "Para anticiparlos hace falta entender la dinámica de la oferta y la demanda."],
+["¿Para qué pueden usar las empresas el mercado FX?", ["Para cubrirse contra el riesgo cambiario", "Para eliminar la inflación de sus países", "Para obtener dividendos garantizados", "Para fijar tipos de cambio sin variación"], "También sirve para financiar operaciones internacionales y diversificar carteras."],
+["¿Quién concentra la provisión de liquidez en el mercado FX?", ["Un número relativamente pequeño de grandes bancos y proveedores de liquidez", "Los pequeños inversores minoristas", "Exclusivamente los bancos centrales", "Las empresas de criptomonedas"], "Esa concentración genera ciertos aspectos de riesgo en el mercado."],
+["¿Cuál es el horario de operación del mercado de divisas?", ["24 horas al día, 5 días a la semana", "Solo en horario bursátil europeo", "Únicamente los lunes y viernes", "Una sesión diaria de 9:00 a 17:00"], "Esa operación continua brinda flexibilidad a los participantes globales."]],
+$=id=>document.getElementById(id), L='ABCD';
+let i,score,sel,done,order,hist,streak;
+const shuffle=a=>{a=a.map((t,k)=>({t,ok:!k}));for(let j=a.length-1;j>0;j--){const r=Math.random()*(j+1)|0;[a[j],a[r]]=[a[r],a[j]]}return a};
+function segs(){$('segs').innerHTML=Q.map((_,k)=>`<i class="${k<i?'done':''}"></i>`).join('')}
+function start(){i=0;score=0;hist=[];streak=0;$('pts').textContent='0 pts';ask()}
+function ask(){
+  sel=-1;done=false;const [q]=Q[i];order=shuffle(Q[i][1]);
+  segs();
+  $('card').style.animation='none';$('card').offsetWidth;$('card').style.animation='';
+  $('card').innerHTML=`<div class="tag">Pregunta ${i+1} de ${Q.length}</div><h2>${q}</h2>`
+   +order.map((o,k)=>`<button class="opt" data-k="${k}"><b>${L[k]}</b><span>${o.t}</span></button>`).join('')
+   +`<div id="fb" aria-live="polite"></div><div class="act"><button class="btn" id="chk" disabled>Verificar</button><button class="btn" id="nx" hidden>${i==Q.length-1?'Ver resultados':'Siguiente'}</button></div>`;
+  document.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{if(done)return;sel=+b.dataset.k;document.querySelectorAll('.opt').forEach(x=>x.classList.toggle('sel',x==b));$('chk').disabled=false});
+  $('chk').onclick=check;$('nx').onclick=()=>{i++;i<Q.length?ask():end()};
+}
+function check(){
+  done=true;const ok=order[sel].ok;
+  document.querySelectorAll('.opt').forEach((b,k)=>{b.disabled=true;b.classList.remove('sel');if(order[k].ok)b.classList.add('ok');else if(k==sel)b.classList.add('no')});
+  let gain=0;if(ok){streak++;gain=10+Math.min(streak-1,3)*2;score+=gain}else streak=0;
+  hist.push({q:Q[i][0],ok,right:Q[i][1][0]});
+  $('pts').textContent=score+' pts';
+  $('fb').innerHTML=`<div class="fb ${ok?'ok':'no'}">${ok?`¡Correcto! +${gain} pts${streak>1?` · racha de ${streak}`:''}`:'Incorrecto.'}<span>${Q[i][2]}</span></div>`;
+  $('chk').hidden=true;$('nx').hidden=false;$('nx').focus();
+}
+function end(){
+  segs();document.querySelectorAll('#segs i').forEach(s=>s.classList.add('done'));
+  const n=hist.filter(h=>h.ok).length,pct=Math.round(n/Q.length*100);
+  const msg=n==6?'¡Dominas el capítulo!':n>=4?'Muy bien. Repasa los detalles que fallaste.':'Vale la pena releer el capítulo y volver a intentarlo.';
+  $('card').innerHTML=`<div class="c"><div class="tag">Resultados</div><div class="ring" id="ring"><span>${n}/${Q.length}</span></div><h2>${msg}</h2><p>${pct} % de aciertos · ${score} puntos</p></div>`
+   +hist.map((h,k)=>`<div class="rev"><em style="${h.ok?'background:var(--ok)':'background:var(--no)'}">${h.ok?'✓':'✗'}</em><div>${k+1}. ${h.q}${h.ok?'':`<br><small>Respuesta correcta: ${h.right}</small>`}</div></div>`).join('')
+   +`<div class="act"><button class="btn" id="again">Intentar de nuevo</button></div>`;
+  $('again').onclick=start;
+  let p=0;const t=setInterval(()=>{p=Math.min(pct,p+3);$('ring').style.setProperty('--p',p);if(p>=pct)clearInterval(t)},20);
+  if(n>=5)confetti();
+}
+function confetti(){
+  if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+  const c=$('fx'),g=c.getContext('2d');c.width=innerWidth;c.height=innerHeight;
+  const ps=Array.from({length:90},()=>({x:Math.random()*c.width,y:-20-Math.random()*c.height/2,v:2+Math.random()*3,s:5+Math.random()*6,h:170+Math.random()*30,r:Math.random()*6}));
+  let f=0;(function a(){g.clearRect(0,0,c.width,c.height);ps.forEach(p=>{p.y+=p.v;p.x+=Math.sin(p.y/30);p.r+=.1;g.save();g.translate(p.x,p.y);g.rotate(p.r);g.fillStyle=`hsl(${p.h} 60% 45%)`;g.fillRect(-p.s/2,-p.s/2,p.s,p.s*.6);g.restore()});if(++f<260)requestAnimationFrame(a);else g.clearRect(0,0,c.width,c.height)})();
+}
+start();
+</script>
+</body>
+</html>

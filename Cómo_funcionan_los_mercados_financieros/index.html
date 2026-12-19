@@ -1,0 +1,761 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+	<meta http-equiv="content-type" content="text/html; charset=UTF-8">
+	<meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1">
+	<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,minimum-scale=1,user-scalable=yes,minimal-ui">
+	<meta name="mobile-web-app-capable" content="yes">
+	<meta name="apple-mobile-web-app-capable" content="yes">
+	<meta name="apple-mobile-web-app-status-bar-style" content="black">
+
+	<title>¿Cómo funcionan los mercados financieros?</title>
+
+	<!-- se precarga la imagen utilizada para el cargador del libro, en caso de que se utilice -->
+	<link rel="preload" as="image" href="images/general/icartesilibri_logo.svg">
+
+	<!-- configuración del libro -->
+	<script>
+	window.book_config = {
+		// parámetro que indica si los capítulos, secciones y figura se auto numeran
+		// para que los capítulos se auto numeren deben utilizar la etiqueta <h1>
+		// para que las secciones se auto numeren deben utilizar la etiqueta <h2>
+		auto_numerate_sections_and_figures: true,
+		// parámetro para que los interactivos se muestren a pantalla completa al presionar el botón de la esquina superior derecha
+		open_interactives_fullscreen: true,
+		// parámetro para usar el id de las referencias bibliográficas en lugar de la autonumeración
+		bibitem_ref_id: false,
+	}
+	</script>
+
+  <!-- núcleo del libro interactivo -->
+  <link rel="stylesheet" href="css/style.css" type="text/css">
+  <script type="text/javascript" src="js/book.js" charset="utf-8"></script>
+  
+  <!-- personalización del usuario -->
+  <link rel="stylesheet" href="extra/fonts.css" type="text/css">
+  <link rel="stylesheet" href="extra/style.css" type="text/css">
+  <link rel="stylesheet" href="extra/mis-estilos.css" type="text/css">
+
+  <!-- inclusión de la biblioteca KaTex -->
+  <link rel="stylesheet" type="text/css" href="extra/katex/katex.min.css">
+  <script src="extra/katex/katex.min.js"></script>
+  <link rel="stylesheet" type="text/css" href="extra/katex/copy-tex.min.css">
+  <script src="extra/katex/copy-tex.min.js"></script>
+  <script src="extra/katex/auto-render.min.js"></script>
+
+  <!-- Opcional en caso de requerir formulas químicas -->
+  <script src="extra/katex/mhchem.min.js"></script>
+  
+
+  <script>
+  document.addEventListener("DOMContentLoaded", function() {
+    renderMathInElement(document.body, {
+      delimiters: [ {left: "$$", right: "$$", display: true}, {left: "$", right: "$", display: false}, {left: "\\[", right: "\\]", display: true}, {left: "\\(", right: "\\)", display: false} ]
+    });
+  });
+  </script>
+  
+  <style>
+        .flotad {
+            float: right;
+            margin-left: 20px; /* Espacio entre imagen y texto */
+            margin-bottom: 8px;
+            max-width: 50%; /* Tamaño máximo de la imagen */
+        }
+		
+		.flotai {
+            float: left;
+			margin-right: 20px; /* Espacio entre imagen y texto */
+            margin-bottom: 8px;
+            max-width: 50%; /* Tamaño máximo de la imagen */
+        }
+        
+    </style>
+</head>
+
+<body>
+	<div id="book_loader_container">
+		<!-- se utiliza un elemento para que funcione como cargador del libro -->
+		<div id="book_loader"></div>
+		<!-- y se indica la imagen a utilizar para personalizar el libro -->
+		<img src="images/general/icartesilibri_logo.svg" width="20%" style="padding-left:1em;">
+	</div>
+	
+	<div id="book_container">
+		<div id="btn_back_page"></div>
+		<div id="btn_next_page"></div>
+		<button id="go_to_table_of_content"></button>
+		
+		<button id="btn_config"></button>
+		<div id="config_options">
+			<div id="dark_light_mode"></div>
+		</div>
+
+		<!-- si este elemento no esta presente, el botón de la tabla de contenido lleva a la primera página con un elemento class="toc_link" -->
+	<div id="table_of_content"></div>
+
+	<div id="pages_container">
+	<!--  -->
+	<div class="page" style="background-color:transparent;"></div>
+
+	<!-- Portada -->
+	<div class="page invertcolor" style="margin:0; padding:0; background-size:contain; background-image:url(images/general/portada.svg);">
+				
+		<div class="invertcolor" style="position: absolute; width: 640px; height: 825px; left: 0px; top: 0px; background-image: url(&quot;images/cap1.jpg&quot;); background-size: 640px 825px; background-repeat: no-repeat;"></div>
+		<!-- Título del libro -->
+		
+		
+			
+		<!-- Nombre del autor del libro -->
+		<div style="position: absolute; bottom: 45px; left: 0px; width: 640px; font-size: 30px; color: #535a7c; text-align: center; text-shadow: rgb(80, 80, 80) 2px 1px 2px; white-space: pre-line;">Daniela Rivera García</div>
+		
+		<!-- Logo de la editorial o institución -->
+		
+	</div>
+
+	<!--  -->
+	<div class="page" style="display:flex; align-items:center; justify-content:center;">
+		<a style="width:50%" target="_blank" href="https://proyectodescartes.org/iCartesiLibri/"><img src="images/general/logo.png" width="100%"></a>
+	</div>
+
+	<!--  -->
+	<!-- init-page-num="true" es un parámetro que indica que a partir de esta página comienza la numeración -->
+	<!-- inicialmente los números de las páginas se numeran con numerales romanos -->
+	<!-- num="" es un parámetro que indica que esta página no lleva numeración visible -->
+	<!--  -->
+	<div class="page" style="text-align:center; font-size:120%;" init-page-num="true" num="">
+		<h1>¿Cómo funcionan los mercados financieros?</h1>
+		<br><br><br><br>
+		<div style="margin-top: 100px;"><b style="white-space: pre-line; color: var(--h1-color); font-size: 24px">Daniela Rivera García</b>
+		<br>
+		</div>
+		<div align="center" style="position: absolute; bottom: 105px; left:0; right:0;"> Fondo Editorial RED Descartes<br><br>
+		<a target="_blank" href="https://proyectodescartes.org"> <img src="images/general/logo_descartes3.png" width="300px"></a></div>
+
+		<div align="center" style="position: absolute; bottom: 50px; left:0; right:0;">Medellín (Colombia)<br>
+		2027</div>
+	</div>
+
+	<!--  -->
+    <div class="page" num="">
+		<p>Título de la obra:<br>
+        ¿Cómo funcionan los mercados financieros?</p>
+		<br>
+		<p>Autor: <br>Daniela Rivera García</p><br>
+      	  
+		<p>
+        Código JavaScript para el libro: <a href="https://github.com/jlongi/libro_interactivo" target="_blank">Joel Espinosa Longi</a>, <a href="https://www.matem.unam.mx/" target="_blank">IMATE</a>, UNAM. <br>
+        Recursos interactivos: <a href="http://descartes.matem.unam.mx/" target="_blank">DescartesJS</a> y simulaciones diseñadas con Claude Sonnet 5.5<br>
+        Fuentes: <a href="https://fonts.google.com/specimen/Lato" target="_blank">Lato</a> y <a href="https://fonts.google.com/specimen/Ubuntu+Mono" target="_blank">UbuntuMono</a><br>
+		</p><br><br>
+		<p>Red Educativa Digital Descartes<br>
+        Córdoba (España)<br>
+        <a href="mailto:descartes@proyectodescartes.org?Subject=Fondo editorial"> descartes@proyectodescartes.org</a><br>
+        <a href="https://proyectodescartes.org/descartescms/" target="_blank">https://proyectodescartes.org</a><br>
+        <br>
+        Proyecto iCartesiLibri<br>
+        <a href="https://proyectodescartes.org/iCartesiLibri/index.htm" target="_blank">https://proyectodescartes.org/iCartesiLibri/index.htm</a> <br>
+        <br>
+        ISBN: <br>
+		</p>
+		<p style="font-size:10px; position: absolute; bottom: 30px; left: 50px; right:0;"><a href="http://creativecommons.org/licenses/by-nc-sa/4.0" target="_blank"><img src="images/general/88x31.png" style="height:36px; width:99px"></a><br>
+        Esta obra está bajo una licencia Creative Commons 4.0 internacional: Reconocimiento-No Comercial-Compartir Igual.</p>
+    
+	</div>
+
+	<!--  -->
+	<div class="page">
+		<h2>Tabla de contenido</h2>
+
+		<!-- con esto se agrega una entrada en la tabla de contenido,
+		href="#prefacio" indica una referencia a una elemento html con 
+		el parámetro id="prefacio", automáticamente se busca está referencia
+		y se agrega el título correspondiente y la página donde se encuentra -->
+			
+		<div class="toc_link" href="#prefacio"></div>
+		<div class="toc_link" href="#capitulo_1"></div>
+		<div class="toc_link" href="#capitulo_2"></div>
+		<div class="toc_link" href="#capitulo_3"></div>
+		<div class="toc_link" href="#capitulo_4"></div>
+		<div class="toc_link" href="#capitulo_5"></div>
+		<div class="toc_link" href="#capitulo_6"></div>
+		<div class="toc_link" href="#capitulo_7"></div>
+		<div class="toc_link" href="#capitulo_8"></div>
+		<div class="toc_link" href="#capitulo_9"></div>
+		<div class="toc_link" href="#capitulo_10"></div>
+		<div class="toc_link" href="#referencias"></div>
+		
+	</div>
+
+	<!-- Pag 4 -->
+	<div class="page" num-type-arabic="true">
+		<h1 id="prefacio">Prefacio</h1>
+		<p>En el vertiginoso mundo de las finanzas, comprender cómo funcionan los mercados es fundamental para navegar el panorama económico actual. Este libro, "Cómo funcionan los mercados financieros", ha sido concebido con el propósito de desmitificar este complejo ecosistema. A través de un lenguaje claro y accesible, exploraremos las bases de la intermediación financiera, desde el concepto fundamental de un mercado hasta los actores que lo componen y los instrumentos que se negocian en él. Cada capítulo ha sido desarrollado con la asistencia de inteligencia artificial, tanto en su contenido textual como en las imágenes que lo acompañan, buscando ofrecer una experiencia de aprendizaje innovadora y comprensible.</p>
+		<p>Nuestra travesía comienza con los cimientos: la naturaleza y función de los mercados financieros, desentrañando cómo conectan a quienes tienen fondos con quienes los necesitan. A continuación, nos adentraremos en el diverso elenco de participantes: inversores de todo tipo, brókers, bancos y los esenciales reguladores, comprendiendo sus roles y la dinámica que generan. Luego, nos sumergiremos en mercados específicos que forman el corazón de la actividad financiera global: el mercado de acciones, el dinámico mercado de divisas (Forex), la utilidad de los índices bursátiles como termómetros del desempeño, el fascinante mundo de las materias primas y la reciente revolución de las criptomonedas.</p>
+		<p style="text-align-last: justify;">Para complementar esta exploración de los diferentes mercados, analizaremos aspectos operativos cruciales como los horarios de negociación, la liquidez y la volatilidad, y cómo todos estos mercados están interconectados, transmitiendo influencias y riesgos a través de la economía global. Finalmente, ofreceremos una guía práctica para que cada lector pueda identificar el mercado más adecuado</p>
+		
+	</div>
+
+	<!-- Pag 5 -->
+	<div class="page">
+		<p>para su propio perfil de inversor, considerando sus objetivos, tolerancia al riesgo y horizonte temporal. La organización de este libro busca construir un conocimiento progresivo, partiendo de lo general para llegar a lo específico, y ofreciendo siempre una perspectiva clara y aplicada.</p>
+		<p>Invitamos al lector a recorrer estas páginas con curiosidad y mente abierta. Este recorrido, guiado por la inteligencia artificial en su concepción, está diseñado para ofrecer una visión completa y actualizada de cómo operan los mercados financieros, un conocimiento indispensable en el mundo actual. Esperamos que esta obra sirva como una herramienta valiosa para comprender mejor el funcionamiento de la economía y para tomar decisiones financieras más informadas.</p>
+		
+	</div>
+
+	<!-- Pag 6 -->
+	<div class="page">
+		<h1 id="capitulo_1">¿Qué es un mercado financiero?</h1>
+		<figure class="flotai" data-capitulo="1">
+        <br><img loading="lazy" class="image_expand" onclick="openImage(this)" src="images/imagen_11.png" alt="Educational comic style, 16:9 aspect ratio. A recurring character, a calm, experienced mentor with wire-rimmed glasses, stands in a vibrant marketplace. He holds a magnifying glass over a stylized, simplified depiction of a stock ticker showing fluctuating numbers. With a slight smile and a clear, encouraging expression, he gestures with his left hand towards the ticker, as if explaining its movement to an unseen observer. His right hand is slightly raised, palm open, in a gesture of gentle guidance. The background is a colorful, abstract representation of buyers and sellers interacting, not a literal depiction of a stock exchange. Any legible text or labels within the image must be in Spanish. (textos en español). REQUIRED ART STYLE: Educational comic. Keep this exact visual style throughout the image. Include the character from the provided reference image as the same recurring character, preserving facial features, clothing, colors, proportions and identity, but NOT its pose: create a new, creative composition with a different gesture, hand positions, body posture, facial expression and camera angle that fit this specific scene. The character must be clearly visible in the scene." style="border-radius:15px;cursor:pointer;width:100%;">
+        <figcaption>¿Qué es un mercado financiero?</figcaption>
+        </figure>
+		<p>Los mercados financieros son plataformas esenciales que facilitan la intermediación entre agentes económicos que poseen superávit de fondos y aquellos que los necesitan. Actúan como el sistema circulatorio de una economía, permitiendo la transferencia de poder adquisitivo para fines de inversión o consumo (Tesfatsion, 2025). Estos mercados no son meros puntos de encuentro, sino estructuras organizadas, a menudo electrónicas, donde se negocian diversos instrumentos financieros. Su función principal es la asignación eficiente del capital, canalizando el ahorro de particulares, empresas y gobiernos hacia las inversiones productivas (Santander, 2024). Los componentes principales de estos mercados incluyen a los <strong>emisores</strong> (agentes necesitados de financiación que emiten activos), los <strong>inversores</strong> (agentes con capacidad de ahorro que buscan rentabilidad) y los <strong>intermediarios</strong> (entidades autorizadas como brokers o bancos que facilitan las transacciones) (UGD, 2024).</p>
+		
+	</div>
+	
+	<!-- Pag 7 -->	
+	<div class="page">
+		<p>El principio de funcionamiento de los mercados financieros se rige fundamentalmente por la <strong>ley de la oferta y la demanda</strong>, que determina los precios de los activos. Sin embargo, otros factores como la situación económica general, las políticas monetarias, los resultados empresariales y el "sentimiento del mercado" también influyen significativamente en la volatilidad de los precios (Santander, 2024). Los procesos internos implican la negociación de activos que pueden ser de deuda (como bonos) o de capital (como acciones), así como instrumentos más complejos como los derivados, que obtienen su valor de un activo subyacente y se utilizan para gestionar riesgos o especular (Santander, 2024). La liquidez, entendida como la facilidad para convertir un activo en dinero sin pérdidas significativas, es una característica crucial que estos mercados proporcionan (UGD, 2024).</p>
+		<p>Las aplicaciones prácticas de los mercados financieros son amplias, abarcando desde la financiación de proyectos empresariales mediante la emisión de acciones o bonos, hasta la gestión del ahorro a largo plazo para la jubilación. Los mercados de capitales, por ejemplo, son fundamentales para la inversión en renta variable, mientras que los mercados monetarios facilitan la gestión de efectivo a corto plazo (Santander, 2024). Un ejemplo de su funcionamiento es cómo una empresa que busca expandirse puede emitir acciones en el mercado de valores para obtener el capital necesario. Los beneficios de estos mercados incluyen la <strong>eficiencia en la asignación de recursos</strong>, la <strong>provisión de liquidez</strong>, la <strong>gestión de riesgos</strong> y la <strong>determinación de precios</strong> (Tesfatsion, 2025). No obstante, presentan desafíos como la <strong>volatilidad</strong> y la <strong>complejidad</strong> de algunos instrumentos, que pueden llevar a comportamientos impredecibles del mercado (Santander, 2024). Los puntos clave a recordar son que los mercados financieros conectan a quienes tienen fondos con quienes los necesitan, operan bajo oferta y demanda, y son vitales para la liquidez, la inversión y la gestión de riesgos en la economía global.</p>
+		
+	</div>
+
+	<!-- Pag 8 -->	
+	<div class="page image_expand pagina-imagen-generada" onclick="openImage(this.dataset.imageUrl)" data-image-url="images/fondo_pagina_1.jpeg" style="background-image: url(&quot;images/fondo_pagina_1.jpeg&quot;); background-size: 640px 825px; background-position: 0px 0px; background-repeat: no-repeat;">
+	
+	</div>
+	
+	<!-- pag 9 -->
+	<div class="page">
+		<div class="interactive" poster="posters/p8.png" width="540" height="695" src="interactivos/mercado_en_miniatura(cap1).html"></div>
+		<div style="color: var(--h1-color); text-align: center; margin-top:-10px">Haz clic en la esquina superior derecha, para abrir el simulador en una pantalla grande.</div>
+	
+	</div>
+	
+	<!-- pag 10 -->
+	<div class="page">
+		<div class="interactive" poster="posters/p9.png" width="540" height="730" src="interactivos/cuestionario(cap1).html"></div>
+			
+	</div>
+
+	<!-- pag 11 -->	
+	<div class="page">
+		<h1 id="capitulo_2">Quiénes participan: inversores, brókers, bancos y reguladores</h1>
+		<figure class="flotai" data-capitulo="2">
+        <br><img loading="lazy" class="image_expand" onclick="openImage(this)" src="images/imagen_12.jpeg" alt="Educational comic style, Panel 3 of How Financial Markets Work. A diverse group of characters representing investors (a young student holding a smartphone displaying a stock chart), brokers (a busy person with multiple headsets), banks (a stern figure in a suit holding a ledger), and regulators (an official with a clipboard) are gathered around a stylized, glowing diagram of a financial market. In the foreground, our recurring character, a curious young investor named Daniel, is actively explaining a concept using hand gestures, pointing towards the diagram with one hand while the other holds up a simplified infographic of a companys earnings. He has a clear, engaged expression, looking directly at the viewer. Medium shot, slightly low angle, emphasizing Daniels explanation. All legible text within the image MUST be in SPANISH ONLY. (textos en español). REQUIRED ART STYLE: Educational comic. Keep this exact visual style throughout the image. Include the character from the provided reference image as the same recurring character, preserving facial features, clothing, colors, proportions and identity, but NOT its pose: create a new, creative composition with a different gesture, hand positions, body posture, facial expression and camera angle that fit this specific scene. The character must be clearly visible in the scene." style="border-radius:15px;cursor:pointer;width:100%;">
+        <figcaption>Quiénes participan: inversores, brókers, bancos y reguladores</figcaption></figure>
+		<p>En el intrincado mundo de los mercados financieros, una diversidad de actores interactúa para facilitar la inversión y la circulación de capital. Estos participantes, cada uno con roles y funciones específicas, son esenciales para el funcionamiento y desarrollo de estos mercados. Entre los más destacados se encuentran los <strong>inversores</strong>, quienes aportan el capital; los <strong>intermediarios financieros</strong> como los bancos y los brókers, que actúan como puentes entre inversores y emisores; y los <strong>reguladores</strong>, encargados de velar por la integridad y estabilidad del sistema (Adarraga et al., 2025; LATAM Revista Latinoamericana de Ciencias Sociales y Humanidades). La colaboración y la supervisión de estos componentes aseguran que los mercados de valores puedan cumplir su función de canalizar recursos hacia actividades productivas y ofrecer oportunidades de crecimiento financiero (Congressional Research Service, 2025).</p>
+		
+	</div>
+	
+	<!-- pag 12 -->	
+	<div class="page">
+		<p>Los <strong>inversores</strong> son el motor de los mercados financieros, ya que proveen los fondos necesarios para la inversión. Estos pueden ser <strong>inversores institucionales</strong>, como fondos de pensiones, compañías de seguros o fondos mutuos, que manejan grandes volúmenes de capital y suelen tener un conocimiento especializado; o <strong>inversores minoristas</strong>, que son individuos que invierten sus ahorros personales. Los <strong>intermediarios financieros</strong> son cruciales para conectar a los inversores con las oportunidades de inversión. Los <strong>bancos</strong>, por ejemplo, no solo ofrecen servicios de depósito y crédito, sino que también participan activamente en los mercados de capitales, a menudo actuando como <strong>brókers</strong> o <strong>dealers</strong>. Los brókers facilitan las transacciones de compra y venta de valores en nombre de sus clientes, mientras que los dealers negocian con valores por cuenta propia, asumiendo el riesgo de inventario (Congressional Research Service, 2025). La actividad de intermediación es fundamental, ya que sin ella, el acceso de muchos inversores a los mercados organizados sería prácticamente imposible.</p>
+		<p>El <strong>principio de funcionamiento</strong> de estos mercados se basa en la oferta y la demanda de valores, como acciones y bonos. Los <strong>emisores</strong> (empresas, gobiernos) ofrecen estos valores para obtener financiación, y los inversores los compran con la expectativa de obtener un rendimiento. Los <strong>brókers</strong> y otras entidades financieras, como los <strong>dealers</strong>, actúan como <strong>intermediarios</strong> facilitando estas operaciones. Estos intermediarios son esenciales para asegurar la liquidez del mercado, permitiendo que los valores se compren y vendan con relativa facilidad y a precios justos. La regulación, a cargo de entidades como la Securities and Exchange Commission (SEC) en Estados Unidos, establece el marco normativo para estas operaciones, buscando proteger a los inversores, asegurar la transparencia y mantener mercados justos y eficientes (Congressional Research Service, 2025). La intervención de participantes profesionales es, en gran medida, indispensable para la operativa en el mercado de valores.</p>
+		
+	</div>
+	
+	<!-- pag 13 -->		
+	<div class="page">
+		<p>Los <strong>procesos internos</strong> en los mercados financieros implican la negociación de valores, la compensación y la liquidación. Cuando un inversor, a través de un bróker, decide comprar o vender un valor, la orden se dirige a un lugar de ejecución, que puede ser una bolsa de valores o un sistema de negociación alternativo. Posteriormente, los detalles de la transacción se verifican y se transfiere el dinero y los valores entre las cuentas del comprador y el vendedor. Existen múltiples regulaciones y requisitos que rigen estas actividades para promover la transparencia y la equidad (Congressional Research Service, 2025). Además, el crecimiento de la intermediación financiera no bancaria (NBFI) ha añadido complejidad, superando a menudo la financiación bancaria tradicional y planteando nuevos desafíos para la estabilidad financiera.</p>
+		<p>Los <strong>beneficios y ventajas</strong> de contar con una estructura robusta de participantes en los mercados financieros son significativos. Facilitan la <strong>formación de capital</strong>, permitiendo a las empresas obtener los fondos necesarios para expandirse e innovar. Ofrecen a los inversores la oportunidad de <strong>crecer su patrimonio</strong> y alcanzar sus metas financieras. La existencia de mercados líquidos y eficientes contribuye a la <strong>asignación óptima de recursos</strong> en la economía. Sin embargo, también existen <strong>desafíos</strong>, como la complejidad de los productos financieros, el riesgo de inestabilidad sistémica derivado de la interconexión de los participantes, y la necesidad de una regulación efectiva y adaptativa. La protección al inversor, especialmente al minorista, es un objetivo constante para los reguladores.</p>
+		<p>Los <strong>puntos clave</strong> a recordar sobre los participantes en los mercados financieros son: la diversidad de actores (inversores, intermediarios, reguladores); el papel fundamental de los intermediarios en conectar oferta y demanda; la importancia de la regulación para la confianza y la estabilidad; y la constante evolución del ecosistema financiero, incluyendo la creciente relevancia de la intermediación no bancaria.</p>
+		
+	</div>
+	
+	<!-- pag 14 -->		
+	<div class="page image_expand pagina-imagen-generada" onclick="openImage(this.dataset.imageUrl)" data-image-url="images/fondo_pagina_2.jpeg" style="background-image: url(&quot;images/fondo_pagina_2.jpeg&quot;); background-size: 640px 825px; background-position: 0px 0px; background-repeat: no-repeat;" num="">
+	
+	</div>
+	
+	<!-- pag 15 -->
+	<div class="page">
+		<div class="interactive" poster="posters/p15.png" width="540" height="725" src="interactivos/cadena_de_una_orden(cap2).html"></div>
+			
+	</div>
+	
+	<!-- pag 16 -->
+	<div class="page">
+		<div class="interactive" poster="posters/p16.png" width="540" height="730" src="interactivos/cuestionario(cap2).html"></div>
+			
+	</div>
+
+	<!-- pag 17 -->		
+	<div class="page">
+		<h1 id="capitulo_3">El mercado de acciones</h1>
+		<figure class="flotai" data-capitulo="3">
+        <br><img loading="lazy" class="image_expand" onclick="openImage(this)" src="images/imagen_13.png" alt="Educational comic style, 16:9 aspect ratio. A scene depicting a frenetic stock exchange floor. In the foreground, a recurring character, a young woman with bright, curious eyes and her dark hair pulled back in a ponytail, stands on a small stool, holding a large, colorful infographic chart with both hands. She is pointing emphatically at a rising green arrow on the chart with her right index finger, a determined and explanatory expression on her face. Around her, cartoon bulls and bears, rendered in simple, flat colors, are in a chaotic but stylized struggle. Visible text on the chart and any other signs should be in Spanish, for example: Subida and Bajada. Medium shot, slightly low angle, looking up at the character and the action. (textos en español). REQUIRED ART STYLE: Educational comic. Keep this exact visual style throughout the image. Include the character from the provided reference image as the same recurring character, preserving facial features, clothing, colors, proportions and identity, but NOT its pose: create a new, creative composition with a different gesture, hand positions, body posture, facial expression and camera angle that fit this specific scene. The character must be clearly visible in the scene." style="border-radius:15px;cursor:pointer;width:100%;">
+        <figcaption>El mercado de acciones</figcaption>
+        </figure>
+		<p>El mercado de acciones, también conocido como mercado de renta variable, representa un componente crucial de los mercados financieros, sirviendo como plataforma donde se emiten, compran y venden acciones de empresas (Kulwizira Lukanima, 2023). Fundamentalmente, funciona como un puente entre los inversores que buscan oportunidades de rentabilidad y las empresas que necesitan capital para financiar sus operaciones y crecimiento. Las acciones son títulos de propiedad que otorgan a sus tenedores una participación en el capital social de una compañía, confiriéndoles derechos económicos, como la percepción de dividendos, y derechos políticos, como la participación en la toma de decisiones (Mercado de renta variable, s.f.).</p>
+		<p>Los componentes principales del mercado de acciones incluyen las propias acciones, que representan la unidad de propiedad negociable, y los participantes clave: las empresas emisoras, los inversores (individuales e institucionales) y los intermediarios financieros como los corredores de bolsa.</p>
+		
+	</div>
+	
+	<!-- pag 18 -->		
+	<div class="page">
+		<p>El principio de funcionamiento se basa en la interacción de la oferta y la demanda. Cuando la demanda de una acción supera su oferta, su precio tiende a subir, y viceversa. Esta dinámica es influenciada por una multitud de factores, tanto internos a la empresa (resultados financieros, perspectivas de crecimiento) como externos (condiciones macroeconómicas, tasas de interés, eventos políticos) (Kulwizira Lukanima, 2023).</p>
+		<p class="caja2" style="font-size:19px">Los procesos internos del mercado de acciones se desarrollan principalmente en dos ámbitos: el mercado primario y el mercado secundario. En el mercado primario, las empresas emiten nuevas acciones para recaudar capital por primera vez, a menudo a través de Ofertas Públicas Iniciales (OPI). Posteriormente, estas acciones cotizan y se negocian en el mercado secundario, típicamente en bolsas de valores organizadas. El mercado secundario facilita la liquidez, permitiendo a los inversores comprar y vender acciones existentes entre sí, y es aquí donde se forman los precios de cotización a través de mecanismos de subasta y negociación continua (Kulwizira Lukanima, 2023). La valoración de las acciones en este mercado se ve influenciada por el análisis fundamental, que examina la salud financiera y el potencial de ganancias de una empresa, y el análisis técnico, que estudia patrones de precios históricos y volúmenes de negociación para predecir movimientos futuros.</p>
+				
+	</div>
+	
+	<!-- pag 19 -->		
+	<div class="page">
+		<p>Las aplicaciones prácticas del mercado de acciones son diversas. Las empresas lo utilizan como una vía esencial para obtener financiación, permitiéndoles expandirse, investigar y desarrollar nuevos productos. Para los inversores, ofrece la posibilidad de participar en el crecimiento de las empresas y obtener rendimientos a través de la apreciación del capital y los dividendos.</p>
+		<p> Un ejemplo concreto de la relación entre el mercado accionario y variables macroeconómicas se observa en Colombia, donde se ha documentado una relación de equilibrio de largo plazo entre el índice COLCAP (el principal índice bursátil colombiano) y la tasa de interés de política monetaria, evidenciando una volatilidad condicional asimétrica y causalidad bidireccional entre ambas variables (Campo Robledo &amp; Parra Moreno, 2026).</p>
+		<p class="caja5"> Los beneficios incluyen la democratización de la inversión y la eficiencia en la asignación de capital. Sin embargo, los desafíos incluyen la volatilidad inherente del mercado, que puede generar pérdidas significativas para los inversores, y la asimetría de información que puede favorecer a ciertos actores (Kulwizira Lukanima, 2023).</p><p>En resumen, el mercado de acciones es un ecosistema dinámico donde la oferta y la demanda de propiedad corporativa impulsan la formación de precios, facilitando la financiación empresarial y las oportunidades de inversión. Su funcionamiento se rige por los principios de los mercados primario y secundario, y su desempeño está intrínsecamente ligado a factores económicos internos y externos, como se evidencia en estudios empíricos sobre economías específicas (Campo Robledo &amp; Parra Moreno, 2026; Kulwizira Lukanima, 2023; Mercado de renta variable, s.f.).</p>
+		
+	</div>
+	
+	<!-- pag 20 -->	
+	<div class="page image_expand pagina-imagen-generada" onclick="openImage(this.dataset.imageUrl)" data-image-url="images/fondo_pagina_3.jpeg" style="background-image: url(&quot;images/fondo_pagina_3.jpeg&quot;); background-size: 640px 825px; background-position: 0px 0px; background-repeat: no-repeat;" num="">
+	
+	</div>
+	
+	<!-- pag 21 -->
+	<div class="page">
+		<div class="interactive" poster="posters/p21.png" width="540" height="725" src="interactivos/libro_de_ordenes(cap3).html"></div>
+			
+	</div>
+	
+	<!-- pag 22 -->
+	<div class="page">
+		<div class="interactive" poster="posters/p22.png" width="540" height="730" src="interactivos/cuestionario(cap3).html"></div>
+			
+	</div>
+	
+	<!-- pag 23 -->	
+	<div class="page">
+		<h1 id="capitulo_4">El mercado de divisas (forex)</h1><figure class="flotai" data-capitulo="4">
+        <br><img loading="lazy" class="image_expand" onclick="openImage(this)" src="images/imagen_14.jpeg" alt="Educational comic style, a recurring mascot character, a stylized African-American man with a determined expression, is depicted mid-action, leaning over a vibrant, interactive holographic forex trading chart. His right hand, fingers splayed, is actively pointing at a specific rising green candlestick, while his left hand delicately holds a small, glowing golden coin representing profit. The camera angle is a dynamic low-angle shot, looking up at the mascot as he explains the upward trend. Visible on the chart are Spanish labels for currency pairs like EUR/USD and USD/JPY, and a stylized global map in the background subtly pulses with trading activity. (textos en español). REQUIRED ART STYLE: Educational comic. Keep this exact visual style throughout the image. Include the character from the provided reference image as the same recurring character, preserving facial features, clothing, colors, proportions and identity, but NOT its pose: create a new, creative composition with a different gesture, hand positions, body posture, facial expression and camera angle that fit this specific scene. The character must be clearly visible in the scene." style="border-radius:15px;cursor:pointer;width:100%;">
+        <figcaption>El mercado de divisas (forex)</figcaption>
+        </figure>
+		<p>El mercado de divisas, también conocido como Forex o FX, constituye el mercado financiero más grande y líquido del mundo en términos de volumen de negociación. Su función principal es facilitar el intercambio de una moneda por otra, lo cual es esencial para el comercio internacional, la inversión y el turismo. A diferencia de los mercados bursátiles centralizados, el mercado FX opera de manera <strong>descentralizada y extrabursátil (OTC)</strong>, lo que significa que las transacciones se realizan directamente entre dos partes, a menudo a través de redes electrónicas y mesas de negociación bancarias. Esta estructura, aunque eficiente, ha presentado históricamente desafíos en cuanto a la transparencia y la regulación (Chaboud et al., 2023). El volumen diario de negociación global ha experimentado un crecimiento sustancial, superando los 2 billones de dólares diarios en 2022, impulsado en gran medida por el aumento de la actividad entre clientes y distribuidores (Chaboud et al., 2023).</p>
+				
+	</div>
+	
+	<!-- pag 24 -->		
+	<div class="page">
+		<p>Los <strong>componentes principales</strong> del mercado FX incluyen diversos participantes, como bancos comerciales y de inversión, corporaciones multinacionales, fondos de cobertura, bancos centrales, inversores institucionales y particulares. El <strong>principio de funcionamiento</strong> se basa en la oferta y la demanda de divisas. Los tipos de cambio, que representan el precio de una moneda en términos de otra, fluctúan constantemente debido a una multitud de factores económicos, políticos y sociales. La <strong>determinación de precios</strong> en el mercado FX es un proceso complejo influenciado por la información disponible, las expectativas del mercado y los flujos de capital. A pesar de su naturaleza global y distribuida, la provisión de liquidez tiende a concentrarse en un número relativamente pequeño de grandes bancos y proveedores de liquidez no bancarios, lo que genera ciertos aspectos de concentración en el mercado (Elgar Publishing eBooks, 2023).</p>
+		<p>Los <strong>procesos internos</strong> del mercado FX se caracterizan por una estructura en evolución. Históricamente, se distinguían dos segmentos principales: el interbancario (entre bancos) y el de cliente a banco. Sin embargo, con el avance de la tecnología y la proliferación de plataformas de negociación electrónica, esta distinción se ha vuelto cada vez más difusa. La aparición de intermediarios no bancarios y la creciente variedad de métodos de ejecución han transformado el entorno de negociación (Chaboud et al., 2023). Uno de los avances tecnológicos clave ha sido la implementación de sistemas de <strong>comercio algorítmico</strong>, que ahora juegan un papel prominente en la determinación de precios y la ejecución de operaciones. Las <strong>aplicaciones prácticas</strong> del mercado FX son vastas; permiten a las empresas cubrirse contra el riesgo cambiario, especular sobre los movimientos futuros de las divisas, financiar operaciones internacionales y diversificar carteras de inversión. Un ejemplo concreto de su importancia se observa en la gestión de la demanda de divisas, donde las tensiones o desequilibrios en la oferta de moneda local pueden afectar las tasas de interés y los premios de divisas (Dao et al., 2025).</p>
+		
+	</div>
+	
+	<!-- pag 25 -->	
+	<div class="page">
+		<p>Los <strong>beneficios y ventajas</strong> del mercado FX son múltiples. Ofrece una <strong>liquidez excepcional</strong>, permitiendo la ejecución de grandes volúmenes de operaciones con un impacto mínimo en el precio. Además, su <strong>operación continua</strong> (24 horas al día, 5 días a la semana) brinda flexibilidad a los participantes globales. Sin embargo, el mercado también presenta <strong>desafíos y limitaciones</strong>. La <strong>volatilidad</strong> inherente de los tipos de cambio puede generar pérdidas significativas si no se gestiona adecuadamente. La <strong>asimetría de información</strong> y los <strong>riesgos de crédito y de inventario</strong> son fricciones económicas que han moldeado históricamente la estructura del mercado (Chaboud et al., 2023).</p>
+		<p>Un aspecto relevante a considerar son los <strong>"flash events"</strong>, que son depreciaciones abruptas del tipo de cambio seguidas de recuperaciones, y que requieren una comprensión profunda de las dinámicas de oferta y demanda para ser anticipados (Dao et al., 2025).</p>
+		<p class="caja7" style="font-size:20px">En resumen, los <strong>puntos clave</strong> del mercado de divisas son su tamaño masivo, su naturaleza descentralizada OTC, la constante evolución de su estructura impulsada por la tecnología y las fricciones económicas, la creciente importancia del trading algorítmico, y su papel indispensable en la economía global a pesar de los riesgos asociados a su volatilidad y complejidad.</p>
+		
+	</div>
+	
+	<!-- pag 26 -->	
+	<div class="page image_expand pagina-imagen-generada" onclick="openImage(this.dataset.imageUrl)" data-image-url="images/fondo_pagina_4.jpeg" style="background-image: url(&quot;images/fondo_pagina_4.jpeg&quot;); background-size: 640px 825px; background-position: 0px 0px; background-repeat: no-repeat;" num="">
+	
+	</div>
+	
+	<!-- pag 27 -->
+	<div class="page">
+		<div class="interactive" poster="posters/p27.png" width="540" height="725" src="interactivos/convertidor_de_pares(cap4).html"></div>
+			
+	</div>
+	
+	<!-- pag 28 -->
+	<div class="page">
+		<div class="interactive" poster="posters/p28.png" width="540" height="730" src="interactivos/cuestionario(cap4).html"></div>
+			
+	</div>
+	
+	<!-- pag 29 -->		
+	<div class="page">
+		<h1 id="capitulo_5">Los índices bursátiles</h1>
+		<figure class="flotai" data-capitulo="5">
+        <br><img loading="lazy" class="image_expand" onclick="openImage(this)" src="images/imagen_15.jpeg" alt="Educational comic style, 16:9 aspect ratio. A character, Profesor Mercado (a wise, slightly quirky man with round glasses and a tie often askew, depicted in a friendly, approachable cartoon style), stands in front of a large, simplified bar chart representing stock market indices. He is mid-explanation, gesturing with one hand towards the bars of the chart and holding a rolled-up paper scroll in the other, as if unfurling a concept. His expression is one of focused enthusiasm, with a slight smile and raised eyebrows. The camera is at a slightly low angle, looking up at the Professor and the chart, emphasizing their importance. Visible labels on the chart bars are in Spanish, such as IBEX 35 and Dow Jones. The background is a simple, bright educational setting with subtle hints of financial symbols like coins or arrows in a soft, faded style. (textos en español). REQUIRED ART STYLE: Educational comic. Keep this exact visual style throughout the image. Include the character from the provided reference image as the same recurring character, preserving facial features, clothing, colors, proportions and identity, but NOT its pose: create a new, creative composition with a different gesture, hand positions, body posture, facial expression and camera angle that fit this specific scene. The character must be clearly visible in the scene." style="border-radius:15px;cursor:pointer;width:100%;">
+        <figcaption>Los índices bursátiles</figcaption>
+        </figure>
+		<p>Los índices bursátiles son herramientas esenciales para comprender el rendimiento de los mercados financieros, actuando como termómetros que resumen la evolución de un conjunto representativo de valores. El primer índice bursátil moderno data de 1884, sentando las bases para índices posteriores como el S&amp;P 500 o el Ibex 35 (Gómez Yubero &amp; Palomero Aguilar, n.d.). Estos índices facilitan la toma de decisiones de inversión al ofrecer una referencia clara y cuantificable del desempeño del mercado, permitiendo evaluar el rendimiento relativo de carteras y estrategias (Gómez Yubero &amp; Palomero Aguilar, n.d.).</p>
+		<p>El Ibex 35, por ejemplo, es un índice selectivo creado en 1992 que agrupa a los 35 valores con mayor liquidez cotizados en el Sistema de Interconexión Bursátil Español (SIBE). Su administrador es Sociedad de Bolsas, S.A., entidad perteneciente al grupo suizo SIX (Gómez Yubero &amp; Palomero Aguilar, n.d.). La metodología de cálculo del Ibex 35 se basa en la capitalización bursátil ajustada por el capital flotante de las empresas incluidas.</p>
+		
+	</div>
+	
+	<!-- pag 30 -->		
+	<div class="page">
+		<p> Esto significa que las compañías con mayor valor de mercado y mayor proporción de acciones disponibles para la negociación pública tienen un peso mayor en el índice. El cálculo se actualiza en tiempo real durante el horario bursátil europeo utilizando los precios de las negociaciones y se pondera mediante la capitalización ajustada (Gómez Yubero &amp; Palomero Aguilar, n.d.). La fórmula general para su cálculo, donde $Si$ es el número de acciones computables de la compañía $i$ y $Pi$ es su precio en el momento $t$, se expresa de la siguiente manera:</p>
+		$$\text{Ibex 35}(t) = \text{Ibex 35}(t-1) \times \frac{\sum_{i=1}^{35} S_i P_i}{\sum_{i=1}^{35} S_i P_i} \pm J$$
+		<p>Donde $J$ es un factor de ajuste para operaciones corporativas (Gómez Yubero &amp; Palomero Aguilar, n.d.).</p>
+		<p>La composición del índice se revisa periódicamente para asegurar que las empresas incluidas sean las 35 más líquidas en los seis meses previos a la revisión. Para ser considerado, un valor debe tener una capitalización media superior al 0,30% de la capitalización total del índice. La liquidez se mide por el volumen de contratación en euros y la calidad de dichas operaciones. Empresas con una capitalización flotante entre los 20 primeros valores del índice pueden ser incluidas incluso si no cumplen con un número mínimo de sesiones de cotización (Gómez Yubero &amp; Palomero Aguilar, n.d.). Estos índices son cruciales para la gestión de carteras y la construcción de productos financieros derivados, como fondos cotizados (ETFs) y futuros.</p>
+		<p>Los índices bursátiles son fundamentales para la integración de mercados y el análisis financiero. Por ejemplo, estudios sobre la integración de mercados en América Latina han mostrado cómo los niveles de integración pueden incrementarse en períodos de incertidumbre, con países como Brasil y México actuando como transmisores de choques (Anguiano Pita, 2024).</p>
+		
+	</div>
+	
+	<!-- pag 31 -->		
+	<div class="page">
+		<p> La dinámica de precios en mercados emergentes también se analiza utilizando modelos autorregresivos vectoriales (VAR) aplicados a sus principales índices bursátiles (López Salazar &amp; García-Guerra, 2026). La transparencia en la metodología de cálculo y la representatividad de un índice son clave para fortalecer la confianza de los inversores y mejorar la eficacia en la toma de decisiones financieras (Gómez Yubero &amp; Palomero Aguilar, n.d.). A pesar de sus beneficios, los desafíos incluyen la representatividad de la economía real y la potencial volatilidad amplificada por la inclusión de ciertos valores.</p>
+		<p><strong>Puntos Clave:</strong></p>
+		<ul class="lista5"><li>Los índices bursátiles resumen el rendimiento de un segmento del mercado financiero.</li>
+		<li>Su metodología de cálculo varía, siendo común la ponderación por capitalización bursátil ajustada por capital flotante.</li>
+		<li>La liquidez es un factor determinante para la inclusión de valores en un índice.</li>
+		<li>Son herramientas esenciales para inversores, gestores de carteras y la creación de productos financieros.</li>
+		<li>La transparencia y la representatividad son cruciales para la confianza del inversor.</li></ul>
+		
+	</div>
+	
+	<!-- pag 32 -->		
+	<div class="page image_expand pagina-imagen-generada" onclick="openImage(this.dataset.imageUrl)" data-image-url="images/fondo_pagina_5.jpeg" style="background-image: url(&quot;images/fondo_pagina_5.jpeg&quot;); background-size: 640px 825px; background-position: 0px 0px; background-repeat: no-repeat;" num="">
+	
+	</div>
+	
+	<!-- pag 33 -->
+	<div class="page">
+		<div class="interactive" poster="posters/p33.png" width="540" height="725" src="interactivos/constructor(cap5).html"></div>
+			
+	</div>
+	
+	<!-- pag 34 -->
+	<div class="page">
+		<div class="interactive" poster="posters/p34.png" width="540" height="730" src="interactivos/cuestionario(cap5).html"></div>
+			
+	</div>
+	
+	<!-- pag 35 -->	
+	<div class="page">
+		<h1 id="capitulo_6">Materias primas</h1>
+		<figure class="flotai" data-capitulo="6">
+		<br><img loading="lazy" class="image_expand" onclick="openImage(this)" src="images/imagen_16.jpeg" alt="Educational comic style panel, 16:9 aspect ratio. A recurring character, a young novice investor named Daniel, is shown in a bustling marketplace, surrounded by stalls overflowing with various goods. Hes holding a brightly colored apple in his left hand, examining it intently, and with his right hand, hes pointing towards a stall piled high with sacks of grain. His expression is one of curious realization, as if connecting the tangible product to its market value. The camera is at a slightly low angle, looking up at Daniel, making him seem engaged with the environment. Visible, but not prominent, are price tags on some of the goods. Any legible text on price tags or signs must be in Spanish. (textos en español). REQUIRED ART STYLE: Educational comic. Keep this exact visual style throughout the image. Include the character from the provided reference image as the same recurring character, preserving facial features, clothing, colors, proportions and identity, but NOT its pose: create a new, creative composition with a different gesture, hand positions, body posture, facial expression and camera angle that fit this specific scene. The character must be clearly visible in the scene." style="border-radius:15px;cursor:pointer;width:100%;">
+        <figcaption>Materias primas</figcaption>
+        </figure>
+		<p>Las materias primas, también conocidas como commodities, son bienes esenciales que forman la base de numerosas cadenas de producción a nivel global. Su comercialización constituye uno de los mercados más extensos y volátiles del mundo, influyendo significativamente en la economía internacional (Ortiz Zarco &amp; Ortiz Zarco, 2023). Estos mercados se caracterizan por la negociación de productos básicos que pueden ser agrícolas (como cereales y productos cárnicos), metales (oro, plata, cobre) o energéticos (petróleo y sus derivados) (economíaunam, 2023). El funcionamiento de estos mercados se basa en contratos estandarizados, como los contratos de futuros, que son acuerdos para comprar o vender una cantidad específica de una materia prima a un precio predeterminado en una fecha futura establecida (economíaunam, 2023). Estos contratos son negociados en mercados organizados y regulados, donde existen posiciones "largas" (derecho a recibir el activo) y "cortas" (obligación de entregar el activo) (economíaunam, 2023).</p>
+		
+	</div>
+	
+	<!-- pag 36 -->		
+	<div class="page">
+		<p>El principio fundamental detrás de los mercados de materias primas es la gestión del riesgo y el descubrimiento de precios. Los agricultores, por ejemplo, utilizan contratos de futuros para fijar precios y protegerse de la volatilidad del mercado, asegurando así sus ingresos y facilitando la financiación de sus cosechas (Demir et al., 2025). La presencia de inversores dispuestos a asumir el riesgo opuesto a los productores (los llamados "hedgers") es crucial para la liquidez y el correcto funcionamiento de estos mercados. Estos inversores, a menudo denominados "traders financieros", juegan un papel importante en la respuesta de los precios a las perturbaciones del mercado, pudiendo tanto mitigar como amplificar la volatilidad dependiendo de las condiciones del mercado y su cuota de participación (Sato, 2026). Un ejemplo de cómo estos mercados operan es la respuesta a los cambios de precios: un aumento en el precio de un producto agrícola, como el maíz, puede incentivar a los agricultores a aumentar la superficie de cultivo en la siguiente temporada, lo que a su vez puede presionar los precios a la baja, demostrando la naturaleza de "reversión a la media" de muchos precios de materias primas (Demir et al., 2025).</p>
+		<p style="text-align-last: justify;">Las aplicaciones prácticas de los mercados de materias primas son vastas. Más allá de la agricultura, se extienden a los mercados financieros, donde las materias primas pueden ser parte de estrategias de inversión sostenibles (Demir et al., 2025). Además, se ha observado una interconexión entre los precios de las materias primas y otros instrumentos financieros, como los índices bursátiles y la oferta monetaria. Por ejemplo, se han identificado relaciones de causalidad entre el precio spot del maíz, los futuros de maíz, el índice de materias primas CRB y el Dow Jones Industrial Average, sugiriendo sistemas interconectados a través de la oferta monetaria (González Huacuz et al., 2023). La volatilidad en el precio de las materias primas está estrechamente vinculada a los mercados financieros, y modelos econométricos de series temporales como ARCH, GARCH y TGARCH se</p>
+		
+	</div>
+	
+	<!-- pag 37 -->		
+	<div class="page">
+		<p> utilizan para analizar esta relación y sus matices en los mercados de divisas, capitales y deuda (Ortiz Zarco &amp; Ortiz Zarco, 2023).</p><p>Los beneficios de estos mercados incluyen la capacidad de los productores para gestionar el riesgo de precios, lo que a su vez facilita el acceso al crédito y la inversión en insumos que mejoran la producción (Demir et al., 2025). También contribuyen a la seguridad alimentaria mundial al facilitar la producción y el comercio (Demir et al., 2025). Sin embargo, existen desafíos, como la volatilidad inherente de los precios, que puede ser amplificada por la actividad de traders financieros en ciertas condiciones (Sato, 2026). El desafío de predecir y gestionar esta volatilidad, así como la influencia de factores macroeconómicos y geopolíticos, son puntos clave en el estudio de estos mercados.</p>
+		<p>Puntos clave:</p>
+		<ul class="lista1"><li>Las materias primas (commodities) son bienes básicos esenciales negociados en mercados globales.</li>
+		<li>Los contratos de futuros son herramientas clave para la gestión de riesgos y el descubrimiento de precios.</li>
+		<li>Los traders financieros juegan un rol en la liquidez y la respuesta de precios a shocks, con efectos variables.</li>
+		<li>Existe una interconexión entre los mercados de materias primas y otros mercados financieros.</li>
+		<li>La volatilidad es una característica inherente, analizada mediante modelos de series temporales.</li>
+		
+	</div>
+	
+	<!-- pag 38 -->		
+	<div class="page image_expand pagina-imagen-generada" onclick="openImage(this.dataset.imageUrl)" data-image-url="images/fondo_pagina_6.jpeg" style="background-image: url(&quot;images/fondo_pagina_6.jpeg&quot;); background-size: 640px 825px; background-position: 0px 0px; background-repeat: no-repeat;" num="">
+	
+	</div>
+	
+	<!-- pag 39 -->
+	<div class="page">
+		<div class="interactive" poster="posters/p39.png" width="540" height="725" src="interactivos/oferta_demanda_materia_prima(cap6).html"></div>
+			
+	</div>
+	
+	<!-- pag 40 -->
+	<div class="page">
+		<div class="interactive" poster="posters/p40.png" width="540" height="730" src="interactivos/cuestionario(cap6).html"></div>
+			
+	</div>
+	
+	<!-- pag 41 -->	
+	<div class="page">
+		<h1 id="capitulo_7">Criptomonedas</h1>
+		<figure class="flotai" data-capitulo="7">
+		<br><img loading="lazy" class="image_expand" onclick="openImage(this)" src="images/imagen_17.jpeg" alt="Educational comic style, a recurring young adult male character with short dark brown hair, light stubble, and brown eyes, stands before a dynamic, colorful infographic of a cryptocurrency market. He is wearing a fitted black casual jacket over a dark shirt. His left hand is open, palm up, as if presenting the complex blockchain-like network of glowing digital coins and interconnected nodes displayed in front of him. His right hand points to a specific, highlighted Bitcoin symbol within the network. He has a focused, engaging expression, as if explaining the intricate flow of digital currency. The camera is a medium shot from a slightly low angle, looking up at the character and the vibrant infographic, emphasizing the concepts scale and importance. Any legible words or labels within the image must be in Spanish. (textos en español). REQUIRED ART STYLE: Educational comic. Keep this exact visual style throughout the image. Include the character from the provided reference image as the same recurring character, preserving facial features, clothing, colors, proportions and identity, but NOT its pose: create a new, creative composition with a different gesture, hand positions, body posture, facial expression and camera angle that fit this specific scene. The character must be clearly visible in the scene." style="border-radius:15px;cursor:pointer;width:95%;">
+        <figcaption>Criptomonedas</figcaption>
+        </figure>
+		<p>Las criptomonedas representan una <strong>innovación financiera transformadora</strong> que ha capturado la atención mundial. En su esencia, son <strong>activos financieros digitales</strong> que operan sobre <strong>criptografía</strong> y <strong>redes descentralizadas</strong>, permitiendo la transferencia de valor sin la necesidad de intermediarios tradicionales como los bancos centrales (Gavira-Duron et al., 2025). Fueron diseñadas para superar las limitaciones de los sistemas financieros convencionales, originándose en parte como respuesta a la crisis financiera de 2008 (Gavira-Duron et al., 2025). Su funcionamiento se basa en pilares tecnológicos clave: el <strong>blockchain</strong>, que es una estructura de datos inmutable y distribuida que registra transacciones de forma secuencial y segura (Gavira-Duron et al., 2025); la <strong>criptografía</strong>, que asegura la integridad de las transacciones y la identidad de los usuarios (Gavira-Duron et al., 2025); y los <strong>mecanismos de consenso</strong>, como Proof of Work (PoW) o Proof of Stake (PoS), que permiten a la red descentralizada acordar la validez de las transacciones y la adición de nuevos bloques a la cadena (Gavira-Duron et al., 2025).</p>
+		
+	</div>
+	
+	<!-- pag 42 -->		
+	<div class="page">
+		<p> El proceso de <strong>minería</strong>, asociado a mecanismos como PoW, es fundamental no solo para validar transacciones y agregar información al blockchain, sino también para introducir nuevas monedas en circulación, recompensando a quienes participan en este proceso (Gavira-Duron et al., 2025).</p>
+		<p class="caja6">El valor de las criptomonedas se determina por una compleja interacción de factores, principalmente la <strong>oferta y la demanda</strong>, influenciadas significativamente por la <strong>confianza</strong> del usuario, de manera similar a como ocurre con las monedas fiduciarias (Gavira-Duron et al., 2025). La <strong>escasez</strong>, como se observa en el límite de 21 millones de unidades de Bitcoin, puede potenciar su valor (Gavira-Duron et al., 2025). Además, el método de creación (nueva moneda, basada en una cadena existente, o un <em>fork</em>) y su clasificación funcional (medio de pago, infraestructura o servicio) impactan directamente en su valoración (Gavira-Duron et al., 2025). La capitalización de mercado y la circulación de estas monedas reflejan su adopción y utilidad percibida (Gavira-Duron et al., 2025). A pesar de su creciente popularidad, las criptomonedas aún tienen una <strong>relevancia limitada en los procesos productivos</strong> (scielo.org.co, 2023).</p>
+		<p style="text-align-last: justify;">Las aplicaciones prácticas de las criptomonedas son diversas y continúan expandiéndose. Si bien el Bitcoin se consolida como reserva de valor, Ethereum actúa como una infraestructura programable, y las stablecoins (como Tether y USD Coin) proveen liquidez (Gavira-Duron et al., 2025). Los beneficios y ventajas incluyen la <strong>descentralización</strong>, que reduce la dependencia de intermediarios y la posibilidad de</p>
+		
+	</div>
+	
+	<!-- pag 43 -->		
+	<div class="page">
+		<p> censura, así como la <strong>transparencia</strong> y la <strong>trazabilidad</strong> de las transacciones gracias al blockchain (scielo.org.co, 2023). Sin embargo, los desafíos son considerables: la <strong>volatilidad</strong> de los precios, la necesidad de marcos regulatorios claros que equilibren la innovación con la protección del usuario y la estabilidad del sistema, y la <strong>complejidad tecnológica</strong> que puede ser una barrera para la adopción masiva (Gavira-Duron et al., 2025; scielo.org.co, 2023). La consolidación de las criptomonedas dependerá de la maduración tecnológica y la adopción generalizada (Gavira-Duron et al., 2025). El mercado de criptomonedas</p> se caracteriza por una jerarquía y segmentación claras, donde Bitcoin, Ethereum y Lido Staked Ether son líderes en términos de capitalización y explican una parte significativa de la variación del mercado (Dage Ruiz Dávila et al., 2025). El ecosistema cripto, en sus 15 años de evolución, ha transitado por avances tecnológicos, nuevos instrumentos financieros y marcos regulatorios, definiendo el panorama actual de las finanzas descentralizadas (DeFi) (Bongini et al., 2025).</p>
+		<p class="caja3">Los puntos clave a recordar son: las criptomonedas son activos digitales descentralizados, su funcionamiento se basa en blockchain, criptografía y consenso, su valor se rige por oferta, demanda y confianza, y si bien ofrecen beneficios como la descentralización, enfrentan desafíos como la volatilidad y la regulación.</p>	
+	
+	</div>
+
+	<!-- pag 44 -->		
+	<div class="page image_expand pagina-imagen-generada" onclick="openImage(this.dataset.imageUrl)" data-image-url="images/fondo_pagina_7.jpeg" style="background-image: url(&quot;images/fondo_pagina_7.jpeg&quot;); background-size: 640px 825px; background-position: 0px 0px; background-repeat: no-repeat;"></div>
+	
+	<!-- pag 45 -->
+	<div class="page">
+		<div class="interactive" poster="posters/p45.png" width="540" height="725" src="interactivos/comparador_de_activos(cap7).html"></div>
+			
+	</div>
+	
+	<!-- pag 46 -->
+	<div class="page">
+		<div class="interactive" poster="posters/p46.png" width="540" height="730" src="interactivos/cuestionario(cap7).html"></div>
+			
+	</div>
+	
+	<!-- pag 47 -->		
+	<div class="page">
+		<h1 id="capitulo_8">Horarios, liquidez y volatilidad</h1>
+		<figure class="flotai" data-capitulo="8">
+        <br><img loading="lazy" class="image_expand" onclick="openImage(this)" src="images/imagen_18.png" alt="Educational comic style illustration, 16:9 aspect ratio. Our recurring protagonist, a knowledgeable and approachable character with a slight smile and eyes focused on the viewer, stands amidst a stylized representation of market timelines and liquidity. He is mid-explanation, holding a translucent, glowing blue liquidity token in his left hand and gesturing towards a rapidly fluctuating red and green candlestick chart on a hovering holographic display with his right. The chart exhibits sharp, erratic movements. Around them, subtle visual cues represent time: a subtle gradient from dawn to dusk on one side of the frame, and a clock face with hands in constant motion on the other. The background is a soft-focus blend of interconnected nodes representing market participants, with faint golden lines indicating price flow. If any text is present, it must be in Spanish. (textos en español). REQUIRED ART STYLE: Educational comic. Keep this exact visual style throughout the image. Include the character from the provided reference image as the same recurring character, preserving facial features, clothing, colors, proportions and identity, but NOT its pose: create a new, creative composition with a different gesture, hand positions, body posture, facial expression and camera angle that fit this specific scene. The character must be clearly visible in the scene." style="border-radius:15px;cursor:pointer;width:80%;">
+        <figcaption>Horarios, liquidez y volatilidad</figcaption>
+        </figure>
+		<p>Los mercados financieros, como cualquier sistema dinámico, están intrínsecamente ligados a <strong>los horarios de operación</strong> y a la <strong>liquidez y volatilidad</strong> que estos generan. La duración y el momento en que los mercados permanecen abiertos influyen significativamente en la eficiencia y la calidad de la formación de precios. Por ejemplo, se ha observado que la extensión de las horas de negociación en los mercados de divisas puede llevar a un aumento tanto en la volatilidad como en el volumen de transacciones (Frömmel &amp; Kadioglu, 2023). Esto sugiere que, si bien las horas extendidas pueden ofrecer más oportunidades para las transacciones, también pueden propiciar un entorno de mayor incertidumbre.</p>
+		<p>Los <strong>componentes principales</strong> que interactúan en este contexto son los participantes del mercado (inversores institucionales, traders algorítmicos, creadores de mercado), la información disponible y los mecanismos de negociación. La <strong>velocidad de ajuste de las cotizaciones</strong> tras eventos noticiosos inesperados, como los tuits presidenciales, revela que los traders algorítmicos monitorean fuentes de información en tiempo real, incluso fuera del horario central de negociación (Scharnowski, 2026). </p>
+		
+	</div>
+
+	<!-- pag 48 -->	
+	<div class="page">
+		<p>La <strong>liquidez</strong>, entendida como la facilidad con la que se puede comprar o vender un activo sin afectar significativamente su precio, tiende a ser menor durante las horas extendidas, cuando la participación de los creadores de mercado designados es opcional. Esto puede resultar en una <strong>deterioración de la calidad del mercado</strong>, caracterizada por un aumento de la volatilidad y una reducción de la liquidez (Scharnowski, 2026).</p>
+		<p>El <strong>principio de funcionamiento</strong> subyacente es que la información se difunde y se incorpora a los precios más eficientemente cuando hay una mayor participación y liquidez. Las <strong>extensiones de las horas de negociación</strong>, como las ocurridas en Europa debido a los cambios de horario en Norteamérica, han demostrado un impacto en la redistribución de la actividad de negociación. Esto puede conducir a una mejora de la liquidez y la eficiencia de los precios al cierre del mercado, sugiriendo que una reconsideración de los horarios de negociación actuales podría ser beneficiosa (Abad et al., 2024). Sin embargo, la <strong>asimetría informativa</strong> y la <strong>presencia de traders informados</strong> pueden exacerbar la volatilidad, especialmente en momentos de menor liquidez.</p>
+		<p style="text-align-last: justify">Los <strong>procesos internos</strong> que explican estos fenómenos incluyen la competencia entre traders y la forma en que la información se procesa y actúa. En los mercados de criptomonedas, que operan 24/7 y liquidan transacciones instantáneamente, se observan patrones intradía pronunciados en la actividad de negociación, la volatilidad y la liquidez, que son consistentes entre diferentes exchanges y zonas horarias. Curiosamente, tanto la actividad comercial como la volatilidad y la iliquidez tienden a alcanzar su punto máximo alrededor de las  16:00-17:00 UTC (Brauneis et al., 2024). Este período coincide con la superposición de los mercados bursátiles de EE. UU. y Europa, lo que sugiere que la interacción de diferentes centros de negociación </p>
+		
+	</div>
+	
+	<!-- pag 48 -->		
+	<div class="page">
+		<p>influye en la dinámica del mercado, incluso en aquellos que operan continuamente.</p>
+		<p>Las <strong>aplicaciones prácticas</strong> de comprender la relación entre horarios, liquidez y volatilidad son vastas para los reguladores y participantes del mercado. Permiten diseñar estrategias de negociación más efectivas y políticas que promuevan la estabilidad y la eficiencia. Los <strong>beneficios y ventajas</strong> de optimizar los horarios de negociación y mantener una buena liquidez incluyen una mejor formación de precios, menores costos de transacción y una mayor confianza en el mercado. Por el contrario, los <strong>desafíos o limitaciones</strong> surgen cuando las extensiones de horario no van acompañadas de un aumento proporcional del volumen, lo que puede resultar en una menor liquidez y una mayor volatilidad, distorsionando la formación de precios (Lidman, 2023).</p>
+		<p>Casos reales como las extensiones de horario en la Bolsa de Moscú para la negociación de divisas RUB/USD, que resultaron en un aumento significativo de la volatilidad, ilustran estos desafíos (Frömmel &amp; Kadioglu, 2023). La <strong>teoría</strong> sugiere que <strong>tiempos de operación más largos son preferibles a tiempos más cortos</strong>, asumiendo que todo lo demás se mantiene igual. Sin embargo, la <strong>evidencia empírica</strong>, aunque limitada, de cambios más cortos en los horarios de negociación indica que las extensiones no han tenido efectos negativos en el funcionamiento del mercado, sino que, por el contrario, se han asociado con un aumento del volumen de operaciones (Lidman, 2023). Los <strong>puntos clave</strong> a recordar son que los horarios de operación son determinantes cruciales de la liquidez y la volatilidad; los traders algorítmicos operan continuamente, reaccionando a noticias incluso fuera del horario central; las extensiones de horario pueden mejorar la eficiencia al cierre pero también aumentar la volatilidad si la liquidez es baja; y los mercados de criptomonedas, a pesar de su operación continua, muestran patrones intradía claros.</p>
+		
+	</div>
+	
+	<!-- pag 50 -->		
+	<div class="page image_expand pagina-imagen-generada" onclick="openImage(this.dataset.imageUrl)" data-image-url="images/fondo_pagina_8.jpeg" style="background-image: url(&quot;images/fondo_pagina_8.jpeg&quot;); background-size: 640px 825px; background-position: 0px 0px; background-repeat: no-repeat;" num="">
+	
+	</div>
+	
+	<!-- pag 51 -->
+	<div class="page">
+		<div class="interactive" poster="posters/p51.png" width="540" height="725" src="interactivos/reloj_mundial_mercados(cap8).html"></div>
+			
+	</div>
+	
+	<!-- pag 52 -->
+	<div class="page">
+		<div class="interactive" poster="posters/p52.png" width="540" height="730" src="interactivos/cuestionario(cap8).html"></div>
+			
+	</div>
+
+	<!-- pag 53 -->	
+	<div class="page">
+		<h1 id="capitulo_9">Cómo se conectan los mercados entre sí</h1>
+		<figure class="flotai" data-capitulo="9">
+        <br><img loading="lazy" class="image_expand" onclick="openImage(this)" src="images/imagen_19.jpeg" alt="An educational comic panel, left-to-right reading. A young, curious student, Daniel, points with his left hand towards a bustling marketplace in the background, his brow furrowed in concentration. He holds a magnifying glass in his right hand, peering at a single apple on a fruit stall. His facial expression is one of intense focus. The marketplace scene is rendered with clear, detailed linework and subtle shading, depicting vendors and customers interacting. Behind Daniel, a wise, older mentor figure stands with a gentle, knowing smile, his hands clasped loosely behind his back. The camera angle is a low, wide shot, making the marketplace appear vast and complex from Daniels perspective. Visible on a small sign in the marketplace: Manzanas: 2€/kg. (textos en español). REQUIRED ART STYLE: Educational comic. Keep this exact visual style throughout the image. Include the character from the provided reference image as the same recurring character, preserving facial features, clothing, colors, proportions and identity, but NOT its pose: create a new, creative composition with a different gesture, hand positions, body posture, facial expression and camera angle that fit this specific scene. The character must be clearly visible in the scene." style="border-radius:15px;cursor:pointer;width:100%;">
+        <figcaption>Cómo se conectan los mercados entre sí</figcaption></figure>
+		<p style="text-align-last: justify;">Los mercados financieros, lejos de operar de forma aislada, están intrínsecamente conectados, formando una compleja red global donde los movimientos en uno pueden repercutir en otros. Esta interconexión se refiere a cómo los precios, la volatilidad y el flujo de capital se transmiten a través de diferentes mercados, ya sean de acciones, divisas, materias primas o bonos (Muñoz Mendoza et al., 2024). El principio fundamental detrás de esta conectividad radica en la <strong>transferencia de información y expectativas</strong>. Cuando ocurre un evento significativo en un mercado, como una subida o bajada drástica en el precio del petróleo, los inversores y las instituciones financieras ajustan sus carteras y estrategias en otros mercados que consideran relacionados o expuestos a ese riesgo (Zeng &amp; Ahmed, 2026). Por ejemplo, un aumento en los precios del petróleo puede elevar los costos de producción para muchas empresas, afectando sus cotizaciones bursátiles, y también puede influir en las</p>
+		
+	</div>
+	
+	<!-- pag 54 -->	
+	<div class="page">
+		<p> decisiones de política monetaria de los bancos centrales, impactando los mercados de divisas y bonos.</p>
+		<p>Los <strong>componentes principales</strong> de esta red de conectividad incluyen los distintos tipos de mercados (acciones, divisas, materias primas, bonos, criptomonedas) y los actores que participan en ellos (inversores institucionales, minoristas, bancos, fondos de inversión). El <strong>principio de funcionamiento</strong> se basa en la transmisión de shocks y la reasignación de capital. Los shocks pueden ser sistemáticos (factores globales que afectan a todos los mercados) o idiosincráticos (específicos de un mercado o activo) (Muñoz Mendoza et al., 2024). La guerra ruso-ucraniana, por ejemplo, generó una mayor sensibilidad en los mercados regionales cercanos al conflicto, aunque su impacto global fue menos pronunciado que el de la pandemia de COVID-19, que provocó una mayor interconexión generalizada debido a la incertidumbre mundial (Muñoz H., Gálvez-Gamboa, &amp; Sánchez Dávila, 2024).</p>
+		<p>Los <strong>procesos internos</strong> que impulsan la conectividad son variados. Incluyen la <strong>correlación de fundamentales</strong>, donde los cambios en los flujos de efectivo esperados o las tasas de descuento de un activo afectan a otros. También están los <strong>movimientos basados en categorías</strong>, donde los inversores reaccionan de manera coordinada a eventos que afectan a un sector o clase de activo específico, y los <strong>movimientos basados en hábitat</strong>, donde los inversores limitan sus actividades de negociación a ciertas clases de activos (Marwat et al., 2026). Las <strong>aplicaciones prácticas</strong> de comprender esta interconexión son cruciales para la <strong>gestión de riesgos</strong> y la <strong>diversificación de carteras</strong>. Los inversores pueden utilizar esta información para construir carteras más resilientes, identificando activos que actúen como refugio o aquellos que son más vulnerables a ciertos tipos de shocks (Muñoz Mendoza et al., 2024; Zeng &amp; Ahmed, 2026).</p>
+		
+	</div>
+	
+	<!-- pag 55 -->	
+	<div class="page">
+		<p>Los <strong>beneficios y ventajas</strong> de analizar la conectividad son múltiples, permitiendo a los reguladores financieros identificar riesgos sistémicos y diseñar políticas para mantener la estabilidad financiera (Muñoz Mendoza et al., 2024). Sin embargo, existen <strong>desafíos o limitaciones</strong>, como la dificultad de predecir con precisión la magnitud y dirección de la transmisión de shocks, especialmente en momentos de alta volatilidad o crisis. La interdependencia entre los mercados puede disminuir en "tiempos normales" pero aumentar significativamente durante eventos de crisis, a menudo indicando efectos de contagio (Everaert &amp; Iseringhausen, 2026). Un <strong>caso real</strong> destacado fue cómo la pandemia de COVID-19 intensificó la interconexión de los mercados financieros globales, mientras que conflictos como la guerra en Ucrania tuvieron un impacto más localizado pero significativo en las regiones cercanas, demostrando la heterogeneidad de la respuesta del mercado a diferentes tipos de shocks (Muñoz H., Gálvez-Gamboa, &amp; Sánchez Dávila, 2024).</p>
+		<p class="caja2">Los <strong>puntos clave</strong> a recordar son que los mercados financieros globales están fuertemente interconectados, los shocks se transmiten a través de esta red, la naturaleza de la conectividad varía según el tipo de shock y los eventos, y comprender estas relaciones es fundamental para la gestión de riesgos y la estabilidad financiera.</p>
+		
+	</div>
+	
+	<!-- pag 56 -->		
+	<div class="page image_expand pagina-imagen-generada" onclick="openImage(this.dataset.imageUrl)" data-image-url="images/fondo_pagina_9.jpeg" style="background-image: url(&quot;images/fondo_pagina_9.jpeg&quot;); background-size: 640px 825px; background-position: 0px 0px; background-repeat: no-repeat;">
+	
+	</div>
+	
+	<!-- pag 57 -->
+	<div class="page">
+		<div class="interactive" poster="posters/p56.png" width="540" height="725" src="interactivos/red_de_dominos(cap9).html"></div>
+			
+	</div>
+	
+	<!-- pag 58 -->
+	<div class="page">
+		<div class="interactive" poster="posters/p57.png" width="540" height="730" src="interactivos/cuestionario(cap9).html"></div>
+			
+	</div>
+
+	<!-- pag 59 -->	
+	<div class="page">
+		<h1 id="capitulo_10">Elegir el mercado según tu perfil</h1>
+		<figure class="flotai" data-capitulo="10">
+        <br><img loading="lazy" class="image_expand" onclick="openImage(this)" src="images/imagen_110.jpeg" alt="Educational comic style, 16:9 aspect ratio. A recurring young adult male character, approximately 28-32 years old with short dark brown hair and light stubble, is actively explaining investment strategies. Hes standing at a low wooden lectern in a warmly lit, comfortable study filled with financial textbooks. He holds a small, simplified stock chart in his left hand, pointing to a rising trend line with his right index finger. His expression is confident and approachable, with a slight smile. The camera is positioned at a medium shot, slightly low angle, looking up at him, emphasizing his role as an educator. Any legible text on the chart or any visible signs should be in Spanish. (textos en español). REQUIRED ART STYLE: Educational comic. Keep this exact visual style throughout the image. Include the character from the provided reference image as the same recurring character, preserving facial features, clothing, colors, proportions and identity, but NOT its pose: create a new, creative composition with a different gesture, hand positions, body posture, facial expression and camera angle that fit this specific scene. The character must be clearly visible in the scene." style="border-radius:15px;cursor:pointer;width:100%;">
+        <figcaption>Elegir el mercado según tu perfil</figcaption>
+        </figure>
+		<p>La elección del mercado financiero adecuado es un paso crucial para cualquier inversor, ya que debe alinearse con sus objetivos personales, su tolerancia al riesgo y su horizonte temporal. Los mercados financieros actúan como intermediarios esenciales que canalizan el ahorro hacia la inversión, promoviendo el crecimiento económico a través de la interacción entre la oferta y la demanda de diversos activos (UCrea, 2025). La diversidad de instrumentos financieros disponibles, desde acciones y bonos hasta criptomonedas, exige una cuidadosa consideración para seleccionar aquellos que mejor se adapten a las necesidades individuales. Por ejemplo, si un inversor busca crecimiento a largo plazo y tiene una alta tolerancia al riesgo, podría inclinarse por activos más volátiles como acciones de empresas emergentes. En contraste, un inversor con aversión al riesgo y un horizonte de inversión a corto plazo podría preferir instrumentos de renta fija o fondos de inversión conservadores (UCrea, 2025).</p>
+				
+	</div>
+	
+	<!-- pag 60 -->	
+	<div class="page">
+		<p>Para tomar decisiones informadas, es fundamental comprender las herramientas de análisis disponibles. El <strong>análisis técnico</strong> se centra en el estudio de los patrones de precios y el volumen de negociación para predecir movimientos futuros, mientras que el <strong>análisis fundamental</strong> evalúa el valor intrínseco de un activo examinando factores económicos, financieros y de gestión (UCrea, 2025). La educación financiera juega un rol primordial en la selección de portafolios de inversión óptimos, permitiendo a los inversores tomar decisiones más acertadas y potencialmente obtener mejores rendimientos al minimizar el riesgo a través de la diversificación (Olivares Aguayo &amp; Véliz Salazar, 2025). Este enfoque empírico subraya las ventajas de la diversificación, especialmente al invertir en índices financieros como el S&amp;P/BMV IPC, mostrando que los portafolios óptimos, incluso sin rebalanceo diario, pueden superar a los portafolios equiponderados.</p>
+		<p>La naturaleza de las inversiones también está influenciada por factores psicológicos. Estudios han demostrado que rasgos de personalidad como la <strong>conscientiousness</strong> (escrupulosidad) pueden predecir un menor volumen de negociación y una menor inversión en acciones de riesgo, sugiriendo que las decisiones de inversión no se basan únicamente en la actitud hacia el riesgo (Bajo, Cecchini, &amp; Oliver, 2023). Comprender el perfil psicológico propio y la tolerancia al riesgo es esencial para evitar decisiones impulsivas y construir una estrategia de inversión sólida. Las clasificaciones de fondos de inversión, si bien útiles, no siempre garantizan rendimientos o riesgos similares dentro de un mismo grupo, lo que refuerza la necesidad de un análisis individualizado y una comprensión profunda de los objetivos de inversión (Zheng-Guo, Hernández-Ramírez, &amp; Solís, 2023).</p>
+		<p style="text-align-last: justify;">Para facilitar la selección de productos de inversión, se han desarrollado herramientas didácticas, como cartillas que explican conceptos fundamentales, estrategias y procedimientos operativos para operar</p>
+		
+	</div>
+	
+	<!-- pag 61 -->	
+	<div class="page">
+		<p> en mercados específicos, como la Bolsa de Valores de Colombia (BVC) (Osorio Ospina, 2024). Estas guías son particularmente valiosas para inversores principiantes, proporcionando un marco claro para la toma de decisiones. Los puntos clave a considerar al elegir un mercado incluyen:</p>
+		<ul class="lista2"><li><strong>Definir objetivos financieros claros:</strong> Ya sea para la jubilación, la compra de una vivienda o la educación de los hijos.</li>
+		<li><strong>Evaluar la tolerancia al riesgo:</strong> Determinar cuánto riesgo está dispuesto a asumir un inversor.</li>
+		<li><strong>Establecer el horizonte temporal:</strong> El período durante el cual se mantendrán las inversiones.</li>
+		<li><strong>Comprender los diferentes tipos de activos:</strong> Acciones, bonos, fondos mutuos, bienes raíces, criptomonedas, etc.</li>
+		<li><strong>Investigar y educarse continuamente:</strong> Mantenerse informado sobre los mercados y las estrategias de inversión.</li>
+		<li><strong>Diversificar la cartera:</strong> No poner todos los huevos en la misma canasta para mitigar el riesgo.</li></ul>
+		<p>El mercado financiero ofrece una amplia gama de oportunidades, pero la clave del éxito radica en una elección informada y alineada con el perfil del inversor (UCrea, 2025).</p>
+		
+	</div>
+	
+	<!-- pag 62 -->	
+	<div class="page image_expand pagina-imagen-generada" onclick="openImage(this.dataset.imageUrl)" data-image-url="images/fondo_pagina_10.jpeg" style="background-image: url(&quot;images/fondo_pagina_10.jpeg&quot;); background-size: 640px 825px; background-position: 0px 0px; background-repeat: no-repeat;" num="">
+	
+	</div>	
+	
+	<!-- pag 63 -->
+	<div class="page">
+		<div class="interactive" poster="posters/p63.png" width="540" height="725" src="interactivos/test_de_perfil(cap10).html"></div>
+			
+	</div>
+	
+	<!-- pag 64 -->
+	<div class="page">
+		<div class="interactive" poster="posters/p64.png" width="540" height="730" src="interactivos/cuestionario(cap10).html"></div>
+			
+	</div>
+	
+	<!-- pag 65 -->	
+	<div class="page">
+	<h1 id="referencias">Referencias bibliográficas</h1>
+	<p style="margin-left: 48px; text-indent: -48px; text-align: left; overflow-wrap: anywhere; word-break: break-word; text-align-last: justify;">Adarraga, R., Hortalà Arau, J., &amp; Rey Miró, D. (2025). La evolución del ecosistema bursátil en los últimos 25 años. <em>Revista de Economía y Finanzas</em>, <em>3</em>(7), Artículo 3. <a href="https://www.ub.edu/fintech/wp-content/uploads/2025/09/Articulo_La_evolucin_del_ecosistema_burstil.pdf" target="_blank" rel="noopener noreferrer">https://www.ub.edu/fintech/wp-content/</a></p>
+	
+	<p style="margin-left: 48px; text-indent: -48px; text-align: left; overflow-wrap: anywhere; word-break: break-word;">Anguiano Pita, J. E. (2024). LA INTEGRACION DE LOS MERCADOS BURSATILES DE AMERICA LATINA ANTES Y DURANTE LA PANDEMIA DE LA COVID-19. <em>Revista de Análisis Económico</em>, <em>39</em>(2), 3-33. <a href="https://scielo.cl/pdf/rae/v39n2/0718-8870-rae-39-02-3.pdf" target="_blank" rel="noopener noreferrer">https://scielo.cl/pdf/rae/v39n2/0718-8870-rae-39-02-3.pdf</a></p>
+	
+	<p style="margin-left: 48px; text-indent: -48px; text-align: left; overflow-wrap: anywhere; word-break: break-word;">Bajo, E., Cecchini, M., &amp; Oliver, B. (2023). Psychological profile and investment decisions. <em>Finance Research Letters</em>, <em>58</em>, 104245. <a href="https://doi.org/10.1016/j.frl.2023.104245" target="_blank" rel="noopener noreferrer">https://doi.org/10.1016/j.frl.2023.104245</a></p>
+	
+	<p style="margin-left: 48px; text-indent: -48px; text-align: left; overflow-wrap: anywhere; word-break: break-word;">Bongini, P. A., Mattassoglio, F., Pedrazzoli, A., &amp; Vismara, S. (2025). Crypto ecosystem: navigating the past, present, and future of decentralized finance. <em>The Journal of Technology Transfer</em>. <a href="https://link.springer.com/article/10.1007/s10961-025-10186-x" target="_blank" rel="noopener noreferrer">https://doi.org/10.1007/s10961-025-10186-x</a></p>
+	
+	<p style="margin-left: 48px; text-indent: -48px; text-align: left; overflow-wrap: anywhere; word-break: break-word;">Brauneis, A., Mestel, R., &amp; Theissen, E. (2024). The crypto world trades at tea time: intraday evidence from centralized exchanges across the globe. <em>Review of Quantitative Finance and Accounting</em>, <em>64</em>(2), 275–304. <a href="https://doi.org/10.1007/s11156-024-01304-1" target="_blank" rel="noopener noreferrer">https://doi.org/10.1007/s11156-024-01304-1</a></p>
+	
+	<p style="margin-left: 48px; text-indent: -48px; text-align: left; overflow-wrap: anywhere; word-break: break-word;">Campo Robledo, J., &amp; Parra Moreno, C. F. (2026). Mercado accionario y tasa de interés: evidencia empírica para Colombia 2008–2023. <em>Revista de Métodos Cuantitativos para la Economía y la Empresa</em>, <em>16</em>(1). <a href="https://doi.org/10.46661/rev.metodoscuant.econ.empresa.11879" target="_blank" rel="noopener noreferrer">https://doi.org/10.46661/rev.metodoscuant.econ.empresa</a></p>
+	
+	</div>
+	
+	<!-- pag 66 -->	
+	<div class="page">
+		<p style="margin-left: 48px; text-indent: -48px; text-align: left; overflow-wrap: anywhere; word-break: break-word; text-align-last: justify;">Chaboud, A., Rime, D., &amp; Sushko, V. (2023). <em>The foreign exchange market</em> (BIS Working Paper 1094). Bank for International Settlements. <a href="https://www.bis.org/publications/working-paper-1094-foreign-exchange-market" target="_blank" rel="noopener noreferrer">https://www.bis.org/publications/working-paper-1094-foreign-exchange-market</a></p>
+		
+		<p style="margin-left: 48px; text-indent: -48px; text-align: left; overflow-wrap: anywhere; word-break: break-word;">Dage Ruiz Dávila, B., Durán-Bustamante, M., &amp; García Muñoz, G. (2025). Criptomonedas y su mercado mediante componentes principales. <em>Revista Mexicana de Economía y Finanzas</em>, <em>20</em>(3). <a href="https://www.scielo.org.mx/scielo.php?pid=S1665-53462025000300005&amp;script=sci_arttext" target="_blank" rel="noopener noreferrer">https://www.scielo.org.mx/scielo.php?pid=S1665-53462025000300005&amp;script=sci_arttext</a></p>
+		
+		<p style="margin-left: 48px; text-indent: -48px; text-align: left; overflow-wrap: anywhere; word-break: break-word;">Dao, M. C., Gourinchas, P.-O., &amp; Itskhoki, O. (2025). <em>Breaking Parity: Equilibrium exchange rates and currency premia</em>. IMF &amp; CEPR. <a href="https://economics.princeton.edu/wp-content/uploads/2025/07/BreakingParityFX.pdf" target="_blank" rel="noopener noreferrer">https://economics.princeton.edu/wp-content/uploads/2025/07/BreakingParityFX.pdf</a></p>
+		
+		<p style="margin-left: 48px; text-indent: -48px; text-align: left; overflow-wrap: anywhere; word-break: break-word;">Demir, M., Martell, T. F., &amp; Skou, L. (2025). Agricultural Futures Contracts as Part of a Sustainable Investment Strategy: Issues and Opportunities. <em>Journal of Risk and Financial Management</em>, <em>4</em>(3), 15. <a href="https://www.mdpi.com/2813-2432/4/3/15" target="_blank" rel="noopener noreferrer">https://www.mdpi.com/2813-2432/4/3/15</a></p>
+		
+		<p style="margin-left: 48px; text-indent: -48px; text-align: left; overflow-wrap: anywhere; word-break: break-word;">Elgar Publishing eBooks. (2023). <em>The foreign exchange market</em>. Edward Elgar Publishing. <a href="https://doi.org/10.4337/9781800375321.00020" target="_blank" rel="noopener noreferrer">https://doi.org/10.4337/9781800375321.00020</a></p>
+		
+		<p style="margin-left: 48px; text-indent: -48px; text-align: left; overflow-wrap: anywhere; word-break: break-word;">Everaert, G., &amp; Iseringhausen, M. (2026). <em>Financial market interdependence, contagion and jumpy risk exposure</em> (Working Paper Series No. 76). European Stability Mechanism. <a href="https://www.esm.europa.eu/system/files/document/2026-02/WP%2076.pdf" target="_blank" rel="noopener noreferrer">https://www.esm.europa.eu/system/files/document/2026-02/WP%2076.pdf</a></p>
+		
+	</div>
+
+	<!-- pag 67 -->		
+	<div class="page">
+		<p style="margin-left: 48px; text-indent: -48px; text-align: left; overflow-wrap: anywhere; word-break: break-word;">Frömmel, M., &amp; Kadioglu, E. (2023). Impact of trading hours extensions on foreign exchange volatility: intraday evidence from the Moscow exchange. <em>Financial Innovation</em>, <em>9</em>(1), 45. <a href="https://doi.org/10.1186/s40854-023-00500-7" target="_blank" rel="noopener noreferrer">https://doi.org/10.1186/s40854-023-00500-7</a></p>
+		
+		<p style="margin-left: 48px; text-indent: -48px; text-align: left; overflow-wrap: anywhere; word-break: break-word;">Gavira-Duron, N., García Perez, L. E., &amp; Kashif, M. (2025). Criptomonedas: historia, inmersión en los procesos productivos y perspectivas a futuro de las CBDC. <em>Revista ESE: Economía, Sociedad y Emprendimiento</em>, <em>(Marzo-Junio)</em>. <a href="http://www.scielo.org.co/scielo.php?pid=S0120-25962023000200245&amp;script=sci_arttext" target="_blank" rel="noopener noreferrer">http://www.scielo.org.co/scielo.php?pid=S0120-25962023000200245&amp;script=sci_arttext</a></p>
+		
+		<p style="margin-left: 48px; text-indent: -48px; text-align: left; overflow-wrap: anywhere; word-break: break-word;">Gómez Yubero, M. J., &amp; Palomero Aguilar, M. (n.d.). <em>Análisis comparado de la representatividad, metodología de cálculo y transparencia del Ibex 35</em>. Comisión Nacional del Mercado de Valores. <a href="https://www.cnmv.es/DocPortal/Benchmark/Art_Ibex35.pdf" target="_blank" rel="noopener noreferrer">https://www.cnmv.es/DocPortal/Benchmark/Art_Ibex35.pdf</a></p>
+		
+		<p style="margin-left: 48px; text-indent: -48px; text-align: left; overflow-wrap: anywhere; word-break: break-word; text-align-last: justify;">González Huacuz, E. d. C., Hernández Barriga, P., Venegas Villalobos, J. G., &amp; González Cruz, J. N. (2023). Relaciones de causalidad entre instrumentos financieros y el precio Spot de maíz amarillo. <em>Revista de Gestión del Conocimiento y el Desarrollo Local</em>. <a href="https://revistas.unah.edu.cu/index.php/RGCDL/article/view/1931" target="_blank" rel="noopener noreferrer">https://revistas.unah.edu.cu/index.php/RGCDL/article/view/1931</a></p>
+		
+		<p style="margin-left: 48px; text-indent: -48px; text-align: left; overflow-wrap: anywhere; word-break: break-word;">Kulwizira Lukanima, B. (2023). Security Markets and Valuation. En <em>Classroom companion: business</em>. Springer. <a href="https://doi.org/10.1007/978-3-031-28267-6_4" target="_blank" rel="noopener noreferrer">https://doi.org/10.1007/978-3-031-28267-6_4</a></p>
+		
+	</div>
+	
+	<!-- pag 68 -->	
+	<div class="page">
+		<p style="margin-left: 48px; text-indent: -48px; text-align: left; overflow-wrap: anywhere; word-break: break-word;">LATAM Revista Latinoamericana de Ciencias Sociales y Humanidades. (s.f.). <em>El rol de las instituciones financieras en el desarrollo de mercado de valores en Ecuador : The role of financial institutions in the development of the securities market in Ecuador</em>. Recuperado el 18 de diciembre de 2026, de <a href="http://latam.redilat.org/index.php/lt/article/view/3187" target="_blank" rel="noopener noreferrer">http://latam.redilat.org/index.php/lt/article/view/3187</a></p>
+		
+		<p style="margin-left: 48px; text-indent: -48px; text-align: left; overflow-wrap: anywhere; word-break: break-word;">Lidman, E. (2023). Börsernas handelstider i Norden: teori, evidens och policyimplikationer. <em>Research Papers</em>, <em>2023</em>(1). <a href="https://publications.sccl.se/sccl/article/download/640/784/1305" target="_blank" rel="noopener noreferrer">https://publications.sccl.se/sccl/article/download/640/784/1305</a></p>
+		
+		<p style="margin-left: 48px; text-indent: -48px; text-align: left; overflow-wrap: anywhere; word-break: break-word;">Marwat, J., Bhayo, M.-u.-R., Abbas, G., &amp; Khan, K. (2026). East-west interconnectedness: a multi-assets network analysis in BRICS and G7 economies. <em>Journal of Globalization, Competitiveness and Governance</em>, <em>22</em>(3), 2682702. <a href="https://www.tandfonline.com/doi/full/10.1080/23322039.2026.2682702" target="_blank" rel="noopener noreferrer">https://www.tandfonline.com/doi/full/10.1080/23322039.2026.2682702</a></p>
+		
+		<p style="margin-left: 48px; text-indent: -48px; text-align: left; overflow-wrap: anywhere; word-break: break-word;">Mercado de renta variable. (s.f.). En <em>El mercado de renta variable</em>. Editorial Universidad del Rosario eBooks. Recuperado de <a href="https://openaccess.uoc.edu/server/api/core/bitstreams/490eee5c-55f0-430a-a4cf-82400dbe88a2/content" target="_blank" rel="noopener noreferrer">https://openaccess.uoc.edu/server/api/core/bitstreams/490eee5c-55f0-430a-a4cf-82400dbe88a2/content</a></p>
+		
+		<p style="margin-left: 48px; text-indent: -48px; text-align: left; overflow-wrap: anywhere; word-break: break-word;">Muñoz H., E., Gálvez-Gamboa, F., &amp; Sánchez Dávila, E. (2024). Conectividad entre los mercados financieros regionales: evidencia del COVID-19 y el conflicto Rusia-Ucrania. <em>Revista de Globalización, Competitividad y Gobernabilidad</em>, <em>14</em>(1), 1-21. <a href="https://gcgjournal.georgetown.edu/index.php/gcg/es/article/view/4334" target="_blank" rel="noopener noreferrer">https://gcgjournal.georgetown.edu/index.php/gcg/es/article/view/4334</a></p>
+		
+	</div>
+	
+	<!-- pag 69 -->		
+	<div class="page">
+		<p style="margin-left: 48px; text-indent: -48px; text-align: left; overflow-wrap: anywhere; word-break: break-word;">Muñoz Mendoza, J. A., Veloso Ramos, C. L., Delgado Fuentealba, C. L., Cornejo Saavedra, E. E., &amp; Sepúlveda Yelpo, S. M. (2024). Stock, foreign exchange and commodity markets linkages: Implications for risk diversification and portfolio management. <em>Research Papers in Economics</em>. <a href="https://sciencedirect.com/science/article/pii/S104402832400125X" target="_blank" rel="noopener noreferrer">https://sciencedirect.com/science/article/pii/S104402832400125X</a></p>
+		
+		<p style="margin-left: 48px; text-indent: -48px; text-align: left; overflow-wrap: anywhere; word-break: break-word;">Olivares Aguayo, H. A., &amp; Véliz Salazar, M. I. (2025). Educación financiera adecuada en la selección de portafolios de inversión óptimos mexicanos. <em>Punto de Vista</em>, (sin número de página específico). <a href="https://doi.org/10.15765/39xme137" target="_blank" rel="noopener noreferrer">https://doi.org/10.15765/39xme137</a></p>
+		
+		<p style="margin-left: 48px; text-indent: -48px; text-align: left; overflow-wrap: anywhere; word-break: break-word;">Ortiz Zarco, E., &amp; Ortiz Zarco, R. (2023). Mercados financieros y volatilidad en el precio de materias primas, una perspectiva con modelos de series temporales. <em>Panorama Económico</em>, <em>19</em>(39), 161-184. <a href="https://doi.org/10.29201/pe-ipn.v19i39.178" target="_blank" rel="noopener noreferrer">https://doi.org/10.29201/pe-ipn.v19i39.178</a></p>
+		
+		<p style="margin-left: 48px; text-indent: -48px; text-align: left; overflow-wrap: anywhere; word-break: break-word; text-align-last: justify;">Sato, Y. (2026). <em>The Role of Financial Traders for Price Responses to Shocks in the Commodity Futures Markets</em>. (Preprint).<a href="https://arefiles.ucdavis.edu/uploads/pub/2026/01/05/yuki_sato_jmp_uc_davis_are_financialization_commodity_futures.pdf" target="_blank" rel="noopener noreferrer">https://arefiles.ucdavis.edu/uploads/pub/2026/01/05/yuki_sato_jmp_uc_davis_are_financialization_commodity_futures.pdf</a></p>
+		
+		<p style="margin-left: 48px; text-indent: -48px; text-align: left; overflow-wrap: anywhere; word-break: break-word;">Scharnowski, J. (2026). Social media, high‐frequency trading, and market making after‐hours – Evidence from presidential tweets. <em>Journal of Financial Research</em>. <a href="https://onlinelibrary.wiley.com/doi/full/10.1111/jfir.70049" target="_blank" rel="noopener noreferrer">https://onlinelibrary.wiley.com/doi/full/10.1111/jfir.70049</a></p>
+		
+	</div>
+	
+	<!-- pag 70 -->		
+	<div class="page">
+		<p style="margin-left: 48px; text-indent: -48px; text-align: left; overflow-wrap: anywhere; word-break: break-word;">scielo.org.co. (2023). Criptomonedas: historia, inmersión en los procesos productivos y perspectivas a futuro de las CBDC. <em>Revista ESE: Economía, Sociedad y Emprendimiento</em>, <em>(Marzo-Junio)</em>. <a href="http://www.scielo.org.co/scielo.php?pid=S0120-25962023000200245&amp;script=sci_arttext" target="_blank" rel="noopener noreferrer">http://www.scielo.org.co/scielo.php?pid=S0120-25962023000200245&amp;script=sci_arttext</a></p>
+		
+		<p style="margin-left: 48px; text-indent: -48px; text-align: left; overflow-wrap: anywhere; word-break: break-word;">Santander. (2024, 22 de abril). <em>¿Qué son los mercados financieros y cómo funcionan?</em> Santander. Recuperado de <a href="https://www.bancosantander.es/particulares/ahorro-inversion/bolsa-inversion/guia-invertir-bolsa/que-son-mercados-financieros/" target="_blank" rel="noopener noreferrer">https://www.bancosantander.es/particulares/ahorro-inversion/bolsa-inversion/guia-invertir-bolsa/que-son-mercados-financieros/</a></p>
+		
+		<p style="margin-left: 48px; text-indent: -48px; text-align: left; overflow-wrap: anywhere; word-break: break-word;">Tesfatsion, L. (2025, 12 de febrero). <em>Introduction to Financial Markets (Econ 308, Tesfatsion)</em>. Iowa State University. Recuperado de <a href="https://faculty.sites.iastate.edu/tesfatsi/archive/tesfatsi/finintro.htm" target="_blank" rel="noopener noreferrer">https://faculty.sites.iastate.edu/tesfatsi/archive/tesfatsi/finintro.htm</a></p>
+		
+		<p style="margin-left: 48px; text-indent: -48px; text-align: left; overflow-wrap: anywhere; word-break: break-word;">UCrea. (2025). <em>First steps in investing: basic guide for new investors</em> [Tesis de Doctorado, Universidad de Cantabria]. Repositorio Institucional de la Universidad de Cantabria. <a href="https://hdl.handle.net/10902/38323" target="_blank" rel="noopener noreferrer">https://hdl.handle.net/10902/38323</a></p>
+		
+		<p style="margin-left: 48px; text-indent: -48px; text-align: left; overflow-wrap: anywhere; word-break: break-word;">UGD. (2024). <em>MERCADOS FINANCIEROS TEMA 1</em>. RIO (Universidad Pablo de Olavide). Recuperado de <a href="https://hdl.handle.net/10433/21595" target="_blank" rel="noopener noreferrer">https://hdl.handle.net/10433/21595</a></p>
+		
+		<p style="margin-left: 48px; text-indent: -48px; text-align: left; overflow-wrap: anywhere; word-break: break-word; text-align-last: justify;">Zeng, H., &amp; Ahmed, A. D. (2026). Dependency structure and volatility</p>
+		
+	</div>
+	
+	<!-- pag 71 -->		
+	<div class="page">
+		<p style="margin-left: 48px; text-indent: -48px; text-align: left; overflow-wrap: anywhere; word-break: break-word;">connectedness among China-ASEAN stock market, cryptocurrencies, and crude oil. <em>Financial Innovation</em>, <em>12</em>(1), 10. <a href="https://link.springer.com/article/10.1186/s40854-025-00841-5" target="_blank" rel="noopener noreferrer">https://link.springer.com/article/10.1186/s40854-025-00841-5</a></p>
+		
+		<p style="margin-left: 48px; text-indent: -48px; text-align: left; overflow-wrap: anywhere; word-break: break-word;">Zheng-Guo, M., Hernández-Ramírez, M., &amp; Solís, M. (2023). HOW TO CHOOSE INVESTMENTS THAT MATCH YOUR NEEDS? A PROPOSAL FOR THE CATEGORIZATION OF MUTUAL FUNDS FOR LATIN AMERICAN EMERGING MARKETS, CASE OF COSTA RICA [Data set]. <em>Revista de Ciencias Económicas</em>, <em>41</em>(1), 67-86. <a href="https://revistas.ucr.ac.cr/index.php/reconomicas/article/view/6253" target="_blank" rel="noopener noreferrer">https://revistas.ucr.ac.cr/index.php/reconomicas/article/view/6253</a></p>
+		
+	</div>
+	
+	<div class="page">
+		<div class="invertcolor" style="position: absolute; width: 640px; height: 1025px; left: 0px; top: 0px; background-image: url('images/fin.jpg' ); background-size: 640px 825px"></div>
+
+	</div>
+	
+	<!--  -->
+	<div class="page invertcolor" num="" style="background-image: radial-gradient(white, #ecf0f1, #e3e5e7); display:flex; align-items:center; justify-content:center;">
+			<a style="width:50%" target="_blank" href="https://descartes.matem.unam.mx/"><img loading="lazy" src="images/general/logo_descartes.svg" width="100%"></a>
+	</div>
+	
+	<!-- [cierra] pages_container -->
+	</div>
+
+	<!-- [cierra] book_container -->
+	</div>
+
+
+</body></html>

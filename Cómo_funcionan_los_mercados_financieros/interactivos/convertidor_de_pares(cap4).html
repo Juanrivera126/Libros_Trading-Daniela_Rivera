@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Convertidor de pares</title>
+<style>
+:root{color-scheme:light;--paper:#ece8df;--ch:#22201e;--gr:#55514c;--sm:#b5afa5;--hand:"Segoe Print","Bradley Hand","Marker Felt","Chalkboard SE","Comic Sans MS",cursive;--serif:"Iowan Old Style",Palatino,Georgia,serif}
+*{box-sizing:border-box}
+body{margin:0;padding:18px;background:var(--paper);color:var(--ch);font:17px/1.5 var(--serif);position:relative;min-height:100vh}
+.grain{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;mix-blend-mode:multiply;z-index:0}
+main{position:relative;z-index:1;max-width:940px;margin:0 auto}
+h1{font:400 2rem/1.15 var(--hand);margin:0;filter:url(#rough)}
+.under{height:10px;width:min(360px,80%);margin:2px 0 8px;filter:url(#rough)}
+.sub{margin:0 0 18px;max-width:60ch;color:var(--gr)}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:22px;align-items:start}
+@media (max-width:760px){.grid{grid-template-columns:1fr}}
+.card{position:relative;padding:16px 18px;margin-bottom:20px}
+.card::before{content:"";position:absolute;inset:0;border:3px solid var(--ch);border-radius:4px;filter:url(#rough);pointer-events:none}
+.hatch{background:repeating-linear-gradient(135deg,transparent 0 6px,rgba(34,32,30,.07) 6px 7px)}
+h2{font:400 1.15rem var(--hand);margin:0 0 8px}
+label{display:block;font:400 .95rem var(--hand);margin:12px 0 2px}
+select,input[type=number]{width:100%;font:700 1.05rem var(--serif);padding:6px 8px;border:2px solid var(--ch);background:rgba(255,255,255,.45);color:var(--ch);border-radius:3px}
+input[type=range]{width:100%;accent-color:var(--ch)}
+.big{font:700 1.5rem var(--serif);font-variant-numeric:tabular-nums}
+.small{color:var(--gr);font-size:.9rem}
+button{font:400 1rem var(--hand);margin-top:12px;padding:6px 14px;border:3px solid var(--ch);border-radius:4px;background:transparent;color:var(--ch);cursor:pointer}
+button:hover{background:rgba(34,32,30,.1)}
+:focus-visible{outline:3px solid var(--ch);outline-offset:3px}
+svg.bal{width:100%;height:auto;display:block}
+.pan{transition:transform .5s ease}
+#beam{transition:transform .5s ease;transform-origin:210px 70px}
+@media (prefers-reduced-motion:reduce){.pan,#beam{transition:none}}
+.verdict{font:400 1.05rem/1.4 var(--hand);margin:6px 0 0;min-height:3.4em}
+.conv{display:grid;gap:6px;margin:6px 0 10px}
+.conv div{padding:6px 0;border-bottom:2px dashed var(--sm)}
+.note{color:var(--gr);font-size:.85rem;max-width:80ch}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+ <filter id="rough" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="3" seed="4" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="3.5"/></filter>
+ <filter id="smudge"><feGaussianBlur stdDeviation="6"/></filter>
+ <filter id="g"><feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="2" seed="2"/><feColorMatrix type="saturate" values="0"/></filter>
+</svg>
+<svg class="grain" aria-hidden="true"><rect width="100%" height="100%" filter="url(#g)" opacity=".16"/></svg>
+<main>
+<h1>Convertidor de pares</h1>
+<svg class="under" viewBox="0 0 360 10" preserveAspectRatio="none" aria-hidden="true"><path d="M2 6 Q90 1 180 6 T358 4" fill="none" stroke="#22201e" stroke-width="3" stroke-linecap="round"/></svg>
+<p class="sub">Una divisa siempre se mide contra otra. Mueve el tipo de cambio y mira cuál de las dos gana o pierde fuerza.</p>
+
+<div class="grid">
+ <div>
+  <section class="card hatch">
+   <h2>Elige el par</h2>
+   <label for="pair">Par de divisas</label>
+   <select id="pair">
+    <option value="EURUSD">EUR/USD · euro y dólar</option>
+    <option value="GBPUSD">GBP/USD · libra y dólar</option>
+    <option value="USDJPY">USD/JPY · dólar y yen</option>
+    <option value="USDCOP">USD/COP · dólar y peso colombiano</option>
+   </select>
+   <label for="sl">Mueve el tipo de cambio</label>
+   <input id="sl" type="range" min="-10" max="10" step="0.1" value="0">
+   <div class="big" id="rate"></div>
+   <div class="small" id="pct"></div>
+   <label for="amt">Cantidad a convertir</label>
+   <input id="amt" type="number" min="0" step="any" value="100">
+   <button id="rs" type="button">Volver al valor de ejemplo</button>
+  </section>
+  <section class="card">
+   <h2>Cómo leer el par</h2>
+   <p id="how" style="margin:0"></p>
+  </section>
+ </div>
+
+ <div>
+  <section class="card">
+   <svg class="bal" viewBox="0 0 420 270" role="img" aria-label="Balanza que se inclina hacia la divisa que se aprecia">
+    <g filter="url(#rough)">
+     <ellipse cx="210" cy="250" rx="90" ry="9" fill="#22201e" opacity=".25" filter="url(#smudge)"/>
+     <path d="M210 70 L180 245 L240 245 Z" fill="none" stroke="#22201e" stroke-width="4" stroke-linejoin="round"/>
+     <path d="M196 140 L224 140 M190 175 L230 175 M184 210 L236 210" stroke="#55514c" stroke-width="2"/>
+     <g id="beam"><line x1="70" y1="70" x2="350" y2="70" stroke="#22201e" stroke-width="7" stroke-linecap="round"/></g>
+     <circle cx="210" cy="70" r="8" fill="#22201e"/>
+     <g class="pan" id="pl"><line x1="70" y1="70" x2="70" y2="125" stroke="#22201e" stroke-width="3"/>
+      <ellipse cx="78" cy="196" rx="38" ry="10" fill="#22201e" opacity=".3" filter="url(#smudge)"/>
+      <circle cx="70" cy="160" r="36" fill="#d8d3c8" stroke="#22201e" stroke-width="4"/><circle cx="70" cy="160" r="28" fill="none" stroke="#55514c" stroke-width="2" stroke-dasharray="3 4"/>
+      <text id="sl1" x="70" y="171" text-anchor="middle" font-size="32" font-weight="700" fill="#22201e" font-family="Georgia,serif"></text>
+      <text id="tl1" x="70" y="218" text-anchor="middle" font-size="14" fill="#55514c" font-family="Georgia,serif"></text></g>
+     <g class="pan" id="pr"><line x1="350" y1="70" x2="350" y2="125" stroke="#22201e" stroke-width="3"/>
+      <ellipse cx="358" cy="196" rx="38" ry="10" fill="#22201e" opacity=".3" filter="url(#smudge)"/>
+      <circle cx="350" cy="160" r="36" fill="#d8d3c8" stroke="#22201e" stroke-width="4"/><circle cx="350" cy="160" r="28" fill="none" stroke="#55514c" stroke-width="2" stroke-dasharray="3 4"/>
+      <text id="sr1" x="350" y="171" text-anchor="middle" font-size="32" font-weight="700" fill="#22201e" font-family="Georgia,serif"></text>
+      <text id="tr1" x="350" y="218" text-anchor="middle" font-size="14" fill="#55514c" font-family="Georgia,serif"></text></g>
+    </g>
+   </svg>
+   <p class="verdict" id="vd" aria-live="polite"></p>
+  </section>
+  <section class="card hatch">
+   <h2>Conversión</h2>
+   <div class="conv"><div id="c1" class="big"></div><div id="c2" class="big"></div></div>
+   <div class="small" id="chg"></div>
+  </section>
+ </div>
+</div>
+<p class="note">Valores de ejemplo con fines didácticos: no reflejan las cotizaciones actuales del mercado. El tipo de cambio se mueve en un rango de ±10 % alrededor del valor de ejemplo. Contenido educativo; no constituye asesoría financiera.</p>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const USD={c:"USD",s:"$",sub:"El dólar",fa:"al dólar",lc:"el dólar"};
+const P={
+ EURUSD:{b:{c:"EUR",s:"€",sub:"El euro",fa:"al euro",lc:"el euro"},q:USD,ref:1.08,dec:4,pip:.0001},
+ GBPUSD:{b:{c:"GBP",s:"£",sub:"La libra",fa:"a la libra",lc:"la libra"},q:USD,ref:1.27,dec:4,pip:.0001},
+ USDJPY:{b:USD,q:{c:"JPY",s:"¥",sub:"El yen",fa:"al yen",lc:"el yen"},ref:150,dec:2,pip:.01},
+ USDCOP:{b:USD,q:{c:"COP",s:"$",sub:"El peso colombiano",fa:"al peso colombiano",lc:"el peso colombiano"},ref:4000,dec:2,pip:null}};
+const fm=(n,d=2)=>n.toLocaleString("es-CO",{minimumFractionDigits:d,maximumFractionDigits:d});
+const sg=n=>(n>0?"+":n<0?"−":"")+fm(Math.abs(n),1);
+function update(){
+ const k=$("pair").value,d=P[k],pct=+$("sl").value,r=d.ref*(1+pct/100),amt=Math.max(0,+$("amt").value||0),b=d.b,q=d.q;
+ $("rate").textContent=`1 ${b.c} = ${fm(r,d.dec)} ${q.c}`;
+ $("pct").textContent=pct===0?"Valor de ejemplo ("+fm(d.ref,d.dec)+")":`${sg(pct)} % frente al valor de ejemplo (${fm(d.ref,d.dec)})`;
+ $("sl").setAttribute("aria-valuetext",$("rate").textContent);
+ $("how").textContent=`En ${b.c}/${q.c}, ${b.lc} es la divisa base y ${q.lc} la cotizada. El número dice cuántos ${q.c} cuesta 1 ${b.c}. Si el par sube, la base se aprecia y la cotizada se deprecia.`;
+ $("c1").textContent=`${fm(amt)} ${b.c} → ${fm(amt*r)} ${q.c}`;
+ $("c2").textContent=`${fm(amt)} ${q.c} → ${fm(amt/r)} ${b.c}`;
+ const diff=r-d.ref;
+ $("chg").textContent=d.pip?`Cambio del par: ${diff>=0?"+":"−"}${fm(Math.abs(diff),d.dec)} (${diff>=0?"+":"−"}${fm(Math.abs(diff/d.pip),0)} pips)`:`Cambio del par: ${diff>=0?"+":"−"}${fm(Math.abs(diff),2)} ${q.c} por cada ${b.c}`;
+ const th=-Math.max(-14,Math.min(14,pct*1.4)),a=th*Math.PI/180,dx=140*(1-Math.cos(a)),dy=140*Math.sin(a);
+ $("beam").style.transform=`rotate(${th}deg)`;
+ $("pl").style.transform=`translate(${dx}px,${-dy}px)`;
+ $("pr").style.transform=`translate(${-dx}px,${dy}px)`;
+ $("sl1").textContent=b.s;$("sr1").textContent=q.s;$("tl1").textContent=b.c+" (base)";$("tr1").textContent=q.c+" (cotizada)";
+ $("vd").textContent=Math.abs(pct)<.05?"Sin cambio frente al valor de ejemplo: ninguna de las dos divisas gana terreno."
+  :pct>0?`${b.sub} se aprecia frente ${q.fa} y ${q.lc} se deprecia frente ${b.fa}: ahora 1 ${b.c} compra más ${q.c}.`
+  :`${q.sub} se aprecia frente ${b.fa} y ${b.lc} se deprecia frente ${q.fa}: ahora 1 ${b.c} compra menos ${q.c}.`;
+}
+$("pair").onchange=()=>{$("sl").value=0;update()};
+$("sl").oninput=update;$("amt").oninput=update;
+$("rs").onclick=()=>{$("sl").value=0;update()};
+update();
+</script>
+</body>
+</html>

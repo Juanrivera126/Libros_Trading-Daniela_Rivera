@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Libro de órdenes en vivo</title>
+<style>
+:root{--ink:#1b2540;--navy:#243b6b;--paper:#f7f3ea;--teal:#14a098;--tealL:#c9efe9;--pink:#f25c78;--pinkL:#ffd9e0;--sun:#f7b733;--sky:#7fb7e6;
+--f:"Arial Rounded MT Bold","Nunito","Trebuchet MS",system-ui,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;padding:16px 16px 60px;color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+background:var(--navy);position:relative;overflow-x:hidden;min-height:100vh}
+.wave{position:fixed;left:-5%;width:110%;z-index:0;pointer-events:none}
+.w1{bottom:0;height:46vh;background:#2f5196;clip-path:polygon(0 38%,12% 30%,26% 42%,40% 28%,55% 40%,70% 26%,85% 38%,100% 30%,100% 100%,0 100%)}
+.w2{bottom:0;height:30vh;background:#3b6bb5;clip-path:polygon(0 44%,16% 52%,30% 36%,47% 50%,62% 34%,78% 48%,92% 38%,100% 46%,100% 100%,0 100%)}
+main{position:relative;z-index:1;max-width:980px;margin:0 auto}
+.sheet{filter:drop-shadow(0 4px 2px rgba(0,0,0,.3));margin-bottom:18px}
+.cut{background:var(--paper);padding:16px 18px}
+.tag{display:inline-block;margin:6px 0 14px}
+.tag .cut{background:var(--sun);padding:8px 26px}
+h1{font:400 1.7rem/1.15 var(--f);margin:0}
+h2{font:400 1.1rem/1.2 var(--f);margin:0 0 8px}
+.sub{color:#e9eefb;max-width:64ch;margin:0 0 16px}
+.grid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:18px;align-items:start}
+@media (max-width:760px){.grid{grid-template-columns:1fr}}
+.chip{display:inline-block;font:400 .85rem var(--f);padding:2px 10px;border-radius:3px;margin-bottom:6px;color:#fff}
+.lv{display:grid;grid-template-columns:76px 1fr 38px 44px;gap:8px;align-items:center;padding:3px 0;font-variant-numeric:tabular-nums}
+.pr{font-weight:800}
+.bar{display:block;height:20px}
+.bar i{display:block;height:100%;clip-path:polygon(0 0,100% 0,95% 28%,100% 52%,94% 76%,100% 100%,0 100%)}
+.ask .bar i{background:var(--pink)}.bid .bar i{background:var(--teal)}
+.qt{text-align:right;font-weight:700}
+.own{font-size:.8rem;font-weight:800;color:var(--ink)}
+.asksbg{background:var(--pinkL);padding:10px 14px}.bidsbg{background:var(--tealL);padding:10px 14px}
+.spread{background:var(--sun);padding:8px 14px;text-align:center;font-weight:800}
+.spread small{display:block;font-weight:600}
+.form{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+label{display:block;font-weight:800;font-size:.85rem;margin-bottom:2px}
+input,select{width:100%;font:inherit;font-weight:700;padding:6px 8px;border:0;border-bottom:4px solid var(--sky);background:#fff;color:var(--ink);border-radius:3px}
+input:disabled{background:#e6e2d8;color:#888}
+.btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+button{font:400 1rem var(--f);padding:8px 14px;border:0;border-radius:4px;background:var(--pink);color:#fff;cursor:pointer;box-shadow:0 3px 0 #b73350}
+button.alt{background:var(--navy);box-shadow:0 3px 0 #131f3b}
+button:active{transform:translateY(2px);box-shadow:0 1px 0 rgba(0,0,0,.3)}
+:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
+.msg{font-weight:650;min-height:3.2em;margin:12px 0 0}
+.tp{list-style:none;margin:0;padding:0;font-variant-numeric:tabular-nums}
+.tp li{padding:3px 0;border-bottom:1px dashed #c9c3b3;font-weight:600}
+.tp .b{color:#0c7d76}.tp .s{color:#c93857}
+.note{color:#e9eefb;font-size:.85rem;max-width:80ch}
+</style>
+</head>
+<body>
+<div class="wave w1"></div><div class="wave w2"></div>
+<main>
+<div class="tag sheet"><div class="cut"><h1>El libro de órdenes</h1></div></div>
+<p class="sub">Aquí se ve quién quiere comprar, quién quiere vender y a qué precio. Las órdenes simuladas llegan solas; envía las tuyas y mira cómo se cruzan.</p>
+
+<div class="grid">
+ <div class="sheet"><div class="cut">
+  <h2>ALFA · libro de órdenes</h2>
+  <span class="chip" style="background:var(--pink)">Quieren vender</span>
+  <div class="sheet"><div class="cut asksbg" id="asks"></div></div>
+  <div class="sheet"><div class="cut spread" id="spread"></div></div>
+  <span class="chip" style="background:var(--teal)">Quieren comprar</span>
+  <div class="sheet"><div class="cut bidsbg" id="bids"></div></div>
+  <small>Cada fila: precio, barra de cantidad y acciones en espera. ★ marca las tuyas.</small>
+ </div></div>
+
+ <div>
+  <div class="sheet"><div class="cut">
+   <h2>Tu orden</h2>
+   <div class="form">
+    <div><label for="sd">Operación</label><select id="sd"><option value="b">Comprar</option><option value="s">Vender</option></select></div>
+    <div><label for="ty">Tipo</label><select id="ty"><option value="m">A mercado</option><option value="l">Limitada</option></select></div>
+    <div><label for="qy">Acciones</label><input id="qy" type="number" min="1" max="200" value="10"></div>
+    <div><label for="px">Precio límite ($)</label><input id="px" type="number" step="0.05" disabled></div>
+   </div>
+   <div class="btns"><button id="go" type="button">Enviar orden</button><button id="cx" class="alt" type="button">Cancelar mis órdenes</button><button id="pz" class="alt" type="button">Pausar</button></div>
+   <p class="msg" id="msg" aria-live="polite">Prueba una compra a mercado de 40 acciones y observa cuántos niveles recorre.</p>
+  </div></div>
+  <div class="sheet"><div class="cut">
+   <h2>Operaciones recientes</h2>
+   <ul class="tp" id="tp"></ul>
+  </div></div>
+ </div>
+</div>
+<p class="note">Simulación con una acción ficticia y cantidades pequeñas. Las órdenes se cruzan por precio y por orden de llegada. Contenido educativo; no constituye asesoría financiera.</p>
+</main>
+<script>
+const $=id=>document.getElementById(id),TICK=5;
+const pr=c=>"$"+(c/100).toFixed(2).replace(".",",");
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+let bids=new Map(),asks=new Map(),last=5000,prev=5000,tape=[],run=true;
+const keys=m=>[...m.keys()].filter(k=>m.get(k).length);
+const bb=()=>{const k=keys(bids);return k.length?Math.max(...k):null};
+const ba=()=>{const k=keys(asks);return k.length?Math.min(...k):null};
+const sum=l=>l.reduce((a,o)=>a+o.q,0);
+const msg=t=>$("msg").textContent=t;
+function cut(el){const r=()=>Math.round(Math.random()*4);const p=[];
+ for(let x=0;x<=100;x+=8)p.push(`${x}% ${r()}px`);
+ for(let y=12;y<=88;y+=19)p.push(`calc(100% - ${r()}px) ${y}%`);
+ for(let x=100;x>=0;x-=8)p.push(`${x}% calc(100% - ${r()}px)`);
+ for(let y=88;y>=12;y-=19)p.push(`${r()}px ${y}%`);
+ el.style.clipPath=`polygon(${p.join(",")})`}
+function add(book,p,q,own){if(!book.has(p))book.set(p,[]);book.get(p).push({q,own})}
+function trade(p,q,side,own,restOwn){prev=last;last=p;tape.unshift({p,q,side,own:own||restOwn})}
+function take(side,q,limit,own,fills){
+ const book=side==="b"?asks:bids;
+ while(q>0){
+  const k=side==="b"?ba():bb();if(k===null)break;
+  if(limit!=null&&(side==="b"?k>limit:k<limit))break;
+  const lv=book.get(k);
+  while(q>0&&lv.length){const o=lv[0],f=Math.min(q,o.q);o.q-=f;q-=f;
+   trade(k,f,side,own,o.own);
+   if(own)fills.push({p:k,q:f});
+   if(o.own&&!own)msg(`¡Se ejecutó tu orden en espera: ${f} acciones a ${pr(k)}!`);
+   if(o.q===0)lv.shift()}
+  if(!lv.length)book.delete(k)}
+ return q}
+function place(side,price,q,own,fills=[]){const rem=take(side,q,price,own,fills);
+ if(rem>0)add(side==="b"?bids:asks,price,rem,own);return rem}
+function refill(){
+ if(ba()===null)add(asks,(bb()??last)+TICK*4,rnd(5,20),false);
+ if(bb()===null)add(bids,(ba()??last)-TICK*4,rnd(5,20),false);
+ while(keys(asks).length<5)add(asks,Math.max(...keys(asks))+TICK,rnd(4,25),false);
+ while(keys(bids).length<5)add(bids,Math.min(...keys(bids))-TICK,rnd(4,25),false)}
+function cancelRandom(){const all=[];
+ [bids,asks].forEach(m=>m.forEach((lv,k)=>lv.forEach(o=>{if(!o.own)all.push([lv,o,k,m])})));
+ if(all.length<12)return;const[lv,o,k,m]=all[rnd(0,all.length-1)];lv.splice(lv.indexOf(o),1);if(!lv.length)m.delete(k)}
+function sim(){
+ if(!run)return;refill();const r=Math.random(),side=Math.random()<.5?"b":"s";
+ if(r<.16)take(side,rnd(1,14),null,false,[]);
+ else if(r<.3)cancelRandom();
+ else{const k=rnd(0,6),q=rnd(1,15);
+  if(side==="b")place("b",ba()-k*TICK,q,false);else place("s",bb()+k*TICK,q,false)}
+ refill();render()}
+function rows(book,cls,asc,n){
+ const ks=keys(book).sort((a,b)=>asc?a-b:b-a).slice(0,n);
+ const mx=Math.max(1,...ks.map(k=>sum(book.get(k))));
+ let list=ks.map(k=>{const lv=book.get(k),t=sum(lv),own=sum(lv.filter(o=>o.own));
+  return`<div class="lv ${cls}"><span class="pr">${pr(k)}</span><span class="bar"><i style="width:${Math.max(6,t/mx*100)}%"></i></span><span class="qt">${t}</span><span class="own">${own?"★ "+own:""}</span></div>`});
+ return(asc?list.reverse():list).join("")}
+function render(){
+ $("asks").innerHTML=rows(asks,"ask",true,6);$("bids").innerHTML=rows(bids,"bid",false,6);
+ const a=ba(),b=bb(),sp=a-b,arrow=last>prev?"▲":last<prev?"▼":"●";
+ $("spread").innerHTML=`Último: ${pr(last)} ${arrow}<small>Spread: ${pr(sp)} · diferencia entre la mejor venta y la mejor compra</small>`;
+ tape.length=Math.min(tape.length,9);
+ $("tp").innerHTML=tape.map(t=>`<li class="${t.side}">${t.side==="b"?"Compra":"Venta"} ${t.q} × ${pr(t.p)}${t.own?" ★":""}</li>`).join("")||"<li>Esperando operaciones…</li>"}
+function defPx(){const v=$("sd").value==="b"?bb():ba();$("px").value=(v/100).toFixed(2)}
+$("sd").onchange=defPx;
+$("ty").onchange=()=>{$("px").disabled=$("ty").value!=="l";defPx()};
+$("go").onclick=()=>{
+ const side=$("sd").value,lim=$("ty").value==="l",q=Math.max(1,Math.min(200,Math.round(+$("qy").value)||1));
+ const price=Math.round((+$("px").value)*100/TICK)*TICK,fills=[];
+ if(lim&&!(price>0)){msg("Escribe un precio límite válido.");return}
+ const rem=lim?place(side,price,q,true,fills):take(side,q,null,true,fills);
+ const F=fills.reduce((s,f)=>s+f.q,0),avg=F?fills.reduce((s,f)=>s+f.p*f.q,0)/F:0,lv=new Set(fills.map(f=>f.p)).size;
+ const verbo=side==="b"?"compra":"venta";
+ if(!lim)msg(F===0?"No había contraparte para tu orden a mercado."
+  :`Tu ${verbo} a mercado ejecutó ${F} acciones a un precio medio de ${pr(Math.round(avg))}. `+(lv>1?`Recorrió ${lv} niveles del libro, por eso el precio medio no es el mejor precio.`:"Se ejecutó en el mejor precio disponible.")+(rem?` Sobraron ${rem} sin ejecutar.`:""));
+ else msg(F>0&&rem>0?`Se ejecutaron ${F} acciones al cruzarse con el libro y las ${rem} restantes quedaron en espera a ${pr(price)}.`
+  :F>0?`Tu ${verbo} limitada se ejecutó completa (${F} acciones, precio medio ${pr(Math.round(avg))}).`
+  :`Tu ${verbo} limitada quedó en espera a ${pr(price)}. Busca la ★: se ejecutará cuando alguien acepte ese precio.`);
+ refill();render()};
+$("cx").onclick=()=>{let n=0;[bids,asks].forEach(m=>m.forEach((lv,k)=>{for(let i=lv.length-1;i>=0;i--)if(lv[i].own){lv.splice(i,1);n++}if(!lv.length)m.delete(k)}));
+ msg(n?`Cancelaste ${n} orden(es) en espera.`:"No tienes órdenes en espera.");refill();render()};
+$("pz").onclick=()=>{run=!run;$("pz").textContent=run?"Pausar":"Reanudar"};
+for(let i=1;i<=7;i++){add(bids,4980-(i-1)*TICK,rnd(5,30),false);add(asks,5020+(i-1)*TICK,rnd(5,30),false)}
+document.querySelectorAll(".cut").forEach(cut);
+refill();defPx();render();setInterval(sim,900);
+</script>
+</body>
+</html>
