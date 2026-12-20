@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cuestionario · Capítulo 2</title>
+<style>
+:root{--f:Georgia,"Times New Roman",serif;--bg:#efe9dc;--card:#fbf8f0;--ink:#1a1a1a;--acc:#b3261e;--on:#fbf8f0;--soft:#f1e3dc;--line:#cfc7b4;--ok:#1e6b3a;--no:#b3261e;--okbg:#e3f0e6;--nobg:#f8e1de;--opt:#fffdf7;--ob:1px solid #1a1a1a;--or:2px;--ir:0;--br:0;--r:2px;--bd:3px double #1a1a1a;--sh:none}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;padding:14px;font:17px/1.45 var(--f);background:var(--bg);color:var(--ink)}
+main{max-width:720px;margin:auto}
+header{display:flex;justify-content:space-between;align-items:flex-end;gap:10px;border-bottom:3px double var(--ink);padding-bottom:8px}
+.tag{font-weight:700;text-transform:uppercase;font-size:12px;letter-spacing:.16em;color:var(--acc)}
+h1{font-size:1.6rem;margin:2px 0;line-height:1.15}
+.pts{font-weight:700;border:1px solid var(--ink);padding:4px 10px;font-size:15px;white-space:nowrap}
+.bar{height:8px;background:var(--line);margin:12px 0;overflow:hidden}.bar i{display:block;height:100%;width:0;background:var(--ink);transition:width .5s}
+.card{background:var(--card);border:var(--bd);border-radius:var(--r);padding:20px;box-shadow:var(--sh);animation:in .45s}
+@keyframes in{from{opacity:0}to{opacity:1}}
+h2{font-size:1.3rem;line-height:1.3;margin:6px 0 14px;font-weight:700}
+.opt{display:flex;gap:12px;align-items:center;width:100%;text-align:left;font:inherit;color:var(--ink);background:var(--opt);border:var(--ob);border-radius:var(--or);padding:12px 14px;margin:8px 0;cursor:pointer;transition:background .15s}
+.opt:hover:not(:disabled){background:#fff8ea}
+.opt b{flex:none;width:32px;height:32px;border-radius:var(--ir);display:grid;place-content:center;background:var(--soft);color:var(--acc);font-family:Georgia,serif}
+.opt.sel{background:var(--soft);outline:2px solid var(--ink);outline-offset:-4px}
+.opt.ok{border-color:var(--ok);background:var(--okbg)}
+.opt.no{border-color:var(--no);background:var(--nobg)}
+.opt:disabled{cursor:default}
+.fb{border-radius:var(--or);padding:10px 14px;margin:12px 0;font-weight:700;border-left:4px solid}.fb.ok{background:var(--okbg);color:var(--ok);border-color:var(--ok)}.fb.no{background:var(--nobg);color:var(--no);border-color:var(--no)}
+.fb span{display:block;font-weight:400;color:var(--ink);margin-top:4px}
+.btn{font:700 15px var(--f);border:2px solid var(--ink);border-radius:var(--br);padding:10px 22px;background:var(--ink);color:var(--on);cursor:pointer;letter-spacing:.04em}.btn:disabled{opacity:.35;cursor:default}
+.act{display:flex;justify-content:flex-end;gap:10px;margin-top:10px}
+.ring{--p:0;width:160px;height:160px;border-radius:50%;margin:10px auto;display:grid;place-content:center;font-size:2.2rem;font-weight:700;background:conic-gradient(var(--ink) calc(var(--p)*1%),var(--line) 0)}
+.ring span{width:128px;height:128px;border-radius:50%;background:var(--card);display:grid;place-content:center}
+.rev{display:flex;gap:10px;padding:10px 0;border-top:1px dotted var(--ink);font-size:15px}.rev em{font-style:normal;font-weight:700}
+.c{text-align:center}canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+<header><div><div class="tag">Capítulo 2 de 12</div><h1>Precio y valor: la idea central</h1></div><div class="pts" id="pts" aria-live="polite">0 pts</div></header>
+<div class="bar" role="progressbar" aria-label="Progreso"><i id="bar"></i></div>
+<div class="card" id="card"></div>
+</main>
+<canvas id="fx" aria-hidden="true"></canvas>
+<script>
+const Q=[["¿Qué es el precio de un activo?",["La cifra que se paga en un momento dado, influida por oferta, demanda y percepciones","Su valor real derivado de sus flujos futuros","Su valor contable en libros","El resultado de la última auditoría"],"El precio es observable y cambia con oferta, demanda y percepciones colectivas."],["El valor intrínseco de un activo se deriva de:",["Sus características esenciales y su capacidad de generar flujos de efectivo futuros","La moda del momento","El número de seguidores en redes sociales","El precio del día anterior"],"El valor intrínseco es el valor fundamental, derivado de la capacidad de generar ganancias."],["Una discrepancia entre el precio de mercado y el valor intrínseco representa:",["Una posible oportunidad para el inversor fundamental","Un error que desaparece siempre al día siguiente","Una señal de que el análisis no sirve","Una obligación legal"],"Cuando el precio se aleja del valor, el inversor fundamental ve una oportunidad de compra o venta."],["Según el capítulo, un P/E elevado puede indicar:",["Expectativas de un alto crecimiento futuro","Que la empresa no tiene ganancias","Que la acción está garantizada","Que el valor intrínseco es cero"],"Un P/E alto suele reflejar expectativas de crecimiento; uno bajo sugiere crecimiento más modesto."],["La estrategia de inversión en valor consiste en:",["Comprar activos infravalorados esperando que el precio converja a su valor fundamental","Comprar lo que más sube hoy","Vender todo cuando el precio cae","Operar solo en divisas"],"La inversión en valor apuesta a que el precio se alinee con el valor fundamental con el tiempo."],["Un desafío del análisis fundamental señalado en el capítulo es:",["La dificultad de predecir con precisión los flujos futuros y que el mercado tarde en corregir","Que no existen datos financieros","Que el precio nunca cambia","Que el valor intrínseco no puede estimarse"],"Predecir flujos futuros es difícil, y el mercado puede tardar mucho en corregir las discrepancias."]],
+$=id=>document.getElementById(id),L='ABCD';
+let i,score,sel,done,order,hist,streak;
+const shuffle=a=>{a=a.map((t,k)=>({t,ok:!k}));for(let j=a.length-1;j>0;j--){const r=Math.random()*(j+1)|0;[a[j],a[r]]=[a[r],a[j]]}return a};
+function start(){i=0;score=0;hist=[];streak=0;$('pts').textContent='0 pts';ask()}
+function ask(){
+ sel=-1;done=false;const [q]=Q[i];order=shuffle(Q[i][1]);
+ $('bar').style.width=(i/Q.length*100)+'%';
+ $('card').style.animation='none';$('card').offsetWidth;$('card').style.animation='';
+ $('card').innerHTML=`<div class="tag">Pregunta ${i+1} de ${Q.length}</div><h2>${q}</h2>`
+  +order.map((o,k)=>`<button class="opt" data-k="${k}"><b>${L[k]}</b><span>${o.t}</span></button>`).join('')
+  +`<div id="fb" aria-live="polite"></div><div class="act"><button class="btn" id="chk" disabled>Verificar</button><button class="btn" id="nx" hidden>${i==Q.length-1?'Ver resultados':'Siguiente'}</button></div>`;
+ document.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{if(done)return;sel=+b.dataset.k;document.querySelectorAll('.opt').forEach(x=>x.classList.toggle('sel',x==b));$('chk').disabled=false});
+ $('chk').onclick=check;$('nx').onclick=()=>{i++;i<Q.length?ask():end()};
+}
+function check(){
+ done=true;const ok=order[sel].ok;
+ document.querySelectorAll('.opt').forEach((b,k)=>{b.disabled=true;b.classList.remove('sel');if(order[k].ok)b.classList.add('ok');else if(k==sel)b.classList.add('no')});
+ let gain=0;if(ok){streak++;gain=10+Math.min(streak-1,3)*2;score+=gain}else streak=0;
+ hist.push({q:Q[i][0],ok,right:Q[i][1][0]});
+ $('pts').textContent=score+' pts';
+ $('fb').innerHTML=`<div class="fb ${ok?'ok':'no'}">${ok?`¡Correcto! +${gain} pts${streak>1?` · racha de ${streak}`:''}`:'No es esa.'}<span>${Q[i][2]}</span></div>`;
+ $('chk').hidden=true;$('nx').hidden=false;$('nx').focus();
+}
+function end(){
+ $('bar').style.width='100%';const n=hist.filter(h=>h.ok).length,pct=Math.round(n/Q.length*100);
+ const msg=n==6?'¡Dominas el capítulo!':n>=4?'Muy bien. Repasa los detalles que fallaste.':'Vale la pena releer el capítulo y volver a intentarlo.';
+ $('card').innerHTML=`<div class="c"><div class="tag">Resultados</div><div class="ring" id="ring"><span>${n}/${Q.length}</span></div><h2>${msg}</h2><p>${pct} % de aciertos · ${score} puntos</p></div>`
+  +hist.map((h,k)=>`<div class="rev"><em style="color:var(--${h.ok?'ok':'no'})">${h.ok?'✓':'✗'}</em><div>${k+1}. ${h.q}${h.ok?'':`<br><small>Respuesta correcta: ${h.right}</small>`}</div></div>`).join('')
+  +`<div class="act"><button class="btn" id="again">Intentar de nuevo</button></div>`;
+ $('again').onclick=start;
+ let p=0;const t=setInterval(()=>{p=Math.min(pct,p+3);$('ring').style.setProperty('--p',p);if(p>=pct)clearInterval(t)},20);
+ if(n>=5)confetti();
+}
+function confetti(){
+ if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+ const c=$('fx'),g=c.getContext('2d');c.width=innerWidth;c.height=innerHeight;
+ const ps=Array.from({length:90},()=>({x:Math.random()*c.width,y:-20-Math.random()*c.height/2,v:2+Math.random()*3,s:5+Math.random()*6,h:Math.random()*360,r:Math.random()*6}));
+ let f=0;(function a(){g.clearRect(0,0,c.width,c.height);ps.forEach(p=>{p.y+=p.v;p.x+=Math.sin(p.y/30);p.r+=.1;g.save();g.translate(p.x,p.y);g.rotate(p.r);g.fillStyle=`hsl(${p.h} 80% 55%)`;g.fillRect(-p.s/2,-p.s/2,p.s,p.s*.6);g.restore()});if(++f<260)requestAnimationFrame(a);else g.clearRect(0,0,c.width,c.height)})();
+}
+start();
+</script>
+</body>
+</html>

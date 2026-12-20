@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dos mundos, un precio</title>
+<style>
+:root{color-scheme:dark;--bk:#0d0d10;--gold:#d9b45a;--gold2:#8f7433;--ivory:#f3ead3;--em:#0f5e52;--emd:#0a2f2b;--nv:#1b2a52;--nvd:#0e1530;--tx:#efe7d2;--mu:#b9ae93;
+--disp:"Didot","Bodoni MT","Playfair Display","Hoefler Text",Georgia,serif;--f:"Gill Sans","Optima","Trebuchet MS",system-ui,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;padding:16px;background:var(--bk);color:var(--tx);font:16px/1.5 var(--f);
+background-image:repeating-linear-gradient(45deg,rgba(217,180,90,.05) 0 1px,transparent 1px 14px),repeating-linear-gradient(-45deg,rgba(217,180,90,.05) 0 1px,transparent 1px 14px)}
+main{max-width:980px;margin:0 auto}
+header{text-align:center;margin-bottom:12px}
+.fan{width:200px;height:100px;display:block;margin:0 auto}
+h1{font:400 clamp(1.5rem,5vw,2.3rem)/1.1 var(--disp);text-transform:uppercase;letter-spacing:.22em;color:var(--gold);margin:0}
+.rule{display:flex;align-items:center;gap:10px;justify-content:center;margin:8px 0;color:var(--gold)}
+.rule:before,.rule:after{content:"";height:2px;width:90px;background:linear-gradient(90deg,transparent,var(--gold))}.rule:after{transform:scaleX(-1)}
+.sub{margin:0 auto 14px;max-width:62ch;text-align:center;color:var(--mu)}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;border-top:2px solid var(--gold);border-bottom:2px solid var(--gold);padding:8px 4px;margin-bottom:14px;font-variant-numeric:tabular-nums}
+.bar b{color:var(--gold);font-family:var(--disp);font-size:1.2rem}
+.msg{min-height:3.2em;margin:0;flex:1 1 360px}
+.tray{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px;margin-bottom:18px;min-height:60px}
+.cd{position:relative;text-align:left;font:500 .93rem/1.35 var(--f);padding:10px 12px 10px 14px;color:#1a1710;background:var(--ivory);border:2px solid var(--gold);border-left:8px solid var(--gold2);cursor:grab}
+.cd:hover{transform:translateY(-2px)}
+.cd.sel{outline:4px solid #fff;outline-offset:2px;transform:translateY(-3px);box-shadow:0 0 0 2px var(--gold)}
+.cd.no{animation:sh .4s}
+@keyframes sh{20%{transform:translateX(-7px)}40%{transform:translateX(7px)}60%{transform:translateX(-5px)}80%{transform:translateX(4px)}}
+@media (prefers-reduced-motion:reduce){.cd.no{animation:none;outline:4px solid #d9534f}.cd:hover{transform:none}}
+.worlds{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+@media (max-width:700px){.worlds{grid-template-columns:1fr}}
+.z{background:var(--gold);padding:3px;clip-path:polygon(18px 0,calc(100% - 18px) 0,100% 18px,100% calc(100% - 18px),calc(100% - 18px) 100%,18px 100%,0 calc(100% - 18px),0 18px)}
+.z .in{padding:14px 16px 16px;min-height:300px;clip-path:polygon(16px 0,calc(100% - 16px) 0,100% 16px,100% calc(100% - 16px),calc(100% - 16px) 100%,16px 100%,0 calc(100% - 16px),0 16px)}
+.z.f .in{background:linear-gradient(160deg,var(--em),var(--emd))}
+.z.t .in{background:linear-gradient(160deg,var(--nv),var(--nvd))}
+.z.over .in{filter:brightness(1.35)}
+.z h2{font:400 1.25rem/1.15 var(--disp);text-transform:uppercase;letter-spacing:.16em;color:var(--gold);margin:0;text-align:center}
+.z p.q{margin:4px 0 8px;text-align:center;font-style:italic;color:var(--ivory);font-size:.92rem}
+.put{display:block;margin:0 auto 10px;font:600 .85rem var(--f);letter-spacing:.14em;text-transform:uppercase;padding:6px 14px;background:transparent;color:var(--gold);border:2px solid var(--gold);cursor:pointer}
+.put:hover:not(:disabled){background:var(--gold);color:#1a1710}
+.put:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.ok{padding:6px 10px 6px 12px;margin-bottom:6px;font-size:.88rem;background:rgba(243,234,211,.1);border-left:4px solid var(--gold)}
+.ok:before{content:"✔ ";color:var(--gold)}
+.note{font-size:.85rem;color:var(--mu);max-width:80ch;margin:16px auto 0;text-align:center}
+.rs{font:600 .9rem var(--f);letter-spacing:.12em;text-transform:uppercase;padding:6px 14px;background:var(--gold);color:#1a1710;border:0;cursor:pointer}
+</style>
+</head>
+<body>
+<main>
+<header>
+ <svg class="fan" id="fan" viewBox="0 0 200 100" aria-hidden="true"></svg>
+ <h1>Dos mundos, un precio</h1>
+ <div class="rule" aria-hidden="true">◆</div>
+ <p class="sub">Para entender por qué se mueve un precio hay dos formas de mirar. Arrastra cada dato al mundo al que pertenece, o tócalo y luego toca el mundo.</p>
+</header>
+
+<div class="bar"><div>Colocados: <b id="pl">0</b> / <b id="tt">10</b></div><div>Aciertos a la primera: <b id="ac">0</b></div><p class="msg" id="msg" aria-live="polite">Elige un dato de la mesa para empezar.</p></div>
+
+<div class="tray" id="tray" aria-label="Datos por clasificar"></div>
+
+<div class="worlds">
+ <section class="z f" id="zf" aria-labelledby="hf"><div class="in">
+  <h2 id="hf">Mundo fundamental</h2><p class="q">¿Cuánto vale?</p>
+  <button class="put" id="bf" type="button" disabled>Colocar aquí</button><div id="lf"></div></div></section>
+ <section class="z t" id="zt" aria-labelledby="ht"><div class="in">
+  <h2 id="ht">Mundo técnico</h2><p class="q">¿Qué está haciendo el precio?</p>
+  <button class="put" id="bt" type="button" disabled>Colocar aquí</button><div id="lt"></div></div></section>
+</div>
+<p class="note">Ejemplos con una empresa ficticia, con fines didácticos. En la práctica, muchos inversores combinan los dos mundos. Contenido educativo; no constituye asesoría financiera.</p>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const D=[
+ ["f","La inflación del país bajó del 7 % al 5 %.","Es un dato macroeconómico: habla de la economía, no del dibujo del precio."],
+ ["f","ALFA reportó utilidades 20 % mayores a lo esperado.","Los resultados de una empresa miden su negocio, es decir, cuánto vale."],
+ ["f","El banco central anunció una subida de las tasas de interés.","Es una decisión de política económica que cambia el valor de los activos."],
+ ["f","El balance de ALFA muestra una deuda que crece más rápido que sus activos.","El balance es un estado financiero: pertenece al análisis del negocio."],
+ ["f","Se abre una mina nueva que aumentará la oferta de cobre.","Cambia la oferta y la demanda de la materia prima: análisis fundamental."],
+ ["t","El precio rompió por encima de su resistencia de $50.","Soportes y resistencias salen del gráfico de precios."],
+ ["t","La media móvil de 50 días cruzó por encima de la de 200 días.","Las medias móviles son indicadores calculados con el propio precio."],
+ ["t","Apareció una vela de martillo después de una caída.","Las velas y sus patrones son lectura de gráficos."],
+ ["t","El volumen de negociación se triplicó en el último día.","El volumen es un dato del mercado que se estudia junto al gráfico."],
+ ["t","El RSI marca 78: zona de sobrecompra.","El RSI es un indicador técnico que se calcula con los precios."]];
+const shuf=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+let order,placed,first,sel,tried;
+function fan(){let s="";for(let i=0;i<=12;i++){const a=Math.PI+(i/12)*Math.PI,x=100+92*Math.cos(a),y=96+92*Math.sin(a);s+=`<line x1="100" y1="96" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}" stroke="#d9b45a" stroke-width="${i%2?1.2:2.2}"/>`}
+ s+=`<path d="M20 96 A80 80 0 0 1 180 96" fill="none" stroke="#d9b45a" stroke-width="2"/><path d="M50 96 A50 50 0 0 1 150 96" fill="none" stroke="#d9b45a" stroke-width="2"/><path d="M76 96 A24 24 0 0 1 124 96" fill="#d9b45a"/>`;$("fan").innerHTML=s}
+function start(){order=shuf(D.map((_,i)=>i));placed=new Set();first=new Set();tried=new Set();sel=null;
+ $("lf").innerHTML="";$("lt").innerHTML="";$("msg").textContent="Elige un dato de la mesa para empezar.";draw()}
+function draw(){
+ const tr=$("tray");tr.innerHTML="";
+ order.filter(i=>!placed.has(i)).forEach(i=>{const b=document.createElement("button");b.type="button";b.className="cd"+(sel===i?" sel":"");b.id="c"+i;b.draggable=true;b.textContent=D[i][1];b.setAttribute("aria-pressed",sel===i);
+  b.onclick=()=>{sel=sel===i?null:i;draw()};
+  b.ondragstart=e=>{e.dataTransfer.setData("text/plain",i);sel=i};
+  tr.appendChild(b)});
+ $("pl").textContent=placed.size;$("ac").textContent=first.size;
+ $("bf").disabled=$("bt").disabled=sel===null;
+ if(placed.size===D.length){const n=first.size;$("msg").innerHTML=`<b>¡Mesa completa!</b> Acertaste ${n} de ${D.length} a la primera. `+(n>=9?"Distingues muy bien los dos mundos. ":n>=6?"Vas bien; repasa los casos que fallaste. ":"Vuelve a intentarlo: la clave es preguntarte si el dato habla del valor o del movimiento del precio. ")+`<button class="rs" id="rs" type="button">Barajar de nuevo</button><br><small>Lo fundamental dice cuánto vale; lo técnico, qué hace el precio. Muchos inversores combinan ambos.</small>`;$("rs").onclick=start}
+}
+function put(i,w){
+ if(i===null||placed.has(i))return;
+ const ok=D[i][0]===w;
+ if(ok){placed.add(i);if(!tried.has(i))first.add(i);
+  const d=document.createElement("div");d.className="ok";d.textContent=D[i][1];$(w==="f"?"lf":"lt").appendChild(d);
+  sel=null;$("msg").textContent="✔ Correcto. "+D[i][2];draw();
+ }else{tried.add(i);$("msg").textContent="✖ No es de ese mundo. "+D[i][2];
+  sel=null;draw();const c=$("c"+i);c&&c.classList.add("no")}
+}
+[["zf","f","bf"],["zt","t","bt"]].forEach(([z,w,b])=>{const el=$(z);
+ el.ondragover=e=>{e.preventDefault();el.classList.add("over")};el.ondragleave=()=>el.classList.remove("over");
+ el.ondrop=e=>{e.preventDefault();el.classList.remove("over");put(+e.dataTransfer.getData("text/plain"),w)};
+ $(b).onclick=()=>put(sel,w)});
+fan();start();
+</script>
+</body>
+</html>

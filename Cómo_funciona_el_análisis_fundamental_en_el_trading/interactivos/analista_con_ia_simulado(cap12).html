@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Analista con IA (simulado)</title>
+<style>
+:root{--teal:#14b8a6;--coral:#ff6b6b;--yel:#ffd166;--pur:#7b61ff;--blu:#3b82f6;--pink:#ff8fab;--grn:#22c55e;--ora:#ff9f1c;
+ --ink:#1f2340;--mu:#5b6184;--bg:#fbfbff;--card:#ffffff;--round:18px;
+ --sans:"Trebuchet MS","Segoe UI",system-ui,Arial,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;padding:22px 14px 40px;min-height:100vh;color:var(--ink);font:16px/1.5 var(--sans);background:var(--bg);
+ background-image:radial-gradient(#e3e6f5 1.2px,transparent 1.6px);background-size:18px 18px}
+main{max-width:1120px;margin:0 auto}
+header{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:16px}
+h1{margin:0;font:900 clamp(2rem,5vw,3rem)/1 var(--sans);letter-spacing:-.02em;background:linear-gradient(90deg,var(--pur),var(--blu) 40%,var(--teal));-webkit-background-clip:text;background-clip:text;color:transparent}
+.badge{display:inline-block;background:var(--ora);color:#fff;font-weight:900;font-size:13px;letter-spacing:.12em;padding:6px 12px;border-radius:999px;box-shadow:0 3px 0 #c46a00;text-transform:uppercase}
+.sub{margin:8px 0 0;max-width:70ch;color:var(--mu)}
+.steps{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin:18px 0 22px}
+@media (max-width:760px){.steps{grid-template-columns:1fr 1fr}}
+.step{border-radius:var(--round);padding:12px 12px 14px;color:#fff;font-weight:800;font-size:14px;line-height:1.25;opacity:.45;transform:scale(.97);transition:opacity .3s,transform .3s,box-shadow .3s;box-shadow:0 0 0 #000}
+.step .n{display:block;font-size:12px;opacity:.9;margin-bottom:4px}
+.step.on{opacity:1;transform:scale(1.02);box-shadow:0 8px 0 rgba(31,35,64,.18)}
+.step.done{opacity:.9}
+.step:nth-child(1){background:var(--teal)}
+.step:nth-child(2){background:var(--blu)}
+.step:nth-child(3){background:var(--pur)}
+.step:nth-child(4){background:var(--pink)}
+.step:nth-child(5){background:var(--ora)}
+.card{background:var(--card);border-radius:var(--round);padding:18px 20px;box-shadow:0 6px 0 rgba(31,35,64,.08),0 2px 14px rgba(31,35,64,.06);position:relative}
+.card h2{margin:0 0 10px;font:900 1.12rem/1.2 var(--sans);display:flex;align-items:center;gap:8px}
+.ico{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:12px;color:#fff;font-size:18px;flex:0 0 auto}
+.input{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:18px;align-items:start}
+@media (max-width:820px){.input{grid-template-columns:1fr}}
+textarea{width:100%;min-height:170px;resize:vertical;font:500 16px/1.5 var(--sans);color:var(--ink);padding:14px;border:3px solid #e5e8f7;border-radius:14px;background:#fbfcff;outline:none}
+textarea:focus{border-color:var(--blu);background:#fff}
+.samples{display:flex;flex-direction:column;gap:10px}
+.samples p{margin:0 0 2px;font-weight:800;font-size:14px;color:var(--mu)}
+button{font:900 15px var(--sans);border:0;border-radius:14px;padding:12px 16px;color:#fff;cursor:pointer;box-shadow:0 5px 0 rgba(0,0,0,.18);transition:transform .08s,box-shadow .08s;text-align:left}
+button:hover{filter:brightness(1.05)}
+button:active{transform:translateY(4px);box-shadow:0 1px 0 rgba(0,0,0,.18)}
+button:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+button:disabled{opacity:.6;cursor:wait;transform:none}
+.b1{background:var(--teal)}.b2{background:var(--blu)}.b3{background:var(--pur)}.b-go{background:var(--coral);font-size:17px;padding:16px 18px;text-align:center}
+.b-clr{background:#8b8fb0}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.actions button{flex:1 1 200px;text-align:center}
+.msg{font-weight:800;color:var(--coral);margin:10px 0 0;min-height:1.4em}
+.out{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-top:22px;opacity:.25;transition:opacity .4s}
+.out.show{opacity:1}
+@media (max-width:820px){.out{grid-template-columns:1fr}}
+.wide{grid-column:1/-1}
+.sumtext{font-size:17px;margin:0}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border-radius:999px;padding:6px 12px;font-weight:800;font-size:14px;color:var(--ink);background:var(--yel)}
+.chip.c2{background:#c9f7f1}
+.chip.c3{background:#e4dcff}
+.chip.c4{background:#ffd9e3}
+.chip.c5{background:#dbeafe}
+.meter{position:relative;height:28px;border-radius:999px;background:linear-gradient(90deg,var(--coral),#ffe08a 50%,var(--teal));margin:8px 0 6px}
+.meter i{position:absolute;top:-6px;width:8px;height:40px;background:var(--ink);border-radius:4px;transform:translateX(-50%);transition:left .6s}
+.meter-lbl{display:flex;justify-content:space-between;font-size:13px;font-weight:800;color:var(--mu)}
+.tone-name{font-size:22px;font-weight:900;margin:6px 0 0}
+ul.q{margin:0;padding:0;list-style:none;display:grid;gap:10px}
+ul.q li{background:#f4f1ff;border-left:6px solid var(--pur);border-radius:12px;padding:10px 12px;font-weight:600}
+.cov{display:grid;gap:10px}
+.covrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 10px;align-items:center}
+.covrow span{font-weight:800}
+.bar{grid-column:1/-1;height:12px;border-radius:999px;background:#e8ecf7;overflow:hidden}
+.bar i{display:block;height:100%;width:0;border-radius:999px;background:var(--blu);transition:width .6s}
+.tag{font-size:13px;font-weight:900;padding:3px 9px;border-radius:999px;color:#fff}
+.tag.y{background:var(--grn)}.tag.n{background:var(--coral)}
+.check{display:grid;gap:8px;margin:0;padding:0;list-style:none}
+.check li{display:flex;gap:10px;align-items:flex-start;font-weight:600}
+.check li::before{content:"☐";font-size:18px;line-height:1.2;color:var(--grn)}
+.limits{background:linear-gradient(135deg,#fff1e0,#ffe3e8);border-radius:var(--round);padding:20px 22px;margin-top:22px;box-shadow:0 6px 0 rgba(255,107,107,.25)}
+.limits h2{margin:0 0 6px;font:900 1.25rem var(--sans);color:#b43b3b;display:flex;gap:10px;align-items:center}
+.limits>p{margin:0 0 12px;color:#6a3b3b;font-weight:600}
+.limits ul{margin:0;padding-left:0;list-style:none;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+@media (max-width:760px){.limits ul{grid-template-columns:1fr}}
+.limits li{background:#fff;border-radius:14px;padding:10px 12px;font-weight:600;box-shadow:0 3px 0 rgba(0,0,0,.05)}
+.limits li b{color:#b43b3b}
+.note{font-size:13px;color:var(--mu);max-width:90ch;margin:18px 0 0}
+</style>
+</head>
+<body>
+<main>
+<header>
+ <div>
+  <h1>Analista con IA</h1>
+  <p class="sub">Pega un titular o un resumen de resultados. Una demostración muestra cómo una IA lo resume, qué cifras detecta y qué preguntas deja abiertas.</p>
+ </div>
+ <span class="badge">Simulado · sin modelo conectado</span>
+</header>
+
+<div class="steps" id="steps">
+ <div class="step"><span class="n">PASO 1</span>Lee el texto</div>
+ <div class="step"><span class="n">PASO 2</span>Extrae cifras y fechas</div>
+ <div class="step"><span class="n">PASO 3</span>Detecta el tono</div>
+ <div class="step"><span class="n">PASO 4</span>Resume lo importante</div>
+ <div class="step"><span class="n">PASO 5</span>Deja preguntas abiertas</div>
+</div>
+
+<section class="card">
+ <div class="input">
+  <div>
+   <h2><span class="ico" style="background:var(--teal)">✎</span>Tu texto</h2>
+   <textarea id="txt" placeholder="Pega aquí un titular o un resumen de resultados..."></textarea>
+   <div class="actions">
+    <button type="button" class="b-go" id="go">Analizar (simulado)</button>
+    <button type="button" class="b-clr" id="clr">Borrar</button>
+   </div>
+   <p class="msg" id="msg" role="status"></p>
+  </div>
+  <div class="samples">
+   <p>¿No tienes un texto? Prueba un ejemplo:</p>
+   <button type="button" class="b1" data-s="titular">📰 Titular con cifras mixtas</button>
+   <button type="button" class="b2" data-s="resumen">📊 Resumen de resultados trimestrales</button>
+   <button type="button" class="b3" data-s="politica">🏛️ Anuncio de política económica</button>
+  </div>
+ </div>
+</section>
+
+<div class="out" id="out">
+ <section class="card wide">
+  <h2><span class="ico" style="background:var(--teal)">📝</span>Resumen simulado</h2>
+  <p class="sumtext" id="sum"></p>
+ </section>
+
+ <section class="card">
+  <h2><span class="ico" style="background:var(--yel);color:var(--ink)">🔢</span>Cifras, fechas y nombres</h2>
+  <p style="margin:0 0 8px;font-weight:800;color:var(--mu);font-size:14px">Cifras</p>
+  <div class="chips" id="nums"></div>
+  <p style="margin:14px 0 8px;font-weight:800;color:var(--mu);font-size:14px">Nombres propios</p>
+  <div class="chips" id="ents"></div>
+ </section>
+
+ <section class="card">
+  <h2><span class="ico" style="background:var(--pink)">🌡️</span>Tono detectado</h2>
+  <div class="meter"><i id="needle"></i></div>
+  <div class="meter-lbl"><span>Negativo</span><span>Neutral</span><span>Positivo</span></div>
+  <p class="tone-name" id="tone"></p>
+  <p style="margin:4px 0 0;color:var(--mu);font-size:14px" id="tonenote"></p>
+ </section>
+
+ <section class="card">
+  <h2><span class="ico" style="background:var(--pur)">❓</span>Preguntas que quedan abiertas</h2>
+  <ul class="q" id="qs"></ul>
+ </section>
+
+ <section class="card">
+  <h2><span class="ico" style="background:var(--blu)">🧭</span>Cobertura del texto</h2>
+  <div class="cov" id="cov"></div>
+ </section>
+
+ <section class="card">
+  <h2><span class="ico" style="background:var(--grn)">✅</span>Verifica antes de usarlo</h2>
+  <ul class="check">
+   <li>Busca el documento original (comunicado, informe o acta).</li>
+   <li>Compara las cifras con el año anterior y con lo que el mercado esperaba.</li>
+   <li>Revisa deuda, caja y flujo de caja, no solo la utilidad.</li>
+   <li>Pregunta qué no dice el texto: ¿qué costos, riesgos o cambios faltan?</li>
+  </ul>
+ </section>
+</div>
+
+<section class="limits">
+ <h2>⚠️ Límites de esta demostración y de cualquier IA</h2>
+ <p>Este análisis no usa un modelo real: aplica reglas simples de palabras para mostrar el proceso. Una IA real comprende mejor el contexto, pero también puede equivocarse. Tenlo en cuenta:</p>
+ <ul>
+  <li><b>No verifica datos:</b> puede repetir con seguridad un error que viene en el texto.</li>
+  <li><b>Lee mal el contexto:</b> un "menos" o un "sube" pueden cambiar el sentido de la frase.</li>
+  <li><b>No conoce el mercado de hoy:</b> no sabe precios actuales, expectativas ni noticias posteriores, salvo que tú se las des.</li>
+  <li><b>Suena segura aunque no lo sea:</b> un resumen fluido no es prueba de que sea correcto.</li>
+  <li><b>Omite lo que no escoge:</b> el resumen es una selección, y lo que queda fuera también importa.</li>
+  <li><b>No es asesoría:</b> nunca decide por ti si comprar o vender.</li>
+ </ul>
+</section>
+
+<p class="note">Demostración educativa. No se envía tu texto a ningún servicio: todo el análisis ocurre en tu navegador. Contenido educativo; no constituye asesoría financiera.</p>
+</main>
+
+<script>
+const $=id=>document.getElementById(id);
+const SAMPLES={
+ titular:"Puerto Sirena reporta utilidad de 45 M, un 20 % menos que el año pasado, aunque sus ventas suben 8 % en el trimestre.",
+ resumen:"Resultados del tercer trimestre: los ingresos crecieron 8 % hasta 205 M, impulsados por el contrato nuevo. El margen operativo bajó a 14 % desde 18 % por el costo del combustible. La deuda neta se redujo a 2,1 veces el EBITDA. La compañía mantiene su guía anual sin cambios.",
+ politica:"El banco central de la República Alfa sube la tasa a 6,5 % y advierte que podría subirla de nuevo. Analistas esperaban que se mantuviera en 6 %. La inflación anual llegó a 5,2 %, frente a una meta de 3 %."
+};
+const POS=/crec|sube|suben|aument|super|mejor|récord|ganó|gana|fortalec|mantiene|mantuv|impuls/i;
+const NEG=/\bcae|caen|baj[oó]|menos|pierd|recort|presi|debilit|cancel|costo|dismin|por debajo|advierte|alza/i;
+const STOP=new Set(["El","La","Los","Las","Un","Una","Según","En","Del","Con","Por","Para","Sus","Su","Hace","Resultados","Analistas","Pero","Frente","Después","Y"]);
+const KEY=/\d|crec|sube|suben|baj|cae|menos|pierd|margen|deuda|utilidad|ventas|ingresos|costo|tasa|inflaci/i;
+
+function oraciones(t){return t.split(/(?<=[.!?;])\s+/).map(s=>s.trim()).filter(Boolean)}
+
+function analizar(t){
+ const frases=oraciones(t);
+ const todasCifras=[...t.matchAll(/\d+(?:[.,]\d+)?\s?(?:%|M\b|millones|mil millones|veces|x\b|USD|\$)?/gi)].map(m=>m[0].trim());
+ const anios=(t.match(/\b20\d\d\b/g)||[]);
+ const cifras=[...new Set(todasCifras.filter(c=>!anios.includes(c.trim())))];
+ const pos=(t.match(new RegExp(POS.source,"gi"))||[]).length;
+ const neg=(t.match(new RegExp(NEG.source,"gi"))||[]).length;
+ const diff=pos-neg;
+ const tono=diff>=2?"Positivo":diff<=-2?"Negativo":(pos&&neg?"Mixto":"Neutral");
+ const ents=[...new Set((t.match(/\b[A-ZÁÉÍÓÚÑ][a-záéíóúñ]+(?:\s[A-ZÁÉÍÓÚÑ][a-záéíóúñ]+)*/g)||[]).filter(e=>!STOP.has(e.split(" ")[0])))];
+ const puntuadas=frases.map((f,i)=>({f,i,s:(f.match(/\d/g)||[]).length*2+(f.match(new RegExp(KEY.source,"gi"))||[]).length}));
+ const top=[...puntuadas].sort((a,b)=>b.s-a.s).slice(0,frases.length>2?2:1).sort((a,b)=>a.i-b.i);
+ const resumen=top.map(x=>x.f).join(" ");
+ const comp=/frente|respecto|comparad|versus|\bvs\b|esperab|consenso|previst|estimad|año pasado|anterior/i.test(t);
+ const periodo=/trimestre|semestre|\bmes\b|\baño\b|20\d\d/i.test(t);
+ const fuente=/según|reporta|comunic|anunci|informe|fuente|advierte/i.test(t);
+ const menciona={util:/utilidad|ganancia|beneficio/i.test(t),ventas:/ventas|ingresos/i.test(t),deuda:/deuda|caja|flujo|liquidez/i.test(t),riesgo:/riesgo|costo|combustible|presi|incertidumb|cancel/i.test(t),cifras:cifras.length>0};
+ const preg=[];
+ if(!comp) preg.push("¿Frente a qué se compara el dato? ¿Qué esperaba el mercado o el año anterior?");
+ if(!periodo) preg.push("¿Para qué periodo son estas cifras? ¿Son comparables con el periodo anterior?");
+ if(menciona.util&&!menciona.ventas) preg.push("¿Cómo evolucionaron las ventas? Sin ellas no sabemos si la utilidad cayó por costos o por menos ingresos.");
+ if((menciona.util||menciona.ventas)&&!menciona.deuda) preg.push("¿Cómo están la deuda y la caja para sostener estos resultados?");
+ if(!menciona.riesgo) preg.push("¿Qué riesgos o costos pueden cambiar esta lectura en los próximos trimestres?");
+ if(!fuente) preg.push("¿Quién publica el dato y está confirmado por la empresa o un organismo oficial?");
+ preg.push("¿Qué dato adicional haría cambiar tu opinión?");
+ return {frases,cifras,ents,tono,diff,resumen:resumen||t.slice(0,180),preg:preg.slice(0,5),cob:[
+  ["Cifras",menciona.cifras],["Periodo",periodo],["Comparación",comp],["Fuente",fuente],["Ventas o ingresos",menciona.ventas],["Deuda o caja",menciona.deuda],["Riesgos",menciona.riesgo]]};
+}
+
+function render(r){
+ $("sum").textContent=r.resumen;
+ $("nums").innerHTML=r.cifras.length?r.cifras.map((c,i)=>`<span class="chip c${(i%5)+1}">${c}</span>`).join(""):`<span style="color:var(--mu)">No se detectaron cifras.</span>`;
+ $("ents").innerHTML=r.ents.length?r.ents.map((e,i)=>`<span class="chip c${((i+2)%5)+1}">${e}</span>`).join(""):`<span style="color:var(--mu)">No se detectaron nombres propios.</span>`;
+ const pos=Math.max(-45,Math.min(45,r.diff*12));
+ $("needle").style.left=(50+pos)+"%";
+ $("tone").textContent=r.tono;
+ $("tonenote").textContent=r.tono==="Mixto"?"El texto tiene señales positivas y negativas: por eso una sola palabra no basta.":"Lectura por palabras clave: la IA real entendería mejor el contexto, pero también podría equivocarse.";
+ $("qs").innerHTML=r.preg.map(q=>`<li>${q}</li>`).join("");
+ $("cov").innerHTML=r.cob.map(([n,ok])=>`<div class="covrow"><span>${n}</span><span class="tag ${ok?"y":"n"}">${ok?"Presente":"Falta"}</span><div class="bar"><i style="width:${ok?100:8}%"></i></div></div>`).join("");
+ $("out").classList.add("show");
+}
+
+function marcar(i){
+ document.querySelectorAll(".step").forEach((s,k)=>{s.classList.toggle("on",k===i);s.classList.toggle("done",k<i)});
+}
+const esperar=ms=>new Promise(res=>setTimeout(res,ms));
+
+$("go").onclick=async()=>{
+ const t=$("txt").value.trim();
+ $("msg").textContent="";
+ if(t.length<20){$("msg").textContent="Pega un texto un poco más largo (al menos 20 caracteres).";return}
+ const btn=$("go");btn.disabled=true;
+ $("out").classList.remove("show");
+ for(let i=0;i<5;i++){marcar(i);await esperar(420)}
+ const r=analizar(t);
+ render(r);
+ marcar(-1);
+ document.querySelectorAll(".step").forEach(s=>s.classList.add("done"));
+ btn.disabled=false;
+};
+document.querySelectorAll("[data-s]").forEach(b=>b.onclick=()=>{$("txt").value=SAMPLES[b.dataset.s];$("msg").textContent=""});
+$("clr").onclick=()=>{$("txt").value="";$("msg").textContent="";$("out").classList.remove("show");marcar(-1);document.querySelectorAll(".step").forEach(s=>s.classList.remove("done"))};
+</script>
+</body>
+</html>

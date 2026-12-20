@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ciclo económico en vivo</title>
+<style>
+:root{color-scheme:light;--paper:#f4efe3;--ink:#14143c;--pk:#ff6ab5;--pkd:#c9136b;--bl:#1f6fd1;--yl:#ffe14a;--gn:#29b87a;--mu:#55537a;
+--h:"Helvetica Neue","Arial Black",Arial,sans-serif;--m:"Courier New",ui-monospace,monospace}
+*{box-sizing:border-box}
+body{margin:0;padding:16px;background:var(--paper);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.grain{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;mix-blend-mode:multiply;opacity:.35;z-index:5}
+main{max-width:980px;margin:0 auto}
+h1{font:900 clamp(1.8rem,6vw,2.9rem)/1 var(--h);letter-spacing:-.03em;color:var(--bl);text-shadow:4px 3px 0 var(--pk);margin:0 0 6px;mix-blend-mode:multiply}
+.sub{margin:0 0 14px;max-width:62ch}
+.bar{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:14px}
+.bar label{font:700 .8rem var(--m);text-transform:uppercase;letter-spacing:.1em}
+.bar input[type=range]{flex:1 1 220px;accent-color:var(--pkd);height:28px}
+button{font:900 .85rem var(--h);letter-spacing:.04em;text-transform:uppercase;padding:8px 14px;border:3px solid var(--ink);background:var(--yl);color:var(--ink);box-shadow:4px 4px 0 var(--pk);cursor:pointer}
+button:active{transform:translate(3px,3px);box-shadow:1px 1px 0 var(--pk)}
+:focus-visible{outline:4px solid var(--bl);outline-offset:3px}
+.grid{display:grid;grid-template-columns:minmax(0,380px) minmax(0,1fr);gap:20px;align-items:start}
+@media (max-width:780px){.grid{grid-template-columns:1fr}}
+.card{background:rgba(255,255,255,.5);border:3px solid var(--ink);box-shadow:6px 6px 0 var(--bl);padding:12px}
+.q{cursor:pointer}
+.q .b{mix-blend-mode:multiply;transition:opacity .2s}.q .h{mix-blend-mode:multiply}
+.q.off .b{opacity:.55}
+.q text{font:900 15px var(--h);text-anchor:middle;pointer-events:none}
+.q.sel path.b{stroke:var(--ink);stroke-width:4}
+.hand{transition:none}
+.ct{font:900 15px var(--h);text-anchor:middle;fill:var(--ink)}
+.cs{font:700 10px var(--m);text-anchor:middle;fill:var(--mu);letter-spacing:.14em}
+.strip{display:inline-block;padding:3px 12px;font:900 1.5rem/1.1 var(--h);letter-spacing:-.02em;margin:0 0 6px;border:3px solid var(--ink);box-shadow:4px 4px 0 var(--ink)}
+.tag{margin:2px 0 10px;font-style:italic}
+h3{font:700 .8rem var(--m);text-transform:uppercase;letter-spacing:.12em;color:var(--mu);margin:12px 0 4px;border-bottom:2px dotted var(--ink)}
+.row{display:grid;grid-template-columns:32px 130px 1fr;gap:8px;padding:5px 0;align-items:start;border-bottom:1px dashed rgba(20,20,60,.25)}
+.row .a{font:900 1.3rem/1.1 var(--h);text-align:center}
+.up{color:var(--bl)}.dn{color:var(--pkd)}.fl{color:var(--mu)}
+.row b{font-weight:800}.row small{display:block;font-size:.9rem;line-height:1.35}
+.eco{display:grid;grid-template-columns:1fr 1fr;gap:4px 14px}
+.eco div{font:700 .9rem var(--m)}
+@media (max-width:460px){.row{grid-template-columns:28px 1fr}.row small{grid-column:1/3}.eco{grid-template-columns:1fr}}
+.wave{margin-top:20px}
+.note{font-size:.85rem;max-width:80ch;margin-top:16px}
+.mono{font:700 .75rem var(--m);fill:var(--ink)}
+</style>
+</head>
+<body>
+<svg class="grain" aria-hidden="true"><filter id="g"><feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="2" seed="9"/><feColorMatrix type="saturate" values="0"/></filter><rect width="100%" height="100%" filter="url(#g)"/></svg>
+<main>
+<h1>Ciclo económico en vivo</h1>
+<p class="sub">La economía respira en ciclos: crece, se calienta, se frena y se recupera. Gira la rueda y mira qué suele pasar en cada fase.</p>
+<div class="bar">
+ <label for="sl">Momento del ciclo</label><input id="sl" type="range" min="0" max="359" step="1" value="270">
+ <button id="pp" type="button">▶ Girar</button><button id="nx" type="button">Fase siguiente</button>
+</div>
+
+<div class="grid">
+ <div class="card">
+  <svg id="wh" viewBox="0 0 360 360" role="group" aria-label="Rueda del ciclo económico con cuatro fases">
+   <defs>
+    <pattern id="hy" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(20)"><circle cx="4" cy="4" r="2.2" fill="#ffe14a"/></pattern>
+    <pattern id="hp" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(20)"><circle cx="4" cy="4" r="2.2" fill="#ff6ab5"/></pattern>
+    <pattern id="hb" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(20)"><circle cx="4" cy="4" r="2.2" fill="#1f6fd1"/></pattern>
+   </defs>
+   <g id="qs"></g>
+   <g id="hd"><line x1="180" y1="116" x2="180" y2="38" stroke="#14143c" stroke-width="7" stroke-linecap="round"/><polygon points="180,22 168,48 192,48" fill="#14143c"/></g>
+   <circle cx="180" cy="180" r="58" fill="#f4efe3" stroke="#14143c" stroke-width="3"/>
+   <text class="cs" x="180" y="162">FASE</text><text class="ct" id="cn" x="180" y="186"></text>
+  </svg>
+ </div>
+ <div class="card" id="info" aria-live="polite"></div>
+</div>
+
+<div class="card wave">
+ <svg viewBox="0 0 700 210" role="img" aria-label="Curva del ciclo económico con las cuatro fases">
+  <g id="bands"></g>
+  <line x1="20" y1="100" x2="680" y2="100" stroke="#14143c" stroke-dasharray="5 5" stroke-width="2"/>
+  <path id="wv" fill="none" stroke="#14143c" stroke-width="5" stroke-linecap="round"/>
+  <line id="gd" y1="20" y2="190" stroke="#14143c" stroke-width="2" stroke-dasharray="3 5"/>
+  <circle id="dt" r="11" fill="#c9136b" stroke="#14143c" stroke-width="4"/>
+  <text class="mono" x="22" y="94">tendencia</text><text class="mono" x="680" y="204" text-anchor="end">tiempo →</text><text class="mono" x="22" y="16">actividad económica</text>
+ </svg>
+</div>
+<p class="note">Describe tendencias típicas y simplificadas: cada ciclo es distinto, no tiene duración fija y las fases no siempre se anuncian. Contenido educativo; no constituye asesoría financiera.</p>
+</main>
+<script>
+const $=id=>document.getElementById(id),NS="http://www.w3.org/2000/svg";
+const PH=[
+ {id:"au",n:"Auge",c:0,col:"#ff6ab5",hp:"hy",tc:"#14143c",tag:"Todo parece ir bien… y es cuando el riesgo se acumula.",
+  eco:[["PIB","↑ en máximos"],["Empleo","↑ casi pleno"],["Inflación","↑ alta"],["Tasas","↑ suben para enfriar"]],
+  mk:[["Acciones","→","up","Siguen subiendo, pero con valoraciones exigentes y más volatilidad."],["Divisas","↑","up","Tasas altas suelen atraer capital y fortalecer la moneda."],["Materias primas","↑","up","La demanda fuerte suele llevar los precios a niveles altos."]]},
+ {id:"co",n:"Contracción",c:90,col:"#ffe14a",hp:"hp",tc:"#14143c",tag:"Se enfría el consumo y el crédito.",
+  eco:[["PIB","↓ cae"],["Empleo","↓ baja"],["Inflación","↘ cede"],["Tasas","↘ empiezan a bajar"]],
+  mk:[["Acciones","↓","dn","Las ganancias caen y suele predominar la cautela."],["Divisas","↘","dn","La moneda puede debilitarse si sale capital del país."],["Materias primas","↓","dn","Baja la demanda industrial; algunos refugios, como el oro, pueden resistir."]]},
+ {id:"re",n:"Recuperación",c:180,col:"#29b87a",hp:"hy",tc:"#14143c",tag:"El mercado mira hacia adelante, no hacia atrás.",
+  eco:[["PIB","→ toca fondo"],["Empleo","→ débil"],["Inflación","↓ baja"],["Tasas","↓ bajas, con estímulos"]],
+  mk:[["Acciones","↗","up","Suelen empezar a subir antes de que la economía mejore, porque anticipan."],["Divisas","→","fl","Tienden a estabilizarse."],["Materias primas","→","fl","La demanda se estabiliza y los precios buscan piso."]]},
+ {id:"ex",n:"Expansión",c:270,col:"#1f6fd1",hp:"hp",tc:"#fff",tag:"Hay optimismo y el crédito fluye.",
+  eco:[["PIB","↑ crece"],["Empleo","↑ sube"],["Inflación","↗ empieza a subir"],["Tasas","↗ pueden subir"]],
+  mk:[["Acciones","↑","up","Las ganancias de las empresas crecen y suelen impulsar los precios."],["Divisas","↗","up","La moneda tiende a fortalecerse si la economía atrae inversión."],["Materias primas","↗","up","Más producción y consumo aumentan la demanda."]]}];
+const C=180,R0=62,R1=150,rad=a=>a*Math.PI/180,P=(r,a)=>[C+r*Math.sin(rad(a)),C-r*Math.cos(rad(a))];
+function mk(t,a,p){const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);p&&p.appendChild(e);return e}
+const Q={};
+PH.forEach(p=>{const a0=p.c-45,a1=p.c+45,o0=P(R1,a0),o1=P(R1,a1),i1=P(R0,a1),i0=P(R0,a0);
+ const d=`M${o0}A${R1} ${R1} 0 0 1 ${o1}L${i1}A${R0} ${R0} 0 0 0 ${i0}Z`;
+ const g=mk("g",{class:"q",tabindex:0,role:"button","aria-label":p.n},$("qs"));
+ mk("path",{d,fill:p.col,class:"b",stroke:"#14143c","stroke-width":2},g);
+ const h=mk("path",{d,fill:`url(#${p.hp})`,class:"h",transform:"translate(4,3)",opacity:.55},g);
+ const t=P(106,p.c),tx=mk("text",{x:t[0],y:t[1]+5,fill:p.tc},g);tx.textContent=p.n;
+ g.onclick=()=>{live=false;setA(p.c)};g.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();live=false;setA(p.c)}};
+ Q[p.id]=g});
+// onda
+const X=t=>20+t/(2*Math.PI)*660,Y=t=>100+70*Math.cos(t);
+let d="";for(let i=0;i<=120;i++){const t=i/120*2*Math.PI;d+=(i?"L":"M")+X(t).toFixed(1)+" "+Y(t).toFixed(1)}
+$("wv").setAttribute("d",d);
+const B=[[0,Math.PI/4,"re"],[Math.PI/4,3*Math.PI/4,"ex"],[3*Math.PI/4,5*Math.PI/4,"au"],[5*Math.PI/4,7*Math.PI/4,"co"],[7*Math.PI/4,2*Math.PI,"re"]];
+B.forEach(([a,b,id])=>{const p=PH.find(x=>x.id===id);mk("rect",{x:X(a),y:20,width:X(b)-X(a),height:170,fill:p.col,opacity:.38},$("bands"));
+ if(b-a>1){const t=mk("text",{x:(X(a)+X(b))/2,y:34,"text-anchor":"middle",class:"mono"},$("bands"));t.textContent=p.n.toUpperCase()}});
+let A=270,live=false,last=0,raf=0;
+const norm=a=>((a%360)+360)%360;
+const phase=a=>{a=norm(a);return a>=315||a<45?"au":a<135?"co":a<225?"re":"ex"};
+function setA(a){A=norm(a);update()}
+function update(){
+ const id=phase(A),p=PH.find(x=>x.id===id),t=norm(A+180)/360*2*Math.PI;
+ $("hd").setAttribute("transform",`rotate(${A} 180 180)`);$("sl").value=Math.floor(A);
+ PH.forEach(q=>{Q[q.id].classList.toggle("sel",q.id===id);Q[q.id].classList.toggle("off",q.id!==id)});
+ $("cn").textContent=p.n;
+ $("dt").setAttribute("cx",X(t));$("dt").setAttribute("cy",Y(t));$("gd").setAttribute("x1",X(t));$("gd").setAttribute("x2",X(t));
+ const cl=s=>s.startsWith("↑")||s.startsWith("↗")?"up":s.startsWith("↓")||s.startsWith("↘")?"dn":"fl";
+ $("info").innerHTML=`<span class="strip" style="background:${p.col};color:${p.tc}">${p.n}</span><p class="tag">${p.tag}</p>
+ <h3>La economía</h3><div class="eco">${p.eco.map(e=>`<div><span class="${cl(e[1])}">${e[1].split(" ")[0]}</span> ${e[0]}: ${e[1].slice(2)}</div>`).join("")}</div>
+ <h3>Los mercados suelen…</h3>${p.mk.map(m=>`<div class="row"><span class="a ${m[2]}">${m[1]}</span><b>${m[0]}</b><small>${m[3]}</small></div>`).join("")}`;
+}
+function frame(now){if(!live)return;const dt=(now-last)/1000;last=now;setA(A+dt*15);raf=requestAnimationFrame(frame)}
+const calm=matchMedia("(prefers-reduced-motion:reduce)").matches;let iv=0;
+function play(on){live=on;$("pp").textContent=on?"❚❚ Pausar":"▶ Girar";clearInterval(iv);cancelAnimationFrame(raf);
+ if(on){if(calm)iv=setInterval(()=>step(),3000);else{last=performance.now();raf=requestAnimationFrame(frame)}}}
+function step(){const order=[0,90,180,270],i=order.indexOf(PH.find(x=>x.id===phase(A)).c);setA(order[(i+1)%4])}
+$("pp").onclick=()=>play(!live);
+$("nx").onclick=()=>{play(false);step()};
+$("sl").oninput=e=>{play(false);setA(+e.target.value)};
+update();
+</script>
+</body>
+</html>

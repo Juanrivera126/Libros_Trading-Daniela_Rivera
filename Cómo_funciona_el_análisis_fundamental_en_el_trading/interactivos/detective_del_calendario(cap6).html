@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Detective del calendario</title>
+<style>
+:root{--ink:#1d4f9c;--ink2:#2e6fd0;--mar:#e6707a;--line:#a9cdee;--paper:#fffef8;--mu:#5a7399;
+ --hand:"Segoe Print","Comic Sans MS","Bradley Hand",cursive;--sans:"Segoe UI",system-ui,Arial,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;padding:24px 12px;background:#8aa0bd;color:var(--ink);font:17px/28px var(--sans)}
+.sheet{position:relative;max-width:920px;margin:0 auto;padding:20px 28px 30px 96px;background-color:var(--paper);
+ background-image:linear-gradient(90deg,transparent 70px,var(--mar) 70px 72px,transparent 72px),repeating-linear-gradient(to bottom,transparent 0 27px,var(--line) 27px 28px);
+ box-shadow:0 8px 20px rgba(0,0,0,.28)}
+.sheet::before{content:"";position:absolute;left:22px;top:70px;bottom:70px;width:18px;
+ background:radial-gradient(circle,#8aa0bd 0 6px,transparent 7px) 0 0/18px 160px repeat-y}
+h1{font:700 36px/56px var(--hand);margin:0;color:var(--ink);display:inline-block;border-bottom:3px solid var(--ink2);padding:0 6px}
+.sub{margin:4px 0 14px;max-width:70ch}
+.legend{margin:0 0 14px;padding:0 0 0 4px}
+.legend p{margin:0}
+.legend b{font-family:var(--hand);font-weight:700}
+.bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:0 0 4px}
+.prog{font-family:var(--hand);font-size:20px;margin-right:auto}
+button{font:600 15px/28px var(--sans);color:var(--ink);background:#fff;border:2px solid var(--ink);
+ border-radius:8px 12px 9px 14px / 12px 8px 14px 9px;padding:0 12px;height:32px;cursor:pointer;margin:2px 4px 2px 0}
+button:hover:not(:disabled){background:#eef5ff}
+button[aria-pressed="true"]{background:var(--ink);color:#fff}
+button:disabled{opacity:.4;cursor:not-allowed}
+button.main{font-weight:700;background:#dbe9ff}
+button:focus-visible{outline:3px solid var(--ink2);outline-offset:2px}
+.day{font:700 24px/40px var(--hand);margin:14px 0 0;color:var(--ink);text-decoration:underline wavy var(--mar) 1px;text-underline-offset:6px}
+.ev{display:grid;grid-template-columns:62px 1fr;gap:0 14px;margin:0}
+.when{font-weight:700;color:var(--ink2)}
+.ev h3{margin:0;font:700 18px/28px var(--sans)}
+.stars{letter-spacing:1px;color:var(--ink)}
+.tag{font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.08em;margin-left:4px;color:var(--mu)}
+.imp-alto .tag{color:var(--ink);text-decoration:underline double}
+.imp-medio .tag{text-decoration:underline}
+.imp-bajo .tag{text-decoration:underline dotted}
+.imp-alto h3{font-size:19px}
+p{margin:0}
+.def{color:#2c4a7a}
+.pista{font-family:var(--hand);font-size:18px;color:var(--ink2);transform:rotate(-.4deg);display:inline-block}
+.choose{display:flex;flex-wrap:wrap;align-items:center;margin:4px 0 0}
+.dirs{display:inline-flex;gap:4px;margin-left:8px;padding-left:10px;border-left:2px dotted var(--ink2)}
+.res{margin:6px 0 8px;padding:4px 10px;border:2px dashed var(--ink2);background:rgba(169,205,238,.18);border-radius:6px;font-size:16px;line-height:28px}
+.res b{font-weight:700}
+.ev>div:last-child{padding-bottom:4px}
+.resumen{margin-top:22px;padding:6px 14px 10px;border:3px solid var(--ink);border-radius:10px 14px 10px 16px / 14px 10px 16px 10px}
+.resumen h2{font:700 24px/36px var(--hand);margin:0}
+.resumen ul{margin:0;padding-left:22px}
+.totals{display:flex;gap:24px;flex-wrap:wrap;font-size:18px}
+.totals b{font-family:var(--hand);font-size:24px;font-weight:700}
+.note{font-size:14px;color:var(--mu);margin:20px 0 0;line-height:24px}
+@media (max-width:640px){
+ .sheet{padding:18px 14px 24px 46px;background-image:linear-gradient(90deg,transparent 34px,var(--mar) 34px 36px,transparent 36px),repeating-linear-gradient(to bottom,transparent 0 27px,var(--line) 27px 28px)}
+ .sheet::before{left:8px}
+ .ev{grid-template-columns:50px 1fr;gap:0 8px}
+ h1{font-size:30px}
+}
+</style>
+</head>
+<body>
+<main class="sheet">
+ <h1>Detective del calendario</h1>
+ <p class="sub">Esta semana hay ocho datos económicos que pueden mover la moneda ALFA. Lee las pistas, decide en qué momento operar cada uno y descubre después qué pasó.</p>
+
+ <div class="legend">
+  <p><b>Antes:</b> apuestas sin ver el dato. Capturas todo el movimiento, pero pagas una prima por la incertidumbre.</p>
+  <p><b>Durante:</b> entras cuando el dato sale. Ves la primera reacción, pero el precio ya se movió y el diferencial es amplio.</p>
+  <p><b>Después:</b> esperas el resultado y entras en la dirección del movimiento. Ganas menos, pero casi sin sorpresas.</p>
+  <p><b>No operar:</b> te quedas fuera. Ni ganas ni pierdes.</p>
+ </div>
+
+ <div class="bar">
+  <span class="prog" id="prog"></span>
+  <button type="button" id="nueva">Nueva semana</button>
+  <button type="button" id="revelar" class="main">Revelar resultados</button>
+ </div>
+
+ <div id="semana"></div>
+ <section class="resumen" id="resumen" hidden></section>
+ <p class="note">Calendario ficticio y cifras ilustrativas. El modelo es una simplificación didáctica: el movimiento de la moneda se calcula como sorpresa frente a lo esperado y el impacto del dato. Contenido educativo; no constituye asesoría financiera.</p>
+</main>
+
+<script>
+const $=id=>document.getElementById(id);
+const fm=(n,d=2)=>Math.abs(n).toLocaleString("es-CO",{minimumFractionDigits:d,maximumFractionDigits:d});
+const spct=x=>(Math.abs(x)<0.005?"0,00":(x>0?"+":"−")+fm(x))+" %";
+const redondear=(x,d)=>{const f=10**d;return Math.round(x*f)/f};
+const DAYS=["Lunes","Martes","Miércoles","Jueves","Viernes"];
+const STARS={alto:"★★★",medio:"★★",bajo:"★"};
+const AMP={alto:0.8,medio:0.5,bajo:0.25};
+const PRIMA={alto:0.4,medio:0.2,bajo:0.08};
+const SPD={alto:0.2,medio:0.1,bajo:0.03};
+const CAP_D=0.6, CAP_P=0.35, SPD_P=0.05;
+
+const EV=[
+ {id:"bal",dia:"Lunes",h:"09:00",n:"Balanza comercial",imp:"bajo",u:"% del PIB",dec:1,esp:0.5,sc:0.4,sg:1,desc:"Lo que el país vende al exterior menos lo que compra."},
+ {id:"inf",dia:"Martes",h:"08:30",n:"Inflación mensual",imp:"alto",u:"%",dec:1,esp:0.4,sc:0.2,sg:1,desc:"Cuánto subieron los precios en el mes. Un dato alto puede obligar al banco central a subir la tasa."},
+ {id:"emp",dia:"Martes",h:"11:00",n:"Confianza empresarial",imp:"bajo",u:"pts",dec:0,esp:52,sc:3,sg:1,desc:"Encuesta a empresarios sobre sus planes de inversión."},
+ {id:"des",dia:"Miércoles",h:"10:00",n:"Tasa de desempleo",imp:"medio",u:"%",dec:1,esp:7.8,sc:0.3,sg:-1,desc:"Personas que buscan empleo y no lo encuentran. Más desempleo suele debilitar la moneda."},
+ {id:"tasa",dia:"Jueves",h:"09:00",n:"Decisión de tasa de interés",imp:"alto",u:"%",dec:2,esp:5.0,sc:0.25,sg:1,desc:"La tasa que fija el banco central. Una sorpresa al alza atrae capital y fortalece la moneda."},
+ {id:"ven",dia:"Jueves",h:"14:00",n:"Ventas minoristas",imp:"medio",u:"% mensual",dec:1,esp:0.3,sc:0.4,sg:1,desc:"Cuánto vendieron los comercios al por menor en el mes."},
+ {id:"pib",dia:"Viernes",h:"08:00",n:"Crecimiento del PIB trimestral",imp:"alto",u:"%",dec:1,esp:0.7,sc:0.3,sg:1,desc:"Cuánto creció la economía en el trimestre."},
+ {id:"con",dia:"Viernes",h:"10:00",n:"Confianza del consumidor",imp:"bajo",u:"pts",dec:0,esp:98,sc:4,sg:1,desc:"Encuesta a hogares sobre su optimismo económico."}
+];
+
+let real={}, zs={}, pista={}, choice={}, revealed=false;
+
+const valTxt=(e,v)=>fm(v,e.dec)+" "+e.u;
+const hintTxt=h=>h>0?"Las señales apuntan a un dato que favorece a la moneda.":h<0?"Las señales apuntan a un dato que la presiona.":"Las señales son mixtas: nadie espera una sorpresa clara.";
+
+function nuevaSemana(){
+ real={};zs={};pista={};choice={};revealed=false;
+ EV.forEach(e=>{
+  const z=(Math.random()+Math.random()-1)*1.5;
+  const v=redondear(e.esp+z*e.sc,e.dec);
+  const zr=(v-e.esp)/e.sc;
+  real[e.id]=v; zs[e.id]=zr;
+  const fav=Math.abs(zr)<0.15?0:Math.sign(zr)*e.sg;
+  let h=fav;
+  if(Math.random()<0.25) h=fav===0?(Math.random()<0.5?1:-1):-fav;
+  pista[e.id]=h;
+ });
+ render();
+}
+
+function completo(id){
+ const c=choice[id];
+ return !!c && !!c.t && (c.t!=="antes"||c.d);
+}
+
+function resultado(e){
+ const c=choice[e.id]||{t:"none"};
+ const zr=zs[e.id], m=e.sg*zr*AMP[e.imp], A=Math.abs(m), P=PRIMA[e.imp], Sp=SPD[e.imp];
+ let pnl=0, txt="";
+ if(c.t==="none"){
+  txt=`Te quedaste fuera. El movimiento real fue de ${spct(m)} y no ganaste ni perdiste.`;
+ }else if(c.t==="antes"){
+  pnl=c.d*m-P;
+  const acierta=c.d*m>0;
+  if(acierta&&pnl>0) txt=`Apostaste antes del dato y acertaste la dirección. El movimiento superó la prima de incertidumbre (${fm(P)} %).`;
+  else if(acierta) txt=`Acertaste la dirección, pero el movimiento fue pequeño y no cubrió la prima de incertidumbre (${fm(P)} %).`;
+  else txt=`Apostaste en contra del movimiento. El mercado fue en la dirección opuesta y tu apuesta sin información costó caro.`;
+ }else if(c.t==="durante"){
+  pnl=CAP_D*A-Sp;
+  txt=`Entraste mientras el precio ya se movía. Capturaste una parte del movimiento y pagaste un diferencial amplio (${fm(Sp)} %). La dirección la marcó la primera reacción.`;
+ }else if(c.t==="despues"){
+  pnl=CAP_P*A-SPD_P;
+  txt=`Esperaste a ver el dato y entraste en la dirección del movimiento. Llegaste tarde: ganaste menos, pero casi sin sorpresas.`;
+ }
+ const best=Math.max(0,A-P,CAP_D*A-Sp,CAP_P*A-SPD_P);
+ return {m,pnl,best,txt,t:c.t,d:c.d};
+}
+
+function evHTML(e){
+ const c=choice[e.id]||{};
+ const dis=revealed?"disabled":"";
+ const btn=(t,label)=>`<button type="button" data-t="${t}" aria-pressed="${c.t===t}" ${dis}>${label}</button>`;
+ const dirs=c.t==="antes"?`<span class="dirs">${[1,-1].map(d=>`<button type="button" data-d="${d}" aria-pressed="${c.d===d}" ${dis}>${d>0?"▲ Comprar":"▼ Vender"}</button>`).join("")}</span>`:"";
+ let res="";
+ if(revealed){
+  const r=resultado(e);
+  res=`<div class="res"><b>Dato real: ${valTxt(e,real[e.id])}</b> (esperado ${valTxt(e,e.esp)}). Movimiento de la moneda: ${spct(r.m)}. Tu resultado: <b>${spct(r.pnl)}</b>.<br>${r.txt}</div>`;
+ }
+ return `<article class="ev imp-${e.imp}" data-id="${e.id}"><div class="when">${e.h}</div><div>
+  <h3>${e.n} <span class="stars" title="Impacto ${e.imp}">${STARS[e.imp]}</span><span class="tag">${e.imp}</span></h3>
+  <p class="def">${e.desc} Esperado: <b>${valTxt(e,e.esp)}</b>.</p>
+  <p class="pista">✎ Pista: ${hintTxt(pista[e.id])}</p>
+  <div class="choose">${btn("none","No operar")}${btn("antes","Antes")}${btn("durante","Durante")}${btn("despues","Después")}${dirs}</div>
+  ${res}
+ </div></article>`;
+}
+
+function render(){
+ $("semana").innerHTML=DAYS.map(day=>`<h2 class="day">${day}</h2>`+EV.filter(e=>e.dia===day).map(evHTML).join("")).join("");
+ const n=EV.filter(e=>completo(e.id)).length;
+ $("prog").textContent=revealed?"Semana resuelta":`Decisiones tomadas: ${n} de ${EV.length}`;
+ $("revelar").disabled=revealed||n<EV.length;
+ if(!revealed) $("resumen").hidden=true;
+}
+
+function revelar(){
+ revealed=true;
+ render();
+ let total=0,best=0,antes=0,antesPerd=0;
+ EV.forEach(e=>{
+  const r=resultado(e);
+  total+=r.pnl; best+=r.best;
+  if(r.t==="antes"){antes++; if(r.pnl<0) antesPerd++;}
+ });
+ const lecciones=[];
+ if(antes>0){
+  lecciones.push(antesPerd>0
+   ? `Apostar antes del dato te dejó ${antesPerd} pérdida(s). Sin información, el riesgo es el precio de la apuesta.`
+   : "Ninguna apuesta previa al dato terminó en pérdida esta semana. Fue suerte, no método: la prima de incertidumbre siempre está ahí.");
+ }
+ lecciones.push("Esperar al dato (después) rinde menos, pero evita sorpresas. Entrar durante la publicación obliga a pagar un diferencial amplio.");
+ lecciones.push("Los datos de impacto bajo casi no mueven la moneda: operar en ellos suele costar más de lo que rinde.");
+ $("resumen").innerHTML=`<h2>Informe del detective</h2>
+  <div class="totals"><span>Tu resultado: <b>${spct(total)}</b></span><span>Lo ideal en retrospectiva: <b>${spct(best)}</b></span></div>
+  <ul>${lecciones.map(x=>`<li>${x}</li>`).join("")}</ul>`;
+ $("resumen").hidden=false;
+ $("resumen").scrollIntoView({behavior:"smooth",block:"start"});
+}
+
+$("semana").onclick=ev=>{
+ const b=ev.target.closest("button");
+ if(!b||revealed) return;
+ const id=b.closest(".ev").dataset.id;
+ if(b.dataset.t){
+  const t=b.dataset.t;
+  choice[id]={t,d:t==="antes"?(choice[id]&&choice[id].d)||null:null};
+ }
+ if(b.dataset.d) choice[id]={...choice[id],d:+b.dataset.d};
+ render();
+};
+$("revelar").onclick=revelar;
+$("nueva").onclick=nuevaSemana;
+nuevaSemana();
+</script>
+</body>
+</html>

@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cuestionario · Capítulo 11</title>
+<style>
+:root{--f:"Yu Gothic","Hiragino Sans","Trebuchet MS",sans-serif;--bg:radial-gradient(circle at 10% 10%,#ffe3ec,transparent 40%),radial-gradient(circle at 90% 90%,#f7d6e4,transparent 40%),#fff7fa;--card:#fffafc;--ink:#4a2b3a;--acc:#d6457a;--on:#fff;--soft:#ffe1ea;--line:#f1c8d6;--ok:#2f7d5b;--no:#c0392b;--okbg:#e3f5ec;--nobg:#fbe3e0;--opt:#fff;--ob:1px solid #f1c8d6;--or:14px;--ir:50%;--br:999px;--r:22px;--bd:1px solid #f1c8d6;--sh:0 10px 26px rgba(214,69,122,.15)}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;padding:14px;font:17px/1.5 var(--f);background:var(--bg);color:var(--ink)}
+main{max-width:720px;margin:auto}
+header{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.tag{font-weight:700;font-size:13px;letter-spacing:.1em;color:var(--acc)}
+h1{font-size:1.5rem;margin:2px 0;font-weight:700}
+.pts{font-weight:700;background:var(--acc);color:var(--on);border-radius:999px;padding:6px 16px}
+.bar{height:10px;background:var(--line);border-radius:999px;margin:12px 0;overflow:hidden}.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#f7a8c4,var(--acc));transition:width .5s;border-radius:999px}
+.card{background:var(--card);border:var(--bd);border-radius:var(--r);padding:20px;box-shadow:var(--sh);animation:in .5s}
+@keyframes in{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+h2{font-size:1.25rem;line-height:1.35;margin:6px 0 14px}
+.opt{display:flex;gap:12px;align-items:center;width:100%;text-align:left;font:inherit;color:var(--ink);background:var(--opt);border:var(--ob);border-radius:var(--or);padding:12px 14px;margin:8px 0;cursor:pointer;transition:transform .15s}
+.opt:hover:not(:disabled){transform:translateY(-2px)}
+.opt b{flex:none;width:32px;height:32px;border-radius:var(--ir);display:grid;place-content:center;background:var(--soft);color:var(--acc)}
+.opt.sel{background:var(--soft);border-color:var(--acc)}
+.opt.ok{border-color:var(--ok);background:var(--okbg)}
+.opt.no{border-color:var(--no);background:var(--nobg)}
+.opt:disabled{cursor:default}
+.fb{border-radius:var(--or);padding:10px 14px;margin:12px 0;font-weight:600}.fb.ok{background:var(--okbg);color:var(--ok)}.fb.no{background:var(--nobg);color:var(--no)}
+.fb span{display:block;font-weight:400;color:var(--ink);margin-top:4px}
+.btn{font:700 16px var(--f);border:0;border-radius:var(--br);padding:11px 26px;background:var(--acc);color:var(--on);cursor:pointer;box-shadow:0 6px 14px rgba(214,69,122,.3)}.btn:disabled{opacity:.35;cursor:default;box-shadow:none}
+.act{display:flex;justify-content:flex-end;gap:10px;margin-top:10px}
+.ring{--p:0;width:160px;height:160px;border-radius:50%;margin:10px auto;display:grid;place-content:center;font-size:2.2rem;font-weight:700;background:conic-gradient(var(--acc) calc(var(--p)*1%),var(--line) 0)}
+.ring span{width:128px;height:128px;border-radius:50%;background:var(--card);display:grid;place-content:center}
+.rev{display:flex;gap:10px;padding:10px 0;border-top:1px solid var(--line);font-size:15px}.rev em{font-style:normal;font-weight:700}
+.c{text-align:center}canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+<header><div><div class="tag">Capítulo 11 de 12</div><h1>Combinar fundamental y técnico</h1></div><div class="pts" id="pts" aria-live="polite">0 pts</div></header>
+<div class="bar" role="progressbar" aria-label="Progreso"><i id="bar"></i></div>
+<div class="card" id="card"></div>
+</main>
+<canvas id="fx" aria-hidden="true"></canvas>
+<script>
+const Q=[["El análisis técnico examina:",["Movimientos históricos de precios y volúmenes para identificar patrones y tendencias","Los estados financieros de la empresa","El valor en libros de la compañía","La estructura accionaria"],"El técnico estudia el comportamiento del precio y el volumen, no la contabilidad."],["Combinar análisis fundamental y técnico sirve para:",["Identificar qué activos pueden rendir a largo plazo y cuándo es el momento de entrar o salir","Eliminar todo riesgo de inversión","Garantizar rendimientos fijos","Reemplazar la contabilidad"],"El fundamental elige qué comprar y el técnico ayuda a decidir cuándo."],["Un ejemplo de estrategia combinada citado en el capítulo es:",["Elegir una empresa con PER bajo y crecimiento constante, y esperar a que el precio rompa una resistencia con alto volumen","Comprar cualquier acción que suba 1 % al día","Vender cada vez que el precio cruza el cero","Comprar solo al cierre del año"],"Primero se filtra por fundamentales y después se busca el momento técnico de entrada."],["Indicadores técnicos mencionados en el capítulo:",["Medias móviles, RSI y Bandas de Bollinger","PER, P/B y ROA","Balance general, estado de resultados y flujo de caja","Dividendo por acción y flujo de caja libre"],"Medias móviles, RSI y Bandas de Bollinger son herramientas técnicas; las demás son fundamentales."],["Según el estudio de market timing citado, para el largo plazo:",["El análisis fundamental por sí solo puede ofrecer las mayores rentabilidades","El análisis técnico solo funciona a 20 años","La combinación siempre pierde dinero","Ningún horizonte temporal importa"],"En horizontes largos, el fundamental puede rendir más; la combinación brilla en incertidumbre de corto plazo."],["Un desafío de la estrategia combinada es:",["Su complejidad y la posible reducción de rentabilidad si el técnico limita las ganancias de un fundamental sólido","Que es gratuita y sin riesgo","Que no requiere datos","Que solo funciona en divisas"],"Integrar ambos métodos es complejo y el técnico puede cortar ganancias de un buen fundamental."]],
+$=id=>document.getElementById(id),L='ABCD';
+let i,score,sel,done,order,hist,streak;
+const shuffle=a=>{a=a.map((t,k)=>({t,ok:!k}));for(let j=a.length-1;j>0;j--){const r=Math.random()*(j+1)|0;[a[j],a[r]]=[a[r],a[j]]}return a};
+function start(){i=0;score=0;hist=[];streak=0;$('pts').textContent='0 pts';ask()}
+function ask(){
+ sel=-1;done=false;const [q]=Q[i];order=shuffle(Q[i][1]);
+ $('bar').style.width=(i/Q.length*100)+'%';
+ $('card').style.animation='none';$('card').offsetWidth;$('card').style.animation='';
+ $('card').innerHTML=`<div class="tag">Pregunta ${i+1} de ${Q.length}</div><h2>${q}</h2>`
+  +order.map((o,k)=>`<button class="opt" data-k="${k}"><b>${L[k]}</b><span>${o.t}</span></button>`).join('')
+  +`<div id="fb" aria-live="polite"></div><div class="act"><button class="btn" id="chk" disabled>Verificar</button><button class="btn" id="nx" hidden>${i==Q.length-1?'Ver resultados':'Siguiente'}</button></div>`;
+ document.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{if(done)return;sel=+b.dataset.k;document.querySelectorAll('.opt').forEach(x=>x.classList.toggle('sel',x==b));$('chk').disabled=false});
+ $('chk').onclick=check;$('nx').onclick=()=>{i++;i<Q.length?ask():end()};
+}
+function check(){
+ done=true;const ok=order[sel].ok;
+ document.querySelectorAll('.opt').forEach((b,k)=>{b.disabled=true;b.classList.remove('sel');if(order[k].ok)b.classList.add('ok');else if(k==sel)b.classList.add('no')});
+ let gain=0;if(ok){streak++;gain=10+Math.min(streak-1,3)*2;score+=gain}else streak=0;
+ hist.push({q:Q[i][0],ok,right:Q[i][1][0]});
+ $('pts').textContent=score+' pts';
+ $('fb').innerHTML=`<div class="fb ${ok?'ok':'no'}">${ok?`¡Correcto! +${gain} pts${streak>1?` · racha de ${streak}`:''}`:'No es esa.'}<span>${Q[i][2]}</span></div>`;
+ $('chk').hidden=true;$('nx').hidden=false;$('nx').focus();
+}
+function end(){
+ $('bar').style.width='100%';const n=hist.filter(h=>h.ok).length,pct=Math.round(n/Q.length*100);
+ const msg=n==6?'¡Dominas el capítulo!':n>=4?'Muy bien. Repasa los detalles que fallaste.':'Vale la pena releer el capítulo y volver a intentarlo.';
+ $('card').innerHTML=`<div class="c"><div class="tag">Resultados</div><div class="ring" id="ring"><span>${n}/${Q.length}</span></div><h2>${msg}</h2><p>${pct} % de aciertos · ${score} puntos</p></div>`
+  +hist.map((h,k)=>`<div class="rev"><em style="color:var(--${h.ok?'ok':'no'})">${h.ok?'✓':'✗'}</em><div>${k+1}. ${h.q}${h.ok?'':`<br><small>Respuesta correcta: ${h.right}</small>`}</div></div>`).join('')
+  +`<div class="act"><button class="btn" id="again">Intentar de nuevo</button></div>`;
+ $('again').onclick=start;
+ let p=0;const t=setInterval(()=>{p=Math.min(pct,p+3);$('ring').style.setProperty('--p',p);if(p>=pct)clearInterval(t)},20);
+ if(n>=5)confetti();
+}
+function confetti(){
+ if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+ const c=$('fx'),g=c.getContext('2d');c.width=innerWidth;c.height=innerHeight;
+ const ps=Array.from({length:90},()=>({x:Math.random()*c.width,y:-20-Math.random()*c.height/2,v:2+Math.random()*3,s:5+Math.random()*6,h:Math.random()*360,r:Math.random()*6}));
+ let f=0;(function a(){g.clearRect(0,0,c.width,c.height);ps.forEach(p=>{p.y+=p.v;p.x+=Math.sin(p.y/30);p.r+=.1;g.save();g.translate(p.x,p.y);g.rotate(p.r);g.fillStyle=`hsl(${p.h} 70% 75%)`;g.fillRect(-p.s/2,-p.s/2,p.s,p.s*.6);g.restore()});if(++f<260)requestAnimationFrame(a);else g.clearRect(0,0,c.width,c.height)})();
+}
+start();
+</script>
+</body>
+</html>

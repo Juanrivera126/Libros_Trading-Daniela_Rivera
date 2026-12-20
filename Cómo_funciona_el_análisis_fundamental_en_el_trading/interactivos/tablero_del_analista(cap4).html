@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tablero del analista</title>
+<style>
+:root{color-scheme:dark;--pn:#1b1f1c;--am:#ffb000;--amd:#a56f00;--cr:#efe6c8;--rd:#c1272d;--gn:#4cc26a;--mu:#a9b0a6;--lab:"DIN Alternate","Bahnschrift","Arial Narrow","Helvetica Neue",system-ui,sans-serif;--mono:"Courier New",ui-monospace,Menlo,monospace}
+*{box-sizing:border-box}
+body{margin:0;padding:14px;background:#0c0e0c;color:#e8ece4;font:15px/1.5 var(--lab)}
+.panel{position:relative;max-width:1000px;margin:0 auto;padding:22px 20px 20px;border:7px solid #3a3d38;border-radius:14px;box-shadow:inset 0 0 0 2px #575b54,inset 0 0 30px #000,0 10px 30px #000;
+background:repeating-linear-gradient(0deg,rgba(255,255,255,.025) 0 1px,transparent 1px 3px),radial-gradient(ellipse at 30% 0,#2a2f2a,var(--pn) 70%)}
+.rv{position:absolute;width:12px;height:12px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#c9ccc8,#4b4e49);box-shadow:0 1px 2px #000}
+.plaque{display:inline-block;padding:6px 22px;margin-bottom:6px;background:linear-gradient(180deg,#d9dcde,#9da1a4 55%,#c6c9cb);color:#1b1f1c;border-radius:4px;box-shadow:0 2px 0 #000,inset 0 1px 0 #fff}
+h1{font:700 1.35rem/1.2 var(--lab);letter-spacing:.28em;text-transform:uppercase;margin:0}
+.sub{margin:4px 0 16px;color:var(--mu);max-width:64ch}
+.top{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+button{font:700 .82rem var(--lab);letter-spacing:.14em;text-transform:uppercase;padding:8px 14px;color:#1b1f1c;background:linear-gradient(180deg,#e2e4e5,#a8acae);border:1px solid #000;border-radius:5px;box-shadow:0 3px 0 #4b4e49,0 4px 4px #000;cursor:pointer}
+button:active{transform:translateY(2px);box-shadow:0 1px 0 #4b4e49}
+:focus-visible{outline:3px solid var(--am);outline-offset:2px}
+.grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:18px;align-items:start}
+@media (max-width:820px){.grid{grid-template-columns:1fr}}
+.four{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media (max-width:440px){.four{grid-template-columns:1fr}}
+.mod{background:rgba(0,0,0,.35);border:2px solid #3a3d38;border-radius:10px;padding:8px 10px 10px;box-shadow:inset 0 0 12px #000}
+.mod h2{font:700 .78rem var(--lab);letter-spacing:.16em;text-transform:uppercase;color:var(--cr);margin:0 0 2px;text-align:center}
+svg{width:100%;height:auto;display:block}
+.nd{transition:transform .7s cubic-bezier(.3,1.35,.5,1)}
+@media (prefers-reduced-motion:reduce){.nd{transition:none}}
+.dg{font:700 1.5rem var(--mono);color:var(--am);text-shadow:0 0 8px rgba(255,176,0,.65);background:#000;border:2px solid #333;border-radius:4px;padding:0 10px;text-align:center;margin:2px 0}
+.ex{display:flex;justify-content:space-between;align-items:center;font:700 .75rem var(--lab);letter-spacing:.06em;color:var(--mu);text-transform:uppercase;margin-bottom:4px}
+.lamp{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px;vertical-align:-1px;background:#333;box-shadow:inset 0 0 3px #000}
+.lamp.g{background:var(--gn);box-shadow:0 0 8px var(--gn)}.lamp.r{background:var(--rd);box-shadow:0 0 8px var(--rd)}.lamp.a{background:var(--am);box-shadow:0 0 8px var(--am)}
+input[type=range]{width:100%;height:26px;accent-color:var(--am)}
+.big .mod{padding:10px}
+.bars{margin-top:10px}
+.br{display:grid;grid-template-columns:104px 1fr 54px;gap:8px;align-items:center;font:700 .78rem var(--lab);letter-spacing:.05em;text-transform:uppercase;margin:5px 0}
+.tk{position:relative;height:12px;background:#0b0c0b;border:1px solid #333;border-radius:3px}
+.tk:after{content:"";position:absolute;left:50%;top:-2px;bottom:-2px;width:2px;background:#777}
+.tk i{position:absolute;top:1px;bottom:1px;border-radius:2px}
+.br span:last-child{font-family:var(--mono);text-align:right;color:var(--am)}
+.scr{margin-top:14px;background:#050805;border:2px solid #333;border-radius:6px;padding:10px 14px;font:600 .92rem/1.45 var(--mono);color:var(--am);text-shadow:0 0 6px rgba(255,176,0,.4);min-height:7em}
+.scr b{display:block;font:700 .72rem var(--lab);letter-spacing:.2em;color:var(--cr);text-shadow:none;margin-bottom:4px}
+.note{font-size:.82rem;color:var(--mu);max-width:84ch;margin:14px 0 0}
+</style>
+</head>
+<body>
+<div class="panel">
+ <span class="rv" style="left:8px;top:8px"></span><span class="rv" style="right:8px;top:8px"></span><span class="rv" style="left:8px;bottom:8px"></span><span class="rv" style="right:8px;bottom:8px"></span>
+ <div class="plaque"><h1>Tablero del analista</h1></div>
+ <p class="sub">Cuatro indicadores del país ALFA y una pregunta: ¿hacia dónde empujan a su moneda? Los precios reaccionan a lo inesperado, no al dato por sí solo: la marca ámbar de cada dial es lo que el mercado esperaba.</p>
+ <div class="top"><button id="p0" type="button">Todo como se esperaba</button><button id="p1" type="button">Estanflación</button><button id="p2" type="button">Boom exportador</button></div>
+ <div class="grid">
+  <div class="four" id="four"></div>
+  <div class="big">
+   <div class="mod"><h2>Presión sobre la moneda</h2><div id="bigd"></div><div class="dg" id="bigv"></div>
+    <div class="bars" id="bars"></div></div>
+  </div>
+ </div>
+ <div class="scr" aria-live="polite"><b>LECTURA DEL ANALISTA</b><span id="rd"></span></div>
+ <p class="note">País ALFA y cifras ficticias, con un modelo muy simplificado: en la realidad influyen también las tasas de interés, las expectativas y el contexto global. Contenido educativo; no constituye asesoría financiera.</p>
+</div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+ <linearGradient id="mt" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#eceeef"/><stop offset=".5" stop-color="#8b8f92"/><stop offset="1" stop-color="#dcdfe0"/></linearGradient></defs></svg>
+<script>
+const $=id=>document.getElementById(id);
+const fm=(n,d=1)=>n.toLocaleString("es-CO",{minimumFractionDigits:d,maximumFractionDigits:d});
+const sg=(n,d=1)=>(n>0.04?"+":n<-0.04?"−":"")+fm(Math.abs(n),d);
+const I=[
+ {id:"pib",n:"Crecimiento del PIB",s:"PIB",min:-4,max:8,exp:2.5,w:8,u:"%",v:2.5,up:"más rápido",dn:"más lento"},
+ {id:"inf",n:"Inflación",s:"Inflación",min:0,max:12,exp:3,w:-7,u:"%",v:3,up:"más alta",dn:"más baja"},
+ {id:"des",n:"Desempleo",s:"Desempleo",min:3,max:16,exp:8,w:-6,u:"%",v:8,up:"más alto",dn:"más bajo"},
+ {id:"bal",n:"Balanza comercial (% del PIB)",s:"Balanza",min:-6,max:6,exp:-1,w:7,u:"%",v:-1,up:"mejor",dn:"peor"}];
+const NS="http://www.w3.org/2000/svg";
+const pt=(r,a)=>[100+r*Math.sin(a*Math.PI/180),100-r*Math.cos(a*Math.PI/180)];
+function dial(id,min,max,exp,zones){
+ let s=`<svg viewBox="0 0 200 200" role="img" aria-label="Dial de ${id}"><circle cx="100" cy="100" r="96" fill="url(#mt)" stroke="#222" stroke-width="3"/><circle cx="100" cy="100" r="85" fill="#262824"/><circle cx="100" cy="100" r="79" fill="#efe6c8"/>`;
+ (zones||[]).forEach(([a0,a1,c])=>{const p0=pt(70,a0),p1=pt(70,a1);s+=`<path d="M${p0}A70 70 0 0 1 ${p1}" fill="none" stroke="${c}" stroke-width="9" opacity=".85"/>`});
+ for(let i=0;i<=20;i++){const a=-135+i*13.5,M=i%5===0,p0=pt(78,a),p1=pt(M?66:72,a);s+=`<line x1="${p0[0]}" y1="${p0[1]}" x2="${p1[0]}" y2="${p1[1]}" stroke="#222" stroke-width="${M?2.4:1.2}"/>`;
+  if(M&&!zones){const q=pt(54,a),v=min+(max-min)*i/20;s+=`<text x="${q[0]}" y="${q[1]+4}" text-anchor="middle" font-size="12" font-weight="700" fill="#222" font-family="Arial,sans-serif">${fm(v,0)}</text>`}}
+ if(exp!==null){const a=-135+(exp-min)/(max-min)*270;s+=`<g transform="rotate(${a} 100 100)"><polygon points="100,20 93,6 107,6" fill="#ffb000" stroke="#222" stroke-width="1.5"/></g>`}
+ s+=`<g class="nd" id="n_${id}" style="transform-origin:100px 100px"><polygon points="98,100 102,100 100,26" fill="#c1272d"/><polygon points="97,100 103,100 101,120 99,120" fill="#c1272d"/></g><circle cx="100" cy="100" r="8" fill="#222"/><circle cx="100" cy="100" r="3" fill="#888"/><ellipse cx="78" cy="52" rx="34" ry="16" fill="#fff" opacity=".1" transform="rotate(-30 78 52)"/></svg>`;
+ return s}
+I.forEach(k=>{const d=document.createElement("div");d.className="mod";
+ d.innerHTML=`<h2>${k.s}</h2>${dial(k.id,k.min,k.max,k.exp)}<div class="dg" id="dg_${k.id}"></div>
+ <div class="ex"><span>Esperado: ${fm(k.exp)} ${k.u}</span><span><i class="lamp" id="lp_${k.id}"></i><span id="sp_${k.id}"></span></span></div>
+ <input type="range" id="sl_${k.id}" min="${k.min}" max="${k.max}" step="0.1" value="${k.v}" aria-label="${k.n}">`;
+ $("four").appendChild(d);
+ $("sl_"+k.id).oninput=e=>{k.v=+e.target.value;update()}});
+$("bigd").innerHTML=dial("big",-100,100,0,[[-135,-45,"#c1272d"],[-45,45,"#ffb000"],[45,135,"#4cc26a"]])+`<div style="display:flex;justify-content:space-between;font:700 .75rem var(--lab);letter-spacing:.12em;color:#a9b0a6;margin-top:-6px"><span>DEBILITA</span><span>FORTALECE</span></div>`;
+$("bars").innerHTML=I.map(k=>`<div class="br"><span>${k.s}</span><div class="tk"><i id="b_${k.id}"></i></div><span id="bv_${k.id}"></span></div>`).join("");
+function update(){
+ let S=0;const C=I.map(k=>{const s=k.v-k.exp,c=k.w*s;S+=c;return{k,s,c}});
+ S=Math.max(-100,Math.min(100,S));
+ C.forEach(({k,s,c})=>{
+  $("n_"+k.id).style.transform=`rotate(${-135+(k.v-k.min)/(k.max-k.min)*270}deg)`;
+  $("dg_"+k.id).textContent=fm(k.v)+" "+k.u;
+  const good=c>1.5,bad=c<-1.5;$("lp_"+k.id).className="lamp "+(good?"g":bad?"r":"a");
+  $("sp_"+k.id).textContent=Math.abs(s)<.05?"sin sorpresa":"sorpresa "+sg(s)+" pp";
+  const w=Math.min(50,Math.abs(c)/2),b=$("b_"+k.id);b.style.width=w+"%";b.style.left=c>=0?"50%":(50-w)+"%";b.style.background=c>=0?"#4cc26a":"#c1272d";
+  $("bv_"+k.id).textContent=sg(c,0)});
+ $("n_big").style.transform=`rotate(${S/100*135}deg)`;
+ $("bigv").textContent=sg(S,0)+" / 100";
+ const A=Math.abs(S),dir=S>0?"fortalecerse":"debilitarse",mag=A<8?"sin una dirección clara":A<35?"con una presión moderada a "+(S>0?"fortalecerse":"debilitarse"):"con una presión fuerte a "+dir;
+ const top=C.slice().sort((a,b)=>Math.abs(b.c)-Math.abs(a.c))[0];
+ let t=A<8?"Los datos casi coinciden con lo esperado, o se compensan entre sí. La moneda queda "+mag+".":`La moneda queda ${mag}. El factor que más pesa es ${top.k.s.toLowerCase()}: llegó ${top.s>0?top.k.up:top.k.dn} de lo esperado (${sg(top.s)} pp) y empuja la moneda hacia ${top.c>0?"arriba":"abajo"}.`;
+ const pos=C.filter(x=>x.c>1.5).length,neg=C.filter(x=>x.c<-1.5).length;
+ if(pos&&neg)t+=" Hay fuerzas en sentidos opuestos: por eso el balance importa más que cada dato aislado.";
+ t+=" Recuerda: el mercado reacciona a la sorpresa frente a lo esperado, no al dato en sí.";
+ $("rd").textContent=t}
+const PR=[[2.5,3,8,-1],[0.5,8,10,-1],[4.5,3,6.5,3]];
+PR.forEach((p,i)=>$("p"+i).onclick=()=>{I.forEach((k,j)=>{k.v=p[j];$("sl_"+k.id).value=p[j]});update()});
+update();
+</script>
+</body>
+</html>

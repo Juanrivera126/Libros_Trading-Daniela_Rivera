@@ -1,0 +1,841 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+	<meta http-equiv="content-type" content="text/html; charset=UTF-8">
+	<meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1">
+	<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,minimum-scale=1,user-scalable=yes,minimal-ui">
+	<meta name="mobile-web-app-capable" content="yes">
+	<meta name="apple-mobile-web-app-capable" content="yes">
+	<meta name="apple-mobile-web-app-status-bar-style" content="black">
+
+	<title>¿Cómo funciona el análisis fundamental en el trading?</title>
+
+	<!-- se precarga la imagen utilizada para el cargador del libro, en caso de que se utilice -->
+	<link rel="preload" as="image" href="images/general/icartesilibri_logo.svg">
+
+	<!-- configuración del libro -->
+	<script>
+	window.book_config = {
+		// parámetro que indica si los capítulos, secciones y figura se auto numeran
+		// para que los capítulos se auto numeren deben utilizar la etiqueta <h1>
+		// para que las secciones se auto numeren deben utilizar la etiqueta <h2>
+		auto_numerate_sections_and_figures: true,
+		// parámetro para que los interactivos se muestren a pantalla completa al presionar el botón de la esquina superior derecha
+		open_interactives_fullscreen: true,
+		// parámetro para usar el id de las referencias bibliográficas en lugar de la autonumeración
+		bibitem_ref_id: false,
+	}
+	</script>
+
+  <!-- núcleo del libro interactivo -->
+  <link rel="stylesheet" href="css/style.css" type="text/css">
+  <script type="text/javascript" src="js/book.js" charset="utf-8"></script>
+  
+  <!-- personalización del usuario -->
+  <link rel="stylesheet" href="extra/fonts.css" type="text/css">
+  <link rel="stylesheet" href="extra/style.css" type="text/css">
+  <link rel="stylesheet" href="extra/mis-estilos.css" type="text/css">
+
+  <!-- inclusión de la biblioteca KaTex -->
+  <link rel="stylesheet" type="text/css" href="extra/katex/katex.min.css">
+  <script src="extra/katex/katex.min.js"></script>
+  <link rel="stylesheet" type="text/css" href="extra/katex/copy-tex.min.css">
+  <script src="extra/katex/copy-tex.min.js"></script>
+  <script src="extra/katex/auto-render.min.js"></script>
+
+  <!-- Opcional en caso de requerir formulas químicas -->
+  <script src="extra/katex/mhchem.min.js"></script>
+  
+
+  <script>
+  document.addEventListener("DOMContentLoaded", function() {
+    renderMathInElement(document.body, {
+      delimiters: [ {left: "$$", right: "$$", display: true}, {left: "$", right: "$", display: false}, {left: "\\[", right: "\\]", display: true}, {left: "\\(", right: "\\)", display: false} ]
+    });
+  });
+  </script>
+  
+  <style>
+        .flotad {
+            float: right;
+            margin-left: 20px; /* Espacio entre imagen y texto */
+            margin-bottom: 8px;
+            max-width: 50%; /* Tamaño máximo de la imagen */
+        }
+		
+		.flotai {
+            float: left;
+			margin-right: 20px; /* Espacio entre imagen y texto */
+            margin-bottom: 8px;
+            max-width: 50%; /* Tamaño máximo de la imagen */
+        }
+        
+    </style>
+</head>
+
+<body>
+	<div id="book_loader_container">
+		<!-- se utiliza un elemento para que funcione como cargador del libro -->
+		<div id="book_loader"></div>
+		<!-- y se indica la imagen a utilizar para personalizar el libro -->
+		<img src="images/general/icartesilibri_logo.svg" width="20%" style="padding-left:1em;">
+	</div>
+	
+	<div id="book_container">
+		<div id="btn_back_page"></div>
+		<div id="btn_next_page"></div>
+		<button id="go_to_table_of_content"></button>
+		
+		<button id="btn_config"></button>
+		<div id="config_options">
+			<div id="dark_light_mode"></div>
+		</div>
+
+		<!-- si este elemento no esta presente, el botón de la tabla de contenido lleva a la primera página con un elemento class="toc_link" -->
+	<div id="table_of_content"></div>
+
+	<div id="pages_container">
+	<!--  -->
+	<div class="page" style="background-color:transparent;"></div>
+
+	<!-- Portada -->
+	<div class="page invertcolor" style="margin:0; padding:0; background-size:contain; background-image:url(images/general/portada.svg);">
+				
+		<div class="invertcolor" style="position: absolute; width: 640px; height: 825px; left: 0px; top: 0px; background-image: url(&quot;images/cap1.jpg&quot;); background-size: 640px 825px; background-repeat: no-repeat;"></div>
+		<!-- Título del libro -->
+		
+		
+			
+		<!-- Nombre del autor del libro -->
+		<div style="position: absolute; bottom: 45px; left: 0px; width: 640px; font-size: 30px; color: #535a7c; text-align: center; text-shadow: rgb(80, 80, 80) 2px 1px 2px; white-space: pre-line;">Daniela Rivera García</div>
+		
+		<!-- Logo de la editorial o institución -->
+		
+	</div>
+
+	<!--  -->
+	<div class="page" style="display:flex; align-items:center; justify-content:center;">
+		<a style="width:50%" target="_blank" href="https://proyectodescartes.org/iCartesiLibri/"><img src="images/general/logo.png" width="100%"></a>
+	</div>
+
+	<!--  -->
+	<!-- init-page-num="true" es un parámetro que indica que a partir de esta página comienza la numeración -->
+	<!-- inicialmente los números de las páginas se numeran con numerales romanos -->
+	<!-- num="" es un parámetro que indica que esta página no lleva numeración visible -->
+	<!--  -->
+	<div class="page" style="text-align:center; font-size:120%;" init-page-num="true" num="">
+		<h1>¿Cómo funciona el análisis fundamental en el trading?</h1>
+		<br><br><br><br>
+		<div style="margin-top: 100px;"><b style="white-space: pre-line; color: var(--h1-color); font-size: 24px">Daniela Rivera García</b>
+		<br>
+		</div>
+		<div align="center" style="position: absolute; bottom: 105px; left:0; right:0;"> Fondo Editorial RED Descartes<br><br>
+		<a target="_blank" href="https://proyectodescartes.org"> <img src="images/general/logo_descartes3.png" width="300px"></a></div>
+
+		<div align="center" style="position: absolute; bottom: 50px; left:0; right:0;">Medellín (Colombia)<br>
+		2027</div>
+	</div>
+
+	<!--  -->
+    <div class="page" num="">
+		<p>Título de la obra:<br>
+        ¿Cómo funciona el análisis fundamental en el trading?</p>
+		<br>
+		<br>
+		<p>Autor: <br>Daniela Rivera García</p><br>
+      	  
+		<p>
+        Código JavaScript para el libro: <a href="https://github.com/jlongi/libro_interactivo" target="_blank">Joel Espinosa Longi</a>, <a href="https://www.matem.unam.mx/" target="_blank">IMATE</a>, UNAM. <br>
+        Recursos interactivos: <a href="http://descartes.matem.unam.mx/" target="_blank">DescartesJS</a> y simulaciones diseñadas con Claude Sonnet 5.5<br>
+        Fuentes: <a href="https://fonts.google.com/specimen/Lato" target="_blank">Lato</a> y <a href="https://fonts.google.com/specimen/Ubuntu+Mono" target="_blank">UbuntuMono</a><br>
+		</p><br><br>
+		<p>Red Educativa Digital Descartes<br>
+        Córdoba (España)<br>
+        <a href="mailto:descartes@proyectodescartes.org?Subject=Fondo editorial"> descartes@proyectodescartes.org</a><br>
+        <a href="https://proyectodescartes.org/descartescms/" target="_blank">https://proyectodescartes.org</a><br>
+        <br>
+        Proyecto iCartesiLibri<br>
+        <a href="https://proyectodescartes.org/iCartesiLibri/index.htm" target="_blank">https://proyectodescartes.org/iCartesiLibri/index.htm</a> <br>
+        <br>
+        ISBN: <br>
+		</p>
+		<p style="font-size:10px; position: absolute; bottom: 30px; left: 50px; right:0;"><a href="http://creativecommons.org/licenses/by-nc-sa/4.0" target="_blank"><img src="images/general/88x31.png" style="height:36px; width:99px"></a><br>
+        Esta obra está bajo una licencia Creative Commons 4.0 internacional: Reconocimiento-No Comercial-Compartir Igual.</p>
+    
+	</div>
+
+	<!--  -->
+	<div class="page">
+		<h2>Tabla de contenido</h2>
+
+		<div class="toc_link" href="#prefacio"></div>
+		<div class="toc_link" href="#capitulo_1"></div>
+		<div class="toc_link" href="#capitulo_2"></div>
+		<div class="toc_link" href="#capitulo_3"></div>
+		<div class="toc_link" href="#capitulo_4"></div>
+		<div class="toc_link" href="#capitulo_5"></div>
+		<div class="toc_link" href="#capitulo_6"></div>
+		<div class="toc_link" href="#capitulo_7"></div>
+		<div class="toc_link" href="#capitulo_8"></div>
+		<div class="toc_link" href="#capitulo_9"></div>
+		<div class="toc_link" href="#capitulo_10"></div>
+		<div class="toc_link" href="#capitulo_11"></div>
+		<div class="toc_link" href="#capitulo_12"></div>
+		<div class="toc_link" href="#referencias"></div>
+		
+	</div>
+
+	<!-- Pag 4 -->
+	<div class="page" num-type-arabic="true">
+		<h1 id="prefacio">Prefacio</h1>
+		<p>Estimado lector,</p>
+		<p>Le damos la bienvenida a esta guía sobre cómo funciona el análisis fundamental en el trading. En las páginas que siguen, nos adentraremos en el corazón de una metodología que busca descifrar el valor intrínseco de los activos financieros, diferenciándolo del precio de mercado, que a menudo se ve influenciado por fluctuaciones a corto plazo y dinámicas emocionales. Nuestro propósito es dotarle de las herramientas conceptuales y prácticas para comprender por qué un activo tiene un valor real, más allá de las cotizaciones diarias, y cómo esta comprensión puede guiarle hacia decisiones de inversión más fundamentadas y estratégicas.</p>
+		<p>Este libro le invita a recorrer un camino que comienza por desentrañar la esencia misma del análisis fundamental: su definición, su importancia y los dos pilares sobre los que se asienta: el análisis cuantitativo, basado en datos objetivos y financieros, y el análisis cualitativo, que considera aspectos intangibles pero igualmente cruciales. Exploraremos cómo estos dos enfoques se complementan para ofrecer una visión holística, y cómo la economía global, con sus variables macroeconómicas, actúa como el gran motor que impulsa los mercados. Se presentarán los indicadores clave que definen este panorama, desde las acciones de los bancos centrales hasta la publicación de noticias económicas.</p>
+		<p>A medida que avance, se sumergirá en el estudio detallado de los estados financieros de una empresa, entendiendo cómo estos documentos contables son la materia prima del análisis. Aprenderá a utilizar ratios financieros y técnicas de valoración para determinar si una acción está sobrevalorada o infravalorada, comparándola con sus pares y su propio historial.</p>
+		
+	</div>
+
+	<!-- Pag 5 -->
+	<div class="page">
+		<p> Además, abordaremos la influencia del sentimiento y las expectativas del mercado, factores que, aunque a menudo irracionales, pueden distorsionar temporalmente el precio respecto al valor fundamental. Finalmente, analizaremos cómo se aplica el análisis fundamental a diferentes tipos de activos y cómo su combinación con el análisis técnico puede potenciar sus estrategias.</p><p>Es importante mencionar que tanto los textos como las imágenes que encontrará en esta obra han sido generados con la asistencia de inteligencia artificial, buscando ofrecerle una perspectiva innovadora y actualizada sobre el análisis fundamental. Este enfoque tecnológico nos permite explorar nuevas formas de presentar la información y analizar complejas relaciones de datos. Le invitamos a embarcarse en este recorrido, armándose de conocimiento para navegar los mercados con mayor confianza y una comprensión más profunda de su verdadero valor.</p><p>Esperamos que este libro sea una herramienta valiosa en su camino como inversor, brindándole la claridad y el enfoque necesarios para tomar decisiones informadas.</p></div>
+
+	<!-- Pag 6 -->
+	<div class="page">
+		<h1 id="capitulo_1">¿Qué es el análisis fundamental?</h1>
+		<figure class="flotai" data-capitulo="1">
+        <br><img loading="lazy" class="image_expand" onclick="openImage(this)" src="images/imagen_11.png" alt="Pastel drawing of a young woman, mid-stride, in a soft pastel workspace, looking towards a floating, abstract representation of a companys financial health (a stylized balance scale with a rising bar graph on one side). Her left hand is extended, palm open, as if presenting the concept, while her right hand subtly points towards the bar graph. Her expression is one of focused understanding. Camera angle: slightly low, looking up at her. If any text is present, it must be in Spanish. (textos en español). REQUIRED ART STYLE: pastel drawing. Keep this exact visual style throughout the image. Include the character from the provided reference image as the same recurring character, preserving facial features, clothing, colors, proportions and identity, but NOT its pose: create a new, creative composition with a different gesture, hand positions, body posture, facial expression and camera angle that fit this specific scene. The character must be clearly visible in the scene." style="border-radius:15px;cursor:pointer;width:95%;">
+        <figcaption>¿Qué es el análisis fundamental?</figcaption>
+        </figure>
+		<p>El análisis fundamental es una metodología de inversión que busca determinar el <strong>valor intrínseco</strong> de un activo financiero, como acciones o índices, comparándolo con su precio actual de mercado. Este enfoque se fundamenta en la creencia de que el mercado puede fluctuar a corto plazo, pero a largo plazo, el precio de un activo tiende a converger hacia su valor real. Para ello, se examinan tanto <strong>factores macroeconómicos</strong> (inflación, desempleo) como <strong>información específica de la empresa</strong> (salud financiera, perspectivas de crecimiento, gestión). El objetivo principal es identificar activos que se encuentren <strong>infravalorados</strong> (con potencial de subida) o <strong>sobrevalorados</strong> (con mayor riesgo de caída).</p>
+		<p>Los <strong>componentes principales</strong> del análisis fundamental se dividen en dos subcategorías: <strong>cuantitativo</strong> y <strong>cualitativo</strong>. El análisis cuantitativo se enfoca en datos numéricos y objetivos, como los estados financieros de una empresa (balances generales, estados de ingresos, flujos de efectivo) para evaluar tendencias en ingresos, rentabilidad y patrones de flujo de efectivo.</p>
+		
+	</div>
+	
+	<!-- Pag 7 -->	
+	<div class="page">
+		<p>Por otro lado, el análisis cualitativo evalúa aspectos más subjetivos e intangibles, como la calidad de la gestión, la estrategia empresarial, la posición competitiva, la demanda de clientes y la innovación de productos. Si bien los datos cuantitativos se basan en información pasada, los informes trimestrales a menudo incluyen previsiones que pueden guiar las expectativas futuras.</p>
+		<p>El <strong>principio de funcionamiento</strong> radica en la premisa de que el valor de un activo financiero está determinado por los fundamentos económicos y financieros de la entidad emisora o del activo subyacente. El análisis fundamental utiliza estos principios para calcular el valor intrínseco, el cual se contrasta con el valor de mercado. Por ejemplo, en el caso de las acciones, se evalúa la situación financiera de la empresa para anticipar rendimientos futuros. Un estudio sobre el mercado de capitales en Mozambique, por ejemplo, evidenció que indicadores fundamentales como la relación precio/ganancias (P/E), el dividendo por acción (DY) y el rendimiento sobre el patrimonio (ROE) influyen significativamente en la variabilidad del precio de las acciones, sugiriendo que este análisis puede reducir la asimetría informativa (udesc.br).</p>
+		<p>Los <strong>procesos internos</strong> del análisis fundamental implican la recopilación y el estudio detallado de información. Para las acciones, esto incluye el análisis de informes financieros (ingresos totales, dividendos, relación deuda-capital) y la comparación con métricas como la relación precio/ganancias (P/E) y la relación precio/valor en libros (P/B) para determinar si la acción está infravalorada o sobrevalorada. En un nivel más amplio, el análisis de índices bursátiles implica el estudio individual de las acciones que los componen para obtener una perspectiva general. Existen dos enfoques analíticos principales: el <strong>análisis descendente</strong> (macro a micro) y el <strong>análisis ascendente</strong> (micro a macro).</p>
+		
+	</div>
+	
+	<!-- Pag 8 -->	
+	<div class="page">
+		<p>Las <strong>aplicaciones prácticas</strong> del análisis fundamental abarcan una amplia gama de activos, incluyendo acciones, índices, materias primas y divisas.</p>
+		<p> Permite a los inversores tomar decisiones informadas sobre cuándo comprar, mantener o vender un activo. Por ejemplo, el análisis fundamental de acciones es relativamente directo dado que las empresas cotizadas suelen publicar informes claros y frecuentes. La contabilidad juega un rol crucial, ya que proporciona los datos financieros necesarios para la evaluación fundamental (dilemas.org).</p>
+		<p>Los <strong>beneficios y ventajas</strong> del análisis fundamental son considerables. Proporciona una visión a largo plazo del mercado y de sectores específicos, ayudando a identificar activos infravalorados con potencial de apreciación (etoro.com). Dota a los inversores de las herramientas para calcular el valor intrínseco de un activo y, por ende, tomar decisiones de inversión más estratégicas y fundamentadas, mitigando la volatilidad a corto plazo (etoro.com). Se considera un mecanismo para reducir los efectos de la asimetría de información en los mercados de capitales (udesc.br).</p>
+		<p>A pesar de sus fortalezas, el análisis fundamental presenta <strong>desafíos o limitaciones</strong>. Depende en gran medida de datos históricos, que pueden no predecir con precisión el rendimiento futuro. Los informes corporativos no siempre ofrecen total transparencia, y la evaluación de numerosos indicadores financieros puede ser un proceso que consume mucho tiempo. Además, este análisis generalmente no considera el sentimiento del mercado, el cual puede influir significativamente en los movimientos de precios a corto plazo. La persistencia de divergencias entre el valor intrínseco y el precio de las acciones también puede sugerir la necesidad de mejorar la difusión y el acceso a la información contable y fundamental (udesc.br).</p>
+		
+	</div>
+	
+	<!-- Pag 9 -->		
+	<div class="page">
+		<p><strong>Casos reales o ejemplos</strong> de la aplicación del análisis fundamental incluyen la evaluación de gigantes del mercado como Apple o empresas mineras como Zijin Mining Group, donde se analizan sus informes financieros para discernir su potencial. Los estudios académicos también han explorado su efectividad en mercados emergentes, como en el caso de Mozambique, donde se determinó que indicadores clave como el P/E y el ROE son significativos para explicar la variabilidad de los precios de las acciones (udesc.br). En la práctica de inversión moderna, es común combinar el análisis fundamental, para seleccionar el activo adecuado, con el análisis técnico, para identificar puntos óptimos de entrada y salida.</p>
+		<p><strong>Puntos clave</strong> del análisis fundamental:</p>
+		<ul class="lista3"><li>Evalúa el <strong>valor intrínseco</strong> de un activo contrastándolo con su precio de mercado.</li>
+		<li>Considera factores <strong>macroeconómicos</strong> y específicos de la empresa (cuantitativos y cualitativos).</li>
+		<li>Su objetivo es identificar activos <strong>infravalorados o sobrevalorados</strong>.</li>
+		<li>Se basa en la información financiera y económica para predecir tendencias a <strong>largo plazo</strong>.</li>
+		<li>Presenta limitaciones como la dependencia de datos históricos y la posible falta de transparencia en informes.</li>
+		<li>Es una herramienta fundamental para la <strong>toma de decisiones de inversión informada</strong>.</li></ul>
+		
+	</div>
+	
+	<!-- Pag 10 -->	
+	<div class="page image_expand pagina-imagen-generada" onclick="openImage(this.dataset.imageUrl)" data-image-url="images/fondo_pagina_1.jpeg" style="background-image: url(&quot;images/fondo_pagina_1.jpeg&quot;); background-size: 640px 825px; background-position: 0px 0px; background-repeat: no-repeat;" num="">
+	
+	</div>
+	
+	<!-- pag 11 -->
+	<div class="page">
+		<div class="interactive" poster="posters/p11.png" width="540" height="695" src="interactivos/dos_mundos_un_precio(cap1).html"></div>
+		<div style="color: var(--h1-color); text-align: center; margin-top:-10px">Haz clic en la esquina superior derecha, para abrir el simulador en una pantalla grande.</div>
+	
+	</div>
+	
+	<!-- pag 12 -->
+	<div class="page">
+		<div class="interactive" poster="posters/p12.png" width="540" height="730" src="interactivos/cuestionario_cap1.html"></div>
+			
+	</div>
+
+	<!-- pag 13 -->	
+	<div class="page">
+		<h1 id="capitulo_2">Precio y valor: la idea central</h1>
+		<figure class="flotai" data-capitulo="2">
+        <br><img loading="lazy" class="image_expand" onclick="openImage(this)" src="images/imagen_12.png" alt="Pastel drawing of a young woman with a thoughtful expression, gently holding a pen poised between two abstract pastel shapes, one representing precio and the other valor, with subtle arrows indicating a dynamic balance; she is looking directly at the viewer with a gentle, explanatory gesture; medium shot, slightly low angle, soft, warm background. (textos en español). REQUIRED ART STYLE: pastel drawing. Keep this exact visual style throughout the image. Include the character from the provided reference image as the same recurring character, preserving facial features, clothing, colors, proportions and identity, but NOT its pose: create a new, creative composition with a different gesture, hand positions, body posture, facial expression and camera angle that fit this specific scene. The character must be clearly visible in the scene." style="border-radius:15px;cursor:pointer;width:100%;">
+        <figcaption>Precio y valor: la idea central</figcaption>
+        </figure>
+		<p>El análisis fundamental se erige como una piedra angular en la toma de decisiones de inversión, distinguiendo meticulosamente entre el <strong>precio</strong> de un activo y su <strong>valor intrínseco</strong>. El precio, observable en el mercado, es la cifra que se paga por un activo en un momento dado, influenciado por la oferta, la demanda y las percepciones colectivas (Koren, 2024). En contraste, el valor intrínseco representa el valor "real" o fundamental de un activo, derivado de sus características esenciales, su capacidad para generar flujos de efectivo futuros y su potencial de ganancias (DTI - FCE, 2026). Determinar este valor intrínseco implica un análisis profundo de los estados financieros, las perspectivas del negocio, el entorno competitivo y los factores macroeconómicos (DTI - FCE, 2026). La discrepancia entre el precio de mercado y el valor intrínseco es precisamente donde reside la oportunidad para el inversor fundamental.</p>
+		
+	</div>
+	
+	<!-- pag 14 -->	
+	<div class="page">
+		<p class="caja4">Los componentes principales del análisis fundamental abarcan la evaluación de la salud financiera de una empresa a través de sus estados contables, el análisis de las tendencias del sector y de la economía en general, y la proyección de su crecimiento futuro. Se basa en la premisa de que el mercado, a largo plazo, tiende a alinear el precio de un activo con su valor intrínseco. El principio de funcionamiento radica en identificar activos que cotizan por debajo de su valor intrínseco (infravalorados) o por encima (sobrevalorados).</p>
+		<p>Los procesos internos implican el cálculo de ratios financieros, el análisis de múltiplos de mercado como el precio/ganancias (P/E) y el precio/valor en libros (P/B), y la proyección de flujos de efectivo descontados. Por ejemplo, un ratio P/E elevado puede indicar expectativas de un alto crecimiento futuro, mientras que uno bajo sugiere que el valor de la empresa proviene más de sus ganancias corrientes y se anticipan tasas de crecimiento más bajas (DTI - FCE, 2026).</p>
+		<p style="text-align-last: justify;">Las aplicaciones prácticas del análisis fundamental son diversas, desde la selección de acciones individuales hasta la gestión de carteras. Permite a los inversores tomar decisiones informadas, como la adquisición de activos infravalorados con la expectativa de que el mercado, con el tiempo, reconocerá su verdadero valor y el precio</p>
+		
+	</div>
+	
+	<!-- pag 15 -->	
+	<div class="page">
+		<p> convergerá hacia el valor intrínseco, generando así rendimientos anormales (DTI - FCE, 2026). El principio de no arbitraje, en este contexto, se manifiesta cuando el precio de mercado se desvía del valor intrínseco, y la información contable actúa como un ancla para las expectativas, facilitando un ajuste gradual de los precios (DTI - FCE, 2026).</p>
+		<p class="caja3">Los beneficios incluyen la reducción del riesgo de tomar decisiones basadas en emociones o especulaciones, y la posibilidad de obtener rendimientos superiores a largo plazo.</p>
+		<p>Sin embargo, el análisis fundamental no está exento de desafíos, como la dificultad inherente en la predicción precisa de flujos de efectivo futuros y la posibilidad de que el mercado tarde en corregir las discrepancias de precios. Además, la influencia de factores sentimentales y la volatilidad de precios pueden complicar la convergencia esperada hacia el valor intrínseco (Koren, 2024).</p><p>Un punto clave a recordar es que el valor intrínseco se fundamenta en la capacidad de la empresa para generar ganancias, y se determina mediante la evaluación de diversos factores (DTI - FCE, 2026). La estrategia de inversión en valor, derivada del análisis fundamental, consiste en adquirir activos infravalorados con la convicción de que el precio de mercado eventualmente se alineará con su valor fundamental (DTI - FCE, 2026). La distinción entre valor intrínseco y precio de mercado es crucial, ya que la ineficiencia del mercado, en ocasiones, permite comprar activos por menos de lo que realmente valen. El análisis fundamental, por lo tanto, actúa como un mecanismo para discernir el valor subyacente de un activo, independientemente de las fluctuaciones diarias del mercado.</p>
+		
+	</div>
+	
+	<!-- pag 16 -->	
+	<div class="page image_expand pagina-imagen-generada" onclick="openImage(this.dataset.imageUrl)" data-image-url="images/fondo_pagina_2.jpeg" style="background-image: url(&quot;images/fondo_pagina_2.jpeg&quot;); background-size: 640px 825px; background-position: 0px 0px; background-repeat: no-repeat;" num="">
+	
+	</div>
+	
+	<!-- pag 17 -->
+	<div class="page">
+		<div class="interactive" poster="posters/p17.png" width="540" height="725" src="interactivos/balanza_del_valor(cap2).html"></div>
+			
+	</div>
+	
+	<!-- pag 18 -->
+	<div class="page">
+		<div class="interactive" poster="posters/p18.png" width="540" height="730" src="interactivos/cuestionario_cap2.html"></div>
+			
+	</div>
+	
+	<!-- pag 19 -->	
+	<div class="page">
+		<h1 id="capitulo_3">La economía como motor del mercado</h1>
+		<br><figure class="flotai" data-capitulo="3">
+        <br><img loading="lazy" class="image_expand" onclick="openImage(this)" src="images/imagen_13.png" alt="Pastel drawing of a young woman with keen eyes and dark hair, mid-explanation, holding a large, transparent sphere showing a stylized market graph. She gestures with her other hand towards a simplified, pastel-colored cityscape emerging from the sphere, with subtle upward-trending arrows representing economic growth. The background is a soft, gradient wash of pastel colors. The words Economía and Mercado are visible in a clean, sans-serif font on a small, stylized price tag hanging from the sphere. Camera angle is low, looking slightly up at the woman and the sphere, emphasizing the markets influence. (textos en español). REQUIRED ART STYLE: pastel drawing. Keep this exact visual style throughout the image. Include the character from the provided reference image as the same recurring character, preserving facial features, clothing, colors, proportions and identity, but NOT its pose: create a new, creative composition with a different gesture, hand positions, body posture, facial expression and camera angle that fit this specific scene. The character must be clearly visible in the scene." style="border-radius:15px;cursor:pointer;width:100%;">
+        <figcaption>La economía como motor del mercado</figcaption>
+        </figure>
+		<p>La economía, con sus intrincadas variables y dinámicas, actúa como un motor fundamental que impulsa el mercado bursátil. Comprender esta relación es esencial para el análisis fundamental en el trading, ya que los eventos y tendencias macroeconómicas influyen directamente en el desempeño de las empresas y, por ende, en el valor de sus acciones. El índice COLCAP colombiano, por ejemplo, ha demostrado reaccionar positivamente ante el aumento de la actividad económica, la producción industrial y los precios del petróleo, mientras que la tasa de cambio y el desempleo tienden a impactarlo negativamente, evidenciando la transmisión de volatilidad de las variables macroeconómicas al mercado (scielo.org.co). Esta interconexión subraya la importancia de monitorear indicadores como el Índice de Producción Industrial (IPI) y el Índice de Seguimiento Económico (ISE), que reflejan la salud general de la economía y, consecuentemente, incentivan la inversión en empresas locales.</p>
+		
+	</div>
+	
+	<!-- pag 20 -->		
+	<div class="page">
+		<p> La dependencia de economías como la colombiana de sectores como el petrolero también hace que las fluctuaciones en los precios de estas materias primas tengan un efecto directo en la bolsa de valores.</p><p>Los determinantes macroeconómicos que afectan el rendimiento bursátil son diversos y su impacto puede variar según el contexto económico, como se observa en la comparación de periodos pre y post COVID-19 en México. Antes de la pandemia, variables como la inflación, la producción industrial, la tasa de desempleo, la tasa de cambio peso/dólar, el precio internacional del petróleo, la tasa de interés, el Indicador Global de la Actividad Económica y las importaciones fueron identificadas como influyentes. En el periodo posterior a la pandemia, la lista se ajustó para incluir la demanda agregada, la oferta agregada, la tasa de desempleo, el precio del petróleo, el tipo de cambio y la tasa de interés (revistainnovaciones.uanl.mx). Estos factores, en conjunto, configuran el panorama de inversión, donde un aumento del desempleo, por ejemplo, puede ser interpretado como una señal de debilidad económica, provocando aversión al riesgo entre los inversionistas y disminuyendo sus inversiones en el mercado bursátil.</p>
+		<p style="text-align-last: justify;">El análisis fundamental, al apoyarse en estos factores macroeconómicos, busca evaluar el valor intrínseco de los activos financieros. Los indicadores fundamentales, como la ganancia, los ingresos, la rentabilidad y el nivel de endeudamiento de una empresa, son componentes clave en esta evaluación. Estudios recientes exploran la eficacia de estos indicadores, a menudo en combinación con técnicas de aprendizaje automático, para predecir el precio de las acciones. Se ha observado que métricas de valoración como la relación precio/ganancias (P/E) y los ratios de rentabilidad como el retorno sobre activos (ROA) son frecuentemente empleadas, sugiriendo que una combinación de indicadores fundamentales ofrece una visión más profunda del desempeño de las empresas y mejora la precisión</p>
+		
+	</div>
+	
+	<!-- pag 21 -->		
+	<div class="page">
+		<p> de los modelos predictivos (springer.com). Sin embargo, una limitación inherente a muchos indicadores fundamentales es su lenta tasa de cambio, lo que puede dificultar la captura de movimientos súbitos del mercado.</p>
+		<p>Por ello, la aplicación práctica del análisis fundamental a menudo implica un enfoque multifacético. Se recomienda priorizar indicadores de valoración y rentabilidad para predicciones a mediano y largo plazo, mientras que para predicciones a corto plazo, se sugiere complementar los fundamentales con indicadores técnicos, que son más sensibles a los cambios rápidos del mercado. Asimismo, es crucial considerar el régimen del mercado, aumentando la dependencia de los fundamentales durante periodos de alta volatilidad. La normalización sectorial y el uso de métodos robustos de selección de características son también importantes para mitigar sesgos y la multicolinealidad entre indicadores correlacionados (springer.com). En esencia, el análisis fundamental actúa como un pilar para comprender el valor subyacente de los activos, pero su efectividad se potencia al integrarse con un análisis técnico y una consideración del contexto macroeconómico global.</p>
+		<p class="caja3">Los puntos clave de este capítulo son: la economía como motor del mercado bursátil, la influencia de variables macroeconómicas en los índices bursátiles, la importancia de indicadores como la producción industrial y el precio del petróleo, la variación de estos determinantes según el contexto económico, el rol de los indicadores fundamentales (ganancias, rentabilidad) en la valoración de activos, y la necesidad de combinar análisis fundamental y técnico para predicciones efectivas, considerando el régimen del mercado y la volatilidad.</p>
+		
+	</div>
+	
+	<!-- pag 22 -->		
+	<div class="page image_expand pagina-imagen-generada" onclick="openImage(this.dataset.imageUrl)" data-image-url="images/fondo_pagina_3.jpeg" style="background-image: url(&quot;images/fondo_pagina_3.jpeg&quot;); background-size: 640px 825px; background-position: 0px 0px; background-repeat: no-repeat;" num="">
+	
+	</div>
+
+	<!-- pag 23 -->
+	<div class="page">
+		<div class="interactive" poster="posters/p23.png" width="540" height="725" src="interactivos/ciclo_economico_en_vivo(cap3).html"></div>
+			
+	</div>
+	
+	<!-- pag 24 -->
+	<div class="page">
+		<div class="interactive" poster="posters/p24.png" width="540" height="730" src="interactivos/cuestionario_cap3.html"></div>
+			
+	</div>	
+
+	<!-- pag 25 -->	
+	<div class="page">
+		<h1 id="capitulo_4">Indicadores macroeconómicos</h1>
+		<figure class="flotai" data-capitulo="4">
+        <br><img loading="lazy" class="image_expand" onclick="openImage(this)" src="images/imagen_14.png" alt="A pastel drawing of a seasoned trader, mid-explanation, gesturing with an open palm towards a complex, swirling nebula of economic indicators—represented by glowing, pastel-colored spheres of GDP, inflation, and unemployment—emanating from an open, leather-bound book titled Análisis Fundamental. The trader, with a focused yet approachable expression, is slightly off-center, viewed from a low-angle shot looking up, emphasizing their connection to the overarching economic forces. Subtle, hand-drawn Spanish words like Inflación and PIB occasionally appear within the spheres, rendered in a simple, elegant script. (textos en español). REQUIRED ART STYLE: pastel drawing. Keep this exact visual style throughout the image. Include the character from the provided reference image as the same recurring character, preserving facial features, clothing, colors, proportions and identity, but NOT its pose: create a new, creative composition with a different gesture, hand positions, body posture, facial expression and camera angle that fit this specific scene. The character must be clearly visible in the scene." style="border-radius:15px;cursor:pointer;width:100%;">
+        <figcaption>Indicadores macroeconómicos</figcaption>
+        </figure>
+		<p>El análisis fundamental en el trading se apoya en la evaluación de diversos indicadores macroeconómicos para comprender el estado de salud de una economía y predecir su impacto en los mercados financieros. Estos indicadores nos ofrecen una visión holística del desempeño económico de un país, permitiendo a los traders identificar tendencias y anticipar movimientos en los precios de los activos. Por ejemplo, se ha observado que la tendencia económica pasada de un país está positivamente asociada con los rendimientos futuros de su mercado de acciones. Un estudio sobre este "momentum macroeconómico" demostró que un portafolio construido comprando (vendiendo) índices bursátiles en países con tendencias económicas relativamente fuertes (débiles) exhibe un ratio de Sharpe anualizado de 0.87, superando a los benchmarks en recompensas por variabilidad y drawdown máximo, con un alfa anualizado del 3.72% (Zhang, Kappou, &amp; Urquhart, 2024).</p>
+				
+	</div>
+	
+	<!-- pag 26 -->	
+	<div class="page">
+		<p>Los componentes principales de los indicadores macroeconómicos relevantes para el trading incluyen, entre otros, los índices de precios al consumidor y productor, el indicador líder de la OCDE, las ganancias por hora, el producto interno bruto (PIB), el índice de producción industrial, la tasa de desempleo, la tasa de cambio y los precios de las materias primas como el petróleo (Candelo-Viáfara, Oviedo-Gómez, &amp; Lozano-Mejía, 2023; Zhang, Kappou, &amp; Urquhart, 2024). El principio de funcionamiento radica en que estos datos reflejan la actividad económica subyacente. Por ejemplo, un aumento en la producción industrial o en la actividad económica general puede indicar una expansión económica, lo que a su vez tiende a impulsar los mercados bursátiles. Por el contrario, un aumento en la tasa de desempleo o una depreciación de la moneda (tasa de cambio) pueden señalar debilidad económica y presionar a la baja los índices bursátiles (Candelo-Viáfara, Oviedo-Gómez, &amp; Lozano-Mejía, 2023).</p>
+		<p>Los procesos internos para analizar estos indicadores a menudo implican la construcción de índices compuestos que promedian el crecimiento logarítmico de varias variables. Por ejemplo, un índice macroeconómico podría basarse en el promedio del índice de precios al consumidor, el índice de precios al productor y la manufactura total, mostrando una relación positiva con los retornos futuros del mercado de valores. Otro enfoque es utilizar el promedio del indicador líder de la OCDE, las ganancias por hora y el PIB, aunque en algunos análisis este puede mostrar una relación negativa (Zhang, Kappou, &amp; Urquhart, 2024). Las aplicaciones prácticas son vastas; los traders utilizan estos datos para tomar decisiones sobre la asignación de capital, la gestión de riesgos y la identificación de oportunidades de inversión. Un estudio sobre el mercado bursátil colombiano, por ejemplo, encontró que el índice COLCAP reacciona positivamente a aumentos en la actividad económica, la actividad industrial y los precios del petróleo, pero negativamente ante la tasa de cambio y la tasa de desempleo (Candelo-Viáfara, Oviedo-Gómez, &amp; Lozano-Mejía, 2023).</p>
+				
+	</div>
+	
+	<!-- pag 27 -->		
+	<div class="page">
+		<p>Los beneficios de incorporar indicadores macroeconómicos en el análisis fundamental son significativos. Proporcionan una base teórica sólida para las predicciones del mercado, ayudan a los traders a comprender las relaciones entre diferentes factores económicos y aumentan la confianza en los modelos predictivos (Pirayesh Neghab et al., 2024). Sin embargo, existen desafíos. La complejidad y la ambigüedad de los sistemas económicos, junto con los cambios frecuentes en el entorno, dificultan la elaboración de predicciones precisas y teóricamente consistentes. Además, la interpretación de los modelos y la identificación de los factores más influyentes, como el crudo en el tipo de cambio canadiense-estadounidense, que ha mostrado efectos variables en el tiempo, requieren metodologías sofisticadas (Pirayesh Neghab et al., 2024). En el mercado mexicano, por ejemplo, las variables macroeconómicas que afectan el rendimiento accionario han incluido la inflación, la producción industrial, la tasa de desempleo, la tasa de cambio, el precio del petróleo, la tasa de interés, el Indicador Global de la Actividad Económica y las importaciones en periodos pre-COVID-19, con variaciones post-COVID-19 (Hernández Balanzar &amp; Gómez Hernández, 2025).</p>
+		<p class="caja3">Los puntos clave a recordar son: los indicadores macroeconómicos son esenciales para el análisis fundamental en trading, ya que ofrecen una imagen del estado económico general. Estos indicadores influyen en los mercados bursátiles de diversas maneras, y su análisis permite a los traders tomar decisiones informadas. Si bien el análisis macroeconómico ofrece grandes beneficios, también presenta desafíos inherentes a la complejidad del sistema económico global. La identificación de los indicadores más relevantes y el entendimiento de sus relaciones dinámicas es crucial para una estrategia de trading exitosa.</p>
+		
+	</div>
+	
+	<!-- pag 28 -->		
+	<div class="page image_expand pagina-imagen-generada" onclick="openImage(this.dataset.imageUrl)" data-image-url="images/fondo_pagina_4.jpeg" style="background-image: url(&quot;images/fondo_pagina_4.jpeg&quot;); background-size: 640px 825px; background-position: 0px 0px; background-repeat: no-repeat;">
+	
+	</div>
+	
+	<!-- pag 29 -->
+	<div class="page">
+		<div class="interactive" poster="posters/p29.png" width="540" height="725" src="interactivos/tablero_del_analista(cap4).html"></div>
+			
+	</div>
+	
+	<!-- pag 30 -->
+	<div class="page">
+		<div class="interactive" poster="posters/p30.png" width="540" height="730" src="interactivos/cuestionario_cap4.html"></div>
+			
+	</div>
+	
+	<!-- pag 31 -->		
+	<div class="page">
+		<h1 id="capitulo_5">Bancos centrales y tasas de interés</h1>
+		<figure class="flotai" data-capitulo="5">
+        <br><img loading="lazy" class="image_expand" onclick="openImage(this)" src="images/fallo1.jpeg" alt="Pastel drawing, a recurring mascot character with a white/pale rounded-square head, black oval eyes, small smile, black sunglasses, and a crisp black suit with a bright green tie, stands at a stylized Reserve Bank of Australia building. The mascot is actively explaining a complex interest rate graph that is projected in the air before them. One hand is outstretched, palm up, as if presenting the fluctuating line graph, while the other hand points towards a specific peak on the graph. The mascot’s expression is one of focused explanation, eyebrows slightly raised. The camera angle is a low-angle shot, emphasizing the building and the projected graph. The graph itself is composed of smooth, pastel-colored lines showing fluctuations, with clear labels indicating “Tasa de Interés” (Spanish for “Interest Rate”) and “Inflación” (Spanish for “Inflation”). The background is a soft, muted pastel gradient. (textos en español). REQUIRED ART STYLE: pastel drawing. Keep this exact visual style throughout the image. Include the character from the provided reference image as the same recurring character, preserving facial features, clothing, colors, proportions and identity, but NOT its pose: create a new, creative composition with a different gesture, hand positions, body posture, facial expression and camera angle that fit this specific scene. The character must be clearly visible in the scene." style="border-radius:15px;cursor:pointer;width:100%;">
+        <figcaption>Bancos centrales y tasas de interés</figcaption></figure>
+		<p>Los bancos centrales, como guardianes de la estabilidad económica, ejercen una influencia considerable sobre los mercados financieros a través de la gestión de las tasas de interés. El canal de las tasas de interés es uno de los mecanismos primordiales mediante los cuales la política monetaria se transmite a la economía (Perspectivas UCB, 2024). Un banco central tiene la capacidad de controlar las tasas de interés nominales a corto plazo, lo que a su vez impacta, en menor medida, las tasas de interés a largo plazo, tanto nominales como reales. Estas últimas son cruciales para influir en la demanda agregada y, por ende, en la actividad económica general (Perspectivas UCB, 2024).</p>
+		<p>El objetivo principal de los bancos centrales es mantener la estabilidad de precios. Para lograrlo, emplean diversas herramientas, entre las que se incluyen las tasas de interés que pagan por las reservas bancarias, la gestión de su balance y la distribución de dividendos (Castillo-Martinez &amp; Reis, 2026).</p>
+		
+	</div>
+	
+	<!-- pag 32 -->		
+	<div class="page">
+		<p> Una política monetaria expansiva, por ejemplo, puede implicar una disminución en las tasas de interés de corto plazo. Esto reduce el costo del endeudamiento para empresas y consumidores, incentivando la inversión y el gasto, y con ello, estimulando la actividad económica. Este efecto cascada, desde las tasas de interés directas hasta las decisiones de gasto e inversión, es fundamental para comprender el funcionamiento del análisis fundamental.</p>
+		<p class="caja2">La forma en que los bancos centrales comunican sus intenciones también es vital. En economías emergentes, por ejemplo, los anuncios de política monetaria, y especialmente las "sorpresas" en cuanto a las tasas de interés o las guías sobre su trayectoria futura, tienen efectos significativos en los mercados de divisas y en los rendimientos de los bonos (Solis, 2023). La capacidad de gestionar las expectativas sobre la futura política monetaria a través de comunicados, no es exclusiva de las economías avanzadas (Solis, 2023). Por otro lado, las "sorpresas de tasas de interés" de Estados Unidos pueden generar retornos excesivos en las divisas expuestas a la política monetaria estadounidense, evidenciando la interconexión global de estas decisiones (Antolin-Diaz et al., 2024).</p>
+		<p>La transmisión de las decisiones de política monetaria a las tasas bancarias específicas de préstamos y depósitos varía entre países y segmentos del mercado. En América Latina, por ejemplo, se observa que la traslación de las tasas oficiales a las tasas de créditos al consumo es más intensa que a los préstamos a empresas o hipotecarios.</p>
+		
+	</div>
+	
+	<!-- pag 33 -->		
+	<div class="page">
+		<p class="caja5"> La traslación a los depósitos es también significativa, aunque puede ser ligeramente inferior cuando las tasas oficiales bajan (Amado et al., 2025). Comprender estas dinámicas es clave para que los traders e inversores puedan anticipar cómo los cambios en las tasas de interés afectarán los flujos de efectivo y la rentabilidad de los activos.</p>
+		<p>Los puntos clave a recordar son:</p>
+		<ul class="lista3"><li>Los bancos centrales controlan las tasas de interés de corto plazo, influyendo en las de largo plazo.</li>
+		<li>Las tasas de interés son un canal fundamental para la transmisión de la política monetaria a la economía real.</li>
+		<li>Las comunicaciones de los bancos centrales y las "sorpresas" en sus anuncios impactan significativamente los mercados financieros.</li>
+		<li>La transmisión de las tasas oficiales a las tasas bancarias muestra heterogeneidad entre tipos de crédito y depósitos.</li></ul>	
+	
+	</div>
+	
+	<!-- pag 34 -->		
+	<div class="page image_expand pagina-imagen-generada" onclick="openImage(this.dataset.imageUrl)" data-image-url="images/fondo_pagina_5.jpeg" style="background-image: url(&quot;images/fondo_pagina_5.jpeg&quot;); background-size: 640px 825px; background-position: 0px 0px; background-repeat: no-repeat;" num="">
+	
+	</div>
+	
+	<!-- pag 35 -->
+	<div class="page">
+		<div class="interactive" poster="posters/p35.png" width="540" height="725" src="interactivos/decisiones_monetarias(cap5).html"></div>
+			
+	</div>
+	
+	<!-- pag 36 -->
+	<div class="page">
+		<div class="interactive" poster="posters/p36.png" width="540" height="730" src="interactivos/cuestionario_cap5.html"></div>
+			
+	</div>
+
+	<!-- pag 37 -->	
+	<div class="page">
+		<h1 id="capitulo_6">Calendario económico y noticias</h1>
+		<figure class="flotai" data-capitulo="6">
+        <br><img loading="lazy" class="image_expand" onclick="openImage(this)" src="images/imagen_15.png" alt="Pastel drawing, a young economist with a focused expression, subtly pointing to a stylized, simplified economic calendar on a floating holographic display, with a gentle hand gesture indicating an upward trend on a blurred stock chart in the background, close-up shot from a slightly low angle, soft pastel colors, the word NOTICIAS visible on a small calendar icon. (textos en español). REQUIRED ART STYLE: pastel drawing. Keep this exact visual style throughout the image. Include the character from the provided reference image as the same recurring character, preserving facial features, clothing, colors, proportions and identity, but NOT its pose: create a new, creative composition with a different gesture, hand positions, body posture, facial expression and camera angle that fit this specific scene. The character must be clearly visible in the scene." style="border-radius:15px;cursor:pointer;width:100%;">
+        <figcaption>Calendario económico y noticias</figcaption>
+        </figure>
+		<p>El análisis fundamental en el trading se apoya en la comprensión del contexto económico que rodea a los activos financieros. Una herramienta esencial en este sentido es el <strong>calendario económico</strong>, que funciona como una hoja de ruta de los eventos macroeconómicos programados que pueden influir en los mercados. Este calendario detalla la fecha, hora, país de origen, tipo de evento (como datos de empleo, inflación o decisiones de política monetaria) y su <strong>grado de impacto estimado</strong> (ACY Securities LATAM). El principio fundamental de su funcionamiento radica en que las noticias y los datos económicos, al ser revelados, pueden generar <strong>movimientos de precios</strong> debido a la reacción de los inversores ante nueva información. Los componentes principales de un calendario económico suelen incluir la hora y país/región, el grado de impacto estimado, el dato previo, la previsión o consenso del mercado, y el dato actual (Capital.com).</p>
+		
+	</div>
+	
+	<!-- pag 38 -->	
+	<div class="page">
+		<p>El <strong>principio de funcionamiento</strong> de un calendario económico se basa en la comparación del dato actual con la previsión del mercado. La discrepancia entre ambos es lo que a menudo desencadena la volatilidad. Por ejemplo, un dato de Nóminas No Agrícolas (NFP) que supera las expectativas puede fortalecer una divisa, mientras que una cifra por debajo del consenso podría debilitarla (Capital.com). El proceso interno implica la recopilación de información de fuentes oficiales y la presentación de datos de manera estructurada. Los traders utilizan esta herramienta para anticipar períodos de alta volatilidad, gestionar el riesgo y ajustar sus estrategias. Las aplicaciones prácticas incluyen la toma de decisiones de inversión basadas en la expectativa de cómo los datos afectarán a ciertos activos, como pares de divisas, índices bursátiles o materias primas (Capital.com). Los beneficios radican en obtener una ventaja informacional y la capacidad de reaccionar proactivamente a los eventos del mercado.</p>
+		<p class="caja1">Sin embargo, la interpretación del calendario económico presenta desafíos. La <strong>revisión de datos pasados</strong> es un aspecto crucial que no debe pasarse por alto; los organismos oficiales a menudo ajustan cifras anteriores al publicar nuevos informes, lo que puede alterar la percepción neta del mercado (Capital.com). Además, la comunicación de los bancos centrales, como la del Federal Open Market Committee (FOMC), tiene un impacto directo en las cotizaciones, aunque la dirección de este efecto puede estar vinculada al régimen macrofinanciero vigente (Valdés Medina et al., 2025).</p>
+		
+	</div>
+	
+	<!-- pag 39 -->	
+	<div class="page">
+		<p>Un ejemplo de cómo se procesa la información es la metodología de estudio de eventos, que analiza el impacto financiero de anuncios de política monetaria. Los puntos clave a recordar son que el calendario económico es una herramienta fundamental para entender las fuerzas que mueven los mercados, que la comparación entre el dato real y la previsión es vital, y que la gestión de riesgos es primordial durante los anuncios de alto impacto.</p>
+		<p class="caja4" style="width: 90%">La conversión de noticias cualitativas en señales cuantitativas es un área de creciente interés. El análisis de sentimiento de titulares y la recopilación automatizada de datos de fuentes financieras permiten a los traders integrar la información de noticias y reportes económicos en sus modelos de trading sistemático (Chapman &amp; Hall/CRC eBooks, 2026). Este enfoque ayuda a los traders a mantenerse informados en tiempo real y a adaptar rápidamente sus estrategias a las cambiantes condiciones macroeconómicas. En este contexto, la investigación sobre cómo los eventos económicos afectan las creencias de los inversores en el mercado de valores es relevante, sugiriendo que la reacción a las noticias puede ser compleja y depender de factores psicológicos (Bianchi et al., 2026).</p>
+		
+	</div>
+	
+	<!-- pag 40 -->		
+	<div class="page image_expand pagina-imagen-generada" onclick="openImage(this.dataset.imageUrl)" data-image-url="images/fondo_pagina_6.jpeg" style="background-image: url(&quot;images/fondo_pagina_6.jpeg&quot;); background-size: 640px 825px; background-position: 0px 0px; background-repeat: no-repeat;" num="">
+	
+	</div>
+
+	<!-- pag 41 -->
+	<div class="page">
+		<div class="interactive" poster="posters/p41.png" width="540" height="725" src="interactivos/detective_del_calendario(cap6).html"></div>
+			
+	</div>
+	
+	<!-- pag 42 -->
+	<div class="page">
+		<div class="interactive" poster="posters/p42.png" width="540" height="730" src="interactivos/cuestionario_cap6.html"></div>
+			
+	</div>
+	
+	<!-- pag 43 -->	
+	<div class="page">
+		<h1 id="capitulo_7">Estados financieros de una empresa</h1>
+		<figure class="flotai" data-capitulo="7">
+        <br><img loading="lazy" class="image_expand" onclick="openImage(this)" src="images/imagen_16.png" alt="Pastel drawing of a business person standing behind a desk in a soft pastel workspace, gesturing towards a tablet displaying a colorful bar graph and pie chart representing a companys financial statements. The person has a focused yet approachable expression, holding a pen in their raised hand as if explaining the data. The camera is slightly angled from above, capturing the details of the financial charts and the interaction with the tablet. If any text is present, it should be in Spanish. (textos en español). REQUIRED ART STYLE: pastel drawing. Keep this exact visual style throughout the image. Include the character from the provided reference image as the same recurring character, preserving facial features, clothing, colors, proportions and identity, but NOT its pose: create a new, creative composition with a different gesture, hand positions, body posture, facial expression and camera angle that fit this specific scene. The character must be clearly visible in the scene." style="border-radius:15px;cursor:pointer;width:100%;">
+        <figcaption>Estados financieros de una empresa</figcaption>
+        </figure>
+		<p>El análisis fundamental es una metodología clave para evaluar el valor intrínseco de una empresa, partiendo de la premisa de que los mercados financieros no siempre reflejan el valor real de los activos de manera inmediata. Este enfoque se centra en el estudio exhaustivo de la situación económico-financiera de una compañía y de todos los factores que puedan influir en ella, abarcando desde variables macroeconómicas como las tasas de interés hasta aspectos microeconómicos como la competencia en el sector o las características específicas de la empresa. La contabilidad juega un rol esencial en este proceso, al proporcionar la información estructurada y fiable necesaria para diagnosticar la salud financiera de una entidad. El análisis financiero, sustentado en datos contables, permite evaluar la liquidez, el endeudamiento y la rentabilidad de la empresa a través de diversas técnicas y herramientas predictivas.</p>
+		<p>Los <strong>estados financieros</strong> constituyen la piedra angular del análisis fundamental.</p>
+		
+	</div>
+	
+	<!-- pag 44 -->		
+	<div class="page">
+		<p>Estos informes, elaborados por el equipo contable, ofrecen una visión retrospectiva y actual del desempeño y la posición de una compañía. Para un analista, la fiabilidad de estos estados es primordial, lo que a menudo requiere una etapa previa de "vaciado", donde se extraen las cuentas contables relevantes de los estados financieros básicos, como el balance general y el estado de resultados, para una comprensión financiera detallada. El balance general, por ejemplo, presenta la estructura de los activos (derechos o inversiones de la empresa) y cómo se financian estos, ya sea a través del pasivo (obligaciones) o los recursos propios. El activo corriente, también conocido como activo circulante, es particularmente importante, ya que representa los bienes y derechos que pueden convertirse en efectivo en un corto plazo, generalmente dentro de un año, y su análisis, como el de la propia caja, puede revelar tanto un excedente como una necesidad forzada de liquidez.</p>
+		<p>Los <strong>componentes principales</strong> del análisis de estados financieros incluyen el análisis cuantitativo de las cifras y el análisis cualitativo de información complementaria. Las herramientas cuantitativas más utilizadas son el análisis horizontal, que examina la evolución de las cuentas a lo largo del tiempo, y el análisis vertical, que determina la composición porcentual de cada cuenta dentro de un estado financiero. Adicionalmente, se recurre a los <strong>ratios financieros</strong>, que son indicadores clave para evaluar la liquidez, solvencia, rentabilidad y eficiencia operativa de la empresa. El principio de funcionamiento de estas herramientas radica en comparar las cifras entre sí o con periodos anteriores para identificar tendencias, fortalezas y debilidades. El proceso interno implica la revisión de las Normas Internacionales de Información Financiera (NIIF) aplicables, la identificación del tipo de estado financiero (individual, consolidado, etc.) y la ejecución de un análisis integral que combine datos numéricos con factores externos como la coyuntura económica, la regulación y las características del sector.</p>
+		
+	</div>
+	
+	<!-- pag 45 -->		
+	<div class="page" style="font-size:98%">
+		<p>Las <strong>aplicaciones prácticas</strong> del análisis fundamental son vastas en el ámbito de la inversión. En la <strong>gestión pasiva</strong>, se utiliza para la selección inicial de índices y el reequilibrio periódico de carteras. En contraste, la <strong>gestión activa</strong> emplea el análisis fundamental para identificar activamente empresas subvaloradas o sobrevaloradas, basándose en una evaluación detallada de sus estados financieros, salud financiera y gestión. El enfoque <strong>Bottom-Up</strong>, por ejemplo, se centra en el estudio individual de empresas, definiendo criterios como alto crecimiento de ingresos y beneficios, rentabilidad superior a la media del sector y ventajas competitivas sostenibles, para luego realizar un análisis financiero profundo y una valoración de la empresa.</p>
+		<p>Los <strong>beneficios y ventajas</strong> de emplear el análisis fundamental incluyen la posibilidad de determinar el valor intrínseco de una empresa y tomar decisiones de inversión informadas, buscando superar el rendimiento del mercado en la gestión activa. Sin embargo, existen <strong>desafíos y limitaciones</strong>. La fiabilidad de los estados financieros puede ser un obstáculo si no cumplen con las expectativas de los analistas. Además, el análisis fundamental puede ser un proceso intensivo en tiempo y recursos, requiriendo un conocimiento profundo de diversas áreas. Un <strong>caso real</strong> podría ser el análisis de una empresa como Inditex, donde un inversor aplicaría estos métodos para estimar su valor fundamental, considerando tanto sus estados financieros como factores del sector textil global.</p>
+		<p class="caja3" style="padding: 18px">Los <strong>puntos clave</strong> a recordar son: la contabilidad es la base del análisis financiero; los estados financieros son herramientas esenciales, pero requieren un análisis detallado; los ratios y análisis horizontal/vertical son métodos cuantitativos fundamentales; y el análisis fundamental, en sus diversas aproximaciones (como Bottom-Up), busca identificar el valor real de una empresa para tomar decisiones de inversión estratégicas.</p>
+		
+	</div>
+	
+	<!-- pag 46 -->	
+	<div class="page image_expand pagina-imagen-generada" onclick="openImage(this.dataset.imageUrl)" data-image-url="images/fondo_pagina_7.jpeg" style="background-image: url(&quot;images/fondo_pagina_7.jpeg&quot;); background-size: 640px 825px; background-position: 0px 0px; background-repeat: no-repeat;" num="">
+	
+	</div>
+	
+	<!-- pag 47 -->
+	<div class="page">
+		<div class="interactive" poster="posters/p47.png" width="540" height="725" src="interactivos/radiografia_de_un_balance(cap7).html"></div>
+			
+	</div>
+	
+	<!-- pag 48 -->
+	<div class="page">
+		<div class="interactive" poster="posters/p48.png" width="540" height="730" src="interactivos/cuestionario_cap7.html"></div>
+			
+	</div>
+
+	<!-- pag 49 -->	
+	<div class="page">
+		<h1 id="capitulo_8">Ratios y valoración de acciones</h1>
+		<figure class="flotai" data-capitulo="8">
+        <br><img loading="lazy" class="image_expand" onclick="openImage(this)" src="images/imagen_17.png" alt="A financial analyst with a contemplative expression, mid-30s, short dark hair, wearing a light blue blazer, stands amidst floating pastel bar charts and upward-trending arrows. They are holding a magnifying glass, actively pointing to a specific rising segment of a chart, conveying an in-depth analysis of stock valuation. The camera is positioned at a slightly low angle, looking up at the analyst, emphasizing their expertise. The overall style is a pastel drawing, with subtle hints of Spanish text on small, unobtrusive data labels within the charts. (textos en español). REQUIRED ART STYLE: pastel drawing. Keep this exact visual style throughout the image. Include the character from the provided reference image as the same recurring character, preserving facial features, clothing, colors, proportions and identity, but NOT its pose: create a new, creative composition with a different gesture, hand positions, body posture, facial expression and camera angle that fit this specific scene. The character must be clearly visible in the scene." style="border-radius:15px;cursor:pointer;width:90%;">
+        <figcaption>Ratios y valoración de acciones</figcaption>
+        </figure>
+		<p>El análisis fundamental en el trading se apoya en una serie de herramientas para evaluar el valor intrínseco de un activo, siendo los <strong>ratios y la valoración de acciones</strong> pilares fundamentales. Estos ratios, derivados de los estados financieros de una empresa, permiten una <strong>valoración relativa</strong> al comparar una métrica de la empresa con su equivalente en otras compañías del mismo sector o con su propio historial (Lamothe Fernández &amp; González Fernández, 2025; Repositorio Hipermedial UNR, 2026). El objetivo principal es determinar si una acción está <strong>sobrevalorada o infravalorada</strong> en el mercado, proporcionando así una base para las decisiones de inversión. Entre los ratios más empleados se encuentran el Precio/Beneficio (PER), Precio/Valor en Libros (P/BV), Precio/Ventas (P/S), Valor de Empresa/EBITDA (EV/EBITDA) y Precio/Valor Contable (P/B) (Repositorio Hipermedial UNR, 2026; Hispana, 2025).</p>
+		<p>El <strong>PER (Price Earnings Ratio)</strong>, por ejemplo, indica cuántas veces el precio de una acción incluye los beneficios por acción. </p>
+		
+	</div>
+	
+	<!-- pag 50 -->		
+	<div class="page">
+		<p>Una comparación del PER de un valor con su media histórica o con el de sus competidores puede ser un método común para evaluar la sobrevaloración o infravaloración de un activo (Lamothe Fernández &amp; González Fernández, 2025). El principio de funcionamiento de estos ratios se basa en la idea de que empresas comparables en un mismo sector, con características similares de actividad, tamaño y rentabilidad, deberían tener valoraciones proporcionales. Sin embargo, la <strong>selección de empresas comparables</strong> es un proceso crucial, ya que factores cualitativos no siempre reflejados en los números pueden justificar diferencias en la valoración (Hispana, 2025).</p>
+		<p>Los <strong>procesos internos</strong> para la aplicación de estos ratios implican el cálculo de las métricas financieras clave, como beneficios, ventas, valor en libros y EBITDA, a partir de los estados financieros de la empresa. Posteriormente, estos datos se utilizan en las fórmulas de los ratios seleccionados (Repositorio Hipermedial UNR, 2026). Por ejemplo, el PER se calcula dividiendo el precio actual de la acción por el beneficio por acción (BPA). La fórmula teórica del PER, derivada del modelo de Gordon, sugiere que este ratio está influenciado por el <em>pay-out ratio</em> (porcentaje de beneficios distribuidos como dividendos), la rentabilidad exigida por los accionistas y la tasa de crecimiento futura de los beneficios (Lamothe Fernández &amp; González Fernández, 2025).</p>
+		<p>En cuanto a las <strong>aplicaciones prácticas</strong>, los múltiplos se utilizan no solo para la valoración de empresas consolidadas, sino también en fases tempranas o de <em>start-ups</em>, donde los métodos de descuento de flujos pueden presentar disfunciones (Lamothe Fernández &amp; González Fernández, 2025). Un <strong>caso real</strong> podría ser la comparación del PER de Amazon y MercadoLibre en el sector de e-commerce, o de YPF y Vista en el sector de petróleo y gas, para evaluar su valoración relativa (Repositorio Hipermedial UNR, 2026).</p>
+		
+	</div>
+	
+	<!-- pag 51 -->		
+	<div class="page">
+		<p class="caja2"> Las <strong>ventajas</strong> de usar ratios incluyen su relativa sencillez y la posibilidad de obtener una instantánea rápida del valor de una empresa en comparación con sus pares. No obstante, presentan <strong>desafíos y limitaciones</strong>: no son una métrica autosuficiente y requieren ajustes y un contexto adecuado para una correcta interpretación (Repositorio Hipermedial UNR, 2026). Además, la modelización avanzada del PER, utilizando técnicas de <em>machine learning</em>, busca identificar las variables con mayor impacto y el algoritmo que mejor ajuste su comportamiento para una valoración más precisa y basada en datos objetivos (Lamothe Fernández &amp; González Fernández, 2025).</p>
+		<p>Los <strong>puntos clave</strong> a recordar son:</p>
+		<ul class="lista4"><li>Los ratios financieros son herramientas esenciales para la valoración relativa de acciones.</li>
+		<li>Métricas como el PER, P/B, P/S, y EV/EBITDA ayudan a comparar empresas dentro de un sector.</li>
+		<li>La selección de comparables y el contexto son cruciales para la interpretación de los ratios.</li>
+		<li>Aunque potentes, los ratios son una aproximación y deben usarse junto con otras metodologías de análisis.</li>
+		</ul>
+		<p><em>   Técnicas avanzadas, como el </em><b>machine learning</b>, están mejorando la precisión en la modelización de estos ratios.</p>	
+	
+	</div>
+	
+	<!-- pag 52 -->		
+	<div class="page image_expand pagina-imagen-generada" onclick="openImage(this.dataset.imageUrl)" data-image-url="images/fondo_pagina_8.jpeg" style="background-image: url(&quot;images/fondo_pagina_8.jpeg&quot;); background-size: 640px 825px; background-position: 0px 0px; background-repeat: no-repeat;" num="">
+	
+	</div>
+	
+	<!-- pag 53 -->
+	<div class="page">
+		<div class="interactive" poster="posters/p53.png" width="540" height="725" src="interactivos/laboratorio_de_ratios(cap8).html"></div>
+			
+	</div>
+	
+	<!-- pag 54 -->
+	<div class="page">
+		<div class="interactive" poster="posters/p54.png" width="540" height="730" src="interactivos/cuestionario_cap8.html"></div>
+			
+	</div>
+	
+	<!-- pag 55 -->	
+	<div class="page">
+		<h1 id="capitulo_9">Sentimiento y expectativas del mercado</h1>
+		<figure class="flotai" data-capitulo="9">
+        <br><img loading="lazy" class="image_expand" onclick="openImage(this)" src="images/imagen_18.png" alt="Pastel drawing of a thoughtful young woman with clear, expressive eyes and neatly styled dark hair, wearing simple, modern clothing, standing in a conceptual space. She is subtly gesturing with her hands towards an abstract visual representation of market sentiment – a swirling mass of muted pastel colors transitioning from hesitant blues to confident greens. Her expression is one of dawning understanding as she grasps the ebb and flow of market expectations. The camera is framed from a low angle, looking up at her, emphasizing her connection to the evolving economic landscape. The image should contain NO TEXT OR LABELS, EXCEPT potentially for Spanish financial terms if absolutely necessary for conveying the core concept. (textos en español). REQUIRED ART STYLE: pastel drawing. Keep this exact visual style throughout the image. Include the character from the provided reference image as the same recurring character, preserving facial features, clothing, colors, proportions and identity, but NOT its pose: create a new, creative composition with a different gesture, hand positions, body posture, facial expression and camera angle that fit this specific scene. The character must be clearly visible in the scene." style="border-radius:15px;cursor:pointer;width:100%;">
+        <figcaption>Sentimiento y expectativas del mercado</figcaption></figure>
+		<p>El sentimiento del mercado se refiere al estado de ánimo general de los inversores, el cual puede influir significativamente en la toma de decisiones y, por ende, en los retornos de las acciones. Este factor, a menudo de naturaleza irracional o conductual, puede llevar a que los precios de las acciones se desvíen de sus valores intrínsecos. Investigaciones recientes sugieren que, si bien el sentimiento del mercado puede predecir retornos, la efectividad de las distintas medidas de sentimiento varía. Por ejemplo, un estudio comparativo sobre 18 mercados internacionales reveló que las medidas basadas en el <strong>comercio</strong> (trade-based) son generalmente fuertes, las medidas basadas en <strong>palabras</strong> (word-based) aportan información complementaria, y las medidas basadas en el <strong>estado de ánimo</strong> (mood-based) son útiles a corto plazo y en mercados específicos (Xiang &amp; Wang, 2026). El principio de funcionamiento radica en que un sentimiento positivo impulsa la demanda, elevando los precios, mientras que un sentimiento negativo la contrae, provocando caídas.</p>
+		
+	</div>
+	
+	<!-- pag 56 -->		
+	<div class="page">
+		<p>Los componentes principales que influyen en el sentimiento del mercado son diversos, incluyendo noticias económicas, eventos geopolíticos, informes de ganancias de empresas y, de manera crucial, el análisis de la información disponible. Por ejemplo, el análisis fundamental puede incorporar el <strong>sentimiento empresarial</strong> como una variable cualitativa adicional. Un estudio aplicó análisis de componente principal (PCA) a indicadores de seis empresas del mercado americano y encontró que ratios como Price/Sales y Enterprise Value/Revenue estaban fuertemente asociados con el sentimiento empresarial, lo que permite identificar patrones de fuerza y dirección en la relación entre variables financieras (Revista Científica Integración, 2023). Este análisis es fundamental para entender cómo las expectativas de los inversores, a menudo influenciadas por percepciones y emociones, se traducen en movimientos de precios.</p>
+		<p class="caja5">La aplicación práctica del análisis del sentimiento del mercado en el trading se manifiesta en la construcción de índices de sentimiento que buscan capturar el estado de ánimo general de los inversores.</p>
+		<p>Estos índices pueden derivarse de encuestas, análisis de texto de noticias o redes sociales, y variables de mercado. Por ejemplo, se han desarrollado índices como el Emerging Market Sentiment Index (EMSI), el Developed Market Sentiment Index (DMSI), y el Global Market Sentiment Index (GMSI), que, tras ajustarse por influencias macroeconómicas, muestran efectos predictivos sobre los retornos de las acciones (Kumar et al., 2026). Estos índices son valiosos porque capturan el "ruido" o la irracionalidad del mercado que las valoraciones puramente fundamentales podrían pasar por alto. Los beneficios incluyen la mejora de la precisión de los modelos de predicción y la identificación de posibles burbujas o caídas.</p>
+				
+	</div>
+	
+	<!-- pag 57 -->		
+	<div class="page">
+		<p>Sin embargo, el análisis del sentimiento del mercado presenta desafíos. La principal limitación es la dificultad inherente para medir y cuantificar de manera precisa y objetiva el sentimiento humano. Además, la efectividad de las medidas de sentimiento puede variar significativamente según el mercado, el horizonte de tiempo y el tipo de análisis (Xiang &amp; Wang, 2026).</p>
+		<p class="caja5">Un caso real es la incorporación del sentimiento del mercado como variable en modelos de redes neuronales para la predicción del rendimiento de las acciones. Una investigación demostró que al incluir el sentimiento del mercado, la precisión del modelo aumentó en un 1.5% para el 66% de las empresas analizadas del S&amp;P 500 (Arauco Ballesteros &amp; Martínez Miranda, 2024).</p>
+		<p>A pesar de los desafíos, la integración de análisis de sentimiento, junto con indicadores fundamentales y técnicos, ofrece una visión más completa del comportamiento del mercado.</p>
+		<p class="caja3">Los puntos clave a recordar son: el sentimiento del mercado es un factor crucial que afecta los retornos; existen diversas medidas para cuantificarlo, cada una con sus fortalezas; y su aplicación, junto con el análisis fundamental, puede mejorar la predicción de precios.</p>	
+	
+	</div>
+	
+	<!-- pag 58 -->
+	<div class="page image_expand pagina-imagen-generada" onclick="openImage(this.dataset.imageUrl)" data-image-url="images/fondo_pagina_9.jpeg" style="background-image: url(&quot;images/fondo_pagina_9.jpeg&quot;); background-size: 640px 825px; background-position: 0px 0px; background-repeat: no-repeat;" num="">
+	
+	</div>
+	
+	<!-- pag 59 -->
+	<div class="page">
+		<div class="interactive" poster="posters/p59.png" width="540" height="725" src="interactivos/termometro_de_sentimiento(cap9).html"></div>
+			
+	</div>
+	
+	<!-- pag 60 -->
+	<div class="page">
+		<div class="interactive" poster="posters/p60.png" width="540" height="730" src="interactivos/cuestionario_cap9.html"></div>
+			
+	</div>
+	
+	<!-- pag 61 -->		
+	<div class="page">
+		<h1 id="capitulo_10">Análisis fundamental por tipo de activo</h1>
+		<figure class="flotai" data-capitulo="10">
+        <br><img loading="lazy" class="image_expand" onclick="openImage(this)" src="images/imagen_19.png" alt="Pastel drawing of a focused individual, seen from a low-angle shot, standing before a large, simplified chalkboard displaying distinct sections for stocks, bonds, and commodities, each marked with abstract symbols. They are holding a pastel chalk stick in their right hand, mid-gesture, pointing to the stocks section. Their expression is one of deep concentration, with a slight furrow in their brow. The background is a soft, blurred gradient of muted pastel colors. The scene conveys the methodical breakdown of fundamental analysis by asset type. If any text is present, it must be in Spanish. (textos en español). REQUIRED ART STYLE: pastel drawing. Keep this exact visual style throughout the image. Include the character from the provided reference image as the same recurring character, preserving facial features, clothing, colors, proportions and identity, but NOT its pose: create a new, creative composition with a different gesture, hand positions, body posture, facial expression and camera angle that fit this specific scene. The character must be clearly visible in the scene." style="border-radius:15px;cursor:pointer;width:100%;">
+        <figcaption>Análisis fundamental por tipo de activo</figcaption></figure>
+		<p style="text-align-last: justify;">El análisis fundamental, si bien comparte principios universales, se adapta de manera específica a las características de cada clase de activo financiero. En la <strong>renta variable</strong>, el objetivo primordial es determinar el valor intrínseco de una empresa. Para lograr esto, se emplean métodos como la valoración por Flujo de Caja Descontado (DCF), que proyecta flujos de efectivo futuros y los trae a valor presente, o la valoración relativa, que compara múltiplos de mercado (como el P/E) con empresas similares o promedios históricos (uno14.trading, 2023). Este enfoque busca identificar si el precio de mercado de una acción refleja su valor real, considerando métricas de calidad de ganancias, rentabilidad sobre el capital invertido y la sostenibilidad de dividendos.</p>
+		<p>En contraste, para la <strong>renta fija</strong>, el análisis fundamental se centra en la <strong>capacidad del emisor para cumplir sus obligaciones de pago</strong>. </p>
+				
+	</div>
+
+	<!-- pag 62 -->		
+	<div class="page">
+		<p>Se evalúa la solvencia mediante ratios como la cobertura de intereses y la deuda/EBITDA, la liquidez a través del capital de trabajo y el acceso a crédito, y la calidad del negocio en términos de estabilidad de flujos de caja y posición competitiva. La subordinación de la deuda específica y los <em>covenants</em> contractuales son también factores cruciales a considerar, junto con el impacto de factores macroeconómicos como tasas de interés e inflación (uno14.trading, 2023).</p>
+		<p class="caja4">El mercado de <strong>divisas</strong> (Forex) presenta otro escenario donde el análisis fundamental se enfoca en el equilibrio de fuerzas económicas nacionales. Los diferenciales de tipos de interés, los indicadores económicos (PIB, empleo, inflación), la balanza comercial y la estabilidad política y fiscal de un país son determinantes clave en la apreciación o depreciación de su moneda (uno14.trading, 2023). La política monetaria de los bancos centrales, con sus decisiones y comunicaciones, ejerce una influencia inmediata y significativa en los valores de las divisas.</p>
+		<p>En el ámbito de las <strong>materias primas</strong>, el análisis fundamental se vuelca en la dinámica de oferta y demanda.</p>
+				
+	</div>
+	
+	<!-- pag 63 -->		
+	<div class="page">
+		<p class="caja2"> Se consideran factores como los niveles de producción, los costos de extracción, los inventarios, las disrupciones potenciales (climáticas, geopolíticas) y la demanda impulsada por el crecimiento económico global. Para metales preciosos, los factores monetarios como las tasas de interés reales y las expectativas de inflación cobran mayor relevancia, mientras que la estacionalidad es importante para productos agrícolas (uno14.trading, 2023).</p>
+		<p class="caja4" style="padding: 20px">Finalmente, la contabilidad juega un papel esencial en el análisis fundamental, ya que proporciona la base para comprender la situación económico-financiera de una compañía. Los indicadores contables, como el ratio precio/beneficios (P/E) y el retorno sobre activos (ROA), son de los más empleados para la predicción de precios de acciones (Ozdemir et al., 2026). Comprender estos indicadores y cómo se aplican a diferentes clases de activos es fundamental para realizar una evaluación precisa y tomar decisiones de inversión informadas.</p>
+	
+	</div>
+	
+	<!-- pag 64 -->		
+	<div class="page image_expand pagina-imagen-generada" onclick="openImage(this.dataset.imageUrl)" data-image-url="images/fondo_pagina_10.jpeg" style="background-image: url(&quot;images/fondo_pagina_10.jpeg&quot;); background-size: 640px 825px; background-position: 0px 0px; background-repeat: no-repeat;" num="">
+	
+	</div>
+	
+	<!-- pag 65 -->
+	<div class="page">
+		<div class="interactive" poster="posters/p65.png" width="540" height="725" src="interactivos/selector_de_activos(cap10).html"></div>
+			
+	</div>
+	
+	<!-- pag 66 -->
+	<div class="page">
+		<div class="interactive" poster="posters/p66.png" width="540" height="730" src="interactivos/cuestionario_cap10.html"></div>
+			
+	</div>
+	
+	<!-- pag 67 -->	
+	<div class="page">
+		<h1 id="capitulo_11">Combinar fundamental y técnico</h1>
+		<figure class="flotai" data-capitulo="11">
+        <br><img loading="lazy" class="image_expand" onclick="openImage(this)" src="images/imagen_110.png" alt="A lone figure in a pastel drawing style, standing before a dual-screen setup displaying a blend of candlestick charts and financial statements. The figure, with a look of focused understanding, uses a single hand to point towards the intersection of a stocks price action and a key financial metric on the screen, the other hand subtly holding a small, worn book. The camera angle is a low, Dutch tilt, emphasizing the dynamic interplay between the analytical tools. If any text is present, it must be in Spanish. (textos en español). REQUIRED ART STYLE: pastel drawing. Keep this exact visual style throughout the image. Include the character from the provided reference image as the same recurring character, preserving facial features, clothing, colors, proportions and identity, but NOT its pose: create a new, creative composition with a different gesture, hand positions, body posture, facial expression and camera angle that fit this specific scene. The character must be clearly visible in the scene." style="border-radius:15px;cursor:pointer;width:100%;">
+        <figcaption>Combinar fundamental y técnico</figcaption>
+        </figure>
+		<p>La combinación del análisis fundamental y técnico es una estrategia robusta que busca optimizar las decisiones de inversión al integrar las fortalezas de ambos enfoques. El análisis fundamental se enfoca en la evaluación del valor intrínseco de un activo, analizando factores económicos, financieros y cualitativos de una empresa. Por otro lado, el análisis técnico examina los movimientos históricos de precios y volúmenes para identificar patrones y tendencias que puedan predecir movimientos futuros. Al fusionar estos dos métodos, los traders e inversores pretenden obtener una visión más completa del mercado, identificando no solo qué activos podrían tener un buen desempeño a largo plazo (análisis fundamental), sino también cuándo es el momento óptimo para entrar o salir del mercado (análisis técnico).</p>
+		<p>Los componentes principales de esta estrategia combinada radican en la selección de indicadores relevantes de cada tipo de análisis. </p>
+		
+	</div>
+	
+	<!-- pag 68 -->	
+	<div class="page">
+		<p>Del lado fundamental, se pueden emplear métricas como el ratio precio-beneficio (PER), el rendimiento por dividendo, el flujo de caja libre o ratios de endeudamiento. Estos indicadores, como señala un estudio reciente, son cruciales para reflejar el desempeño corporativo y, en particular, los ratios de valoración como el PER y el P/B, junto con indicadores de rentabilidad como el ROA, son prioritarios para tareas de predicción de retornos a medio y largo plazo (Ozdemir, Biehl, &amp; Petkov, 2026). Complementando esto, el análisis técnico utiliza herramientas como las medias móviles, el índice de fuerza relativa (RSI) o las Bandas de Bollinger para identificar señales de compra o venta basadas en el comportamiento del precio y el volumen (López García, 2023). La integración de estos componentes busca mitigar las debilidades inherentes a cada método individualmente.</p>
+		<p style="text-align-last: justify;">El principio de funcionamiento de la estrategia combinada se basa en la sinergia. El análisis fundamental ayuda a filtrar empresas con sólidos fundamentos, asegurando que la inversión se base en negocios potencialmente rentables y bien gestionados a largo plazo. Una vez identificadas estas empresas "atractivas" desde una perspectiva fundamental, el análisis técnico entra en juego para determinar el momento óptimo de entrada, evitando así comprar activos caros o en tendencia bajista, y para establecer puntos de salida estratégicos, capturando ganancias o limitando pérdidas. Por ejemplo, se podría seleccionar una empresa con un PER bajo y un crecimiento de ingresos constante (fundamental), y luego esperar a que su precio rompa una resistencia clave con alto volumen (técnico) para iniciar una posición.</p>
+		<p style="text-align-last: justify">Las aplicaciones prácticas de combinar análisis fundamental y técnico son diversas. Una estrategia común es el "Buy &amp; Hold" guiado por el análisis fundamental, pero optimizado con señales técnicas. Otro enfoque, especialmente útil en periodos de incertidumbre o para operaciones a corto plazo, es la combinación de análisis</p>
+		
+	</div>
+	
+	<!-- pag 69 -->	
+	<div class="page">
+		<p> fundamental y técnicas de <em>market timing</em>. Esta última metodología, al apoyarse en indicadores técnicos como las Bandas de Bollinger, el RSI y las medias móviles, y complementar el análisis fundamental (Piotroski y Altman), ha demostrado superar al benchmark de mercado, esquivando pérdidas en momentos de volatilidad (López García, 2023).</p>
+		<p class="caja4">La decisión de qué análisis priorizar puede depender del horizonte temporal del inversor; para el largo plazo, el análisis fundamental por sí solo puede ofrecer las mayores rentabilidades, mientras que la combinación técnica y fundamental resulta más efectiva en periodos de incertidumbre cortoplacista (López García, 2023). Los indicadores fundamentales, si bien cambian lentamente, reflejan el valor intrínseco y la rentabilidad de una empresa, siendo su efectividad superior en la predicción de retornos sobre horizontes de más de un trimestre (Ozdemir, Biehl, &amp; Petkov, 2026).</p>
+		<p>Los beneficios de esta aproximación híbrida son significativos. Permite una <strong>mayor precisión en la toma de decisiones</strong> al considerar tanto el valor intrínseco como la dinámica del mercado.</p>
+		
+	</div>
+	
+	<!-- pag 70 -->	
+	<div class="page">
+		<p> Reduce el riesgo al evitar invertir en empresas con malos fundamentos y al entrar en momentos de mercado menos favorables. La combinación de ambos análisis, tal como se ha observado, puede <strong>superar al benchmark</strong> de mercado, generando mayores rentabilidades. Sin embargo, existen desafíos. Uno de ellos es la <strong>complejidad</strong> de integrar eficazmente ambas metodologías y la <strong>potencial reducción de rentabilidad</strong> si el análisis técnico se aplica de forma que limite las ganancias potenciales de una estrategia fundamental sólida a largo plazo (López García, 2023). Además, la efectividad de los indicadores fundamentales puede ser <strong>débil o inconsistente en ciertos contextos</strong> y su lenta tasa de cambio puede ser una limitación (Ozdemir, Biehl, &amp; Petkov, 2026).</p>
+		<p class="caja4">En resumen, la combinación de análisis fundamental y técnico ofrece un marco de inversión más completo y adaptable. Mientras el fundamental proporciona la base de valor a largo plazo, el técnico optimiza el <em>timing</em> de entrada y salida. Esta sinergia es especialmente valiosa para navegar la volatilidad del mercado y mejorar el rendimiento general de las inversiones.</p>
+
+	</div>
+	
+	<!-- pag 71 -->	
+	<div class="page image_expand pagina-imagen-generada" onclick="openImage(this.dataset.imageUrl)" data-image-url="images/fondo_pagina_11.jpeg" style="background-image: url(&quot;images/fondo_pagina_11.jpeg&quot;); background-size: 640px 825px; background-position: 0px 0px; background-repeat: no-repeat;" num="">
+	
+	</div>
+	
+	<!-- pag 72 -->
+	<div class="page">
+		<div class="interactive" poster="posters/p72.png" width="540" height="725" src="interactivos/mesa_de_decision(cap11).html"></div>
+			
+	</div>
+	
+	<!-- pag 73 -->
+	<div class="page">
+		<div class="interactive" poster="posters/p73.png" width="540" height="730" src="interactivos/cuestionario_cap11.html"></div>
+			
+	</div>
+	
+	<!-- pag 74 -->	
+	<div class="page">
+		<h1 id="capitulo_12">IA y el futuro del análisis fundamental</h1>
+		<figure class="flotai" data-capitulo="12">
+        <br><img loading="lazy" class="image_expand" onclick="openImage(this)" src="images/imagen_111.png" alt="Pastel drawing of a young woman with neatly styled dark hair and clear, expressive eyes, wearing simple, modern clothing. She stands in a conceptual space, gesturing subtly with her hand towards an abstract, flowing wave of diverse data points and interconnected economic indicators, symbolizing the vastness of fundamental analysis. Her expression is one of deep contemplation and dawning understanding, as if grasping complex financial concepts. The background is a soft, muted pastel gradient. The scene conveys the essence of AI enhancing fundamental analysis in trading, with the overarching theme of the book visible as subtle, stylized Spanish text integrated into the abstract elements, reading IA y el futuro del análisis fundamental. No other text or labels. 1:1 aspect ratio. (textos en español). REQUIRED ART STYLE: pastel drawing. Keep this exact visual style throughout the image. Include the character from the provided reference image as the same recurring character, preserving facial features, clothing, colors, proportions and identity, but NOT its pose: create a new, creative composition with a different gesture, hand positions, body posture, facial expression and camera angle that fit this specific scene. The character must be clearly visible in the scene." style="border-radius:15px;cursor:pointer;width:100%;">
+        <figcaption>IA y el futuro del análisis fundamental</figcaption></figure>
+		<p>La inteligencia artificial (IA) está redefiniendo rápidamente el panorama del análisis fundamental, tradicionalmente una tarea compleja y humana. Los modelos de lenguaje grandes (LLMs), en particular, han abierto nuevas vías para que la IA maneje aspectos del análisis fundamental que antes eran inalcanzables. A pesar del potencial, integrar los LLMs de manera efectiva para generar información práctica sigue siendo un desafío. La investigación actual se centra en <strong>desarrollar sistemas autónomos que imiten el proceso de acumulación de experiencia de los analistas humanos</strong>. Estos sistemas permiten a los agentes de LLM explorar diversas facetas de las empresas, investigar temas relevantes de forma independiente y generar informes basándose en su conocimiento acumulado. Los experimentos sugieren que este enfoque puede llevar a <strong>insights más únicos y profundos</strong>, reflejando cómo los humanos generan nuevas ideas.</p>
+		
+	</div>
+	
+	<!-- pag 75 -->		
+	<div class="page">
+		<p>Los componentes principales de estos sistemas de IA para el análisis fundamental incluyen modelos de lenguaje avanzados capaces de procesar y comprender grandes volúmenes de texto financiero, como informes anuales, noticias y datos de mercado. Estos modelos pueden identificar patrones, extraer información clave y evaluar la salud financiera de una empresa. El principio de funcionamiento se basa en la <strong>Recuperación-Aumentada Generación (RAG)</strong>, donde los LLMs acceden a bases de conocimiento actualizadas y herramientas especializadas para mejorar la precisión y evitar la "alucinación" de datos. Los procesos internos implican la ingesta de datos, el análisis semántico, la identificación de relaciones causales y la generación de conclusiones lógicas. Las aplicaciones prácticas abarcan desde la <strong>interpretación de estados financieros, donde GPT-4 ha demostrado rivalizar con analistas humanos</strong>, hasta la extracción de sentimiento de divulgaciones corporativas y la simulación de mercados multi-agente.</p>
+		<p>Los beneficios de aplicar la IA al análisis fundamental son sustanciales. Los modelos de aprendizaje automático (ML) han demostrado <strong>generar pronósticos de ganancias corporativas significativamente más precisos y útiles</strong> que los modelos de vanguardia existentes y las previsiones de consenso de los analistas. Esta superioridad se atribuye a la capacidad del ML para descubrir nueva información identificando predictores económicamente importantes y capturando relaciones no lineales, lo que tiene un valor económico considerable para los inversores. La integración de datos alternativos, como transacciones con tarjetas de crédito o información geoespacial, junto con técnicas de IA como el procesamiento del lenguaje natural y el análisis de redes, permite a los analistas <strong>mejorar su comprensión, descubrir riesgos ocultos y tomar decisiones de inversión más informadas y escalables</strong>.</p>
+		<p style="text-align-last: justify">Sin embargo, existen desafíos y limitaciones. La IA, particularmente los LLMs, aún enfrenta obstáculos como el conocimiento financiero </p>
+		
+	</div>
+	
+	<!-- pag 76 -->		
+	<div class="page">
+		<p>limitado y la falta de habilidades matemáticas avanzadas, aunque los marcos agénticos con herramientas especializadas buscan mitigar esto. </p>
+		<p>La <strong>reproducibilidad estocástica, la alta latencia de inferencia y el riesgo de alucinar hechos financieros</strong> son preocupaciones críticas. La investigación actual favorece un enfoque híbrido, donde los LLMs proporcionan contexto cualitativo a las características fundamentales estructuradas, en lugar de actuar como motores predictivos independientes. La combinación de indicadores fundamentales con indicadores técnicos se considera esencial para modelos de predicción más precisos y confiables, especialmente para capturar cambios bruscos en el mercado. La viabilidad de automatizar el análisis fundamental con agentes es alta, pero requiere una cuidadosa consideración de las fortalezas y limitaciones de los enfoques actuales basados en LLMs. Los puntos clave a recordar son:</p>
+		<ul><li>La IA, especialmente los LLMs, está revolucionando el análisis fundamental al permitir la generación autónoma de insights.</li>
+		<li>Los sistemas agénticos que combinan LLMs con herramientas especializadas y datos alternativos son cruciales para superar las limitaciones actuales.</li>
+		<li>La IA mejora la precisión de las previsiones y la identificación de nuevos predictores económicos, ofreciendo ventajas competitivas.</li>
+		<li>A pesar de los avances, persisten desafíos como la alucinación de datos y la necesidad de validación rigurosa.</li>
+		<li>Un enfoque híbrido, integrando IA con análisis humano y otros tipos de indicadores (como los técnicos), probablemente definirá el futuro del análisis fundamental.</li></ul>
+	
+	</div>
+	
+	<!-- pag 77 -->		
+	<div class="page image_expand pagina-imagen-generada" onclick="openImage(this.dataset.imageUrl)" data-image-url="images/fondo_pagina_12.jpeg" style="background-image: url(&quot;images/fondo_pagina_12.jpeg&quot;); background-size: 640px 825px; background-position: 0px 0px; background-repeat: no-repeat;" num="">
+	
+	</div>
+	
+	<!-- pag 78 -->
+	<div class="page">
+		<div class="interactive" poster="posters/p78.png" width="540" height="725" src="interactivos/analista_con_ia_simulado(cap12).html"></div>
+			
+	</div>
+	
+	<!-- pag 79 -->
+	<div class="page">
+		<div class="interactive" poster="posters/p79.png" width="540" height="730" src="interactivos/cuestionario_cap12.html"></div>
+			
+	</div>
+
+	<!-- pag 80 -->	
+	<div class="page">
+		<h1 id="referencias">Referencias bibliográficas</h1>
+		
+		<p style="margin-left: 48px; text-indent: -48px; text-align: left; overflow-wrap: anywhere; word-break: break-word; text-align-last: justify;">Amado, M. A., Molina, L., Díaz, W., &amp; Quiñonez, J. (2025). La transmisión de los movimientos de los tipos de interés oficiales a los tipos de interés bancarios en América Latina. <em>Boletín Económico - Banco de España</em>, <a target="_blank" href="https://www.bde.es/f/webbe/SES/Secciones/Publicaciones/InformesBoletinesRevistas/BoletinEconomico/25/T2/Fich/be2502-art02.pdf">https://doi.org/10.53479/39485</a></p>
+		
+		<p style="margin-left: 48px; text-indent: -48px; text-align: left; overflow-wrap: anywhere; word-break: break-word;">Antolin-Diaz, J., Cenedese, G., Han, S., &amp; Sarno, L. (2024). <em>US Interest Rate Surprises and Currency Returns</em> (WP-EMG-03-2024). Emerging Markets Group Working Paper Series. <a href="https://www.bayes.citystgeorges.ac.uk/__data/assets/pdf_file/0010/816058/WP-EMG-03-2024.pdf" target="_blank" rel="noopener noreferrer">https://www.bayes.citystgeorges.ac.uk/__data/assets/pdf_file/0010/816058/WP-EMG-03-2024.pdf</a></p>
+		
+		<p style="margin-left: 48px; text-indent: -48px; text-align: left; overflow-wrap: anywhere; word-break: break-word;">Arauco Ballesteros, M. A., &amp; Martínez Miranda, E. A. (2024). Stock Market Forecasting Using a Neural Network Through Fundamental Indicators, Technical Indicators and Market Sentiment Analysis. <em>Computational Economics</em>. <a href="https://link.springer.com/article/10.1007/s10614-024-10711-4" target="_blank" rel="noopener noreferrer">https://link.springer.com/article/10.1007/s10614-024-10711-4</a></p>
+		
+		<p style="margin-left: 48px; text-indent: -48px; text-align: left; overflow-wrap: anywhere; word-break: break-word;">Candelo-Viáfara, J. M., Oviedo-Gómez, A., &amp; Lozano-Mejía, E. (2023). Macroeconomía y mercado bursátil: el impacto y la transmisión de volatilidad de las variables macroeconómicas al mercado bursátil colombiano. <em>Revista Facultad de Ciencias Económicas</em>, <em>31</em>(1), 103–117. <a href="https://doi.org/10.18359/rfce.6413" target="_blank" rel="noopener noreferrer">https://doi.org/10.18359/rfce.6413</a></p><p style="margin-left: 48px; text-indent: -48px; text-align: left; overflow-wrap: anywhere; word-break: break-word;">Castillo-Martinez, L., &amp; Reis, R. (2026). How Do Central Banks Control Inflation? A Guide for the Perplexed. <em>Journal of Economic Literature</em>, <em>64</em>(1), 1-45. <a href="https://doi.org/10.1257/jel.20251429" target="_blank" rel="noopener noreferrer">https://doi.org/10.1257/jel.20251429</a></p>
+		
+	</div>
+	
+	<!-- pag 81 -->	
+	<div class="page">
+		<p style="margin-left: 48px; text-indent: -48px; text-align: left; overflow-wrap: anywhere; word-break: break-word;">DTI - FCE. (2026). <em>Análisis fundamental: Riesgo del crecimiento, contabilidad y retornos accionarios</em>. Serie Documentos de Trabajo de Investigación de la Facultad de Ciencias Económicas, Vol. 11(1). <a href="https://revistas.unc.edu.ar/index.php/DTI/article/view/51645/52563" target="_blank" rel="noopener noreferrer">https://revistas.unc.edu.ar/index.php/DTI/article/view/51645/52563</a></p>
+		
+		<p style="margin-left: 48px; text-indent: -48px; text-align: left; overflow-wrap: anywhere; word-break: break-word;">Hernández Balanzar, J. M., &amp; Gómez Hernández, D. (2025). <em>Determinantes Macroeconómicos en el Rendimiento Bursátil Mexicano revisión de la literatura en periodos pre y post covid-19</em>. Revista Innovaciones de Negocios. <a href="https://doi.org/10.29105/in22.43-467" target="_blank" rel="noopener noreferrer">https://doi.org/10.29105/in22.43-467</a></p>
+		
+		<p style="margin-left: 48px; text-indent: -48px; text-align: left; overflow-wrap: anywhere; word-break: break-word;">Koren, Ph.D. T. E. (2024). Desarrollo de enfoques modernos para la evaluación de activos financieros cotizados en bolsa. <em>REICE: Revista Electrónica de Investigación en Ciencias Económicas</em>, <em>8</em>(15). <a href="https://revistas.unan.edu.ni/index.php/reice/article/view/3480" target="_blank" rel="noopener noreferrer">https://revistas.unan.edu.ni/index.php/reice/article/view/3480</a></p>
+		
+		<p style="margin-left: 48px; text-indent: -48px; text-align: left; overflow-wrap: anywhere; word-break: break-word;">Kumar, K., Mohanty, S. K., &amp; Mahakud, J. (2026). Investor sentiment and stock return predictability: evidence from global sentiment indices. <em>Cogent Economics &amp; Finance</em>, <em>14</em>(1), 2613996. <a href="https://doi.org/10.1080/23322039.2026.2613996" target="_blank" rel="noopener noreferrer">https://doi.org/10.1080/23322039.2026.2613996</a></p>
+		
+		<p style="margin-left: 48px; text-indent: -48px; text-align: left; overflow-wrap: anywhere; word-break: break-word; text-align-last: justify;">Lamothe Fernández, P., &amp; González Fernández, M. (2025). <em>Modelización avanzada del PER</em>. Universidad Autónoma de Madrid. Recuperado el 18 de diciembre de 2026, <a href="https://www.revistasice.com/index.php/ICE/article/download/7895/8014?inline=1" target="_blank" rel="noopener noreferrer">https://www.revistasice.com/index.php/ICE/article/download/7895/8014?inline=1</a></p>
+		
+		</div>
+		
+	<!-- pag 82 -->		
+	<div class="page">
+		<p style="margin-left: 48px; text-indent: -48px; text-align: left; overflow-wrap: anywhere; word-break: break-word;">López García, P. J. (2023). <em>Estrategia de inversión basada en la combinación de análisis fundamental (Piotroski y Altman) y técnicas de market timing</em> (Trabajo de Fin de Grado). Universidad Pontificia Comillas. <a href="https://economipedia.com/definiciones/analisis-fundamental.html" target="_blank" rel="noopener noreferrer">https://economipedia.com/definiciones/analisis-fundamental.html</a></p>
+		
+		<p style="margin-left: 48px; text-indent: -48px; text-align: left; overflow-wrap: anywhere; word-break: break-word;">Ozdemir, O., Biehl, M., &amp; Petkov, N. (2026). A survey of fundamental indicators, machine learning techniques and feature extraction techniques for stock price prediction. <em>Discover Artificial Intelligence</em>, <em>2</em>(1), 26. <a href="https://doi.org/10.1007/s44163-026-01635-z" target="_blank" rel="noopener noreferrer">https://doi.org/10.1007/s44163-026-01635-z</a></p>
+		
+		<p style="margin-left: 48px; text-indent: -48px; text-align: left; overflow-wrap: anywhere; word-break: break-word;">Perspectivas UCB. (2024, 1 de mayo). Mecanismos de Transmisión de la Política Monetaria: El efecto de una disminución en las tasas de interés de corto plazo desde la perspectiva del análisis financiero. <em>Revista Perspectivas</em>. <a href="https://perspectivas.ucb.edu.bo/index.php/a/article/view/11" target="_blank" rel="noopener noreferrer">https://perspectivas.ucb.edu.bo/index.php/a/article/view/11</a></p>
+		
+		<p style="margin-left: 48px; text-indent: -48px; text-align: left; overflow-wrap: anywhere; word-break: break-word;">Pirayesh Neghab, D., Çevik, M., Wahab, M. I. M., &amp; Basar, A. (2024). Explaining Exchange Rate Forecasts with Macroeconomic Fundamentals Using Interpretive Machine Learning. <em>Computational Economics</em>. <a href="https://doi.org/10.1007/s10614-024-10617-1" target="_blank" rel="noopener noreferrer">https://doi.org/10.1007/s10614-024-10617-1</a></p>
+		
+		<p style="margin-left: 48px; text-indent: -48px; text-align: left; overflow-wrap: anywhere; word-break: break-word; text-align-last: justify;">Repositorio Hipermedial UNR. (2026, 20 de marzo). <em>Toma de decisiones de inversión utilizando múltiplos y ratios financieros</em> [Tesis de posgrado]. Universidad Nacional de Rosario. <a href="https://hdl.handle.net/2133/32678" target="_blank" rel="noopener noreferrer">https://hdl.handle.net/2133/32678</a></p>
+		
+		<p style="margin-left: 48px; text-indent: -48px; text-align: left; overflow-wrap: anywhere; word-break: break-word;">Revista Científica Integración. (2023, 13 de junio). <em>Análisis fundamental y el sentimiento empresarial en el mercado de valores</em>. <a href="https://revistas.uandina.edu.pe/index.php/integracion/article/view/700" target="_blank" rel="noopener noreferrer">https://revistas.uandina.edu.pe/index.php/integracion/article/view/700</a></p>
+		
+	</div>
+	
+	<!-- pag 83 -->		
+	<div class="page">
+		<p style="margin-left: 48px; text-indent: -48px; text-align: left; overflow-wrap: anywhere; word-break: break-word;">Solis, P. (2023). Do central bank words matter in emerging markets? Evidence from Mexico. <em>Journal of Macroeconomics</em>, <em>75</em>, 103474. <a href="https://www.sciencedirect.com/science/article/abs/pii/S0164070423000708" target="_blank" rel="noopener noreferrer">https://www.sciencedirect.com/science/article/abs/pii/S0164070423000708</a></p>
+		
+		<p style="margin-left: 48px; text-indent: -48px; text-align: left; overflow-wrap: anywhere; word-break: break-word;">springer.com. (2026). <em>A survey of fundamental indicators, machine learning techniques and feature extraction techniques for stock price prediction</em>. Recuperado de <a href="https://link.springer.com/article/10.1007/s44163-026-01635-z" target="_blank" rel="noopener noreferrer">https://link.springer.com/article/10.1007/s44163-026-01635-z</a></p>
+		
+		<p style="margin-left: 48px; text-indent: -48px; text-align: left; overflow-wrap: anywhere; word-break: break-word;">udesc.br. (2025, julio 7). <em>Análisis Fundamental como un Mecanismo para Reducir los Efectos de la Asimetría Informativa: Una Mirada al Mercado de Capitales en Mozambique</em>. Revista Brasileira de Contabilidade e Gestão, <em>14</em>(25). <a href="https://doi.org/10.5965/2764747114252025082" target="_blank" rel="noopener noreferrer">https://doi.org/10.5965/2764747114252025082</a></p>
+		
+		<p style="margin-left: 48px; text-indent: -48px; text-align: left; overflow-wrap: anywhere; word-break: break-word; text-align-last: justify;">Valdés Medina, F. E., Ávila, M. M., &amp; Camacho, S. A. V. (2025). El impacto de los comunicados del Federal Open Market Committee (FOMC) en las cotizaciones de las empresas del sector industrial listadas en el Standard &amp; Poor's 500. <em>Revista Finanzas y Política Económica</em>, <em>17</em>, 1-31. <a href="https://doi.org/10.14718/revfinanzpolitecon.v17.2025.15" target="_blank" rel="noopener noreferrer">https://doi.org/10.14718/revfinanzpolitecon.v17.2025.15</a></p>
+		
+		<p style="margin-left: 48px; text-indent: -48px; text-align: left; overflow-wrap: anywhere; word-break: break-word;">Xiang, L., &amp; Wang, W. (2026). Investor sentiment and stock market returns: A comparative analysis of mood, word, and trade. <em>The Journal of Financial Research</em>. <a href="https://napier-repository.worktribe.com/OutputFile/5071563" target="_blank" rel="noopener noreferrer">https://napier-repository.worktribe.com/OutputFile/5071563</a></p>
+		
+	</div>
+	
+	<!-- pag 84 -->	
+	<div class="page">
+		<p style="margin-left: 48px; text-indent: -48px; text-align: left; overflow-wrap: anywhere; word-break: break-word;">Zhang, Y., Kappou, K., &amp; Urquhart, A. (2024). Macroeconomic momentum and cross-sectional equity market indices. <em>Journal of International Financial Markets, Institutions and Money</em>, <em>92</em>, 101974. <a href="https://doi.org/10.1016/j.intfin.2024.101974" target="_blank" rel="noopener noreferrer">https://doi.org/10.1016/j.intfin.2024.101974</a></p>
+		
+		</div>
+		
+	<div class="page">
+		<div class="invertcolor" style="position: absolute; width: 640px; height: 1025px; left: 0px; top: 0px; background-image: url('images/fin.jpg' ); background-size: 640px 825px"></div>
+
+	</div>
+	
+	<!--  -->
+	<div class="page invertcolor" num="" style="background-image: radial-gradient(white, #ecf0f1, #e3e5e7); display:flex; align-items:center; justify-content:center;">
+			<a style="width:50%" target="_blank" href="https://descartes.matem.unam.mx/"><img loading="lazy" src="images/general/logo_descartes.svg" width="100%"></a>
+	</div>
+	
+	<!-- [cierra] pages_container -->
+	</div>
+
+	<!-- [cierra] book_container -->
+	</div>
+
+
+</body></html>

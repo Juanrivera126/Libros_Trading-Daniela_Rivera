@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cuestionario · Capítulo 1</title>
+<style>
+:root{--f:"Trebuchet MS",system-ui,sans-serif;--bg:radial-gradient(circle at 20% 0,#2a0a3a,transparent 50%),#0a0a1a;--card:#120d2b;--ink:#e8f7ff;--acc:#00f5ff;--on:#0a0a1a;--soft:#0d2a3a;--line:#1f2a55;--ok:#39ff88;--no:#ff3cac;--okbg:#0b3324;--nobg:#3a0b26;--opt:#0f0c25;--ob:2px solid #2a3a7a;--or:14px;--ir:50%;--br:30px;--r:20px;--bd:1px solid #00f5ff55;--sh:0 0 24px #00f5ff33,inset 0 0 20px #00f5ff10}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;padding:14px;font:17px/1.45 var(--f);background:var(--bg);color:var(--ink)}
+main{max-width:720px;margin:auto}
+header{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.tag{font-weight:800;text-transform:uppercase;font-size:13px;letter-spacing:.08em;color:var(--acc);text-shadow:0 0 8px var(--acc)}
+h1{font-size:1.5rem;margin:2px 0;text-shadow:0 0 12px #00f5ff66}
+.pts{font-weight:800;background:var(--acc);color:var(--on);border-radius:30px;padding:6px 14px;box-shadow:0 0 16px var(--acc)}
+.bar{height:10px;background:var(--line);border-radius:6px;margin:12px 0;overflow:hidden}.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#00f5ff,#ff3cac);transition:width .5s;box-shadow:0 0 10px #00f5ff}
+.card{background:var(--card);border:var(--bd);border-radius:var(--r);padding:20px;box-shadow:var(--sh);animation:in .45s}
+@keyframes in{from{opacity:0;transform:translateX(30px)}to{opacity:1;transform:none}}
+h2{font-size:1.25rem;line-height:1.3;margin:6px 0 14px}
+.opt{display:flex;gap:12px;align-items:center;width:100%;text-align:left;font:inherit;color:var(--ink);background:var(--opt);border:var(--ob);border-radius:var(--or);padding:12px 14px;margin:8px 0;cursor:pointer;transition:transform .15s,border-color .15s,box-shadow .15s}
+.opt:hover:not(:disabled){transform:translateX(4px);border-color:var(--acc);box-shadow:0 0 12px #00f5ff55}
+.opt b{flex:none;width:32px;height:32px;border-radius:var(--ir);display:grid;place-content:center;background:var(--soft);color:var(--acc)}
+.opt.sel{border-color:var(--acc);background:var(--soft)}
+.opt.ok{border-color:var(--ok);background:var(--okbg);box-shadow:0 0 14px var(--ok)}
+.opt.no{border-color:var(--no);background:var(--nobg);box-shadow:0 0 14px var(--no)}
+.opt:disabled{cursor:default}
+.fb{border-radius:var(--or);padding:10px 14px;margin:12px 0;font-weight:600}.fb.ok{background:var(--okbg);color:var(--ok)}.fb.no{background:var(--nobg);color:var(--no)}
+.fb span{display:block;font-weight:400;color:var(--ink)}
+.btn{font:800 16px var(--f);border:0;border-radius:var(--br);padding:12px 26px;background:var(--acc);color:var(--on);cursor:pointer;box-shadow:0 0 14px var(--acc)}.btn:disabled{opacity:.35;cursor:default;box-shadow:none}
+.act{display:flex;justify-content:flex-end;gap:10px;margin-top:10px}
+.ring{--p:0;width:160px;height:160px;border-radius:50%;margin:10px auto;display:grid;place-content:center;font-size:2.3rem;font-weight:800;background:conic-gradient(var(--acc) calc(var(--p)*1%),var(--line) 0);box-shadow:0 0 24px var(--acc)}
+.ring span{width:128px;height:128px;border-radius:50%;background:var(--card);display:grid;place-content:center}
+.rev{display:flex;gap:10px;padding:10px 0;border-top:1px solid var(--line);font-size:15px}.rev em{font-style:normal;font-weight:800}
+.c{text-align:center}canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+<header><div><div class="tag">Capítulo 1 de 12</div><h1>¿Qué es el análisis fundamental?</h1></div><div class="pts" id="pts" aria-live="polite">0 pts</div></header>
+<div class="bar" role="progressbar" aria-label="Progreso"><i id="bar"></i></div>
+<div class="card" id="card"></div>
+</main>
+<canvas id="fx" aria-hidden="true"></canvas>
+<script>
+const Q=[["¿Qué busca determinar el análisis fundamental?",["El valor intrínseco de un activo, para compararlo con su precio de mercado","Solo el precio que tendrá mañana","La tendencia de las velas japonesas","El volumen de operaciones de la sesión"],"El análisis fundamental contrasta el valor intrínseco de un activo con su precio actual de mercado."],["Un activo cuyo precio está por debajo de su valor intrínseco se considera:",["Infravalorado, con potencial de subida","Sobrevalorado, con mayor riesgo de caída","Sin valor económico","Ilíquido"],"Infravalorado significa precio menor que valor; sobrevalorado es lo contrario."],["Los dos subcomponentes principales del análisis fundamental son:",["Cuantitativo y cualitativo","Técnico y fundamental","Diario y semanal","Compra y venta"],"El análisis cuantitativo usa datos numéricos; el cualitativo, aspectos intangibles como la gestión o la estrategia."],["El análisis descendente parte de:",["Lo macro hacia lo micro","Lo micro hacia lo macro","El precio hacia el volumen","El pasado hacia el futuro"],"El análisis descendente va de macro a micro; el ascendente, de micro a macro."],["Una limitación del análisis fundamental mencionada en el capítulo es:",["Depende de datos históricos que pueden no predecir el rendimiento futuro","Siempre predice el precio a corto plazo","No requiere información financiera","Garantiza ganancias"],"Los datos históricos no garantizan el rendimiento futuro, y los informes no siempre son totalmente transparentes."],["Para la práctica moderna, el capítulo sugiere combinar:",["Análisis fundamental para seleccionar el activo y técnico para identificar entradas y salidas","Solo análisis técnico, porque el fundamental ya no sirve","Activos elegidos al azar con análisis de velas","Solo noticias de redes sociales"],"El fundamental ayuda a elegir; el técnico ayuda a decidir el momento de entrada y salida."]],
+$=id=>document.getElementById(id),L='ABCD';
+let i,score,sel,done,order,hist,streak;
+const shuffle=a=>{a=a.map((t,k)=>({t,ok:!k}));for(let j=a.length-1;j>0;j--){const r=Math.random()*(j+1)|0;[a[j],a[r]]=[a[r],a[j]]}return a};
+function start(){i=0;score=0;hist=[];streak=0;$('pts').textContent='0 pts';ask()}
+function ask(){
+ sel=-1;done=false;const [q]=Q[i];order=shuffle(Q[i][1]);
+ $('bar').style.width=(i/Q.length*100)+'%';
+ $('card').style.animation='none';$('card').offsetWidth;$('card').style.animation='';
+ $('card').innerHTML=`<div class="tag">Pregunta ${i+1} de ${Q.length}</div><h2>${q}</h2>`
+  +order.map((o,k)=>`<button class="opt" data-k="${k}"><b>${L[k]}</b><span>${o.t}</span></button>`).join('')
+  +`<div id="fb" aria-live="polite"></div><div class="act"><button class="btn" id="chk" disabled>Verificar</button><button class="btn" id="nx" hidden>${i==Q.length-1?'Ver resultados':'Siguiente'}</button></div>`;
+ document.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{if(done)return;sel=+b.dataset.k;document.querySelectorAll('.opt').forEach(x=>x.classList.toggle('sel',x==b));$('chk').disabled=false});
+ $('chk').onclick=check;$('nx').onclick=()=>{i++;i<Q.length?ask():end()};
+}
+function check(){
+ done=true;const ok=order[sel].ok;
+ document.querySelectorAll('.opt').forEach((b,k)=>{b.disabled=true;b.classList.remove('sel');if(order[k].ok)b.classList.add('ok');else if(k==sel)b.classList.add('no')});
+ let gain=0;if(ok){streak++;gain=10+Math.min(streak-1,3)*2;score+=gain}else streak=0;
+ hist.push({q:Q[i][0],ok,right:Q[i][1][0]});
+ $('pts').textContent=score+' pts';
+ $('fb').innerHTML=`<div class="fb ${ok?'ok':'no'}">${ok?`¡Correcto! +${gain} pts${streak>1?` · racha de ${streak}`:''}`:'No es esa.'}<span>${Q[i][2]}</span></div>`;
+ $('chk').hidden=true;$('nx').hidden=false;$('nx').focus();
+}
+function end(){
+ $('bar').style.width='100%';const n=hist.filter(h=>h.ok).length,pct=Math.round(n/Q.length*100);
+ const msg=n==6?'¡Dominas el capítulo!':n>=4?'Muy bien. Repasa los detalles que fallaste.':'Vale la pena releer el capítulo y volver a intentarlo.';
+ $('card').innerHTML=`<div class="c"><div class="tag">Resultados</div><div class="ring" id="ring"><span>${n}/${Q.length}</span></div><h2>${msg}</h2><p>${pct} % de aciertos · ${score} puntos</p></div>`
+  +hist.map((h,k)=>`<div class="rev"><em style="color:var(--${h.ok?'ok':'no'})">${h.ok?'✓':'✗'}</em><div>${k+1}. ${h.q}${h.ok?'':`<br><small>Respuesta correcta: ${h.right}</small>`}</div></div>`).join('')
+  +`<div class="act"><button class="btn" id="again">Intentar de nuevo</button></div>`;
+ $('again').onclick=start;
+ let p=0;const t=setInterval(()=>{p=Math.min(pct,p+3);$('ring').style.setProperty('--p',p);if(p>=pct)clearInterval(t)},20);
+ if(n>=5)confetti();
+}
+function confetti(){
+ if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+ const c=$('fx'),g=c.getContext('2d');c.width=innerWidth;c.height=innerHeight;
+ const ps=Array.from({length:90},()=>({x:Math.random()*c.width,y:-20-Math.random()*c.height/2,v:2+Math.random()*3,s:5+Math.random()*6,h:Math.random()*360,r:Math.random()*6}));
+ let f=0;(function a(){g.clearRect(0,0,c.width,c.height);ps.forEach(p=>{p.y+=p.v;p.x+=Math.sin(p.y/30);p.r+=.1;g.save();g.translate(p.x,p.y);g.rotate(p.r);g.fillStyle=`hsl(${p.h} 80% 55%)`;g.fillRect(-p.s/2,-p.s/2,p.s,p.s*.6);g.restore()});if(++f<260)requestAnimationFrame(a);else g.clearRect(0,0,c.width,c.height)})();
+}
+start();
+</script>
+</body>
+</html>

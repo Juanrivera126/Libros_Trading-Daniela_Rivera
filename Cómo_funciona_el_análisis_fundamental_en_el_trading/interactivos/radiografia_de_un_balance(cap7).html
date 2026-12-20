@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Radiografía de un balance</title>
+<style>
+:root{--washi:#f3ebd9;--washi2:#e9dfc8;--ind:#1f3a6e;--ind2:#3b5ba9;--ind3:#cfd9ee;--red:#b3262b;--mu:#5d6a85;
+ --mincho:"Yu Mincho","Hiragino Mincho ProN","Noto Serif JP","Noto Serif",Georgia,serif;--sans:"Segoe UI",system-ui,Arial,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;padding:22px 14px;min-height:100vh;color:var(--ind);font:16px/1.5 var(--sans);
+ background:radial-gradient(ellipse at 20% 0,#faf5ea,transparent 60%),radial-gradient(ellipse at 90% 100%,var(--washi2),transparent 60%),var(--washi)}
+.fiber{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;opacity:.28;mix-blend-mode:multiply;z-index:5}
+main{max-width:1040px;margin:0 auto;position:relative;z-index:1}
+header{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin-bottom:14px}
+h1{font:700 clamp(1.7rem,4.6vw,2.5rem)/1.15 var(--mincho);margin:0;color:var(--ind);letter-spacing:.02em}
+.sub{margin:6px 0 0;max-width:62ch;color:var(--mu)}
+.hanko{flex:0 0 auto;width:66px;height:66px;display:grid;place-items:center;background:var(--red);color:#f8ece6;
+ font:700 34px/1 var(--mincho);border-radius:7px;transform:rotate(-6deg);filter:url(#rough);box-shadow:inset 0 0 0 3px rgba(0,0,0,.05)}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 16px}
+.tabs button{font:600 15px var(--sans);color:var(--ind);background:var(--washi);border:2px solid var(--ind);padding:8px 16px;cursor:pointer;
+ border-radius:3px 12px 3px 12px;transition:background .2s,color .2s}
+.tabs button[aria-pressed="true"]{background:var(--ind);color:#f3ebd9}
+.tabs button:focus-visible,.row:focus-visible{outline:3px solid var(--ind2);outline-offset:2px}
+.layout{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:22px;align-items:start}
+@media (max-width:820px){.layout{grid-template-columns:1fr}}
+.paper{position:relative;padding:24px 26px 22px;background:var(--washi);border:1px solid rgba(31,58,110,.25);
+ box-shadow:0 1px 0 rgba(255,255,255,.7) inset,0 10px 24px rgba(31,58,110,.12)}
+.paper::before{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,transparent 14px,rgba(179,38,43,.12) 14px 15px,transparent 15px)}
+.paper h2{font:700 1.3rem/1.2 var(--mincho);margin:0 0 2px;color:var(--ind)}
+.paper .doc-sub{margin:0 0 12px;color:var(--mu);font-size:14px}
+.seal-mini{position:absolute;right:18px;top:16px;width:44px;height:44px;display:grid;place-items:center;background:var(--red);color:#f8ece6;
+ font:700 22px/1 var(--mincho);border-radius:5px;transform:rotate(5deg);filter:url(#rough);opacity:.92}
+.sec{font:700 13px/1 var(--sans);letter-spacing:.14em;text-transform:uppercase;color:var(--ind2);margin:16px 0 4px;padding-bottom:4px;border-bottom:1px solid rgba(31,58,110,.3)}
+.row{display:flex;align-items:baseline;gap:8px;width:100%;text-align:left;background:transparent;border:0;border-radius:4px;
+ padding:7px 10px 7px 14px;color:var(--ind);font:500 16px/1.3 var(--sans);cursor:pointer;transition:background .15s}
+.row:hover{background:rgba(31,58,110,.07)}
+.row[aria-pressed="true"]{background:rgba(31,58,110,.13);box-shadow:inset 4px 0 0 var(--ind)}
+.row .lab{flex:0 1 auto}
+.row .dots{flex:1 1 auto;border-bottom:1px dotted rgba(31,58,110,.45);transform:translateY(-4px);min-width:16px}
+.row .num{font-variant-numeric:tabular-nums;font-weight:600;white-space:nowrap}
+.row.sub{font-weight:700;margin-top:4px;border-top:1px solid rgba(31,58,110,.45)}
+.row.tot{font-weight:700;margin-top:6px;border-top:1px solid var(--ind);border-bottom:3px double var(--ind)}
+.row.ecu{justify-content:center;font-family:var(--mincho);font-weight:700;letter-spacing:.02em}
+.row.ecu .lab{flex:0 1 auto}
+.detail{position:sticky;top:14px;padding:22px 24px 24px;background:linear-gradient(180deg,rgba(255,255,255,.35),transparent),var(--washi);
+ border:1px solid rgba(31,58,110,.25);box-shadow:0 10px 24px rgba(31,58,110,.12);min-height:260px}
+@media (max-width:820px){.detail{position:static}}
+.detail .k{font:700 12px/1 var(--sans);letter-spacing:.16em;text-transform:uppercase;color:var(--red);margin:0 0 6px}
+.detail h3{font:700 1.3rem/1.25 var(--mincho);margin:0 0 8px;color:var(--ind)}
+.detail .val{font:700 1.5rem var(--mincho);color:var(--ind);margin:0 0 10px}
+.detail p{margin:0 0 10px;max-width:60ch}
+.ex{margin:12px 0 0;padding:12px 14px;border-left:4px solid var(--ind2);background:rgba(59,91,169,.08)}
+.ex b{display:block;font:700 12px/1 var(--sans);letter-spacing:.14em;text-transform:uppercase;color:var(--ind2);margin-bottom:6px}
+.ex p{margin:0}
+.link{margin-top:12px;font-size:14px;color:var(--mu)}
+.empty{color:var(--mu);font-style:italic;margin-top:70px;text-align:center}
+.note{font-size:13px;color:var(--mu);max-width:86ch;margin:18px 0 0}
+</style>
+</head>
+<body>
+<svg class="fiber" aria-hidden="true"><filter id="fib"><feTurbulence type="fractalNoise" baseFrequency=".015 .35" numOctaves="3" seed="4"/><feColorMatrix type="saturate" values="0"/></filter><rect width="100%" height="100%" filter="url(#fib)"/></svg>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+ <filter id="rough" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="3" result="t"/><feColorMatrix in="t" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  8 0 0 0 -3.5"/><feComposite in="SourceGraphic" operator="in"/></filter>
+</defs></svg>
+
+<main>
+<header>
+ <div>
+  <h1>Radiografía de un balance</h1>
+  <p class="sub">Tres documentos de una misma empresa ficticia. Toca cualquier línea para ver qué significa y cómo se calcula con un ejemplo.</p>
+ </div>
+ <div class="hanko" aria-hidden="true">財</div>
+</header>
+
+<div class="tabs" role="group" aria-label="Documento financiero">
+ <button type="button" data-tab="balance" aria-pressed="true">Balance general</button>
+ <button type="button" data-tab="resultados" aria-pressed="false">Estado de resultados</button>
+ <button type="button" data-tab="flujo" aria-pressed="false">Flujo de caja</button>
+</div>
+
+<div class="layout">
+ <section class="paper" id="paper"></section>
+ <aside class="detail" id="detail" aria-live="polite"></aside>
+</div>
+
+<p class="note">Empresa ficticia "Aurora S.A.", cifras en miles de USD y con fines ilustrativos. Contenido educativo; no constituye asesoría financiera.</p>
+</main>
+
+<script>
+const $=id=>document.getElementById(id);
+const fm=n=>n<0?`(${Math.abs(n).toLocaleString("es-CO")})`:n.toLocaleString("es-CO");
+
+const DOCS={
+ balance:{t:"Balance general",sub:"Al 31 de diciembre · miles de USD",rows:[
+  {sec:"Activos"},
+  {id:"caja",n:"Caja y bancos",v:120,e:"Dinero disponible hoy en caja y en cuentas bancarias. Es el activo más líquido que tiene la empresa.",ex:"Tiene 120 en el banco y puede pagar una factura de 50 sin pedir ningún préstamo.",link:"En el flujo de caja, la variación de esta cuenta es el resultado final del periodo."},
+  {id:"cxc",n:"Cuentas por cobrar",v:80,e:"Lo que los clientes deben a la empresa por ventas ya realizadas a crédito. Es un derecho a cobrar, no dinero todavía.",ex:"Vendió mercancía por 80 a 60 días de plazo. Hasta que el cliente pague, ese monto no es caja."},
+  {id:"inv",n:"Inventarios",v:150,e:"Mercancía, materia prima y productos en proceso que aún no se han vendido.",ex:"Tiene 150 en productos terminados y materia prima esperando salir a venta o a producción."},
+  {id:"ppe",n:"Propiedad, planta y equipo (neto)",v:450,e:"Maquinaria, edificios y equipos que la empresa usa durante varios años. Se presenta neto de la depreciación acumulada.",ex:"Una máquina comprada en 500 que ya acumula 50 de depreciación aparece en el balance por 450.",link:"La depreciación de cada año reduce este valor y aparece en el estado de resultados."},
+  {id:"tact",n:"Total activos",v:800,tot:true,e:"Suma de todo lo que la empresa posee o controla y que puede generar beneficios económicos.",ex:"120 + 80 + 150 + 450 = 800."},
+  {sec:"Pasivos"},
+  {id:"cxp",n:"Cuentas por pagar",v:90,e:"Lo que la empresa debe a proveedores por compras a crédito. Es una obligación de pago a corto plazo.",ex:"Compró materia prima por 90 con pago a 30 días. Mientras no pague, ese monto es un pasivo."},
+  {id:"deu",n:"Deuda bancaria",v:260,e:"Préstamos que la empresa debe devolver con intereses, normalmente en varios años.",ex:"Un crédito bancario de 260 que se pagará en cuotas durante cinco años.",link:"Los intereses de esta deuda aparecen como gasto financiero en el estado de resultados."},
+  {id:"tpas",n:"Total pasivos",v:350,tot:true,e:"Todo lo que la empresa debe a terceros.",ex:"90 + 260 = 350."},
+  {sec:"Patrimonio"},
+  {id:"cap",n:"Capital social",v:300,e:"Dinero que los dueños aportaron al crear o ampliar la empresa.",ex:"Los socios invirtieron 300 cuando se constituyó la sociedad."},
+  {id:"ur",n:"Utilidades retenidas",v:150,e:"Ganancias acumuladas de años anteriores que no se han repartido a los dueños.",ex:"Las utilidades de años pasados suman 150 y se quedaron dentro de la empresa.",link:"Cada año, la utilidad neta del estado de resultados se suma aquí, menos lo que se reparte."},
+  {id:"tpat",n:"Total patrimonio",v:450,tot:true,e:"Lo que queda para los dueños si la empresa vendiera todo lo que tiene y pagara todo lo que debe.",ex:"800 − 350 = 450."},
+  {ecu:true,id:"ecu",n:"Activos = Pasivos + Patrimonio",e:"Es la ecuación fundamental del balance. Siempre se cumple: cada peso o dólar de los activos viene de una deuda o de aportaciones de los dueños.",ex:"800 = 350 + 450. Si la igualdad no se cumple, algo está mal registrado."}
+ ]},
+ resultados:{t:"Estado de resultados",sub:"Del 1 de enero al 31 de diciembre · miles de USD",rows:[
+  {id:"ing",n:"Ingresos por ventas",v:1000,e:"Lo que la empresa facturó por vender bienes o servicios durante el periodo.",ex:"Vendió productos por 1.000 durante el año."},
+  {id:"cv",n:"Costo de ventas",v:-600,e:"Costo directo de los bienes que se vendieron: materiales y mano de obra directa.",ex:"Para vender 1.000 de productos, la empresa gastó 600 en materiales y en producción.",link:"Sale del inventario: los bienes vendidos dejan de aparecer como activo."},
+  {id:"ub",n:"Utilidad bruta",v:400,tot:true,e:"Lo que queda de las ventas después de descontar el costo directo.",ex:"1.000 − 600 = 400. Por cada 100 vendidos, quedan 40 de margen bruto."},
+  {id:"gop",n:"Gastos de operación",v:-180,e:"Gastos necesarios para administrar y vender: sueldos de oficina, publicidad, alquiler y servicios.",ex:"Sueldos administrativos, marketing y servicios públicos suman 180."},
+  {id:"dep",n:"Depreciación",v:-50,e:"Parte del costo de un activo fijo que se reconoce como gasto cada año, según su vida útil.",ex:"La máquina de 500 con vida útil de 10 años genera un gasto de 50 cada año.",link:"No sale dinero de caja cuando se registra. Por eso reaparece al sumar en el flujo de caja."},
+  {id:"ebit",n:"Utilidad operativa (EBIT)",v:170,tot:true,e:"Ganancia que genera la operación del negocio, antes de considerar la deuda y los impuestos.",ex:"400 − 180 − 50 = 170."},
+  {id:"gfin",n:"Gastos financieros",v:-30,e:"Intereses que la empresa paga por sus deudas.",ex:"Paga 30 de intereses sobre una deuda de 260: una tasa cercana al 11,5 % anual."},
+  {id:"ai",n:"Utilidad antes de impuestos",v:140,tot:true,e:"Resultado del periodo antes de pagar impuestos sobre la utilidad.",ex:"170 − 30 = 140."},
+  {id:"imp",n:"Impuestos sobre la utilidad",v:-35,e:"Impuesto que se paga sobre la utilidad antes de impuestos, según la tasa vigente.",ex:"Con una tasa de 25 %, 25 % de 140 = 35."},
+  {id:"un",n:"Utilidad neta",v:105,tot:true,e:"Ganancia final del periodo, que pertenece a los dueños. Muchos la miran primero, pero no siempre equivale a dinero en caja.",ex:"140 − 35 = 105. La empresa ganó 105, aunque su caja pueda haber cambiado de forma distinta."}
+ ]},
+ flujo:{t:"Flujo de caja",sub:"Método indirecto · miles de USD",rows:[
+  {sec:"Actividades de operación"},
+  {id:"fun",n:"Utilidad neta",v:105,e:"Punto de partida: la ganancia contable del periodo, aún sin ajustar por lo que realmente se cobró o se pagó.",ex:"Partimos de una utilidad neta de 105."},
+  {id:"fdep",n:"Más: depreciación",v:50,e:"Como la depreciación no salió de caja, se suma de nuevo para regresar a los movimientos reales de dinero.",ex:"Los 50 de depreciación fueron un gasto contable, no un pago. Se suman."},
+  {id:"fcap",n:"Cambios en capital de trabajo",v:-15,e:"Variaciones de cuentas por cobrar, inventarios y cuentas por pagar. Si las cobranzas tardan más, la caja se reduce.",ex:"Cuentas por cobrar subieron 20 (caja que aún no entra), inventarios subieron 10 y cuentas por pagar subieron 15. Neto: −20 − 10 + 15 = −15."},
+  {id:"fop",n:"Flujo de caja operativo",v:140,tot:true,e:"Caja que generó el negocio en su operación normal, sin contar inversiones ni financiamiento.",ex:"105 + 50 − 15 = 140. Es la señal más directa de si el negocio se sostiene por sí mismo."},
+  {sec:"Actividades de inversión"},
+  {id:"finv",n:"Compra de activos fijos",v:-120,e:"Dinero que sale para comprar maquinaria, equipos o edificios. No aparece como gasto en el estado de resultados.",ex:"Compró maquinaria por 120. La caja disminuye hoy, y el costo se reconoce poco a poco como depreciación.",link:"Esta compra aumenta el valor de propiedad, planta y equipo en el balance."},
+  {id:"finvt",n:"Flujo de caja de inversión",v:-120,tot:true,e:"Suma de las compras y ventas de activos de largo plazo.",ex:"Solo hubo compras: −120."},
+  {sec:"Actividades de financiamiento"},
+  {id:"fdeu",n:"Pago de deuda",v:-40,e:"Devolución de capital de préstamos, separada de los intereses que ya se registraron como gasto.",ex:"Pagó 40 de la deuda bancaria durante el año.",link:"Reduce la deuda bancaria en el balance."},
+  {id:"fdiv",n:"Dividendos pagados",v:-30,e:"Parte de las ganancias que la empresa repartió a sus dueños en efectivo.",ex:"Repartió 30 a los socios. Este monto sale de utilidades retenidas.",link:"Disminuye utilidades retenidas en el patrimonio."},
+  {id:"ffin",n:"Flujo de caja de financiamiento",v:-70,tot:true,e:"Movimientos con dueños y acreedores: préstamos nuevos, pagos de deuda y dividendos.",ex:"−40 − 30 = −70."},
+  {sec:"Resultado"},
+  {id:"fneto",n:"Variación neta de caja",v:-50,tot:true,e:"Cambio total de dinero en el periodo. Suma los tres flujos anteriores.",ex:"140 − 120 − 70 = −50. La caja pasa de 170 a 120, y ese 120 es justo el saldo de Caja y bancos en el balance."}
+ ]}
+};
+
+let tab="balance", sel=null;
+
+function allItems(){return Object.values(DOCS).flatMap(d=>d.rows).filter(r=>r.id)}
+
+function renderPaper(){
+ const d=DOCS[tab];
+ const rows=d.rows.map(r=>{
+  if(r.sec) return `<h3 class="sec">${r.sec}</h3>`;
+  const cls=[r.tot?"tot":"",r.ecu?"ecu":""].join(" ");
+  const num=r.ecu?"":`<span class="dots"></span><span class="num">${fm(r.v)}</span>`;
+  return `<button type="button" class="row ${cls}" data-id="${r.id}" aria-pressed="${sel===r.id}"><span class="lab">${r.n}</span>${num}</button>`;
+ }).join("");
+ $("paper").innerHTML=`<span class="seal-mini" aria-hidden="true">${tab==="balance"?"資":tab==="resultados"?"益":"流"}</span><h2>${d.t}</h2><p class="doc-sub">${d.sub}</p>${rows}`;
+}
+
+function renderDetail(){
+ const it=sel&&allItems().find(x=>x.id===sel);
+ if(!it){
+  $("detail").innerHTML=`<p class="empty">Toca una línea de la hoja para ver su explicación y un ejemplo.</p>`;
+  return;
+ }
+ const val=it.v===undefined?"":`<p class="val">${fm(it.v)} <span style="font-size:.7em;font-weight:400">miles de USD</span></p>`;
+ $("detail").innerHTML=`<p class="k">Explicación</p><h3>${it.n}</h3>${val}<p>${it.e}</p>
+  <div class="ex"><b>Ejemplo</b><p>${it.ex}</p></div>
+  ${it.link?`<p class="link">↪ ${it.link}</p>`:""}`;
+}
+
+function renderAll(){renderPaper();renderDetail()}
+
+$("paper").onclick=e=>{
+ const b=e.target.closest("[data-id]");
+ if(!b) return;
+ sel=b.dataset.id;
+ renderAll();
+};
+document.querySelector(".tabs").onclick=e=>{
+ const b=e.target.closest("[data-tab]");
+ if(!b) return;
+ tab=b.dataset.tab;
+ sel=null;
+ document.querySelectorAll(".tabs [data-tab]").forEach(x=>x.setAttribute("aria-pressed",x===b));
+ renderAll();
+};
+renderAll();
+</script>
+</body>
+</html>

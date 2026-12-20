@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Laboratorio de ratios</title>
+<style>
+:root{--ink:#111;--paper:#fff6e0;--yel:#ffd23f;--red:#ff5a5f;--blu:#3a86ff;--pink:#ff9ec7;--mu:#444;
+ --boom:Bangers,Impact,"Arial Black",sans-serif;--txt:"Trebuchet MS","Segoe UI",Arial,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;padding:20px 12px 36px;color:var(--ink);font:16px/1.45 var(--txt);background:var(--paper);
+ background-image:radial-gradient(rgba(17,17,17,.13) 1.4px,transparent 1.8px);background-size:9px 9px}
+main{max-width:1120px;margin:0 auto}
+header{display:flex;align-items:center;gap:18px;flex-wrap:wrap;margin-bottom:18px}
+.burst{position:relative;flex:0 0 auto;background:var(--yel);padding:26px 34px;clip-path:polygon(50% 0%,61% 18%,80% 8%,79% 28%,98% 30%,88% 46%,100% 62%,82% 66%,90% 84%,70% 82%,66% 100%,50% 88%,34% 100%,30% 82%,10% 84%,18% 66%,0% 62%,12% 46%,2% 30%,21% 28%,20% 8%,39% 18%);filter:drop-shadow(6px 6px 0 var(--ink))}
+h1{margin:0;font:400 clamp(2rem,5vw,3.2rem)/1 var(--boom);letter-spacing:.04em;color:var(--ink);text-transform:uppercase;text-align:center}
+.intro{flex:1 1 300px}
+.bub{position:relative;background:#fff;border:3px solid var(--ink);border-radius:20px;padding:10px 14px;box-shadow:4px 4px 0 var(--ink);font-size:15px;line-height:1.45}
+.bub::before{content:"";position:absolute;left:26px;bottom:-19px;border:12px solid transparent;border-top:16px solid var(--ink);border-bottom:0}
+.bub::after{content:"";position:absolute;left:29px;bottom:-14px;border:9px solid transparent;border-top:13px solid #fff;border-bottom:0}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:22px;align-items:start}
+@media (max-width:860px){.grid{grid-template-columns:1fr}}
+.panel{position:relative;background:var(--bg,#fff);border:4px solid var(--ink);box-shadow:8px 8px 0 var(--ink);padding:18px 18px 20px;
+ background-image:radial-gradient(rgba(17,17,17,.2) 1.5px,transparent 2px);background-size:8px 8px}
+.panel.plain{background-image:none;background-color:#fff}
+.cap{display:inline-block;margin:0 0 12px;padding:4px 12px;background:var(--ink);color:#fff;font:400 1.35rem/1.2 var(--boom);letter-spacing:.05em;text-transform:uppercase;transform:rotate(-1.5deg)}
+.fields{display:grid;grid-template-columns:1fr 1fr;gap:12px 14px}
+@media (max-width:520px){.fields{grid-template-columns:1fr}}
+.fields label{display:flex;flex-direction:column;gap:4px;font-weight:700;font-size:14px}
+.fields label.full{grid-column:1/-1}
+.fields input,.fields select{font:600 17px var(--txt);padding:8px 10px;border:3px solid var(--ink);background:#fff;border-radius:6px;box-shadow:3px 3px 0 var(--ink);color:var(--ink);width:100%}
+.fields input:focus,.fields select:focus{outline:none;background:#fffbe6;box-shadow:3px 3px 0 var(--blu)}
+.fields input:invalid{background:#ffe0e0}
+.btn{font:400 1.15rem/1 var(--boom);letter-spacing:.06em;text-transform:uppercase;padding:10px 16px;border:3px solid var(--ink);background:var(--blu);color:#fff;box-shadow:4px 4px 0 var(--ink);cursor:pointer;margin-top:14px}
+.btn:active{transform:translate(3px,3px);box-shadow:1px 1px 0 var(--ink)}
+.btn:focus-visible,select:focus-visible,input:focus-visible{outline:4px solid var(--red);outline-offset:3px}
+.sector-info{margin:10px 0 0;font-size:14px}
+.sector-info table{border-collapse:collapse;width:100%;margin-top:6px;background:#fff;border:3px solid var(--ink)}
+.sector-info th,.sector-info td{padding:6px 8px;text-align:left;border-bottom:2px solid var(--ink);font-size:14px}
+.sector-info th{background:var(--ink);color:#fff;font-family:var(--boom);font-weight:400;letter-spacing:.05em;font-size:15px}
+.sector-info tr:last-child td{border-bottom:0}
+.facts{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:14px 0 0}
+.facts div{border:3px solid var(--ink);background:#fff;padding:6px 8px;font-size:13px;box-shadow:3px 3px 0 var(--ink)}
+.facts b{display:block;font:400 1.2rem/1.1 var(--boom);letter-spacing:.03em}
+.ratios{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px;margin-top:26px}
+@media (max-width:900px){.ratios{grid-template-columns:1fr}}
+.ratio .big{font:400 3.2rem/1 var(--boom);margin:6px 0 2px;color:var(--ink);background:#fff;display:inline-block;padding:2px 10px;border:3px solid var(--ink);box-shadow:4px 4px 0 var(--ink);transform:rotate(-1deg)}
+.ratio .fx{margin:0;font-size:14px;font-weight:700}
+.ratio .calc{margin:8px 0 10px;font-size:14px;font-family:Consolas,"Courier New",monospace;background:#fff;border:2px dashed var(--ink);padding:4px 8px;display:inline-block}
+.track{position:relative;height:30px;border:3px solid var(--ink);background:#fff;margin:14px 0 4px;background-image:radial-gradient(rgba(17,17,17,.25) 1.3px,transparent 1.8px);background-size:6px 6px}
+.track i{position:absolute;left:0;top:0;bottom:0;background:var(--c,var(--ink));border-right:3px solid var(--ink)}
+.track b{position:absolute;top:-8px;bottom:-8px;width:4px;background:var(--ink);transform:translateX(-2px)}
+.track b::after{content:attr(data-l);position:absolute;top:-22px;left:50%;transform:translateX(-50%);white-space:nowrap;font:700 12px var(--txt);background:var(--ink);color:#fff;padding:1px 5px}
+.legend{font-size:13px;margin:0 0 12px;padding-top:16px}
+.legend span{display:inline-block;margin-right:12px}
+.legend i{display:inline-block;width:12px;height:12px;border:2px solid var(--ink);vertical-align:-1px;margin-right:4px}
+.ratio .bub{margin-top:14px}
+.na{font-style:italic;color:var(--mu)}
+.concl{margin-top:26px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:18px;align-items:center}
+@media (max-width:620px){.concl{grid-template-columns:1fr}}
+.sticker{font:400 2.4rem/1 var(--boom);color:var(--ink);background:var(--red);padding:12px 18px;border:4px solid var(--ink);transform:rotate(-7deg);box-shadow:5px 5px 0 var(--ink);text-transform:uppercase;text-align:center;min-width:140px}
+.note{font-size:13px;color:var(--mu);max-width:90ch;margin:22px 0 0}
+</style>
+</head>
+<body>
+<main>
+<header>
+ <div class="burst"><h1>Laboratorio<br>de ratios</h1></div>
+ <div class="intro bub">Esta empresa ficticia tiene datos de ejemplo. <b>Cámbialos</b> y observa cómo se mueven los tres ratios: <b>P/E</b> (cuánto pagas por cada dólar de utilidad), <b>ROE</b> (cuánto gana la empresa con el dinero de sus dueños) y <b>endeudamiento</b> (cuánto debe frente a su patrimonio). Compáralos con el sector.</div>
+</header>
+
+<div class="grid">
+ <section class="panel plain" style="--bg:#fff">
+  <span class="cap">1. Datos de la empresa</span>
+  <div class="fields" id="form"></div>
+  <button type="button" class="btn" id="reset">Restaurar datos</button>
+  <div class="facts" id="facts"></div>
+ </section>
+
+ <section class="panel plain" style="--bg:#fff">
+  <span class="cap">2. Sector de comparación</span>
+  <div class="fields">
+   <label class="full">Sector
+    <select id="sector">
+     <option value="tec">Tecnología</option>
+     <option value="ali" selected>Alimentos</option>
+     <option value="ser">Servicios públicos</option>
+    </select>
+   </label>
+  </div>
+  <div class="sector-info" id="sinfo"></div>
+  <div class="bub" id="sbub" style="margin-top:16px"></div>
+ </section>
+</div>
+
+<div class="ratios">
+ <article class="panel" style="--bg:var(--yel)">
+  <span class="cap">P/E</span>
+  <p class="fx">Precio ÷ utilidad por acción</p>
+  <div class="big" id="pe-v"></div>
+  <div class="calc" id="pe-c"></div>
+  <div class="track" id="pe-t"></div>
+  <p class="legend"><span><i style="background:var(--ink)"></i>Empresa</span><span><i style="background:#fff"></i>Sector (línea)</span></p>
+  <div class="bub" id="pe-b"></div>
+ </article>
+ <article class="panel" style="--bg:var(--blu)">
+  <span class="cap">ROE</span>
+  <p class="fx">Utilidad ÷ patrimonio</p>
+  <div class="big" id="roe-v"></div>
+  <div class="calc" id="roe-c"></div>
+  <div class="track" id="roe-t"></div>
+  <p class="legend"><span><i style="background:var(--ink)"></i>Empresa</span><span><i style="background:#fff"></i>Sector (línea)</span></p>
+  <div class="bub" id="roe-b"></div>
+ </article>
+ <article class="panel" style="--bg:var(--pink)">
+  <span class="cap">Endeudamiento</span>
+  <p class="fx">Deuda total ÷ patrimonio</p>
+  <div class="big" id="de-v"></div>
+  <div class="calc" id="de-c"></div>
+  <div class="track" id="de-t"></div>
+  <p class="legend"><span><i style="background:var(--ink)"></i>Empresa</span><span><i style="background:#fff"></i>Sector (línea)</span></p>
+  <div class="bub" id="de-b"></div>
+ </article>
+</div>
+
+<div class="concl">
+ <div class="panel plain" style="--bg:#fff">
+  <span class="cap">Veredicto de laboratorio</span>
+  <div class="bub" id="concl"></div>
+ </div>
+ <div class="sticker" id="stk" aria-hidden="true"></div>
+</div>
+
+<p class="note">Empresa ficticia "Ciudad Nova S.A." y promedios sectoriales ilustrativos, no datos de mercado reales. Los ratios se miran juntos y con contexto: ninguno decide por sí solo. Contenido educativo; no constituye asesoría financiera.</p>
+</main>
+
+<script>
+const $=id=>document.getElementById(id);
+const fm=(n,d=1)=>n.toLocaleString("es-CO",{minimumFractionDigits:d,maximumFractionDigits:d});
+const SECT={
+ tec:{n:"Tecnología",pe:28,roe:18,de:0.4},
+ ali:{n:"Alimentos",pe:18,roe:14,de:0.9},
+ ser:{n:"Servicios públicos",pe:12,roe:9,de:1.6}
+};
+const DEF={ventas:500,util:60,pat:400,deuda:300,acc:50,precio:24};
+const FIELDS=[
+ {k:"ventas",l:"Ventas (millones USD)",min:0,step:1},
+ {k:"util",l:"Utilidad neta (millones USD)",step:1},
+ {k:"pat",l:"Patrimonio (millones USD)",min:0,step:1},
+ {k:"deuda",l:"Deuda total (millones USD)",min:0,step:1},
+ {k:"acc",l:"Acciones en circulación (millones)",min:0,step:0.1},
+ {k:"precio",l:"Precio por acción (USD)",min:0,step:0.01}
+];
+let D={...DEF};
+
+$("form").innerHTML=FIELDS.map(f=>`<label${f.k==="acc"?' class="full"':""}>${f.l}<input type="number" id="in-${f.k}" min="${f.min??""}" step="${f.step}"></label>`).join("");
+FIELDS.forEach(f=>{
+ const el=$("in-"+f.k);
+ el.value=D[f.k];
+ el.oninput=()=>{D[f.k]=Number(el.value)||0;render()};
+});
+$("reset").onclick=()=>{D={...DEF};FIELDS.forEach(f=>$("in-"+f.k).value=D[f.k]);render()};
+$("sector").onchange=render;
+
+function calc(){
+ const eps=D.acc>0?D.util/D.acc:null;
+ const pe=eps!==null&&eps>0?D.precio/eps:null;
+ const roe=D.pat>0?D.util/D.pat*100:null;
+ const de=D.pat>0?D.deuda/D.pat:null;
+ const margen=D.ventas>0?D.util/D.ventas*100:null;
+ return {eps,pe,roe,de,margen};
+}
+
+function track(id,val,sec,color,dec){
+ const el=$(id);
+ if(val===null){el.innerHTML="";el.style.display="none";return}
+ el.style.display="";
+ const max=Math.max(Math.abs(val),Math.abs(sec))*1.3||1;
+ const pv=Math.max(0,Math.min(100,val/max*100));
+ const ps=Math.max(0,Math.min(100,sec/max*100));
+ el.style.setProperty("--c",color);
+ el.innerHTML=`<i style="width:${pv.toFixed(1)}%"></i><b style="left:${ps.toFixed(1)}%" data-l="${fm(sec,dec)}"></b>`;
+}
+
+function verdicts(c,s){
+ const out={};
+ if(c.pe===null){
+  out.pe={txt:"Sin utilidad positiva no hay P/E: no hay ganancia que el mercado pueda comparar con el precio.",fav:null};
+ }else{
+  const r=c.pe/s.pe;
+  out.pe=r>1.2
+   ?{txt:`¡Caro! Pagas ${fm(c.pe)} veces la utilidad frente a ${s.pe} del sector. El mercado espera más crecimiento o ve más riesgo.`,fav:false}
+   :r<0.8
+   ?{txt:`¡Barato! Pagas menos que el sector por cada dólar de utilidad. Puede ser una oportunidad o una señal de dudas: investiga el porqué.`,fav:true}
+   :{txt:"Equilibrado: el precio está en línea con el sector.",fav:true};
+ }
+ if(c.roe===null){
+  out.roe={txt:"Con utilidad o patrimonio no positivos el ROE no tiene sentido económico aquí.",fav:null};
+ }else{
+  const r=c.roe/s.roe;
+  out.roe=r>1.1
+   ?{txt:`¡Potente! Genera ${fm(c.roe)} % sobre el patrimonio, por encima del ${s.roe} % del sector.`,fav:true}
+   :r<0.9
+   ?{txt:`¡Flojo! Los dueños obtienen menos rendimiento que el promedio del sector (${s.roe} %).`,fav:false}
+   :{txt:"Parecido al sector: el rendimiento de los dueños es normal para este negocio.",fav:true};
+ }
+ if(c.de===null){
+  out.de={txt:"Sin patrimonio positivo, el endeudamiento frente al patrimonio no se puede medir.",fav:null};
+ }else{
+  const r=c.de/s.de;
+  out.de=r>1.2
+   ?{txt:`¡Cuidado! Debe ${fm(c.de,2)} veces su patrimonio, más que el sector (${fm(s.de,2)}). Si las ventas caen, la deuda pesa más.`,fav:false}
+   :r<0.8
+   ?{txt:`¡Holgado! Menos deuda que el sector: más margen para resistir un mal año.`,fav:true}
+   :{txt:"Nivel de deuda similar al sector.",fav:true};
+ }
+ return out;
+}
+
+function render(){
+ const s=SECT[$("sector").value];
+ const c=calc();
+ $("facts").innerHTML=`<div>Utilidad por acción<b>${c.eps===null?"—":fm(c.eps,2)+" USD"}</b></div><div>Margen neto<b>${c.margen===null?"—":fm(c.margen)+" %"}</b></div>`;
+ $("sinfo").innerHTML=`<table><tr><th>${s.n}</th><th>Referencia</th></tr>
+  <tr><td>P/E típico</td><td>${s.pe} veces</td></tr>
+  <tr><td>ROE típico</td><td>${s.roe} %</td></tr>
+  <tr><td>Deuda / patrimonio típico</td><td>${fm(s.de,2)} veces</td></tr></table>`;
+ $("sbub").innerHTML=`Compara siempre contra su propio sector: un P/E de 25 es caro para una empresa de servicios públicos, pero normal para tecnología.`;
+
+ const v=verdicts(c,s);
+ $("pe-v").textContent=c.pe===null?"n.a.":fm(c.pe)+" x";
+ $("pe-c").textContent=c.pe===null?"Utilidad ≤ 0":`${fm(D.precio,2)} ÷ ${fm(c.eps,2)} = ${fm(c.pe)}`;
+ track("pe-t",c.pe,s.pe,"var(--ink)",0);
+ $("pe-b").innerHTML=v.pe.txt;
+
+ $("roe-v").textContent=c.roe===null?"n.a.":fm(c.roe)+" %";
+ $("roe-c").textContent=c.roe===null?"Patrimonio ≤ 0":`${fm(D.util,1)} ÷ ${fm(D.pat,1)} = ${fm(c.roe)} %`;
+ track("roe-t",c.roe,s.roe,"var(--ink)",0);
+ $("roe-b").innerHTML=v.roe.txt;
+
+ $("de-v").textContent=c.de===null?"n.a.":fm(c.de,2)+" x";
+ $("de-c").textContent=c.de===null?"Patrimonio ≤ 0":`${fm(D.deuda,1)} ÷ ${fm(D.pat,1)} = ${fm(c.de,2)}`;
+ track("de-t",c.de,s.de,"var(--ink)",2);
+ $("de-b").innerHTML=v.de.txt;
+
+ const favs=[v.pe.fav,v.roe.fav,v.de.fav];
+ const good=favs.filter(x=>x===true).length, bad=favs.filter(x=>x===false).length;
+ let concl, stk;
+ if(good===3){concl="Los tres ratios se ven sólidos frente al sector. Buena candidata para investigar a fondo: revisa también la deuda de corto plazo y el flujo de caja.";stk="¡Bum!";}
+ else if(bad>=2){concl="Varias alertas a la vez. Antes de decidir, entiende por qué: ¿la deuda es excesiva, el negocio pierde rentabilidad o el precio está inflado?";stk="¡Ojo!";}
+ else{concl="Señales mixtas. Un ratio no cuenta toda la historia: compara también con años anteriores y con el contexto del negocio.";stk="¡Uf!";}
+ if(favs.includes(null)) concl+=" Algunos ratios no aplican con estos datos (utilidad o patrimonio no positivos).";
+ $("concl").textContent=concl;
+ $("stk").textContent=stk;
+}
+
+render();
+</script>
+</body>
+</html>

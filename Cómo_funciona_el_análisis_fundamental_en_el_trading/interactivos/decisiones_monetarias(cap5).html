@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Simulador de decisiones monetarias</title>
+<style>
+:root{color-scheme:light;--paper:#f7f1e2;--ink:#2b3a55;--mu:#6b6f7a;--ser:Georgia,"Palatino Linotype",Palatino,serif;--sans:system-ui,"Segoe UI",Roboto,Arial,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;padding:18px;min-height:100vh;color:var(--ink);font:16px/1.5 var(--sans);
+ background:
+  radial-gradient(circle at 8% 6%,rgba(242,167,179,.38),transparent 38%),
+  radial-gradient(circle at 92% 22%,rgba(156,199,232,.4),transparent 42%),
+  radial-gradient(circle at 40% 96%,rgba(169,220,192,.38),transparent 44%),
+  radial-gradient(circle at 96% 92%,rgba(246,217,138,.4),transparent 36%),
+  var(--paper)}
+.grain{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;mix-blend-mode:multiply;opacity:.22;z-index:5}
+main{max-width:1000px;margin:0 auto}
+h1{font:700 clamp(1.8rem,5vw,2.6rem)/1.1 var(--ser);color:#2f5d8c;margin:0 0 6px;text-shadow:0 0 12px rgba(79,143,201,.35)}
+.sub{margin:0 0 18px;max-width:68ch}
+.card{position:relative;isolation:isolate;padding:16px 18px;margin-bottom:18px}
+.card::before{content:"";position:absolute;inset:-6px;z-index:-1;background:radial-gradient(ellipse at 35% 30%,var(--w) 0 45%,transparent 80%);opacity:.6;border-radius:42% 58% 51% 49% / 47% 42% 58% 53%;filter:url(#edge)}
+.card::after{content:"";position:absolute;inset:2px;z-index:-1;border:2px solid var(--c);opacity:.3;border-radius:24px 30px 22px 34px / 28px 22px 32px 26px;filter:url(#wl)}
+.head{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:4px}
+.head h2{font:700 1.08rem var(--ser);margin:0}
+.val{font:700 1.2rem var(--ser);color:var(--cd)}
+.val small{font:600 .8rem var(--sans);color:var(--mu);margin-left:4px}
+.cap{font-size:.85rem;color:var(--mu);margin:0 0 4px}
+.ctrl .row1{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap}
+.lbl{display:block;font:600 .85rem var(--sans);color:var(--mu);text-transform:uppercase;letter-spacing:.08em}
+.rate{font:700 2.4rem var(--ser);color:#a86f00}
+.btns,.presets{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.presets{margin:10px 0 2px;font-size:.9rem}
+.presets span{color:var(--mu);margin-right:4px}
+button{font:600 .92rem var(--sans);color:var(--ink);padding:9px 16px;border:2px solid rgba(43,58,85,.5);cursor:pointer;
+ background:radial-gradient(ellipse at 40% 35%,#fffdf7 0,#fbf6e8 42%,var(--bw,#eee) 100%);
+ border-radius:44% 56% 48% 52% / 52% 46% 54% 48%;box-shadow:0 2px 6px rgba(43,58,85,.15);transition:transform .15s}
+button:hover:not(:disabled){transform:translateY(-1px)}
+button:active:not(:disabled){transform:translateY(1px)}
+button:disabled{opacity:.45;cursor:not-allowed}
+button:focus-visible,input:focus-visible{outline:3px solid #4f8fc9;outline-offset:3px}
+.down{--bw:#9cc7e8}.up{--bw:#f2a7b3}.reset{--bw:#f6d98a}.pre{--bw:#a9dcc0}
+input[type=range]{width:100%;height:28px;margin:8px 0 2px;accent-color:#d9a21b}
+.tq{display:block;margin-top:8px;font-size:.92rem}
+.tq span{display:block;color:var(--mu);margin-bottom:0}
+.charts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+@media (max-width:860px){.charts{grid-template-columns:1fr}}
+.card svg{width:100%;height:auto;display:block;margin-top:6px}
+.tick{font:600 11px var(--sans);fill:var(--mu)}
+.leg{font-size:.8rem;color:var(--mu);margin:6px 0 0}
+.leg i{display:inline-block;width:24px;border-top:3px solid;vertical-align:middle;margin:0 4px 0 0}
+.leg .dash{border-top-style:dashed;border-color:#6b6f7a;border-top-width:2px}
+.leg .solid{border-top-color:var(--c)}
+.read p{margin:0;max-width:86ch;font-size:1rem}
+.read p+p{margin-top:8px}
+details{position:relative;isolation:isolate;padding:12px 18px;margin-bottom:18px;font-size:.95rem}
+details summary{cursor:pointer;font:700 1rem var(--ser);color:#2f5d8c}
+details ul{margin:8px 0 0;padding-left:20px}
+details li{margin-bottom:6px}
+.note{font-size:.82rem;color:var(--mu);max-width:86ch;margin:6px 0 0}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+ <filter id="edge" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency=".03" numOctaves="4" seed="7" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="18" xChannelSelector="R" yChannelSelector="G"/></filter>
+ <filter id="wl" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency=".05" numOctaves="3" seed="2" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="5" xChannelSelector="R" yChannelSelector="G"/></filter>
+ <filter id="wash" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency=".02" numOctaves="4" seed="11" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="22" xChannelSelector="R" yChannelSelector="G" result="d"/><feGaussianBlur in="d" stdDeviation="1.2"/></filter>
+</defs></svg>
+<svg class="grain" aria-hidden="true"><filter id="grain"><feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="2" seed="9"/><feColorMatrix type="saturate" values="0"/></filter><rect width="100%" height="100%" filter="url(#grain)"/></svg>
+
+<main>
+<h1>Simulador de decisiones monetarias</h1>
+<p class="sub">Un banco central decide cada cierto tiempo si sube, baja o mantiene la tasa de interés. Mueve la tasa y observa cómo responden el crédito, el tipo de cambio y la inflación, cada uno a su propio ritmo.</p>
+
+<section class="card ctrl" style="--c:#d9a21b;--w:#f6d98a;--cd:#a86f00">
+ <div class="row1">
+  <div><span class="lbl">Tasa de política monetaria</span><output id="rate" class="rate" for="rs">5,00 %</output></div>
+  <div class="btns">
+   <button class="down" id="down" type="button">▼ Bajar 0,25 pp</button>
+   <button class="up" id="up" type="button">▲ Subir 0,25 pp</button>
+   <button class="reset" id="reset" type="button">Volver a 5 %</button>
+  </div>
+ </div>
+ <input type="range" id="rs" min="0" max="12" step="0.25" value="5" aria-label="Tasa de interés de política">
+ <div class="presets">
+  <span>Escenarios:</span>
+  <button class="pre" id="p-frio" type="button">Enfriar la economía (7 %)</button>
+  <button class="pre" id="p-calor" type="button">Impulsar el crédito (3 %)</button>
+ </div>
+ <label class="tq"><span id="tl"></span><input type="range" id="ts" min="0" max="12" step="1" value="4" aria-label="Trimestre a observar"></label>
+</section>
+
+<div class="charts">
+ <section class="card" style="--c:#e0657a;--w:#f2a7b3;--cd:#c4405a">
+  <div class="head"><h2>Inflación</h2><span class="val" id="v-pi"></span></div>
+  <p class="cap">Variación anual de precios (%)</p>
+  <svg id="c-pi" viewBox="0 0 340 200" role="img" aria-label="Inflación a lo largo de 12 trimestres"></svg>
+  <p class="leg"><i class="dash"></i>sin cambio &nbsp; <i class="solid"></i>con tu decisión &nbsp; <i class="dash" style="border-color:#6b5b95"></i>meta 3 %</p>
+ </section>
+ <section class="card" style="--c:#4f8fc9;--w:#9cc7e8;--cd:#2f6fb0">
+  <div class="head"><h2>Crédito</h2><span class="val" id="v-c"></span></div>
+  <p class="cap">Crecimiento anual del crédito (%)</p>
+  <svg id="c-c" viewBox="0 0 340 200" role="img" aria-label="Crecimiento del crédito a lo largo de 12 trimestres"></svg>
+  <p class="leg"><i class="dash"></i>sin cambio &nbsp; <i class="solid"></i>con tu decisión</p>
+ </section>
+ <section class="card" style="--c:#3fa37a;--w:#a9dcc0;--cd:#2c8a62">
+  <div class="head"><h2>Tipo de cambio</h2><span class="val" id="v-E"></span></div>
+  <p class="cap">Valor de la moneda (índice, inicio = 100; más alto = moneda más fuerte)</p>
+  <svg id="c-E" viewBox="0 0 340 200" role="img" aria-label="Tipo de cambio a lo largo de 12 trimestres"></svg>
+  <p class="leg"><i class="dash"></i>sin cambio &nbsp; <i class="solid"></i>con tu decisión</p>
+ </section>
+</div>
+
+<section class="card read" style="--c:#8e7cc3;--w:#d4c8f0">
+ <div class="head"><h2>Lectura del modelo</h2></div>
+ <div id="lectura" aria-live="polite"></div>
+</section>
+
+<details class="card" style="--c:#6b5b95;--w:#d4c8f0">
+ <summary>¿Cómo funciona el modelo?</summary>
+ <ul>
+  <li><b>Tasa → crédito:</b> una tasa más alta encarece los préstamos y el crédito crece menos. Es el efecto más rápido, en uno o dos trimestres.</li>
+  <li><b>Tasa → tipo de cambio:</b> tasas más altas atraen capital extranjero y la moneda se aprecia; tasas más bajas la debilitan.</li>
+  <li><b>Crédito y moneda → inflación:</b> menos crédito enfría la demanda de bienes y servicios, y una moneda fuerte abarata las importaciones. Ambos efectos tardan en llegar a los precios, alrededor de un año.</li>
+  <li>Por eso la inflación es la variable que más tarda en responder, aunque la tasa cambie hoy.</li>
+ </ul>
+</details>
+
+<p class="note">Modelo simplificado y didáctico con cifras ilustrativas; no pretende describir una economía real. En la práctica influyen las expectativas de los agentes, el contexto global, los shocks de oferta y la comunicación del banco central. Contenido educativo; no constituye asesoría financiera.</p>
+</main>
+
+<script>
+const $=id=>document.getElementById(id);
+const fm=(n,d=1)=>n.toLocaleString("es-CO",{minimumFractionDigits:d,maximumFractionDigits:d});
+const BASE={pi:6,c:6,E:100}, RN=5, META=3, H=12;
+const LEFT=46,RIGHT=326,TOP=14,BOT=166;
+const CFG={
+ pi:{col:"#e0657a",w:"#f2a7b3",ref:META,dec:1,unit:"pp"},
+ c:{col:"#4f8fc9",w:"#9cc7e8",dec:1,unit:"pp"},
+ E:{col:"#3fa37a",w:"#a9dcc0",dec:0,unit:"pts"}
+};
+let r=RN, t=4, S=[];
+
+function simular(rate){
+ let pi=BASE.pi,c=BASE.c,E=BASE.E;
+ const out=[{pi,c,E}];
+ for(let q=1;q<=H;q++){
+  c+=0.6*((BASE.c-1.6*(rate-RN))-c);
+  E+=0.6*((BASE.E+4*(rate-RN))-E);
+  const eq=BASE.pi+0.4*(c-BASE.c)-0.04*(E-BASE.E);
+  pi+=0.25*(eq-pi);
+  out.push({pi,c,E});
+ }
+ return out;
+}
+
+function setRate(x){
+ r=Math.round(Math.min(12,Math.max(0,x))*4)/4;
+ S=simular(r);
+ render();
+}
+
+function difTxt(a,b,unit){
+ const d=a-b;
+ if(Math.abs(d)<0.05) return "sin cambio";
+ return (d>0?"+":"−")+fm(Math.abs(d),unit==="pts"?0:1)+" "+unit;
+}
+
+function etiqueta(q){
+ if(q===0) return "Inicio, antes de la decisión";
+ return `Trimestre ${q} (${fm(q/4,2)} años después)`;
+}
+
+function scale(key){
+ const vals=S.map(s=>s[key]).concat([BASE[key]]);
+ if(CFG[key].ref!==undefined) vals.push(CFG[key].ref);
+ let lo=Math.min(...vals),hi=Math.max(...vals);
+ const pad=Math.max(1,(hi-lo)*.15);
+ return {lo:lo-pad,hi:hi+pad};
+}
+
+function chart(key){
+ const c=CFG[key],{lo,hi}=scale(key);
+ const X=q=>LEFT+q/H*(RIGHT-LEFT), Y=v=>BOT-(v-lo)/(hi-lo)*(BOT-TOP);
+ let g="";
+ for(let i=0;i<=4;i++){
+  const v=lo+(hi-lo)*i/4,y=Y(v);
+  g+=`<line x1="${LEFT}" x2="${RIGHT}" y1="${y.toFixed(1)}" y2="${y.toFixed(1)}" stroke="#2b3a55" stroke-opacity=".12"/><text class="tick" x="${LEFT-6}" y="${(y+4).toFixed(1)}" text-anchor="end">${fm(v,c.dec)}</text>`;
+ }
+ const pts=S.map((s,q)=>`${X(q).toFixed(1)},${Y(s[key]).toFixed(1)}`);
+ const line="M"+pts.join(" L");
+ const area=`${line} L${X(H)},${BOT} L${X(0)},${BOT} Z`;
+ const by=Y(BASE[key]);
+ let ref="";
+ if(c.ref!==undefined){
+  const ry=Y(c.ref);
+  ref=`<line x1="${LEFT}" x2="${RIGHT}" y1="${ry.toFixed(1)}" y2="${ry.toFixed(1)}" stroke="#6b5b95" stroke-width="2" stroke-dasharray="6 5"/><text class="tick" x="${RIGHT}" y="${(ry-6).toFixed(1)}" text-anchor="end" style="fill:#6b5b95">meta ${META} %</text>`;
+ }
+ const mx=X(t),my=Y(S[t][key]);
+ const xl=[0,3,6,9,12].map(q=>`<text class="tick" x="${X(q).toFixed(1)}" y="184" text-anchor="middle">${q}</text>`).join("");
+ return `${g}
+  <path d="${area}" fill="${c.w}" opacity=".5" filter="url(#wash)"/>
+  <line x1="${LEFT}" x2="${RIGHT}" y1="${by.toFixed(1)}" y2="${by.toFixed(1)}" stroke="#6b6f7a" stroke-width="2" stroke-dasharray="6 5"/>
+  ${ref}
+  <path d="${line}" fill="none" stroke="${c.col}" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" filter="url(#wl)"/>
+  <line x1="${mx.toFixed(1)}" x2="${mx.toFixed(1)}" y1="${TOP}" y2="${BOT}" stroke="#2b3a55" stroke-opacity=".4" stroke-dasharray="2 4"/>
+  <circle cx="${mx.toFixed(1)}" cy="${my.toFixed(1)}" r="6" fill="${c.col}" stroke="#fff" stroke-width="2"/>
+  ${xl}<text class="tick" x="${RIGHT}" y="198" text-anchor="end">trimestres</text>`;
+}
+
+function leer(){
+ if(r===RN) return "Sin cambios: la tasa se mantiene en 5 %, así que el crédito, el tipo de cambio y la inflación siguen en su nivel de partida. Sube o baja la tasa para ver cómo se mueven.";
+ const up=r>RN, e1=S[1], e4=S[4], e12=S[12];
+ const p=[];
+ p.push(`${up?"Subir":"Bajar"} la tasa a ${fm(r,2)} % cambia primero el crédito, que ${up?"se frena":"se acelera"}: al cabo de un año crece ${fm(e4.c)} % (antes ${fm(BASE.c)} %).`);
+ const ap=e4.E>BASE.E;
+ p.push(`El tipo de cambio reacciona casi de inmediato: la moneda ${ap?"se aprecia":"se deprecia"} ${fm(Math.abs(e4.E-BASE.E),1)} % frente a su nivel inicial, porque ${ap?"la tasa más alta atrae capital extranjero":"la tasa más baja hace menos atractivo mantener la moneda"}.`);
+ p.push(`La inflación es la más lenta: al cabo de un año está en ${fm(e4.pi)} % y a los tres años en ${fm(e12.pi)} %, frente al ${fm(BASE.pi)} % de partida. La meta es ${META} %.`);
+ let d;
+ if(up){
+  d=e12.pi>META+0.5?"Aún queda por encima de la meta: el banco podría necesitar más tiempo o una tasa todavía más alta, con mayor costo para el crédito y la actividad.":"Ya se acerca a la meta. Subir todavía más podría frenar demasiado el crédito y la economía.";
+ }else{
+  d=e12.pi>BASE.pi?"Bajar la tasa impulsa el crédito, pero también empuja la inflación al alza: es el dilema clásico de la política monetaria.":"Bajar la tasa impulsa el crédito sin disparar la inflación en este horizonte, aunque un alivio excesivo puede generar burbujas de crédito.";
+ }
+ p.push(d);
+ return p.map(x=>`<p>${x}</p>`).join("")+`<p class="note" style="margin-top:10px">Recuerda: es un modelo simplificado. Los efectos reales dependen de las expectativas y del contexto global.</p>`;
+}
+
+function render(){
+ $("rate").textContent=fm(r,2)+" %";
+ $("rs").value=r;
+ $("down").disabled=r<=0;
+ $("up").disabled=r>=12;
+ $("ts").value=t;
+ $("tl").textContent="Mirar el resultado en: "+etiqueta(t);
+ const v=S[t];
+ $("v-pi").innerHTML=`${fm(v.pi)} %<small>${difTxt(v.pi,BASE.pi,"pp")}</small>`;
+ $("v-c").innerHTML=`${fm(v.c)} %<small>${difTxt(v.c,BASE.c,"pp")}</small>`;
+ $("v-E").innerHTML=`${fm(v.E,0)}<small>${difTxt(v.E,BASE.E,"pts")}</small>`;
+ $("c-pi").innerHTML=chart("pi");
+ $("c-c").innerHTML=chart("c");
+ $("c-E").innerHTML=chart("E");
+ $("lectura").innerHTML=leer();
+}
+
+$("down").onclick=()=>setRate(r-0.25);
+$("up").onclick=()=>setRate(r+0.25);
+$("reset").onclick=()=>setRate(RN);
+$("p-frio").onclick=()=>setRate(7);
+$("p-calor").onclick=()=>setRate(3);
+$("rs").oninput=e=>setRate(+e.target.value);
+$("ts").oninput=e=>{t=+e.target.value;render()};
+setRate(RN);
+</script>
+</body>
+</html>

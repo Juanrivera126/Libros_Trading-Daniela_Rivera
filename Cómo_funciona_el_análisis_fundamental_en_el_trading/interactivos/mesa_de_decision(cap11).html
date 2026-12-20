@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mesa de decisión</title>
+<style>
+:root{--ink:#3b2a1a;--ink2:#6b4a2b;--par:#ead6a2;--par2:#f6ebcb;--red:#8b2e1a;--sea:#5f7f8c;--ok:#3d6b2e;--mid:#8a6a1e;--bad:#8b2e1a;
+ --serif:"Palatino Linotype","Book Antiqua",Palatino,Georgia,serif}
+*{box-sizing:border-box}
+body{margin:0;padding:24px 12px 40px;min-height:100vh;color:var(--ink);font:16px/1.55 var(--serif);background:#c9ad72 radial-gradient(ellipse at center,transparent 40%,rgba(60,35,10,.45))}
+main{max-width:1100px;margin:0 auto}
+.map{position:relative;padding:26px 30px 28px;background:
+ radial-gradient(ellipse at 25% 15%,#f6e7bd,transparent 55%),
+ radial-gradient(ellipse at 85% 85%,#e2c888,transparent 55%),
+ radial-gradient(ellipse at 60% 40%,#f0dca5 0,transparent 40%),
+ var(--par);border:3px double var(--ink);box-shadow:inset 0 0 70px rgba(90,60,20,.45),0 12px 28px rgba(40,25,10,.45)}
+.map::before{content:"";position:absolute;inset:8px;border:1px solid var(--ink);pointer-events:none}
+header{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:18px;padding-bottom:12px;border-bottom:2px solid var(--ink)}
+h1{margin:0;font:700 clamp(2.1rem,5vw,3.2rem)/1 var(--serif);font-variant:small-caps;letter-spacing:.06em;color:var(--ink)}
+.sub{margin:6px 0 0;max-width:62ch;font-style:italic;color:var(--ink2)}
+.rose{width:120px;height:120px;flex:0 0 auto}
+h2{margin:0 0 8px;font:700 1.35rem/1.2 var(--serif);font-variant:small-caps;letter-spacing:.07em;color:var(--ink)}
+h2 span{color:var(--red)}
+.sec{position:relative;margin:0 0 22px;padding:16px 18px 18px;border:2px solid var(--ink);background:rgba(255,248,225,.42)}
+.sec::after{content:"";position:absolute;inset:4px;border:1px dashed rgba(59,42,26,.45);pointer-events:none}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:18px;align-items:start}
+@media (max-width:860px){.grid2{grid-template-columns:1fr}}
+.scen p{margin:0 0 10px}
+.figs{width:100%;border-collapse:collapse;margin-top:6px;font-size:15px}
+.figs td{padding:5px 6px;border-bottom:1px dotted var(--ink2)}
+.figs td:last-child{text-align:right;font-weight:700;white-space:nowrap}
+.chart{width:100%;height:auto;display:block;background:repeating-linear-gradient(0deg,transparent 0 33px,rgba(59,42,26,.12) 33px 34px),repeating-linear-gradient(90deg,transparent 0 59px,rgba(59,42,26,.12) 59px 60px),rgba(255,250,232,.5);border:1px solid var(--ink)}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:14px;margin:8px 0 0;color:var(--ink2)}
+.legend i{display:inline-block;width:22px;border-top:3px solid;vertical-align:middle;margin-right:5px}
+.lt{font-size:14px;color:var(--ink2);margin:8px 0 0;font-style:italic}
+.field{margin:0 0 14px}
+.field>span.q{display:block;font-weight:700;margin-bottom:6px;font-variant:small-caps;letter-spacing:.04em}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+.opts label{cursor:pointer}
+.opts input{position:absolute;opacity:0;pointer-events:none}
+.opts span{display:inline-block;padding:6px 12px;border:1.5px solid var(--ink);background:var(--par2);font-size:15px;transition:background .15s,color .15s}
+.opts label:hover span{background:#fff8e6}
+.opts input:checked+span{background:var(--ink);color:var(--par2)}
+.opts input:focus-visible+span{outline:2px dashed var(--red);outline-offset:2px}
+.fl label{display:grid;grid-template-columns:auto auto 1fr;gap:8px;align-items:start;padding:6px 0;border-bottom:1px dotted var(--ink2);cursor:pointer;font-size:15px}
+.fl input{margin-top:5px;accent-color:var(--ink)}
+.fl .sg{font-weight:700;width:20px;text-align:center}
+.fl .sg.p{color:var(--ok)}
+.fl .sg.n{color:var(--bad)}
+.fl-msg{font-size:14px;color:var(--red);min-height:1.4em;margin:4px 0 0;font-style:italic}
+.nums{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+@media (max-width:620px){.nums{grid-template-columns:1fr}}
+.nums label{display:flex;flex-direction:column;gap:4px;font-size:14px;font-weight:700}
+.nums input,.nums select,textarea{font:600 16px var(--serif);color:var(--ink);background:var(--par2);border:1.5px solid var(--ink);padding:6px 8px;width:100%}
+textarea{min-height:64px;resize:vertical;font-weight:400}
+.rr{margin-top:10px;font-size:15px;font-style:italic;color:var(--ink2)}
+.rr b{font-style:normal;color:var(--ink)}
+button{font:700 15px var(--serif);font-variant:small-caps;letter-spacing:.06em;color:var(--par2);background:var(--ink);border:2px solid var(--ink);padding:10px 18px;cursor:pointer;margin-top:6px}
+button:hover{background:var(--red);border-color:var(--red)}
+button.alt{background:transparent;color:var(--ink)}
+button.alt:hover{background:rgba(59,42,26,.1);color:var(--ink)}
+button:focus-visible,.opts input:focus-visible,.fl input:focus-visible,input:focus-visible{outline:2px dashed var(--red);outline-offset:3px}
+.btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
+.cmp-sum{font-size:18px;margin:0 0 12px;padding:10px 14px;border:2px dashed var(--ink);background:rgba(255,250,232,.7)}
+.cmp{width:100%;border-collapse:collapse;font-size:15px}
+.cmp th,.cmp td{border-bottom:1px solid var(--ink2);padding:8px 8px;text-align:left;vertical-align:top}
+.cmp th{font-variant:small-caps;letter-spacing:.05em;border-bottom:2px solid var(--ink)}
+.st{display:inline-block;min-width:96px;text-align:center;font-weight:700;font-size:13px;padding:3px 6px;border:1.5px solid;font-variant:small-caps;letter-spacing:.04em}
+.st.ok{color:var(--ok);border-color:var(--ok)}
+.st.part{color:var(--mid);border-color:var(--mid)}
+.st.bad{color:var(--bad);border-color:var(--bad)}
+.sugg{margin-top:14px;padding:12px 14px;border:1px solid var(--ink);background:rgba(255,250,232,.55)}
+.sugg p{margin:0 0 8px}
+.sugg p:last-child{margin:0}
+.hidden{display:none}
+.note{font-size:14px;color:var(--ink2);margin:18px 0 0;font-style:italic;text-align:center}
+.sea{font-style:italic;color:var(--sea);font-size:14px}
+</style>
+</head>
+<body>
+<main>
+<div class="map">
+<header>
+ <div>
+  <h1>Mesa de decisión</h1>
+  <p class="sub">Un caso con dos mapas: el escenario fundamental de la empresa y el trazado de su precio. Arma tu tesis y compárala con la resolución sugerida.</p>
+ </div>
+ <svg class="rose" viewBox="0 0 120 120" aria-hidden="true">
+  <circle cx="60" cy="60" r="56" fill="none" stroke="#3b2a1a" stroke-width="1.5"/>
+  <circle cx="60" cy="60" r="44" fill="none" stroke="#3b2a1a" stroke-width=".8" stroke-dasharray="2 3"/>
+  <polygon points="60,6 66,60 60,114 54,60" fill="#8b2e1a" stroke="#3b2a1a"/>
+  <polygon points="6,60 60,54 114,60 60,66" fill="#3b2a1a"/>
+  <polygon points="60,20 64,60 60,100 56,60" fill="none" stroke="#3b2a1a" stroke-width=".8"/>
+  <text x="60" y="16" text-anchor="middle" font-family="Palatino Linotype,Georgia,serif" font-size="11" font-weight="700" fill="#3b2a1a">N</text>
+  <circle cx="60" cy="60" r="4" fill="#f6ebcb" stroke="#3b2a1a"/>
+ </svg>
+</header>
+
+<section class="sec">
+ <h2>I. <span>El caso</span></h2>
+ <div class="grid2">
+  <div class="scen">
+   <p><b>Puerto Sirena S.A. (PSA)</b> es una empresa ficticia de logística marítima que transporta contenedores para comercio exterior. En los últimos dos años su tráfico creció, pero el costo del combustible comprimió sus márgenes.</p>
+   <p>Hace poco firmó un contrato de cinco años con una cadena minorista, que sumará cerca de 12 % a sus ingresos proyectados. Sus tasas de interés de deuda se mantienen estables, y su deuda bajó con el paso del tiempo.</p>
+   <p class="sea">Pero el mercado de comercio exterior se desacelera, y cualquier alza en el combustible puede volver a presionar la rentabilidad.</p>
+  </div>
+  <div>
+   <table class="figs">
+    <tr><td>Ingresos del último año</td><td>USD 820 M (+8 %)</td></tr>
+    <tr><td>Margen operativo</td><td>14 % (18 % hace dos años)</td></tr>
+    <tr><td>Deuda neta / EBITDA</td><td>2,1 × (2,8 × antes)</td></tr>
+    <tr><td>P/E</td><td>13 × (sector: 16 ×)</td></tr>
+    <tr><td>Contrato nuevo</td><td>5 años, +12 % de ingresos</td></tr>
+   </table>
+  </div>
+ </div>
+</section>
+
+<section class="sec">
+ <h2>II. <span>El trazado del precio</span></h2>
+ <svg class="chart" id="chart" viewBox="0 0 760 380" role="img" aria-label="Gráfico de velas de 60 días con medias móviles y niveles de soporte y resistencia"></svg>
+ <div class="legend">
+  <span><i style="border-color:#3b2a1a"></i>Media móvil 20 días</span>
+  <span><i style="border-color:#8b2e1a;border-top-style:dashed"></i>Media móvil 50 días</span>
+  <span><i style="border-color:#3d6b2e;border-top-style:dotted"></i>Resistencia 52,0</span>
+  <span><i style="border-color:#5f7f8c;border-top-style:dotted"></i>Soporte 46,5</span>
+  <span>Vela clara: cierre al alza · Vela oscura: cierre a la baja</span>
+ </div>
+</section>
+
+<section class="sec">
+ <h2>III. <span>Tu tesis</span></h2>
+ <div class="grid2">
+  <div>
+   <div class="field"><span class="q">1. Postura</span>
+    <div class="opts" role="radiogroup" aria-label="Postura">
+     <label><input type="radio" name="postura" value="comprar" checked><span>Comprar</span></label>
+     <label><input type="radio" name="postura" value="tramos"><span>Comprar en tramos</span></label>
+     <label><input type="radio" name="postura" value="esperar"><span>Esperar</span></label>
+     <label><input type="radio" name="postura" value="vender"><span>Vender</span></label>
+    </div>
+   </div>
+   <div class="field fl"><span class="q">2. Factores fundamentales que sostienen tu tesis (máximo 3)</span>
+    <div id="factores"></div>
+    <p class="fl-msg" id="fmsg"></p>
+   </div>
+   <div class="field"><span class="q">3. Señal técnica</span>
+    <div class="opts" role="radiogroup" aria-label="Señal técnica">
+     <label><input type="radio" name="tec" value="tend" checked><span>Precio sobre medias y tendencia alcista</span></label>
+     <label><input type="radio" name="tec" value="rup"><span>Ruptura bajista del soporte</span></label>
+     <label><input type="radio" name="tec" value="lat"><span>Rango lateral sin señal clara</span></label>
+    </div>
+   </div>
+  </div>
+  <div>
+   <div class="field"><span class="q">4. Plan de operación</span>
+    <div class="nums">
+     <label>Precio de entrada<input type="number" id="ent" step="0.1" min="0" value="50.8"></label>
+     <label>Stop (pérdida máxima)<input type="number" id="stp" step="0.1" min="0" value="48"></label>
+     <label>Objetivo<input type="number" id="obj" step="0.1" min="0" value="55"></label>
+    </div>
+    <p class="rr" id="rr"></p>
+   </div>
+   <div class="field"><span class="q">5. Horizonte</span>
+    <div class="opts" role="radiogroup" aria-label="Horizonte">
+     <label><input type="radio" name="hor" value="corto"><span>Semanas</span></label>
+     <label><input type="radio" name="hor" value="medio" checked><span>Meses</span></label>
+     <label><input type="radio" name="hor" value="largo"><span>Años</span></label>
+    </div>
+   </div>
+   <div class="field"><span class="q">Tu tesis en una frase</span>
+    <textarea id="tesis" placeholder="Ej.: El contrato y la deuda más baja compensan el margen, y el precio ya confirma la tendencia."></textarea>
+   </div>
+  </div>
+ </div>
+ <div class="btns">
+  <button type="button" id="cmp">Comparar con la resolución sugerida</button>
+  <button type="button" class="alt" id="reset">Limpiar tesis</button>
+ </div>
+</section>
+
+<section class="sec hidden" id="res">
+ <h2>IV. <span>Resolución sugerida</span></h2>
+ <div class="cmp-sum" id="sum"></div>
+ <table class="cmp">
+  <thead><tr><th>Elemento</th><th>Tu tesis</th><th>Resolución</th><th>Comparación</th></tr></thead>
+  <tbody id="cmpb"></tbody>
+ </table>
+ <div class="sugg" id="sugg"></div>
+</section>
+
+<p class="note">Caso ficticio con datos ilustrativos. Sirve para practicar el razonamiento que combina fundamentos y señales técnicas: no es una recomendación de inversión.</p>
+</div>
+</main>
+
+<script>
+const $=id=>document.getElementById(id);
+const fm=(n,d=1)=>n.toLocaleString("es-CO",{minimumFractionDigits:d,maximumFractionDigits:d});
+
+const FACT=[
+ {id:"f1",s:1,t:"Contrato de cinco años con una cadena minorista (+12 % de ingresos proyectados)"},
+ {id:"f2",s:1,t:"Deuda neta / EBITDA bajó a 2,1 × desde 2,8 ×"},
+ {id:"f3",s:1,t:"P/E de 13 × frente a 16 × del sector"},
+ {id:"f4",s:-1,t:"Margen operativo cayó de 18 % a 14 % por el costo del combustible"},
+ {id:"f5",s:-1,t:"Demanda de comercio exterior se desacelera"},
+ {id:"f6",s:-1,t:"El combustible sigue muy volátil y puede volver a presionar márgenes"}
+];
+const SUG={postura:"tramos",factores:["f1","f2","f4"],tec:"tend",ent:50.8,stp:46.0,obj:58,hor:"medio"};
+
+$("factores").innerHTML=FACT.map(f=>`<label><input type="checkbox" name="fac" value="${f.id}"><span class="sg ${f.s>0?"p":"n"}">${f.s>0?"+":"−"}</span><span>${f.t}</span></label>`).join("");
+document.querySelectorAll('input[name="fac"]').forEach(cb=>cb.addEventListener("change",()=>{
+ const sel=[...document.querySelectorAll('input[name="fac"]:checked')];
+ if(sel.length>3){cb.checked=false;$("fmsg").textContent="Solo puedes elegir hasta tres factores. Quita uno para cambiar.";}
+ else $("fmsg").textContent="";
+ updateRR();
+}));
+
+function seeded(seed){return ()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296}}
+const rnd=seeded(20260);
+const N=60, C=[], O=[], H=[], L=[], V=[];
+let prev=47.0;
+for(let i=0;i<N;i++){
+ const trend=47+3.8*(i/(N-1));
+ let c=prev+(trend-prev)*0.18+(rnd()-0.5)*1.0;
+ if(i===N-1) c=50.8;
+ c=Math.max(46.3,Math.min(52.0,c));
+ const o=prev;
+ const h=Math.max(o,c)+rnd()*0.45;
+ const l=Math.min(o,c)-rnd()*0.45;
+ C.push(c);O.push(o);H.push(h);L.push(l);
+ V.push(i>=N-6?120+rnd()*70:50+rnd()*60);
+ prev=c;
+}
+const ma=(n,i)=>i<n-1?null:C.slice(i-n+1,i+1).reduce((a,b)=>a+b,0)/n;
+
+function drawChart(){
+ const W=760,P0=20,P1=250,V0=262,V1=340,L0=44,R0=722;
+ const xs=i=>L0+(i+0.5)*(R0-L0)/N;
+ const pmin=45,pmax=53;
+ const y=v=>P1-(v-pmin)/(pmax-pmin)*(P1-P0);
+ const vmax=Math.max(...V);
+ const yv=v=>V1-v/vmax*(V1-V0);
+ let s="";
+ for(let v=45;v<=53;v++){
+  s+=`<line x1="${L0}" x2="${R0}" y1="${y(v)}" y2="${y(v)}" stroke="#3b2a1a" stroke-opacity=".18" stroke-dasharray="3 4"/>`;
+  s+=`<text x="${L0-6}" y="${y(v)+4}" text-anchor="end" font-size="12" fill="#6b4a2b">${v}</text>`;
+ }
+ s+=`<rect x="${L0}" y="${y(52.0)}" width="${R0-L0}" height="${y(46.5)-y(52.0)}" fill="#8b2e1a" fill-opacity=".05"/>`;
+ s+=`<line x1="${L0}" x2="${R0}" y1="${y(52.0)}" y2="${y(52.0)}" stroke="#3d6b2e" stroke-width="2" stroke-dasharray="2 4"/>`;
+ s+=`<text x="${R0-4}" y="${y(52.0)-5}" text-anchor="end" font-size="12" fill="#3d6b2e" font-weight="700">Resistencia 52,0</text>`;
+ s+=`<line x1="${L0}" x2="${R0}" y1="${y(46.5)}" y2="${y(46.5)}" stroke="#5f7f8c" stroke-width="2" stroke-dasharray="2 4"/>`;
+ s+=`<text x="${R0-4}" y="${y(46.5)+15}" text-anchor="end" font-size="12" fill="#5f7f8c" font-weight="700">Soporte 46,5</text>`;
+ const pathMA=(n,color,dash)=>{
+  let d="";
+  for(let i=0;i<N;i++){const m=ma(n,i);if(m===null)continue;d+=(d?"L":"M")+xs(i).toFixed(1)+" "+y(m).toFixed(1)}
+  return `<path d="${d}" fill="none" stroke="${color}" stroke-width="2" ${dash?`stroke-dasharray="${dash}"`:""}/>`;
+ };
+ s+=pathMA(20,"#3b2a1a","");
+ s+=pathMA(50,"#8b2e1a","6 4");
+ const cw=Math.max(4,(R0-L0)/N*0.6);
+ for(let i=0;i<N;i++){
+  const x=xs(i),up=C[i]>=O[i],col="#3b2a1a";
+  s+=`<line x1="${x}" x2="${x}" y1="${y(H[i])}" y2="${y(L[i])}" stroke="${col}" stroke-width="1.2"/>`;
+  const top=y(Math.max(O[i],C[i])),bot=y(Math.min(O[i],C[i]));
+  s+=`<rect x="${(x-cw/2).toFixed(1)}" y="${top.toFixed(1)}" width="${cw.toFixed(1)}" height="${Math.max(1.2,bot-top).toFixed(1)}" fill="${up?"#f6ebcb":col}" stroke="${col}" stroke-width="1.2"/>`;
+  s+=`<rect x="${(x-cw/2).toFixed(1)}" y="${yv(V[i]).toFixed(1)}" width="${cw.toFixed(1)}" height="${(V1-yv(V[i])).toFixed(1)}" fill="${up?"#c9b27a":"#6b4a2b"}" fill-opacity=".7"/>`;
+ }
+ const lx=xs(N-1),ly=y(C[N-1]);
+ s+=`<circle cx="${lx}" cy="${ly}" r="5" fill="#8b2e1a" stroke="#f6ebcb" stroke-width="2"/>`;
+ s+=`<text x="${lx-10}" y="${ly-10}" text-anchor="end" font-size="13" font-weight="700" fill="#8b2e1a">Hoy ${fm(C[N-1],1)}</text>`;
+ s+=`<text x="${L0}" y="${V0-4}" font-size="11" fill="#6b4a2b">Volumen</text>`;
+ s+=`<text x="${L0}" y="${P0+4}" font-size="11" fill="#6b4a2b">Precio (USD)</text>`;
+ s+=`<text x="${R0}" y="${V1+16}" text-anchor="end" font-size="11" fill="#6b4a2b">60 días de sesión →</text>`;
+ $("chart").innerHTML=s;
+}
+
+function rrOf(e,st,ob){ return e>st ? (ob-e)/(e-st) : null }
+
+function updateRR(){
+ const e=+$("ent").value, st=+$("stp").value, ob=+$("obj").value;
+ const r=rrOf(e,st,ob);
+ if(!(e>0)||!(st>0)||!(ob>0)){$("rr").textContent="Introduce precios positivos.";return}
+ if(e<=st){$("rr").innerHTML="El stop debe estar por debajo de la entrada."; return}
+ $("rr").innerHTML=`Riesgo: <b>${fm(e-st)}</b> por acción · Ganancia posible: <b>${fm(ob-e)}</b> · Relación: <b>${fm(r,2)} : 1</b>`;
+}
+["ent","stp","obj"].forEach(id=>$(id).addEventListener("input",updateRR));
+
+function leerTesis(){
+ const postura=document.querySelector('input[name="postura"]:checked').value;
+ const factores=[...document.querySelectorAll('input[name="fac"]:checked')].map(x=>x.value);
+ const tec=document.querySelector('input[name="tec"]:checked').value;
+ const hor=document.querySelector('input[name="hor"]:checked').value;
+ return {postura,factores,tec,hor,ent:+$("ent").value,stp:+$("stp").value,obj:+$("obj").value};
+}
+
+const NOM={postura:{comprar:"Comprar",tramos:"Comprar en tramos",esperar:"Esperar",vender:"Vender"},
+ tec:{tend:"Precio sobre medias y tendencia alcista",rup:"Ruptura bajista del soporte",lat:"Rango lateral sin señal clara"},
+ hor:{corto:"Semanas",medio:"Meses",largo:"Años"}};
+const ST={ok:"Coincide",part:"Parcial",bad:"Difiere"};
+
+function comparar(t){
+ const rows=[];
+ let p;
+ if(t.postura===SUG.postura) p="ok";
+ else if(t.postura==="comprar") p="part";
+ else p="bad";
+ rows.push({el:"Postura",u:NOM.postura[t.postura],r:NOM.postura[SUG.postura],s:p,c:p==="part"?"Comprar del todo sube el riesgo: la resolución prefiere entrar en tramos mientras el precio se acerca a resistencia.":p==="ok"?"Entrar en tramos reparte el riesgo entre dos precios de confirmación.":"La resolución no sugiere esperar ni vender: la tesis fundamental y técnica apuntan a compra con cautela."});
+
+ const com=t.factores.filter(f=>SUG.factores.includes(f)).length;
+ const fUser=t.factores.length?t.factores.map(f=>FACT.find(x=>x.id===f).t).join("; "):"Ninguno seleccionado";
+ const fSug=SUG.factores.map(f=>FACT.find(x=>x.id===f).t).join("; ");
+ const fs=(com===3&&t.factores.length===3)?"ok":com>=2?"part":"bad";
+ rows.push({el:"Factores fundamentales",u:fUser,r:fSug,s:fs,c:fs==="ok"?"Eligiste los mismos tres factores: contrato, deuda y el margen como riesgo que hay que vigilar.":`Coincidencias: ${com} de 3. La resolución insiste en incluir el margen operativo: un factor en contra no se puede ignorar al comprar.`});
+
+ const ts=t.tec===SUG.tec?"ok":t.tec==="lat"?"part":"bad";
+ rows.push({el:"Señal técnica",u:NOM.tec[t.tec],r:NOM.tec[SUG.tec],s:ts,c:ts==="ok"?"El precio está sobre las medias de 20 y 50 días, y los mínimos han subido desde el soporte.":ts==="part"?"Un rango lateral dice que no hay ventaja clara: la tendencia sí es alcista, aunque moderada.":"Una ruptura bajista contradice la tesis técnica del caso: el precio está sobre sus medias."});
+
+ let ss, sc;
+ if(!(t.stp>0)||!(t.ent>t.stp)){ss="bad";sc="El stop debe estar por debajo de la entrada para que el plan tenga sentido.";}
+ else if(t.stp>=t.ent){ss="bad";sc="";}
+ else if(t.stp>=46.5&&t.stp<t.ent){ss="part";sc="El stop está por encima del soporte: un movimiento normal puede sacarte de la posición antes de que la tesis se cumpla.";}
+ else if(t.stp<44){ss="part";sc="El stop es muy amplio: protege la tesis, pero arriesga demasiado capital por acción.";}
+ else ss="ok", sc="El stop queda bajo el soporte de 46,5, en un nivel donde la tesis dejaría de tener sentido.";
+ rows.push({el:"Stop (pérdida máxima)",u:fm(t.stp),r:`${fm(SUG.stp)} (bajo soporte)`,s:ss,c:sc});
+
+ const rrU=rrOf(t.ent,t.stp,t.obj);
+ const rrS=rrOf(SUG.ent,SUG.stp,SUG.obj);
+ let os;
+ if(rrU===null||t.obj<=t.ent) os="bad";
+ else if(rrU>=1.5) os="ok";
+ else if(rrU>=1) os="part";
+ else os="bad";
+ const oc=rrU===null?"Revisa que el objetivo esté por encima de la entrada.":`Relación ganancia/riesgo de ${fm(rrU,2)} : 1. La resolución busca al menos 1,5 : 1, con objetivo en la zona de extensión.`;
+ rows.push({el:"Objetivo",u:`${fm(t.obj)} (R:R ${rrU===null?"—":fm(rrU,2)})`,r:`${fm(SUG.obj)} (R:R ${fm(rrS,2)})`,s:os,c:oc});
+
+ const hs=t.hor===SUG.hor?"ok":"part";
+ rows.push({el:"Horizonte",u:NOM.hor[t.hor],r:NOM.hor[SUG.hor],s:hs,c:hs==="ok"?"Meses dan tiempo a que el contrato y la deuda se reflejen en resultados.":"Un horizonte distinto cambia qué datos pesan más: con semanas domina el técnico; con años, el fundamental."});
+
+ return rows;
+}
+
+function renderRes(){
+ const t=leerTesis();
+ const rows=comparar(t);
+ const ok=rows.filter(r=>r.s==="ok").length;
+ $("sum").innerHTML=`Coinciden <b>${ok} de ${rows.length}</b> elementos con la resolución sugerida. ${ok>=5?"Muy cerca: revisa solo los matices.":ok>=3?"Buen punto de partida: ajusta los elementos marcados como diferentes.":"Hay diferencias de fondo: vuelve a leer el caso antes de decidir."}`;
+ $("cmpb").innerHTML=rows.map(r=>`<tr><td><b>${r.el}</b></td><td>${r.u}</td><td>${r.r}</td><td><span class="st ${r.s}">${ST[r.s]}</span><div style="font-size:14px;margin-top:4px">${r.c}</div></td></tr>`).join("");
+ const rrS=rrOf(SUG.ent,SUG.stp,SUG.obj);
+ $("sugg").innerHTML=`<p><b>Resolución sugerida:</b> comprar en dos tramos. El primero, cerca de ${fm(SUG.ent)}, con la tendencia ya confirmada por las medias. El segundo, si el precio supera la resistencia de 52,0 con volumen.</p>
+  <p><b>Riesgo:</b> stop en ${fm(SUG.stp)}, justo debajo del soporte de 46,5. <b>Objetivo:</b> ${fm(SUG.obj)}, con relación ${fm(rrS,2)} : 1. <b>Horizonte:</b> meses.</p>
+  <p><b>Por qué:</b> el contrato y la deuda más baja respaldan el caso, pero el margen en contracción obliga a no entrar con todo. La resolución prefiere pagar un precio algo mayor por confirmación antes que asumir todo el riesgo de un solo precio.</p>
+  <p><b>Tu tesis:</b> ${$("tesis").value.trim()?"“"+$("tesis").value.trim()+"”":"no escribiste una tesis en una frase."}</p>`;
+ $("res").classList.remove("hidden");
+ $("res").scrollIntoView({behavior:"smooth",block:"start"});
+}
+
+$("cmp").onclick=renderRes;
+$("reset").onclick=()=>{
+ document.querySelector('input[name="postura"][value="comprar"]').checked=true;
+ document.querySelectorAll('input[name="fac"]').forEach(c=>c.checked=false);
+ document.querySelector('input[name="tec"][value="tend"]').checked=true;
+ document.querySelector('input[name="hor"][value="medio"]').checked=true;
+ $("ent").value=50.8;$("stp").value=48;$("obj").value=55;
+ $("tesis").value="";$("fmsg").textContent="";
+ updateRR();
+ $("res").classList.add("hidden");
+};
+drawChart();
+updateRR();
+</script>
+</body>
+</html>

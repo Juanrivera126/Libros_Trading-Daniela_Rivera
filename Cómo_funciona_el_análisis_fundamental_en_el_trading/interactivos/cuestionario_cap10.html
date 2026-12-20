@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cuestionario · Capítulo 10</title>
+<style>
+:root{--f:"Consolas","Courier New",monospace;--bg:linear-gradient(rgba(255,255,255,.08) 1px,transparent 1px) 0 0/24px 24px,linear-gradient(90deg,rgba(255,255,255,.08) 1px,transparent 1px) 0 0/24px 24px,#0d3b66;--card:rgba(13,59,102,.85);--ink:#eaf6ff;--acc:#9fdcff;--on:#0d3b66;--soft:#154c7a;--line:#3f76a6;--ok:#8dffb0;--no:#ffb3a7;--okbg:#1a5a4a;--nobg:#6a2a2a;--opt:transparent;--ob:1px dashed #9fdcff;--or:0;--ir:0;--br:0;--r:0;--bd:2px solid #9fdcff;--sh:none}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;padding:14px;font:16px/1.5 var(--f);background:var(--bg);color:var(--ink)}
+main{max-width:720px;margin:auto}
+header{display:flex;justify-content:space-between;align-items:center;gap:10px;border-bottom:1px dashed var(--acc);padding-bottom:8px}
+.tag{font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--acc)}
+h1{font-size:1.3rem;margin:2px 0}
+.pts{border:2px solid var(--acc);padding:4px 10px;color:var(--acc);font-weight:700}
+.bar{height:10px;border:1px solid var(--acc);margin:12px 0;overflow:hidden}.bar i{display:block;height:100%;width:0;background:var(--acc);transition:width .5s}
+.card{background:var(--card);border:var(--bd);padding:20px;position:relative;animation:in .45s}
+.card::before{content:"";position:absolute;inset:6px;border:1px dashed rgba(159,220,255,.4);pointer-events:none}
+@keyframes in{from{opacity:0}to{opacity:1}}
+h2{font-size:1.15rem;line-height:1.35;margin:6px 0 14px;color:#fff}
+.opt{display:flex;gap:12px;align-items:center;width:100%;text-align:left;font:inherit;color:var(--ink);background:var(--opt);border:var(--ob);padding:10px 12px;margin:8px 0;cursor:pointer}
+.opt:hover:not(:disabled){background:rgba(159,220,255,.12)}
+.opt b{flex:none;width:30px;height:30px;display:grid;place-content:center;border:2px solid var(--acc);color:var(--acc)}
+.opt.sel{background:var(--soft);border-style:solid}
+.opt.ok{border:2px solid var(--ok);background:var(--okbg)}
+.opt.no{border:2px solid var(--no);background:var(--nobg)}
+.opt:disabled{cursor:default}
+.fb{padding:10px 12px;margin:12px 0;font-weight:700;border:1px dashed}.fb.ok{color:var(--ok)}.fb.no{color:var(--no)}
+.fb span{display:block;font-weight:400;color:var(--ink);margin-top:4px}
+.btn{font:700 15px var(--f);border:2px solid var(--acc);padding:9px 20px;background:var(--acc);color:var(--on);cursor:pointer;text-transform:uppercase}.btn:disabled{opacity:.35;cursor:default}
+.act{display:flex;justify-content:flex-end;gap:10px;margin-top:10px}
+.ring{--p:0;width:160px;height:160px;margin:10px auto;display:grid;place-content:center;font-size:2rem;font-weight:700;border-radius:50%;background:conic-gradient(var(--acc) calc(var(--p)*1%),var(--line) 0)}
+.ring span{width:128px;height:128px;border-radius:50%;background:#0d3b66;display:grid;place-content:center}
+.rev{display:flex;gap:10px;padding:10px 0;border-top:1px dashed rgba(159,220,255,.4);font-size:14px}.rev em{font-style:normal;font-weight:700}
+.c{text-align:center}canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+<header><div><div class="tag">Capítulo 10 de 12</div><h1>Análisis fundamental por tipo de activo</h1></div><div class="pts" id="pts" aria-live="polite">0 pts</div></header>
+<div class="bar" role="progressbar" aria-label="Progreso"><i id="bar"></i></div>
+<div class="card" id="card"></div>
+</main>
+<canvas id="fx" aria-hidden="true"></canvas>
+<script>
+const Q=[["Para renta variable, el objetivo primordial del análisis fundamental es:",["Determinar el valor intrínseco de la empresa","Predecir solo el precio de cierre del día","Fijar la tasa de interés","Calcular la inflación"],"En renta variable se busca estimar el valor intrínseco y compararlo con el precio."],["En renta fija, el análisis fundamental se centra en:",["La capacidad del emisor para cumplir sus obligaciones de pago","El volumen de transacciones diarias","El número de accionistas","La cantidad de noticias publicadas"],"Se evalúa la solvencia del emisor: que pueda pagar intereses y principal."],["En divisas, un determinante clave del análisis fundamental es:",["Los diferenciales de tipos de interés, los indicadores económicos y la balanza comercial","El número de publicaciones de un banquero","El precio del café en una tienda","El tamaño de una empresa minera"],"El equilibrio de fuerzas económicas de cada país define la apreciación o depreciación de su moneda."],["En materias primas, el análisis fundamental se enfoca en:",["La dinámica de oferta y demanda, con producción, inventarios y costos","Los dividendos de la empresa","El ROE de las compañías","La deuda subordinada"],"Producción, inventarios, costos de extracción y demanda son los factores clave."],["Para metales preciosos, cobran mayor relevancia:",["Las tasas de interés reales y las expectativas de inflación","Solo los inventarios de chatarra","Únicamente la estacionalidad","El número de empleados de las mineras"],"En metales preciosos pesan los factores monetarios; la estacionalidad importa más en agrícolas."],["Una métrica de solvencia citada para renta fija es:",["Deuda/EBITDA y cobertura de intereses","P/E y dividendo por acción","Volumen y velas japonesas","Precio por metro cuadrado"],"La deuda sobre EBITDA y la cobertura de intereses miden la capacidad de pago."]],
+$=id=>document.getElementById(id),L='ABCD';
+let i,score,sel,done,order,hist,streak;
+const shuffle=a=>{a=a.map((t,k)=>({t,ok:!k}));for(let j=a.length-1;j>0;j--){const r=Math.random()*(j+1)|0;[a[j],a[r]]=[a[r],a[j]]}return a};
+function start(){i=0;score=0;hist=[];streak=0;$('pts').textContent='0 pts';ask()}
+function ask(){
+ sel=-1;done=false;const [q]=Q[i];order=shuffle(Q[i][1]);
+ $('bar').style.width=(i/Q.length*100)+'%';
+ $('card').style.animation='none';$('card').offsetWidth;$('card').style.animation='';
+ $('card').innerHTML=`<div class="tag">Pregunta ${i+1} de ${Q.length}</div><h2>${q}</h2>`
+  +order.map((o,k)=>`<button class="opt" data-k="${k}"><b>${L[k]}</b><span>${o.t}</span></button>`).join('')
+  +`<div id="fb" aria-live="polite"></div><div class="act"><button class="btn" id="chk" disabled>Verificar</button><button class="btn" id="nx" hidden>${i==Q.length-1?'Ver resultados':'Siguiente'}</button></div>`;
+ document.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{if(done)return;sel=+b.dataset.k;document.querySelectorAll('.opt').forEach(x=>x.classList.toggle('sel',x==b));$('chk').disabled=false});
+ $('chk').onclick=check;$('nx').onclick=()=>{i++;i<Q.length?ask():end()};
+}
+function check(){
+ done=true;const ok=order[sel].ok;
+ document.querySelectorAll('.opt').forEach((b,k)=>{b.disabled=true;b.classList.remove('sel');if(order[k].ok)b.classList.add('ok');else if(k==sel)b.classList.add('no')});
+ let gain=0;if(ok){streak++;gain=10+Math.min(streak-1,3)*2;score+=gain}else streak=0;
+ hist.push({q:Q[i][0],ok,right:Q[i][1][0]});
+ $('pts').textContent=score+' pts';
+ $('fb').innerHTML=`<div class="fb ${ok?'ok':'no'}">${ok?`OK +${gain} pts${streak>1?` · racha de ${streak}`:''}`:'ERROR: respuesta incorrecta.'}<span>${Q[i][2]}</span></div>`;
+ $('chk').hidden=true;$('nx').hidden=false;$('nx').focus();
+}
+function end(){
+ $('bar').style.width='100%';const n=hist.filter(h=>h.ok).length,pct=Math.round(n/Q.length*100);
+ const msg=n==6?'¡Dominas el capítulo!':n>=4?'Muy bien. Repasa los detalles que fallaste.':'Vale la pena releer el capítulo y volver a intentarlo.';
+ $('card').innerHTML=`<div class="c"><div class="tag">Resultados</div><div class="ring" id="ring"><span>${n}/${Q.length}</span></div><h2>${msg}</h2><p>${pct} % de aciertos · ${score} puntos</p></div>`
+  +hist.map((h,k)=>`<div class="rev"><em style="color:var(--${h.ok?'ok':'no'})">${h.ok?'✓':'✗'}</em><div>${k+1}. ${h.q}${h.ok?'':`<br><small>Respuesta correcta: ${h.right}</small>`}</div></div>`).join('')
+  +`<div class="act"><button class="btn" id="again">Intentar de nuevo</button></div>`;
+ $('again').onclick=start;
+ let p=0;const t=setInterval(()=>{p=Math.min(pct,p+3);$('ring').style.setProperty('--p',p);if(p>=pct)clearInterval(t)},20);
+ if(n>=5)confetti();
+}
+function confetti(){
+ if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+ const c=$('fx'),g=c.getContext('2d');c.width=innerWidth;c.height=innerHeight;
+ const ps=Array.from({length:90},()=>({x:Math.random()*c.width,y:-20-Math.random()*c.height/2,v:2+Math.random()*3,s:5+Math.random()*6,h:Math.random()*360,r:Math.random()*6}));
+ let f=0;(function a(){g.clearRect(0,0,c.width,c.height);ps.forEach(p=>{p.y+=p.v;p.x+=Math.sin(p.y/30);p.r+=.1;g.save();g.translate(p.x,p.y);g.rotate(p.r);g.fillStyle=`hsl(${p.h} 60% 80%)`;g.fillRect(-p.s/2,-p.s/2,p.s,p.s*.6);g.restore()});if(++f<260)requestAnimationFrame(a);else g.clearRect(0,0,c.width,c.height)})();
+}
+start();
+</script>
+</body>
+</html>
